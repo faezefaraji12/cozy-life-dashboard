@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cozy Life Dashboard</title>
+<style>
+:root{--ink:#514b62;--muted:#918aa0;--pink:#f6cddd;--lav:#ddd5fa;--blue:#d4e8fb;--green:#d8efdf;--cream:#fffaf7;--line:#eee8f0;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff8fb,#f7f5ff 48%,#f2faff);font-family:Inter,ui-rounded,system-ui,sans-serif;color:var(--ink)}
+.wrap{max-width:1180px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.eyebrow{font-size:12px;letter-spacing:2px;color:#a18ca7;text-transform:uppercase}.top h1{font-size:clamp(26px,4vw,38px);margin:5px 0}.date{color:var(--muted);font-size:14px}.pill{border:1px solid #eadfea;background:#ffffffb8;border-radius:30px;padding:10px 15px;color:#786b87;font-size:12px}
+.hero{background:linear-gradient(115deg,#f9dce8,#e8e1fb 55%,#dceefa);border-radius:26px;padding:25px 28px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center;box-shadow:0 12px 35px #b9a6c522}.hero h2{font-size:23px;margin:0 0 7px}.hero p{margin:0;color:#786f89;line-height:1.6}.level{text-align:right}.level strong{font-size:28px;display:block}.track{height:12px;background:#ffffffa8;border-radius:20px;overflow:hidden;margin-top:12px}.fill{height:100%;width:0;background:linear-gradient(90deg,#d58eb3,#9e91d8,#80b6d6);border-radius:20px;transition:width .7s ease}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.card{background:#ffffffc9;border:1px solid #fff;border-radius:20px;padding:18px;box-shadow:0 7px 22px #b9a6c212}.kicker{font-size:12px;color:var(--muted)}.metric{font-size:28px;font-weight:750;margin:7px 0 2px}.sub{font-size:12px;color:#9a91a4}.section{display:flex;justify-content:space-between;align-items:end;margin:28px 2px 12px}.section h3{margin:0;font-size:19px}.section small{color:var(--muted)}.columns{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}.habit{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.habit:last-child{border:0}.habit input{accent-color:#c58bb2;width:17px;height:17px}.habit label{flex:1;font-size:14px}.xp{font-size:12px;color:#a18ca7}.bar{height:9px;background:#f0edf4;border-radius:20px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#efbfd4,#b9a9e8,#a9d8e9);border-radius:20px;transition:width .4s}.chart{width:100%;height:180px;display:block}.quest{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.quest input{accent-color:#a998dc}.quest label{flex:1}.tag{font-size:10px;padding:5px 8px;border-radius:20px;background:#eee8fb;color:#8275a2}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.btn{border:0;border-radius:14px;padding:10px 13px;background:#eee8fb;color:#655b7a;font-weight:650;cursor:pointer}.btn.alt{background:#f9e5ed}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.foot{font-size:11px;color:#a59cad;text-align:center;margin-top:25px}
+@media(max-width:760px){.wrap{padding:18px 14px 40px}.hero{grid-template-columns:1fr}.level{text-align:left}.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.top{align-items:flex-start}.pill{display:none}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
+<section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p></div><div class="level"><div class="kicker">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong><div><span id="xpText">0 XP</span> <span class="sub">to next bloom</span></div><div class="track"><div class="fill" id="levelFill"></div></div></div></section>
+<section class="grid">
+<div class="card"><div class="kicker">✨ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">every little win counts</div></div>
+<div class="card"><div class="kicker">🌱 HABITS COMPLETED</div><div class="metric" id="habitCount">0/12</div><div class="sub">today's tiny promises</div></div>
+<div class="card"><div class="kicker">🎀 DAILY PROGRESS</div><div class="metric" id="progress">0%</div><div class="sub">one step at a time</div></div>
+<div class="card"><div class="kicker">🌈 QUESTS DONE</div><div class="metric" id="questCount">0</div><div class="sub">tasks checked off</div></div>
+</section>
+<div class="section"><h3>🌸 Your Habit Garden</h3><small>Tap a habit when it's done · 10 XP each</small></div>
+<div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div></section>
+<section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Your last 7 daily totals</div></section></div>
+<div class="section"><h3>🌈 Daily Quests</h3><small>Small tasks, meaningful momentum · 1 XP each</small></div>
+<section class="card"><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div></section>
+<div class="actions"><button class="btn" id="export">Export backup</button><label class="btn alt" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden></div>
+<div class="foot">Your data is saved in this browser on this device. Use Export / Import to move a backup between devices. Not connected to Notion yet.</div>
+</main>
+<script>
+const habitNames=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutrition','Movement','Tidy space','Brush teeth','Vitamins','Ukulele','Python','1500 Calories'];
+const seed={habits:{},quests:[{name:'Plan tomorrow',cat:'Life',done:false},{name:'Read for 20 minutes',cat:'Selfcare',done:false},{name:'Practice Python',cat:'Work',done:false}],history:[]};
+let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data'))||seed}catch(e){data=seed}
+habitNames.forEach(n=>{if(!(n in data.habits))data.habits[n]=false});
+function save(){localStorage.setItem('cozy-life-data',JSON.stringify(data));render()}
+function totals(){let h=Object.values(data.habits).filter(Boolean).length,q=data.quests.filter(x=>x.done).length;return {h,q,xp:h*10+q}}
+function render(){
+ document.getElementById('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+ let t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=t.xp;
+ document.getElementById('totalXP').textContent=xp;document.getElementById('habitCount').textContent=t.h+'/'+all;document.getElementById('progress').textContent=p+'%';document.getElementById('questCount').textContent=t.q;
+ let lvl=Math.floor(xp/100)+1,rem=xp%100;document.getElementById('level').textContent='Level '+lvl+' · '+(['Little Seed','Soft Sprout','Growing Soul','Blooming Star','Radiant Garden'][Math.min(lvl-1,4)]);document.getElementById('xpText').textContent=rem+'/100 XP';document.getElementById('levelFill').style.width=rem+'%';document.getElementById('habitBar').style.width=p+'%';
+ document.getElementById('habits').innerHTML=habitNames.map((n)=>'<div class="habit"><input type="checkbox" data-habit="'+n+'" '+(data.habits[n]?'checked':'')+'><label>'+n+'</label><span class="xp">+10 XP</span></div>').join('');
+ document.getElementById('quests').innerHTML=data.quests.map((q,i)=>'<div class="quest"><input type="checkbox" data-quest="'+i+'" '+(q.done?'checked':'')+'><label>'+esc(q.name)+'</label><span class="tag">'+esc(q.cat||'Life')+'</span></div>').join('')||'<div class="sub">No quests yet. Add one tiny task.</div>';
+ drawChart();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawChart(){let vals=[0,0,0,0,0,0,totals().xp];let max=Math.max(20,...vals),pts=vals.map((v,i)=>`${20+i*63},${145-v/max*115}`).join(' ');document.getElementById('chart').innerHTML='<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#efbfd4"/><stop offset="1" stop-color="#a9d8e9"/></linearGradient></defs><path d="M20 145 L'+pts.split(' ').slice(1).join(' L')+' L398 145 Z" fill="#eadff4" opacity=".65"/><polyline points="'+pts+'" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+vals.map((v,i)=>'<circle cx="'+(20+i*63)+'" cy="'+(145-v/max*115)+'" r="5" fill="#b69bcf"/>').join('')+'<g fill="#a59cad" font-size="10"><text x="20" y="168">Mon</text><text x="83" y="168">Tue</text><text x="146" y="168">Wed</text><text x="209" y="168">Thu</text><text x="272" y="168">Fri</text><text x="335" y="168">Sat</text><text x="390" y="168" text-anchor="end">Sun</text></g>'}
+document.addEventListener('change',e=>{if(e.target.dataset.habit){data.habits[e.target.dataset.habit]=e.target.checked;save()}if(e.target.dataset.quest!==undefined){data.quests[+e.target.dataset.quest].done=e.target.checked;save()}});
+document.getElementById('addQuest').onclick=()=>{let n=prompt('What is one small quest?');if(n&&n.trim()){data.quests.push({name:n.trim(),cat:'Life',done:false});save()}};
+document.getElementById('resetDay').onclick=()=>{if(confirm("Reset today's habit and quest check-ins?")){Object.keys(data.habits).forEach(k=>data.habits[k]=false);data.quests.forEach(q=>q.done=false);save()}};
+document.getElementById('export').onclick=()=>{let a=document.createElement('a'),b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='cozy-life-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.habits||!Array.isArray(x.quests))throw 0;data=x;habitNames.forEach(n=>{if(!(n in data.habits))data.habits[n]=false});save()}catch(_){alert('That backup file is not valid.')}};r.readAsText(f)};
+render();
+</script></body></html>
