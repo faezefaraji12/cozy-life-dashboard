@@ -1,5 +1,5 @@
 const ALLOWED_ORIGIN = "https://faezefaraji12.github.io";
-const NOTION_VERSION = "2026-12-01";
+const NOTION_VERSION = "2026-03-11";
 
 const SOURCES = {
   habits: "85c32528-b113-4e05-8777-a7be36e81dcd",
