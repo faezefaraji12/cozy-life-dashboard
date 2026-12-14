@@ -1,5 +1,5 @@
 const ALLOWED_ORIGIN = "https://faezefaraji12.github.io";
-const NOTION_VERSION = "2025-09-03";
+const NOTION_VERSION = "2026-12-01";
 
 const SOURCES = {
   habits: "85c32528-b113-4e05-8777-a7be36e81dcd",
@@ -49,7 +49,7 @@ async function querySource(env, id) {
   const results = [];
   let cursor;
   for (let page = 0; page < 3; page++) {
-    const body = { page_size: 100, sorts: [{ timestamp: "created_time", direction: "descending" }] };
+    const body = { page_size: 100 };
     if (cursor) body.start_cursor = cursor;
     const result = await notion(env, "/data_sources/" + id + "/query", "POST", body);
     if (result.error) throw new Error("Notion query failed (" + result.status + "): " + JSON.stringify(result.details));
