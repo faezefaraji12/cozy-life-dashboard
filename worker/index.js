@@ -1,0 +1,113 @@
+const ALLOWED_ORIGIN = "https://faezefaraji12.github.io";
+const NOTION_VERSION = "2025-09-03";
+
+const SOURCES = {
+  habits: "85c32528-b113-4e05-8777-a7be36e81dcd",
+  tasks: "f6e4593e-02cf-4f3a-90c7-c5802b646c74",
+  monthly: "98646938-d6c7-4c3c-8328-54cfbc6cff32",
+  finance: "4754476e-1162-41a3-81a1-02feb1239234",
+  body: "435f907c-acfc-812a-915e-000b784d08ac",
+  achievements: "bfa40b30-7752-4351-a931-9a1b8d2f948d",
+  levels: "169eae75-4ec0-445d-9dce-2b2a19726a5a",
+  categoryXP: "435f907c-acfc-81c8-be55-000b32bd96d9"
+};
+
+function headers(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
+    "Access-Control-Allow-Methods": "GET,POST,PATCH,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type,Authorization",
+    "Vary": "Origin"
+  };
+}
+function json(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...headers(origin), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+function pageId(value) {
+  return String(value || "").replace(/-/g, "");
+}
+async function notion(env, path, method = "GET", body) {
+  const response = await fetch("https://api.notion.com/v1" + path, {
+    method,
+    headers: {
+      "Authorization": "Bearer " + env.NOTION_TOKEN,
+      "Notion-Version": NOTION_VERSION,
+      "Content-Type": "application/json"
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    return { error: true, status: response.status, details: payload };
+  }
+  return payload;
+}
+async function querySource(env, id) {
+  const results = [];
+  let cursor;
+  for (let page = 0; page < 3; page++) {
+    const body = { page_size: 100, sorts: [{ timestamp: "created_time", direction: "descending" }] };
+    if (cursor) body.start_cursor = cursor;
+    const result = await notion(env, "/data_sources/" + id + "/query", "POST", body);
+    if (result.error) throw new Error("Notion query failed (" + result.status + "): " + JSON.stringify(result.details));
+    results.push(...(result.results || []));
+    if (!result.has_more || !result.next_cursor) break;
+    cursor = result.next_cursor;
+  }
+  return results;
+}
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: headers(origin) });
+    }
+    if (origin && origin !== ALLOWED_ORIGIN) return json({ error: "Origin not allowed" }, 403, origin);
+    const url = new URL(request.url);
+    if (url.pathname === "/api/health" && request.method === "GET") {
+      return json({ ok: true, service: "cozy-life-notion-api" }, 200, origin);
+    }
+    if (!env.NOTION_TOKEN || !env.APP_PASSWORD) {
+      return json({ error: "Worker secrets are not configured." }, 503, origin);
+    }
+    const auth = request.headers.get("Authorization") || "";
+    if (auth !== "Bearer " + env.APP_PASSWORD) {
+      return json({ error: "Unauthorized" }, 401, origin);
+    }
+    try {
+      if (url.pathname === "/api/bootstrap" && request.method === "GET") {
+        const entries = await Promise.all(Object.entries(SOURCES).map(async ([key, id]) => [key, await querySource(env, id)]));
+        return json({ ok: true, fetchedAt: new Date().toISOString(), data: Object.fromEntries(entries) }, 200, origin);
+      }
+      if (url.pathname === "/api/pages" && request.method === "POST") {
+        const body = await request.json();
+        const sourceId = SOURCES[body.sourceKey];
+        if (!sourceId || !body.properties || typeof body.properties !== "object") {
+          return json({ error: "Invalid sourceKey or properties." }, 400, origin);
+        }
+        const result = await notion(env, "/pages", "POST", {
+          parent: { type: "data_source_id", data_source_id: sourceId },
+          properties: body.properties
+        });
+        if (result.error) return json({ error: "Notion create failed", details: result.details }, result.status, origin);
+        return json({ ok: true, page: result }, 201, origin);
+      }
+      if (url.pathname === "/api/pages" && request.method === "PATCH") {
+        const body = await request.json();
+        const id = pageId(body.pageId);
+        if (!/^[a-f0-9]{32}$/i.test(id) || !body.properties || typeof body.properties !== "object") {
+          return json({ error: "Invalid pageId or properties." }, 400, origin);
+        }
+        const result = await notion(env, "/pages/" + id, "PATCH", { properties: body.properties });
+        if (result.error) return json({ error: "Notion update failed", details: result.details }, result.status, origin);
+        return json({ ok: true, page: result }, 200, origin);
+      }
+      return json({ error: "Not found" }, 404, origin);
+    } catch (error) {
+      return json({ error: "Sync request failed", message: String(error.message || error) }, 500, origin);
+    }
+  }
+};
