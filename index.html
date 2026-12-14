@@ -21,7 +21,7 @@
 <div class="card"><div class="kicker">🎀 DAILY PROGRESS</div><div class="metric" id="progress">0%</div><div class="sub">one step at a time</div></div>
 <div class="card"><div class="kicker">🌈 QUESTS DONE</div><div class="metric" id="questCount">0</div><div class="sub">tasks checked off today</div></div>
 </section>
-<div class="section"><h3>🌸 Your Habit Garden</h3><small>Tap a habit when it's done · 10 XP each</small></div>
+<div class="section"><h3>🌸 Your Habit Garden</h3><small>Tap a habit when it's done · 1 XP each</small></div>
 <div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
 <section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
 <div class="section"><h3>🌈 Daily Quests</h3><small>Small tasks, meaningful momentum · 1 XP each</small></div>
@@ -38,20 +38,22 @@
 const habitNames=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutrition','Movement','Tidy space','Brush teeth','Vitamins','Ukulele','Python','1500 Calories'];
 const todayKey=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const seed={days:{},quests:[{name:'Plan tomorrow',cat:'Life',done:false},{name:'Read for 20 minutes',cat:'Selfcare',done:false},{name:'Practice Python',cat:'Work',done:false}],notes:{},photos:{},gallery:[]};
-let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data-v2'))}catch(e){data=null}\nif(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}\ndata.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.photos=data.photos||{};data.gallery=data.gallery||[];
+let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data-v2'))}catch(e){data=null}
+if(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}
+data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.photos=data.photos||{};data.gallery=data.gallery||[];
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[]};habitNames.forEach(n=>{if(typeof data.days[k].habits[n]!=='boolean')data.days[k].habits[n]=false});return data.days[k]}
-function dayXP(entry){return Object.values(entry.habits||{}).filter(Boolean).length*10+(entry.quests||[]).filter(Boolean).length}
+function dayXP(entry){return Object.values(entry.habits||{}).filter(Boolean).length+(entry.quests||[]).filter(Boolean).length}
 function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
-function totals(){let d=day(),h=Object.values(d.habits).filter(Boolean).length,q=d.quests.filter(Boolean).length;return {h,q,xp:h*10+q}}
+function totals(){let d=day(),h=Object.values(d.habits).filter(Boolean).length,q=d.quests.filter(Boolean).length;return {h,q,xp:h+q}}
 function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0)}
 function last7(){let out=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out.push({key:k,label:d.toLocaleDateString(undefined,{weekday:'short'}),xp:data.days[k]?dayXP(data.days[k]):0})}return out}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function photoSlot(id){let p=data.photos[id],el=document.getElementById(id+'Photo');if(!el)return;let fallback={hero:'🌷 Add a photo that inspires you',habit:'🪴 Add a photo to your Habit Garden',chart:'🖼️ Add a photo beside your progress chart',quest:'🌼 Add a photo for today\'s quests'}[id];el.innerHTML=(p?'<img src="'+p+'" alt="Your '+id+' photo">':'<div class="photo-placeholder">'+fallback+'</div>')+'<div class="photo-actions">'+(p?'<button class="mini" data-photo="'+id+'">Change</button><button class="mini" data-remove-photo="'+id+'">Remove</button>':'<button class="mini" data-photo="'+id+'">＋ Add photo</button>')+'</div>'}
 function render(){
-let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=totalXP(),lvl=Math.floor(xp/100)+1,rem=xp%100;
+let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=totalXP(),thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
 document.getElementById('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
 document.getElementById('totalXP').textContent=xp;document.getElementById('habitCount').textContent=t.h+'/'+all;document.getElementById('progress').textContent=p+'%';document.getElementById('questCount').textContent=t.q;
-document.getElementById('level').textContent='Level '+lvl+' · '+(['Little Seed','Soft Sprout','Growing Soul','Blooming Star','Radiant Garden'][Math.min(lvl-1,4)]);document.getElementById('xpText').textContent=rem+'/100 XP';document.getElementById('levelFill').style.width=rem+'%';document.getElementById('habitBar').style.width=p+'%';
+document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
 document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label><span class="xp">+10 XP</span></div>').join('');
 document.getElementById('quests').innerHTML=data.quests.map((q,i)=>'<div class="quest"><input type="checkbox" data-quest="'+i+'" '+(d.quests[i]?'checked':'')+'><label>'+esc(q.name)+'</label><span class="tag">'+esc(q.cat||'Life')+'</span></div>').join('')||'<div class="sub">No quests yet. Add one tiny task.</div>';
 document.getElementById('notes').value=data.notes[todayKey()]||'';
