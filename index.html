@@ -38,8 +38,7 @@
 const habitNames=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutrition','Movement','Tidy space','Brush teeth','Vitamins','Ukulele','Python','1500 Calories'];
 const todayKey=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const seed={days:{},quests:[{name:'Plan tomorrow',cat:'Life',done:false},{name:'Read for 20 minutes',cat:'Selfcare',done:false},{name:'Practice Python',cat:'Work',done:false}],notes:{},photos:{},gallery:[]};
-let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data-v2'))||seed}catch(e){data=seed}
-data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.photos=data.photos||{};data.gallery=data.gallery||[];
+let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data-v2'))}catch(e){data=null}\nif(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}\ndata.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.photos=data.photos||{};data.gallery=data.gallery||[];
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[]};habitNames.forEach(n=>{if(typeof data.days[k].habits[n]!=='boolean')data.days[k].habits[n]=false});return data.days[k]}
 function dayXP(entry){return Object.values(entry.habits||{}).filter(Boolean).length*10+(entry.quests||[]).filter(Boolean).length}
 function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
