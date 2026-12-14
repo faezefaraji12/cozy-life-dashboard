@@ -1,0 +1,6 @@
+name = "cozy-life-notion-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-14"
+
+[observability]
+enabled = true
