@@ -54,7 +54,7 @@ let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=totalX
 document.getElementById('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
 document.getElementById('totalXP').textContent=xp;document.getElementById('habitCount').textContent=t.h+'/'+all;document.getElementById('progress').textContent=p+'%';document.getElementById('questCount').textContent=t.q;
 document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
-document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label><span class="xp">+10 XP</span></div>').join('');
+document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label><span class="xp">+1 XP</span></div>').join('');
 document.getElementById('quests').innerHTML=data.quests.map((q,i)=>'<div class="quest"><input type="checkbox" data-quest="'+i+'" '+(d.quests[i]?'checked':'')+'><label>'+esc(q.name)+'</label><span class="tag">'+esc(q.cat||'Life')+'</span></div>').join('')||'<div class="sub">No quests yet. Add one tiny task.</div>';
 document.getElementById('notes').value=data.notes[todayKey()]||'';
 let week=last7();drawChart(week);document.getElementById('streak').innerHTML=week.map(x=>'<span class="'+(x.xp>0?'done':'')+'" title="'+x.label+': '+x.xp+' XP"></span>').join('');
