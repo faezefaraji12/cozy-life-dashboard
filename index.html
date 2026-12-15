@@ -116,28 +116,27 @@ async function renderEarnedBadgesTop(badges){
  host.style.display='block';host.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px"><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div class="sub">'+unlocked.length+' collected</div></div><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px">'+cards+'</div>';
 }
 
-async function unlockEligibleAchievements(data,base,password){
+function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
  const today=new Date().toISOString().slice(0,10);
  let changed=0;
- for(const badge of badges){
+ return badges.reduce((chain,badge)=>chain.then(()=>{
   const props=badge.properties||{};
   const ready=props['Ready to Unlock']?.formula?.boolean===true;
   const unlocked=props.Unlocked?.checkbox===true;
-  if(!ready||unlocked)continue;
+  if(!ready||unlocked)return;
   const properties={Unlocked:{checkbox:true}};
   if(!props['Date Unlocked']?.date?.start)properties['Date Unlocked']={date:{start:today}};
-  const response=await fetch(base+'/api/pages',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})});
-  const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.error||'Could not unlock achievement');
-  badge.properties=badge.properties||{};
-  badge.properties.Unlocked={type:'checkbox',checkbox:true};
-  if(properties['Date Unlocked'])badge.properties['Date Unlocked']={type:'date',date:{start:today,end:null,time_zone:null}};
-  changed++;
- }
- return changed;
+  return fetch(base+'/api/pages',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})})
+   .then(response=>response.json().then(result=>{
+    if(!response.ok||!result.ok)throw new Error(result.error||'Could not unlock achievement');
+    badge.properties=badge.properties||{};
+    badge.properties.Unlocked={type:'checkbox',checkbox:true};
+    if(properties['Date Unlocked'])badge.properties['Date Unlocked']={type:'date',date:{start:today,end:null,time_zone:null}};
+    changed++;
+   }));
+ }),Promise.resolve()).then(()=>changed);
 }
-
 function notionLiveSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
  const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
