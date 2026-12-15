@@ -30,6 +30,16 @@
 <section class="card"><textarea class="field note" id="notes" placeholder="What went well today? What do you want to remember?"></textarea><div class="hint">Notes are saved automatically in this browser.</div></section>
 <div class="section"><h3>🖼️ My Cozy Gallery</h3><small>Add as many personal photos as you like</small></div>
 <section class="card"><div class="gallery" id="gallery"></div><div class="empty" id="galleryEmpty">Your gallery is waiting for its first little memory. ♡</div><div class="actions"><button class="btn" id="addPhotoCard">＋ Add a photo card</button></div></section>
+<div class="section"><h3>🔗 Notion Connection</h3><small>Connect this dashboard to your Cozy Life OS</small></div>
+<section class="card">
+<div class="kicker">CLOUDFLARE WORKER · NOTION API</div>
+<label class="sub" for="workerUrl">Worker URL</label>
+<input class="field" id="workerUrl" value="https://cozy-life-notion-api.faeze-faraji79-f51.workers.dev" spellcheck="false">
+<label class="sub" for="appPassword" style="display:block;margin-top:10px">App password (APP_PASSWORD from Cloudflare)</label>
+<input class="field" id="appPassword" type="password" placeholder="Paste your APP_PASSWORD here" autocomplete="off">
+<div class="actions"><button class="btn" id="connectNotion">Test connection & load Notion data</button><button class="btn soft" id="forgetNotion">Forget saved connection</button></div>
+<div id="notionStatus" class="hint" role="status">Not connected yet. This test only reads data; it does not change Notion.</div><div id="notionCounts" class="hint"></div>
+</section>
 <div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
 <section class="card"><div class="actions"><button class="btn" id="export">Export backup</button><label class="btn alt" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden><button class="btn soft" id="clearPhotos">Remove all photos</button></div><div class="hint">Export includes your habits, quests, notes, progress history, and photos. Large photo collections create larger backup files.</div></section>
 <div class="foot">Saved in this browser on this device. Use Export / Import to move your data between devices. This dashboard is not automatically synced with Notion.</div>
@@ -73,5 +83,25 @@ document.getElementById('addPhotoCard').onclick=()=>choosePhoto(src=>{let captio
 document.getElementById('clearPhotos').onclick=()=>{if(confirm('Remove all photos from this browser?')){data.photos={};data.gallery=[];save()}};
 document.getElementById('export').onclick=()=>{let a=document.createElement('a'),b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='cozy-life-backup.json';a.click();URL.revokeObjectURL(a.href)};
 document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.quests)throw 0;data={...seed,...x};save()}catch(_){alert('That backup file is not valid.')}};r.readAsText(f)};
+// Notion connection test: read-only. Credentials stay in this browser's local storage.
+const workerUrlInput=document.getElementById('workerUrl');
+const appPasswordInput=document.getElementById('appPassword');
+const notionStatus=document.getElementById('notionStatus');
+const notionCounts=document.getElementById('notionCounts');
+try{const saved=JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}');if(saved.url)workerUrlInput.value=saved.url;if(saved.password)appPasswordInput.value=saved.password}catch(_){}
+document.getElementById('connectNotion').onclick=async()=>{
+ const base=workerUrlInput.value.trim().replace(/\/$/,'');const password=appPasswordInput.value;
+ if(!base||!password){notionStatus.textContent='Enter the Worker URL and APP_PASSWORD first.';return}
+ notionStatus.textContent='Connecting…';notionCounts.textContent='';
+ try{
+  const response=await fetch(base+'/api/bootstrap',{headers:{'Authorization':'Bearer '+password}});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
+  localStorage.setItem('cozy-notion-connection',JSON.stringify({url:base,password}));
+  const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category'};
+  notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ');
+  notionStatus.textContent='✓ Connected to Notion. Read-only test successful · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
+ }catch(error){notionStatus.textContent='Connection failed: '+error.message}
+};
+document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionCounts.textContent='';notionStatus.textContent='Saved connection removed from this browser.'};
 render();
 </script></body></html>
