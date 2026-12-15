@@ -159,7 +159,7 @@ const habitToNotion={
 document.getElementById('saveHabitsToNotion').onclick=async()=>{
  const status=document.getElementById('habitSyncStatus');
  let saved={};try{saved=JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){}
- const base=(saved.url||workerUrlInput.value.trim()).replace(/\\/$/,'');
+ const base=(saved.url||workerUrlInput.value.trim()).replace(/\/$/,'');
  const password=saved.password||appPasswordInput.value;
  if(!base||!password){status.textContent='Connect to Notion first using your Worker URL and APP_PASSWORD.';return}
  const entry=day(),habits={};
