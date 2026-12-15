@@ -311,9 +311,8 @@ document.getElementById('saveHabits').onclick=async()=>{
  finally{button.disabled=false;button.textContent='Save today’s habits to Notion'}
 };
 document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionCounts.textContent='';document.getElementById('notionLive').style.display='none';document.getElementById('notionLive').innerHTML='';notionStatus.textContent='Saved connection removed from this browser.'};
-restoreCardLayout();
-
 const layoutStorageKey='cozy-dashboard-card-layout-v1';
+restoreCardLayout();
 function restoreCardLayout(){
  const groups=[{selector:'.grid',key:'metrics'},{selector:'.columns',key:'main-panels'}];
  let saved={};try{saved=JSON.parse(localStorage.getItem(layoutStorageKey)||'{}')}catch(_){}
