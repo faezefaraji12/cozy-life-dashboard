@@ -315,6 +315,40 @@ document.getElementById('addPhotoCard').onclick=()=>choosePhoto(src=>{let captio
 document.getElementById('clearPhotos').onclick=()=>{if(confirm('Remove all photos from this browser?')){data.photos={};data.gallery=[];save()}};
 document.getElementById('export').onclick=()=>{let a=document.createElement('a'),b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='cozy-life-backup.json';a.click();URL.revokeObjectURL(a.href)};
 document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.quests)throw 0;data={...seed,...x};save()}catch(_){alert('That backup file is not valid.')}};r.readAsText(f)};
+
+document.getElementById('addGoal').onclick=async()=>{
+ const name=document.getElementById('newGoalName').value.trim(),category=document.getElementById('newGoalCategory').value,xp=Number(document.getElementById('newGoalXP').value);
+ if(!name){alert('Write a goal name first.');return}
+ if(!Number.isFinite(xp)||xp<0||xp>500){alert('XP must be between 0 and 500.');return}
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
+ if(!saved.url||!saved.password){notionStatus.textContent='Connect to Notion before adding a goal.';return}
+ const button=document.getElementById('addGoal');button.disabled=true;button.textContent='Saving…';
+ try{
+  const snapshot=await reloadNotionPanels(),categoryRow=(snapshot.data?.categoryXP||[]).find(p=>notionProp(p,'Category')===category);
+  const properties={Goal:{title:[{text:{content:name}}]},Category:{select:{name:category}},'Completion XP':{number:xp},Done:{checkbox:false},Status:{status:{name:'Planned'}},Current:{number:0},Target:{number:1}};
+  if(categoryRow)properties['XP Category']={relation:[{id:categoryRow.id}]};
+  const response=await fetch(saved.url+'/api/pages',{method:'POST',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({sourceKey:'goals',properties})});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
+  document.getElementById('newGoalName').value='';await reloadNotionPanels();notionStatus.textContent='✓ New goal saved to Notion.';
+ }catch(error){notionStatus.textContent='Could not add goal: '+error.message}
+ finally{button.disabled=false;button.textContent='＋ Add goal to Notion'}
+};
+document.addEventListener('change',async e=>{
+ if(e.target.dataset.goalDone===undefined)return;
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
+ if(!saved.url||!saved.password){e.target.checked=!e.target.checked;notionStatus.textContent='Connect to Notion first.';return}
+ const checkbox=e.target;checkbox.disabled=true;
+ try{
+  const done=checkbox.checked,properties={Done:{checkbox:done},Status:{status:{name:done?'Completed':'Planned'}}};
+  const response=await fetch(saved.url+'/api/pages',{method:'PATCH',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
+  notionStatus.textContent=done?'✓ Goal completed. Updating XP and badges…':'Goal reopened. XP recalculated.';
+  await reloadNotionPanels();
+  notionStatus.textContent=done?'🌷 Goal completed · XP and eligible badges refreshed.':'Goal reopened · XP updated.';
+ }catch(error){checkbox.checked=!checkbox.checked;notionStatus.textContent='Goal update failed: '+error.message}
+ finally{checkbox.disabled=false}
+});
+
 // Notion connection test: read-only. Credentials stay in this browser's local storage.
 const workerUrlInput=document.getElementById('workerUrl');
 const appPasswordInput=document.getElementById('appPassword');
