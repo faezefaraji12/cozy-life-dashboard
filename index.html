@@ -155,7 +155,7 @@ function monthlyReportHtml(monthly,selectedId){
  '<div class="kicker" style="margin-top:14px">XP BREAKDOWN</div><div class="report-grid">'+xpCards+'</div>';
 }
 
-const badgeCategoryOrder=['Reading','Python','Ukulele','Body Measurements','Milestone'];
+const badgeCategoryOrder=['Reading','Python','Ukulele','Body Measurements','Milestone','Consistency','Learning','Creative','Finance','Other'];
 function groupedBadges(badges){
  const groups=new Map();
  (badges||[]).forEach(p=>{
@@ -166,14 +166,16 @@ function groupedBadges(badges){
  return [...groups.entries()].sort((a,b)=>{
   const ai=badgeCategoryOrder.indexOf(a[0]),bi=badgeCategoryOrder.indexOf(b[0]);
   return (ai<0?999:ai)-(bi<0?999:bi)||a[0].localeCompare(b[0]);
- }).map(([category,items])=>({category,items:items.sort((a,b)=>(Number(notionProp(a,'XP Threshold'))||0)-(Number(notionProp(b,'XP Threshold'))||0))}));
+ }).map(([category,items])=>({category,items:items.sort((a,b)=>{
+  const av=notionProp(a,'XP Threshold'),bv=notionProp(b,'XP Threshold');
+  const an=av===null||av===undefined?Number.POSITIVE_INFINITY:Number(av);
+  const bn=bv===null||bv===undefined?Number.POSITIVE_INFINITY:Number(bv);
+  return an-bn||String(notionProp(a,'Achievement')||'').localeCompare(String(notionProp(b,'Achievement')||''));
+ })}));
 }
 async function renderEarnedBadgesTop(badges){
- const unlocked=(badges||[]).filter(p=>
-  notionProp(p,'Unlocked')===true ||
-  notionProp(p,'Ready to Unlock')===true ||
-  !!notionProp(p,'Date Unlocked')
- );
+ // Only badges explicitly marked Unlocked in Notion belong in the earned strip.
+ const unlocked=(badges||[]).filter(p=>notionProp(p,'Unlocked')===true);
  const host=document.getElementById('earnedBadgesTop');if(!host)return;
  if(!unlocked.length){host.style.display='none';host.innerHTML='';return;}
  const rows=groupedBadges(unlocked).map(group=>
