@@ -135,7 +135,7 @@ async function syncTaskToNotion(task,done,dayKey=todayKey()){
  const taskName=typeof task==='string'?task.trim():String(task?.name||'').trim();
  if(!taskName)throw new Error('Task name is missing in this browser. Please remove the empty task and add it again.');
  const category=['Life','Health','Work','Selfcare'].includes(task?.cat)?task.cat:'Life';
- const validDay=/^\\d{4}-\\d{2}-\\d{2}$/.test(String(dayKey))?String(dayKey):todayKey();
+ const validDay=/^\d{4}-\d{2}-\d{2}$/.test(String(dayKey))?String(dayKey):todayKey();
  const workerBase=saved.url.endsWith('/')?saved.url.slice(0,-1):saved.url;
  const response=await fetch(workerBase+'/api/daily-task',{
   method:'POST',
