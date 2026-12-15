@@ -148,7 +148,20 @@ export default {
               properties
             });
         if (result.error) return json({ error: target ? "Notion task update failed" : "Notion task create failed", details: result.details }, result.status, origin);
-        return json({ ok: true, action: target ? "updated" : "created", page: result, monthLinked: !!month }, target ? 200 : 201, origin);
+        let monthTasksLinked = false;
+        if (month && result.id) {
+          const linkedTasks = month.properties?.Tasks?.relation || [];
+          const linkedIds = new Set(linkedTasks.map(item => pageId(item.id)));
+          linkedIds.add(pageId(result.id));
+          const relationUpdate = await notion(env, "/pages/" + pageId(month.id), "PATCH", {
+            properties: { Tasks: { relation: Array.from(linkedIds).map(id => ({ id })) } }
+          });
+          if (relationUpdate.error) {
+            return json({ error: "Task saved, but Monthly Snapshot relation update failed", details: relationUpdate.details, taskPageId: result.id }, relationUpdate.status, origin);
+          }
+          monthTasksLinked = true;
+        }
+        return json({ ok: true, action: target ? "updated" : "created", page: result, monthLinked: !!month, monthTasksLinked }, target ? 200 : 201, origin);
       }
       if (url.pathname === "/api/pages" && request.method === "POST") {
         const body = await request.json();
