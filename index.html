@@ -108,7 +108,23 @@ function notionLiveSummary(payload){
  const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
  const totalXP=categories.filter(p=>notionProp(p,'Category')!=='Overall XP').reduce((s,p)=>s+(Number(notionProp(p,'Lifetime XP'))||0),0);
   notionLifetimeXP=totalXP;
- const unlocked=badges.filter(p=>notionProp(p,'Ready to Unlock')===true).length;
+ const unlocked=badges.filter(p=>notionProp(p,'Unlocked')===true).length;
+ const badgeCard=(p,isUnlocked)=>{
+  const name=notionProp(p,'Achievement')||'Untitled achievement';
+  const emoji=notionProp(p,'Badge Emoji')||'🏅';
+  const category=notionProp(p,'Category')||'Other';
+  const condition=notionProp(p,'Condition')||'Milestone achievement';
+  const threshold=notionProp(p,'XP Threshold');
+  const date=notionProp(p,'Date Unlocked');
+  const files=p.properties?.['Badge Image']?.files||[];
+  const image=files[0]?.file?.url||files[0]?.external?.url||'';
+  return '<div style="border:1px solid var(--line);border-radius:16px;padding:13px;background:'+(isUnlocked?'linear-gradient(145deg,#fff8fc,#f8f5ff)':'#faf9fc')+';display:flex;gap:12px;align-items:center;min-width:0;opacity:'+(isUnlocked?'1':'.72')+'">'+
+   (image?'<img src="'+esc(image)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:13px;flex-shrink:0">':'<div style="width:58px;height:58px;border-radius:13px;background:'+(isUnlocked?'#f7e9f4':'#eeedf1')+';display:grid;place-items:center;font-size:29px;flex-shrink:0">'+(isUnlocked?esc(emoji):'🔒')+'</div>')+
+   '<div style="min-width:0;flex:1"><div style="font-weight:700;font-size:13px;overflow-wrap:anywhere">'+esc(name)+'</div><div style="font-size:11px;color:var(--muted);margin-top:3px">'+esc(category)+' · '+(isUnlocked?'Unlocked':'Locked')+'</div><div style="font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere">'+esc(condition)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:11px;margin-top:5px">'+esc(threshold)+' XP threshold</div>':'')+(isUnlocked&&date?'<div style="font-size:10px;color:var(--muted);margin-top:3px">Unlocked: '+esc(date)+'</div>':'')+'</div></div>';
+ };
+ const unlockedBadges=badges.filter(p=>notionProp(p,'Unlocked')===true);
+ const lockedBadges=badges.filter(p=>notionProp(p,'Unlocked')!==true);
+ const badgeSection='<section style="margin:18px 0"><div class="kicker">🏅 ACHIEVEMENT COLLECTION · '+unlockedBadges.length+'/'+badges.length+'</div><div style="font-size:12px;color:var(--muted);margin:4px 0 10px">Badges unlock automatically when their Notion XP condition is met.</div><div class="kicker" style="margin:10px 0 7px">✨ UNLOCKED · '+unlockedBadges.length+'</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px">'+(unlockedBadges.length?unlockedBadges.map(p=>badgeCard(p,true)).join(''):'<div class="empty">Your first badge is waiting 🌱</div>')+'</div><div class="kicker" style="margin:15px 0 7px">🔒 STILL GROWING · '+lockedBadges.length+'</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px">'+(lockedBadges.length?lockedBadges.map(p=>badgeCard(p,false)).join(''):'<div class="empty">All badges unlocked!</div>')+'</div></section>';
  const score=current?notionProp(current,'Overall Score'):null;
  const earned=current?notionProp(current,'Total XP'):null;
  const latest=[...habits].sort((a,b)=>String(b.created_time||b.createdTime||'').localeCompare(String(a.created_time||a.createdTime||'')))[0];
@@ -138,7 +154,7 @@ function notionLiveSummary(payload){
  '<div class="card"><div class="kicker">🌙 CURRENT MONTH XP</div><div class="metric">'+(earned??'—')+'</div><div class="sub">'+esc(current?notionProp(current,'Month')||'Latest month':'No monthly record')+'</div></div>'+
  '<div class="card"><div class="kicker">📊 MONTHLY SCORE</div><div class="metric">'+(score===null||score===undefined?'—':score+(Number(score)<=1?'':'%'))+'</div><div class="sub">Notion formula result</div></div></div>'+
  '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0"><span>🌱 Level: <strong>'+esc(currentLevel??'—')+'</strong></span><span>Next level: <strong>'+esc(next?notionProp(next,'Level'):'Max level / not set')+'</strong></span></div>'+
- monthlyReportHtml(monthly)+ '<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>'+categoriesHtml+
+ badgeSection+monthlyReportHtml(monthly)+ '<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>'+categoriesHtml+
  '<details style="margin-top:14px;padding:10px 12px;background:#fff9fc;border:1px solid var(--line);border-radius:12px"><summary style="cursor:pointer;font-size:12px;color:#8e789b">🔎 XP diagnostic · inspect Notion calculations</summary><div style="margin-top:10px"><strong style="font-size:12px">Current monthly record</strong>'+auditMonthly+'<div style="height:1px;background:var(--line);margin:8px 0"></div><strong style="font-size:12px">Latest daily check-in</strong>'+auditDaily+'<div style="height:1px;background:var(--line);margin:8px 0"></div><strong style="font-size:12px">Category calculations</strong>'+auditCats+'</div></details>'+
  '<div class="hint">Latest daily check-in: '+esc(dateText)+' · '+daily+'/12 habits checked. Data is read from Notion; this panel does not change your records.</div>';
 }
