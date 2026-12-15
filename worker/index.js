@@ -111,6 +111,45 @@ export default {
         if (result.error) return json({ error: "Notion create failed", details: result.details }, result.status, origin);
         return json({ ok: true, action: "created", page: result }, 201, origin);
       }
+      if (url.pathname === "/api/daily-task" && request.method === "POST") {
+        const body = await request.json();
+        const day = String(body.day || "");
+        const task = String(body.task || "").trim();
+        const category = String(body.category || "Life");
+        const done = body.done;
+        const allowedCategories = ["Life", "Health", "Work", "Selfcare"];
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(day) || !task || task.length > 200 ||
+            typeof done !== "boolean" || !allowedCategories.includes(category)) {
+          return json({ error: "Invalid task, date, category, or done value." }, 400, origin);
+        }
+        const [tasks, months] = await Promise.all([
+          querySource(env, SOURCES.tasks),
+          querySource(env, SOURCES.monthly)
+        ]);
+        const titleOf = page => (page.properties?.Task?.title || []).map(item => item.plain_text || item.text?.content || "").join("");
+        const dateOf = page => page.properties?.Date?.date?.start || "";
+        const matches = tasks.filter(page => titleOf(page) === task && dateOf(page).slice(0, 10) === day)
+          .sort((a, b) => String(b.created_time || "").localeCompare(String(a.created_time || "")));
+        const month = months.find(page => (page.properties?.Start?.date?.start || "").slice(0, 7) === day.slice(0, 7));
+        const properties = {
+          Task: { title: [{ text: { content: task } }] },
+          Date: { date: { start: day } },
+          Done: { checkbox: done },
+          Status: { status: { name: done ? "Completed" : "Not Started" } },
+          Category: { select: { name: category } },
+          "Base XP": { number: 1 }
+        };
+        if (month) properties["Month Link"] = { relation: [{ id: month.id }] };
+        const target = matches[0];
+        const result = target
+          ? await notion(env, "/pages/" + pageId(target.id), "PATCH", { properties })
+          : await notion(env, "/pages", "POST", {
+              parent: { type: "data_source_id", data_source_id: SOURCES.tasks },
+              properties
+            });
+        if (result.error) return json({ error: target ? "Notion task update failed" : "Notion task create failed", details: result.details }, result.status, origin);
+        return json({ ok: true, action: target ? "updated" : "created", page: result, monthLinked: !!month }, target ? 200 : 201, origin);
+      }
       if (url.pathname === "/api/pages" && request.method === "POST") {
         const body = await request.json();
         const sourceId = SOURCES[body.sourceKey];
