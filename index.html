@@ -22,7 +22,7 @@
 <div class="card"><div class="kicker">🌈 QUESTS DONE</div><div class="metric" id="questCount">0</div><div class="sub">tasks checked off today</div></div>
 </section>
 <div class="section"><h3>🌸 Your Habit Garden</h3><small>Tap a habit when it's done · 1 XP each</small></div>
-<div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="actions"><button class="btn" id="saveHabitsToNotion">Save today’s habits to Notion</button></div><div class="hint" id="habitSyncStatus">Changes stay on this device until you save them to Notion.</div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
+<div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
 <section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
 <div class="section"><h3>🌈 Daily Quests</h3><small>Small tasks, meaningful momentum · 1 XP each</small></div>
 <section class="card"><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section>
@@ -150,26 +150,5 @@ document.getElementById('connectNotion').onclick=async()=>{
  }catch(error){notionStatus.textContent='Connection failed: '+error.message}
 };
 document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionCounts.textContent='';document.getElementById('notionLive').style.display='none';document.getElementById('notionLive').innerHTML='';notionStatus.textContent='Saved connection removed from this browser.'};
-const habitToNotion={
- 'Ukulele':'🎸 Ukulele','Python':'🐍 Python','Vitamins':'💊 Vitamins','Reading':'📖 Reading',
- 'Mindful scrolling':'📵 Mindful Scrolling','Sleep routine':'🛏️ Sleep','Nutrition':'🥗 Nutrition',
- '1500 Calories':'🥣 1500 Calories','Movement':'🧘 Movement','Skincare':'🧴 Skincare',
- 'Tidy space':'🧺 Tidy Space','Brush teeth':'🪥 Brush Teeth'
-};
-document.getElementById('saveHabitsToNotion').onclick=async()=>{
- const status=document.getElementById('habitSyncStatus');
- let saved={};try{saved=JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){}
- const base=(saved.url||workerUrlInput.value.trim()).replace(/\/$/,'');
- const password=saved.password||appPasswordInput.value;
- if(!base||!password){status.textContent='Connect to Notion first using your Worker URL and APP_PASSWORD.';return}
- const entry=day(),habits={};
- Object.entries(habitToNotion).forEach(([localName,notionName])=>habits[notionName]=!!entry.habits[localName]);
- status.textContent='Saving today’s habits to Notion…';
- try{
-  const response=await fetch(base+'/api/daily-checkin',{method:'POST',headers:{'Authorization':'Bearer '+password,'Content-Type':'application/json'},body:JSON.stringify({day:todayKey(),habits})});
-  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
-  status.textContent=(result.action==='updated'?'✓ Updated':'✓ Saved')+' in Notion for '+todayKey()+'.';
- }catch(error){status.textContent='Could not save to Notion: '+error.message}
-};
 render();
 </script></body></html>
