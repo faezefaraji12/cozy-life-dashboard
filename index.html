@@ -103,6 +103,28 @@ function monthlyReportHtml(monthly,selectedId){
  '<div class="kicker" style="margin-top:14px">XP BREAKDOWN</div><div class="report-grid">'+xpCards+'</div>';
 }
 
+async function unlockEligibleAchievements(data,base,password){
+ const badges=data?.data?.achievements||[];
+ const today=new Date().toISOString().slice(0,10);
+ let changed=0;
+ for(const badge of badges){
+  const props=badge.properties||{};
+  const ready=props['Ready to Unlock']?.formula?.boolean===true;
+  const unlocked=props.Unlocked?.checkbox===true;
+  if(!ready||unlocked)continue;
+  const properties={Unlocked:{checkbox:true}};
+  if(!props['Date Unlocked']?.date?.start)properties['Date Unlocked']={date:{start:today}};
+  const response=await fetch(base+'/api/pages',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||'Could not unlock achievement');
+  badge.properties=badge.properties||{};
+  badge.properties.Unlocked={type:'checkbox',checkbox:true};
+  if(properties['Date Unlocked'])badge.properties['Date Unlocked']={type:'date',date:{start:today,end:null,time_zone:null}};
+  changed++;
+ }
+ return changed;
+}
+
 function notionLiveSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
  const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
@@ -234,9 +256,10 @@ document.getElementById('connectNotion').onclick=async()=>{
  try{
   const response=await fetch(base+'/api/bootstrap',{headers:{'Authorization':'Bearer '+password}});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
+  const unlockedNow=await unlockEligibleAchievements(result,base,password);
   localStorage.setItem('cozy-notion-connection',JSON.stringify({url:base,password}));
   const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category'};
-  notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ');
+  notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ')+(unlockedNow?' · '+unlockedNow+' new badge(s) unlocked':'');
   notionStatus.textContent='✓ Connected to Notion. Read-only test successful · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
   applyNotionTasks(result.data?.tasks||[]);
   const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';const reportSelect=document.getElementById('monthlyReportSelect');if(reportSelect)reportSelect.onchange=()=>{const box=document.getElementById('monthlyReportSelect');const report=box?.closest('#notionLive');if(report){const currentId=box.value;const start=report.innerHTML.indexOf('<div class="report-head">');const end=report.innerHTML.indexOf('<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>');if(start>=0&&end>start)report.innerHTML=report.innerHTML.slice(0,start)+monthlyReportHtml(result.data?.monthly||[],currentId)+report.innerHTML.slice(end);const next=document.getElementById('monthlyReportSelect');if(next)next.onchange=reportSelect.onchange;}};render();
