@@ -82,6 +82,35 @@ export default {
         const entries = await Promise.all(Object.entries(SOURCES).map(async ([key, id]) => [key, await querySource(env, id)]));
         return json({ ok: true, fetchedAt: new Date().toISOString(), data: Object.fromEntries(entries) }, 200, origin);
       }
+      if (url.pathname === "/api/daily-checkin" && request.method === "POST") {
+        const body = await request.json();
+        const day = String(body.day || "");
+        const habits = body.habits;
+        const allowed = ["🎸 Ukulele","🐍 Python","💊 Vitamins","📖 Reading","📵 Mindful Scrolling","🛏️ Sleep","🥗 Nutrition","🥣 1500 Calories","🧘 Movement","🧴 Skincare","🧺 Tidy Space","🪥 Brush Teeth"];
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(day) || !habits || typeof habits !== "object" ||
+            allowed.some(name => typeof habits[name] !== "boolean") ||
+            Object.keys(habits).some(name => !allowed.includes(name))) {
+          return json({ error: "Invalid day or habit values." }, 400, origin);
+        }
+        const existing = await querySource(env, SOURCES.habits);
+        const matches = existing.filter(page => {
+          const title = page.properties?.Day?.title || [];
+          return title.map(item => item.plain_text || item.text?.content || "").join("") === day;
+        }).sort((a,b) => String(b.created_time || "").localeCompare(String(a.created_time || "")));
+        const properties = { Day: { title: [{ text: { content: day } }] } };
+        for (const name of allowed) properties[name] = { checkbox: habits[name] };
+        if (matches.length) {
+          const result = await notion(env, "/pages/" + pageId(matches[0].id), "PATCH", { properties });
+          if (result.error) return json({ error: "Notion update failed", details: result.details }, result.status, origin);
+          return json({ ok: true, action: "updated", page: result }, 200, origin);
+        }
+        const result = await notion(env, "/pages", "POST", {
+          parent: { type: "data_source_id", data_source_id: SOURCES.habits },
+          properties
+        });
+        if (result.error) return json({ error: "Notion create failed", details: result.details }, result.status, origin);
+        return json({ ok: true, action: "created", page: result }, 201, origin);
+      }
       if (url.pathname === "/api/pages" && request.method === "POST") {
         const body = await request.json();
         const sourceId = SOURCES[body.sourceKey];
