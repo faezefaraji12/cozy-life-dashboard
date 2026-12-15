@@ -80,8 +80,8 @@ function notionProp(page,name){
 function notionLiveSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
  const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
- const totalXP=categories.reduce((s,p)=>s+(Number(notionProp(p,'Lifetime XP'))||0),0);
- const unlocked=badges.filter(p=>notionProp(p,'Unlocked')===true).length;
+ const totalXP=categories.filter(p=>notionProp(p,'Category')!=='Overall XP').reduce((s,p)=>s+(Number(notionProp(p,'Lifetime XP'))||0),0);
+ const unlocked=badges.filter(p=>notionProp(p,'Ready to Unlock')===true).length;
  const currentLevel=current?notionProp(current,'Level'):null;
  const score=current?notionProp(current,'Overall Score'):null;
  const earned=current?notionProp(current,'Total XP'):null;
@@ -98,7 +98,7 @@ function notionLiveSummary(payload){
  return '<div class="kicker">LIVE DATA FROM NOTION · READ ONLY</div>'+
  '<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0">'+
  '<div class="card"><div class="kicker">✨ LIFETIME XP</div><div class="metric">'+totalXP+'</div><div class="sub">Sum of Notion category XP</div></div>'+
- '<div class="card"><div class="kicker">🏅 UNLOCKED BADGES</div><div class="metric">'+unlocked+'/'+badges.length+'</div><div class="sub">From Achievements database</div></div>'+
+ '<div class="card"><div class="kicker">🏅 EARNED BADGES</div><div class="metric">'+unlocked+'/'+badges.length+'</div><div class="sub">Ready to Unlock formula</div></div>'+
  '<div class="card"><div class="kicker">🌙 CURRENT MONTH XP</div><div class="metric">'+(earned??'—')+'</div><div class="sub">'+esc(current?notionProp(current,'Month')||'Latest month':'No monthly record')+'</div></div>'+
  '<div class="card"><div class="kicker">📊 MONTHLY SCORE</div><div class="metric">'+(score===null||score===undefined?'—':score+(Number(score)<=1?'':'%'))+'</div><div class="sub">Notion formula result</div></div></div>'+
  '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0"><span>🌱 Level: <strong>'+esc(currentLevel??'—')+'</strong></span><span>Next level: <strong>'+esc(next?notionProp(next,'Level'):'Max level / not set')+'</strong></span></div>'+
