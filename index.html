@@ -129,12 +129,31 @@ let week=last7();drawChart(week);document.getElementById('streak').innerHTML=wee
 ['hero','habit','chart','quest'].forEach(photoSlot);renderGallery();
 }
 function drawChart(vals){let max=Math.max(20,...vals.map(x=>x.xp)),pts=vals.map((v,i)=>(20+i*63)+','+(145-v.xp/max*115)).join(' ');document.getElementById('chart').innerHTML='<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#efbfd4"/><stop offset="1" stop-color="#a9d8e9"/></linearGradient></defs><path d="M20 145 L'+pts.split(' ').slice(1).join(' L')+' L398 145 Z" fill="#eadff4" opacity=".65"/><polyline points="'+pts+'" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+vals.map((v,i)=>'<circle cx="'+(20+i*63)+'" cy="'+(145-v.xp/max*115)+'" r="5" fill="#b69bcf"/>').join('')+'<g fill="#a59cad" font-size="10">'+vals.map((v,i)=>'<text x="'+(20+i*63)+'" y="168" text-anchor="middle">'+v.label+'</text>').join('')+'</g>'}
+async function syncTaskToNotion(task,done,dayKey=todayKey()){
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
+ if(!saved.url||!saved.password)return {skipped:true};
+ const category=['Life','Health','Work','Selfcare'].includes(task.cat)?task.cat:'Life';
+ const response=await fetch(saved.url.replace(/\\/$/,'')+'/api/daily-task',{
+  method:'POST',
+  headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},
+  body:JSON.stringify({day:dayKey,task:task.name,category,done:!!done})
+ });
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
+ return result;
+}
+async function syncCurrentTasksToNotion(){
+ const d=day();
+ for(let i=0;i<data.quests.length;i++){
+  await syncTaskToNotion(data.quests[i],!!d.quests[i]);
+ }
+}
 function renderGallery(){let g=document.getElementById('gallery');g.innerHTML=data.gallery.map((x,i)=>'<article class="gallery-card"><img src="'+x.src+'" alt="'+esc(x.caption||'Personal photo')+'"><p>'+esc(x.caption||'A little memory ♡')+'</p><div class="actions"><button class="mini" data-edit-gallery="'+i+'">Edit caption</button><button class="mini" data-delete-gallery="'+i+'">Delete</button></div></article>').join('');document.getElementById('galleryEmpty').style.display=data.gallery.length?'none':'block'}
 function readPhoto(file,done){if(!file||!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{let max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.78))};img.src=reader.result};reader.readAsDataURL(file)}
 function choosePhoto(cb){let input=document.createElement('input');input.type='file';input.accept='image/*';input.onchange=()=>readPhoto(input.files[0],cb);input.click()}
-document.addEventListener('change',e=>{let d=day();if(e.target.dataset.habit){d.habits[e.target.dataset.habit]=e.target.checked;save()}if(e.target.dataset.quest!==undefined){d.quests[+e.target.dataset.quest]=e.target.checked;save()}});
+document.addEventListener('change',async e=>{let d=day();if(e.target.dataset.habit){d.habits[e.target.dataset.habit]=e.target.checked;save()}if(e.target.dataset.quest!==undefined){let i=+e.target.dataset.quest;d.quests[i]=e.target.checked;save();try{let result=await syncTaskToNotion(data.quests[i],d.quests[i]);if(!result.skipped)notionStatus.textContent='✓ Task '+(result.action==='created'?'saved':'updated')+' in Notion · '+data.quests[i].name}catch(error){notionStatus.textContent='Task sync failed: '+error.message}}});
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.photo)choosePhoto(src=>{data.photos[b.dataset.photo]=src;save()});if(b.dataset.removePhoto){delete data.photos[b.dataset.removePhoto];save()}if(b.dataset.deleteGallery!==undefined){data.gallery.splice(+b.dataset.deleteGallery,1);save()}if(b.dataset.editGallery!==undefined){let x=data.gallery[+b.dataset.editGallery],v=prompt('Write a short caption:',x.caption||'');if(v!==null){x.caption=v;save()}}});
-document.getElementById('addQuest').onclick=()=>{let n=prompt('What is one small quest?');if(n&&n.trim()){data.quests.push({name:n.trim(),cat:'Life'});save()}};
+document.getElementById('addQuest').onclick=async()=>{let n=prompt('What is one small quest?');if(n&&n.trim()){let task={name:n.trim(),cat:'Life'};data.quests.push(task);let d=day();d.quests.push(false);save();try{let result=await syncTaskToNotion(task,false);if(!result.skipped)notionStatus.textContent='✓ New task added to Notion.'}catch(error){notionStatus.textContent='Task sync failed: '+error.message}}};
 document.getElementById('resetDay').onclick=()=>{if(confirm("Reset today's habit and quest check-ins?")){let d=day();Object.keys(d.habits).forEach(k=>d.habits[k]=false);d.quests=[];save()}};
 document.getElementById('notes').oninput=e=>{data.notes[todayKey()]=e.target.value;try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}};
 document.getElementById('addPhotoCard').onclick=()=>choosePhoto(src=>{let caption=prompt('Add a caption for this photo:','A little memory ♡');data.gallery.push({src,caption:caption||''});save()});
@@ -159,6 +178,12 @@ document.getElementById('connectNotion').onclick=async()=>{
   notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ');
   notionStatus.textContent='✓ Connected to Notion. Read-only test successful · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
   const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';render();
+  notionStatus.textContent='Connected · syncing today’s Daily Tasks…';
+  await syncCurrentTasksToNotion();
+  const refreshed=await fetch(base+'/api/bootstrap',{headers:{'Authorization':'Bearer '+password}});
+  const refreshedData=await refreshed.json();
+  if(refreshed.ok&&refreshedData.ok){notionCounts.textContent=Object.entries(refreshedData.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ');live.innerHTML=notionLiveSummary(refreshedData);render();}
+  notionStatus.textContent='✓ Connected · today’s Daily Tasks synced to Notion.';
  }catch(error){notionStatus.textContent='Connection failed: '+error.message}
 };
 document.getElementById('saveHabits').onclick=async()=>{
