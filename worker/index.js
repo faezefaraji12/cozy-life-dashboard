@@ -9,7 +9,8 @@ const SOURCES = {
   body: "435f907c-acfc-812a-915e-000b784d08ac",
   achievements: "bfa40b30-7752-4351-a931-9a1b8d2f948d",
   levels: "169eae75-4ec0-445d-9dce-2b2a19726a5a",
-  categoryXP: "435f907c-acfc-81c8-be55-000b32bd96d9"
+  categoryXP: "435f907c-acfc-81c8-be55-000b32bd96d9",
+  goals: "df758bda-2e6c-4f74-bf4c-034b6c29cb3b"
 };
 
 function headers(origin) {
