@@ -28,6 +28,24 @@
 <section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
 <div class="section"><h3>🌈 Daily Quests</h3><small>Small tasks, meaningful momentum · 1 XP each</small></div>
 <section class="card"><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section>
+<div class="section"><h3>🎯 Goals & Projects</h3><small>Complete a goal, earn its XP, and grow your badges ♡</small></div>
+<section class="card" id="goalsPanel">
+ <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+  <div><div class="kicker">🌱 GOAL XP EARNED</div><div class="metric" id="goalXPEarned">0 XP</div><div class="sub" id="goalXPSub">Connect to Notion to load your goals</div></div>
+  <div style="text-align:right"><div class="kicker">🌷 COMPLETED GOALS</div><div class="metric" id="goalDoneCount">0/0</div><div class="sub">little milestones count</div></div>
+ </div>
+ <div class="bar"><span id="goalProgressBar" style="width:0%"></span></div>
+ <div id="goalsList" style="margin-top:12px"><div class="empty">Connect to Notion to load Goals & Projects.</div></div>
+ <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+  <div class="kicker">＋ ADD A NEW GOAL</div>
+  <div style="display:grid;grid-template-columns:1.5fr 1fr .7fr;gap:8px;margin-top:9px">
+   <input class="field" id="newGoalName" maxlength="100" placeholder="Goal or project name">
+   <select class="field" id="newGoalCategory"><option>Reading</option><option>Python</option><option>Ukulele</option><option>Body Measurements</option><option>Finance</option><option>Other</option></select>
+   <input class="field" id="newGoalXP" type="number" min="0" max="500" value="10" aria-label="Completion XP">
+  </div>
+  <div class="actions"><button class="btn" id="addGoal">＋ Add goal to Notion</button><span class="hint">XP is awarded once when you tick Done.</span></div>
+ </div>
+</section>
 <div class="section"><h3>📓 Little Notes</h3><small>Keep thoughts, reminders, and tiny wins</small></div>
 <section class="card"><textarea class="field note" id="notes" placeholder="What went well today? What do you want to remember?"></textarea><div class="hint">Notes are saved automatically in this browser.</div></section>
 <div class="section"><h3>🖼️ My Cozy Gallery</h3><small>Add as many personal photos as you like</small></div>
@@ -79,6 +97,39 @@ function notionProp(page,name){
   const r=p.rollup||{};return r[r.type]??null;
  }
  return null;
+}
+ 
+function renderGoals(goals){
+ const rows=goals||[],done=rows.filter(p=>notionProp(p,'Done')===true),earned=rows.reduce((n,p)=>n+(Number(notionProp(p,'Earned XP'))||0),0),possible=rows.reduce((n,p)=>n+(Number(notionProp(p,'Completion XP'))||0),0);
+ const xp=document.getElementById('goalXPEarned'),sub=document.getElementById('goalXPSub'),count=document.getElementById('goalDoneCount'),bar=document.getElementById('goalProgressBar'),list=document.getElementById('goalsList');
+ if(!xp||!list)return;
+ xp.textContent=earned+' XP';sub.textContent=possible+' XP available across '+rows.length+' goals';count.textContent=done.length+'/'+rows.length;bar.style.width=(rows.length?Math.round(done.length/rows.length*100):0)+'%';
+ list.innerHTML=rows.length?rows.map(p=>{
+  const title=notionProp(p,'Goal')||'Untitled goal',category=notionProp(p,'Category')||'Other',reward=Number(notionProp(p,'Completion XP'))||0,isDone=notionProp(p,'Done')===true,current=Number(notionProp(p,'Current'))||0,target=Number(notionProp(p,'Target'))||0;
+  const progress=target>0?Math.min(100,Math.round(current/target*100)):0;
+  return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-goal-done="'+esc(p.id)+'" '+(isDone?'checked':'')+' aria-label="Mark '+esc(title)+' complete" style="width:18px;height:18px;accent-color:#c58bb2;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:650;'+(isDone?'text-decoration:line-through;opacity:.65':'')+'">'+esc(title)+'</div><div class="sub">'+esc(category)+(target>0?' · '+current+'/'+target+' ('+progress+'%)':'')+'</div></div><span class="tag">'+(isDone?'✓ +'+reward+' XP':reward+' XP')+'</span></div>';
+ }).join(''):'<div class="empty">No goals yet. Add your first little milestone above. ♡</div>';
+}
+function renderNotionLive(result){
+ const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';
+ const reportSelect=document.getElementById('monthlyReportSelect');
+ if(reportSelect)reportSelect.onchange=()=>{
+  const box=document.getElementById('monthlyReportSelect'),report=box?.closest('#notionLive');
+  if(report){const currentId=box.value,start=report.innerHTML.indexOf('<div class="report-head">'),end=report.innerHTML.indexOf('<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>');
+   if(start>=0&&end>start)report.innerHTML=report.innerHTML.slice(0,start)+monthlyReportHtml(result.data?.monthly||[],currentId)+report.innerHTML.slice(end);
+   const next=document.getElementById('monthlyReportSelect');if(next)next.onchange=reportSelect.onchange;
+  }
+ };
+}
+async function reloadNotionPanels(){
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
+ if(!saved.url||!saved.password)throw new Error('Connect to Notion first.');
+ const response=await fetch(saved.url+'/api/bootstrap',{headers:{'Authorization':'Bearer '+saved.password}}),result=await response.json();
+ if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
+ const newlyUnlocked=await unlockEligibleAchievements(result,saved.url,saved.password);
+ renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);renderNotionLive(result);
+ if(newlyUnlocked)notionStatus.textContent='✨ '+newlyUnlocked+' new badge(s) unlocked!';
+ return result;
 }
 
 function monthlyReportHtml(monthly,selectedId){
@@ -280,12 +331,12 @@ document.getElementById('connectNotion').onclick=async()=>{
   const unlockedNow=await unlockEligibleAchievements(result,base,password);
   renderEarnedBadgesTop(result.data?.achievements||[]);
   localStorage.setItem('cozy-notion-connection',JSON.stringify({url:base,password}));
-  const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category'};
+  const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category',goals:'Goals & Projects'};
   notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ')+(unlockedNow?' · '+unlockedNow+' new badge(s) unlocked':'');
   notionStatus.textContent='✓ Connected to Notion · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
   applyNotionTasks(result.data?.tasks||[]);
   await renderEarnedBadgesTop(result.data?.achievements||[]);
-  const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';const reportSelect=document.getElementById('monthlyReportSelect');if(reportSelect)reportSelect.onchange=()=>{const box=document.getElementById('monthlyReportSelect');const report=box?.closest('#notionLive');if(report){const currentId=box.value;const start=report.innerHTML.indexOf('<div class="report-head">');const end=report.innerHTML.indexOf('<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>');if(start>=0&&end>start)report.innerHTML=report.innerHTML.slice(0,start)+monthlyReportHtml(result.data?.monthly||[],currentId)+report.innerHTML.slice(end);const next=document.getElementById('monthlyReportSelect');if(next)next.onchange=reportSelect.onchange;}};render();
+  renderNotionLive(result);renderGoals(result.data?.goals||[]);render();
   notionStatus.textContent='✓ Connected · today’s Daily Tasks loaded from Notion.';
  }catch(error){notionStatus.textContent='Connection failed: '+error.message}
 };
