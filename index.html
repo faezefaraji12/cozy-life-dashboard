@@ -75,7 +75,7 @@ let notionLocalXPBaseline=null;
 if(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}
 data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.photos=data.photos||{};data.gallery=data.gallery||[];
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[],questItems:[]};let entry=data.days[k];if(!entry||typeof entry!=='object')entry=data.days[k]={};entry.habits=entry.habits&&typeof entry.habits==='object'?entry.habits:{};entry.quests=Array.isArray(entry.quests)?entry.quests:[];if(!Array.isArray(entry.questItems)){entry.questItems=(k===todayKey()?(data.quests||[]):[]).map(q=>typeof q==='string'?{name:q,cat:'Life'}:{name:q.name,cat:q.cat||'Life'}).filter(q=>q.name);entry.quests=entry.questItems.map((_,i)=>!!entry.quests[i]);}habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});return entry}
-function dayXP(entry){return ((entry.habits||{}).Reading===true?1:0)+(entry.quests||[]).filter(Boolean).length}
+function dayXP(entry){return Object.values(entry.habits||{}).filter(v=>v===true).length+(entry.quests||[]).filter(Boolean).length}
 function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
 function totals(){let d=day(),h=Object.values(d.habits).filter(Boolean).length,q=d.quests.filter(Boolean).length;return {h,q,xp:h+q}}
 function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0)}
@@ -212,7 +212,8 @@ function unlockEligibleAchievements(data,base,password){
 function notionLiveSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
  const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
- const notionTotalXP=categories.filter(p=>notionProp(p,'Category')!=='Overall XP').reduce((s,p)=>s+(Number(notionProp(p,'Lifetime XP'))||0),0);
+ const overallCategory=categories.find(p=>notionProp(p,'Category')==='Overall XP');
+  const notionTotalXP=Number(notionProp(overallCategory,'Lifetime XP'))||0;
   notionLifetimeXP=notionTotalXP;
   notionLocalXPBaseline=totalXP();
  const unlocked=badges.filter(p=>notionProp(p,'Unlocked')===true).length;
@@ -276,7 +277,7 @@ let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=notion
 document.getElementById('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
 document.getElementById('totalXP').textContent=xp;document.getElementById('habitCount').textContent=t.h+'/'+all;document.getElementById('progress').textContent=p+'%';document.getElementById('questCount').textContent=t.q;
 document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
-document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label>'+(n==='Reading'?'<span class="xp">+1 XP</span>':'')+'</div>').join('');
+document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label>'+'<span class="xp">+1 XP</span>'+'</div>').join('');
 document.getElementById('quests').innerHTML=(d.questItems||[]).map((q,i)=>'<div class="quest"><input type="checkbox" data-quest="'+i+'" '+(d.quests[i]?'checked':'')+'><label>'+esc(q.name)+'</label><select class="field" style="width:auto;min-width:105px;padding:6px 8px;font-size:11px" data-quest-category="'+i+'" aria-label="Task category">'+['Life','Health','Work','Selfcare'].map(cat=>'<option value="'+cat+'" '+((q.cat||'Life')===cat?'selected':'')+'>'+cat+'</option>').join('')+'</select></div>').join('')||'<div class="sub">No tasks for today. Add today\'s tasks when you need them.</div>';
 document.getElementById('notes').value=data.notes[todayKey()]||'';
 let week=last7();drawChart(week);document.getElementById('streak').innerHTML=week.map(x=>'<span class="'+(x.xp>0?'done':'')+'" title="'+x.label+': '+x.xp+' XP"></span>').join('');
