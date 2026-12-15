@@ -39,6 +39,7 @@
 <input class="field" id="appPassword" type="password" placeholder="Paste your APP_PASSWORD here" autocomplete="off">
 <div class="actions"><button class="btn" id="connectNotion">Test connection & load Notion data</button><button class="btn soft" id="forgetNotion">Forget saved connection</button></div>
 <div id="notionStatus" class="hint" role="status">Not connected yet. This test only reads data; it does not change Notion.</div><div id="notionCounts" class="hint"></div>
+<div id="notionLive" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
 </section>
 <div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
 <section class="card"><div class="actions"><button class="btn" id="export">Export backup</button><label class="btn alt" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden><button class="btn soft" id="clearPhotos">Remove all photos</button></div><div class="hint">Export includes your habits, quests, notes, progress history, and photos. Large photo collections create larger backup files.</div></section>
@@ -59,6 +60,51 @@ function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0)}
 function last7(){let out=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out.push({key:k,label:d.toLocaleDateString(undefined,{weekday:'short'}),xp:data.days[k]?dayXP(data.days[k]):0})}return out}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function photoSlot(id){let p=data.photos[id],el=document.getElementById(id+'Photo');if(!el)return;let fallback={hero:'🌷 Add a photo that inspires you',habit:'🪴 Add a photo to your Habit Garden',chart:'🖼️ Add a photo beside your progress chart',quest:'🌼 Add a photo for today\'s quests'}[id];el.innerHTML=(p?'<img src="'+p+'" alt="Your '+id+' photo">':'<div class="photo-placeholder">'+fallback+'</div>')+'<div class="photo-actions">'+(p?'<button class="mini" data-photo="'+id+'">Change</button><button class="mini" data-remove-photo="'+id+'">Remove</button>':'<button class="mini" data-photo="'+id+'">＋ Add photo</button>')+'</div>'}
+function notionProp(page,name){
+ const p=page&&page.properties&&page.properties[name];if(!p)return null;
+ if(p.type==='title'||p.title)return (p.title||[]).map(x=>x.plain_text||x.text?.content||'').join('');
+ if(p.type==='rich_text'||p.rich_text)return (p.rich_text||[]).map(x=>x.plain_text||x.text?.content||'').join('');
+ if(p.type==='number')return p.number;
+ if(p.type==='checkbox')return !!p.checkbox;
+ if(p.type==='select')return p.select?.name||'';
+ if(p.type==='status')return p.status?.name||'';
+ if(p.type==='date')return p.date?.start||'';
+ if(p.type==='formula'){
+  const f=p.formula||{};return f[f.type]??null;
+ }
+ if(p.type==='rollup'){
+  const r=p.rollup||{};return r[r.type]??null;
+ }
+ return null;
+}
+function notionLiveSummary(payload){
+ const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
+ const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
+ const totalXP=categories.reduce((s,p)=>s+(Number(notionProp(p,'Lifetime XP'))||0),0);
+ const unlocked=badges.filter(p=>notionProp(p,'Unlocked')===true).length;
+ const currentLevel=current?notionProp(current,'Level'):null;
+ const score=current?notionProp(current,'Overall Score'):null;
+ const earned=current?notionProp(current,'Total XP'):null;
+ const latest=[...habits].sort((a,b)=>String(b.created_time||b.createdTime||'').localeCompare(String(a.created_time||a.createdTime||'')))[0];
+ const categoriesHtml=categories.map(p=>{
+  const name=notionProp(p,'Category')||'Category',xp=Number(notionProp(p,'Lifetime XP'))||0;
+  return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span>'+esc(name)+'</span><strong>'+xp+' XP</strong></div>';
+ }).join('');
+ const levelRows=[...levels].sort((a,b)=>(Number(notionProp(a,'Minimum XP'))||0)-(Number(notionProp(b,'Minimum XP'))||0));
+ const next=levelRows.find(p=>(Number(notionProp(p,'Minimum XP'))||0)>totalXP);
+ const dailyNames=['🎸 Ukulele','🐍 Python','💊 Vitamins','📖 Reading','📵 Mindful Scrolling','🛏️ Sleep','🥗 Nutrition','🥣 1500 Calories','🧘 Movement','🧴 Skincare','🧺 Tidy Space','🪥 Brush Teeth'];
+ const daily=latest?dailyNames.filter(n=>notionProp(latest,n)===true).length:0;
+ const dateText=latest?(notionProp(latest,'Date')||notionProp(latest,'Day')||'Latest check-in'):'No check-ins';
+ return '<div class="kicker">LIVE DATA FROM NOTION · READ ONLY</div>'+
+ '<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0">'+
+ '<div class="card"><div class="kicker">✨ LIFETIME XP</div><div class="metric">'+totalXP+'</div><div class="sub">Sum of Notion category XP</div></div>'+
+ '<div class="card"><div class="kicker">🏅 UNLOCKED BADGES</div><div class="metric">'+unlocked+'/'+badges.length+'</div><div class="sub">From Achievements database</div></div>'+
+ '<div class="card"><div class="kicker">🌙 CURRENT MONTH XP</div><div class="metric">'+(earned??'—')+'</div><div class="sub">'+esc(current?notionProp(current,'Month')||'Latest month':'No monthly record')+'</div></div>'+
+ '<div class="card"><div class="kicker">📊 MONTHLY SCORE</div><div class="metric">'+(score===null||score===undefined?'—':score+(Number(score)<=1?'':'%'))+'</div><div class="sub">Notion formula result</div></div></div>'+
+ '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0"><span>🌱 Level: <strong>'+esc(currentLevel??'—')+'</strong></span><span>Next level: <strong>'+esc(next?notionProp(next,'Level'):'Max level / not set')+'</strong></span></div>'+
+ '<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>'+categoriesHtml+
+ '<div class="hint">Latest daily check-in: '+esc(dateText)+' · '+daily+'/12 habits checked. Data is read from Notion; this panel does not change your records.</div>';
+}
 function render(){
 let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=totalXP(),thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
 document.getElementById('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
@@ -100,8 +146,9 @@ document.getElementById('connectNotion').onclick=async()=>{
   const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category'};
   notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ');
   notionStatus.textContent='✓ Connected to Notion. Read-only test successful · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
+  const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';
  }catch(error){notionStatus.textContent='Connection failed: '+error.message}
 };
-document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionCounts.textContent='';notionStatus.textContent='Saved connection removed from this browser.'};
+document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionCounts.textContent='';document.getElementById('notionLive').style.display='none';document.getElementById('notionLive').innerHTML='';notionStatus.textContent='Saved connection removed from this browser.'};
 render();
 </script></body></html>
