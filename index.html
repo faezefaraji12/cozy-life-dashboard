@@ -93,6 +93,12 @@ function notionLiveSummary(payload){
  const currentLevelRow=[...levelRows].reverse().find(p=>(Number(notionProp(p,'Minimum XP'))||0)<=totalXP);
  const currentLevel=currentLevelRow?notionProp(currentLevelRow,'Level'):'—';
  const next=levelRows.find(p=>(Number(notionProp(p,'Minimum XP'))||0)>totalXP);
+ const raw=(page,name)=>page?.properties?.[name]||null;
+ const relationIds=(page,name)=>(raw(page,name)?.relation||[]).map(x=>x.id);
+ const auditFields=['Task XP','Goal XP','Habit XP','Manual · Reading','Reading Goals Earned XP','Reading Daily XP','Reading XP Earned','Total XP'];
+ const auditMonthly=current?auditFields.map(name=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:12px"><span>'+esc(name)+'</span><strong>'+esc(notionProp(current,name)??'—')+'</strong></div>').join(''):'No monthly row';
+ const auditDaily=latest?'<div style="font-size:12px;padding:5px 0">Day: <strong>'+esc(notionProp(latest,'Day')||'—')+'</strong> · Reading: <strong>'+esc(notionProp(latest,'📖 Reading'))+'</strong> · XP formula: <strong>'+esc(notionProp(latest,'XP')??'—')+'</strong></div><div style="font-size:12px">Month Link relation IDs: '+(relationIds(latest,'Month Link').join(', ')||'NONE')+'</div>':'No daily row';
+ const auditCats=categories.map(p=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:12px"><span>'+esc(notionProp(p,'Category'))+'</span><span>Total XP '+esc(notionProp(p,'Total XP')??'—')+' · Reading Habit XP '+esc(notionProp(p,'Reading Habit XP')??'—')+' · Overall Month XP '+esc(notionProp(p,'Overall Month XP')??'—')+'</span></div>').join('');
  const dailyNames=['🎸 Ukulele','🐍 Python','💊 Vitamins','📖 Reading','📵 Mindful Scrolling','🛏️ Sleep','🥗 Nutrition','🥣 1500 Calories','🧘 Movement','🧴 Skincare','🧺 Tidy Space','🪥 Brush Teeth'];
  const daily=latest?dailyNames.filter(n=>notionProp(latest,n)===true).length:0;
  const dateText=latest?(notionProp(latest,'Date')||notionProp(latest,'Day')||'Latest check-in'):'No check-ins';
@@ -104,6 +110,7 @@ function notionLiveSummary(payload){
  '<div class="card"><div class="kicker">📊 MONTHLY SCORE</div><div class="metric">'+(score===null||score===undefined?'—':score+(Number(score)<=1?'':'%'))+'</div><div class="sub">Notion formula result</div></div></div>'+
  '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0"><span>🌱 Level: <strong>'+esc(currentLevel??'—')+'</strong></span><span>Next level: <strong>'+esc(next?notionProp(next,'Level'):'Max level / not set')+'</strong></span></div>'+
  '<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>'+categoriesHtml+
+ '<details style="margin-top:14px;padding:10px 12px;background:#fff9fc;border:1px solid var(--line);border-radius:12px"><summary style="cursor:pointer;font-size:12px;color:#8e789b">🔎 XP diagnostic · inspect Notion calculations</summary><div style="margin-top:10px"><strong style="font-size:12px">Current monthly record</strong>'+auditMonthly+'<div style="height:1px;background:var(--line);margin:8px 0"></div><strong style="font-size:12px">Latest daily check-in</strong>'+auditDaily+'<div style="height:1px;background:var(--line);margin:8px 0"></div><strong style="font-size:12px">Category calculations</strong>'+auditCats+'</div></details>'+
  '<div class="hint">Latest daily check-in: '+esc(dateText)+' · '+daily+'/12 habits checked. Data is read from Notion; this panel does not change your records.</div>';
 }
 function render(){
