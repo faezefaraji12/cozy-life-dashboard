@@ -132,8 +132,8 @@ function drawChart(vals){let max=Math.max(20,...vals.map(x=>x.xp)),pts=vals.map(
 async function syncTaskToNotion(task,done,dayKey=todayKey()){
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
  if(!saved.url||!saved.password)return {skipped:true};
- const category=['Life','Health','Work','Selfcare'].includes(task.cat)?task.cat:'Life';
- const response=await fetch(saved.url.replace(/\\/$/,'')+'/api/daily-task',{
+ const workerBase=saved.url.endsWith('/')?saved.url.slice(0,-1):saved.url;
+ const response=await fetch(workerBase+'/api/daily-task',{
   method:'POST',
   headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},
   body:JSON.stringify({day:dayKey,task:task.name,category,done:!!done})
