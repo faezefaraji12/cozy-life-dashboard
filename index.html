@@ -329,7 +329,13 @@ document.getElementById('addGoal').onclick=async()=>{
   if(categoryRow)properties['XP Category']={relation:[{id:categoryRow.id}]};
   const response=await fetch(saved.url+'/api/pages',{method:'POST',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({sourceKey:'goals',properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
-  document.getElementById('newGoalName').value='';await reloadNotionPanels();notionStatus.textContent='✓ New goal saved to Notion.';
+  const monthKey=todayKey().slice(0,7),monthRow=(snapshot.data?.monthly||[]).find(p=>String(notionProp(p,'Start')||'').slice(0,7)===monthKey);
+  if(monthRow&&result.page?.id){
+   const linked=monthRow.properties?.['Goal Rewards']?.relation||[],ids=new Set(linked.map(x=>x.id));ids.add(result.page.id);
+   const linkResponse=await fetch(saved.url+'/api/pages',{method:'PATCH',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({pageId:monthRow.id,properties:{'Goal Rewards':{relation:[...ids].map(id=>({id}))}}})});
+   const linkResult=await linkResponse.json();if(!linkResponse.ok||!linkResult.ok)throw new Error('Goal saved, but monthly XP relation update failed: '+(linkResult.error||linkResult.message||linkResponse.status));
+  }
+  document.getElementById('newGoalName').value='';await reloadNotionPanels();notionStatus.textContent='✓ New goal saved to Notion and linked to this month.';
  }catch(error){notionStatus.textContent='Could not add goal: '+error.message}
  finally{button.disabled=false;button.textContent='＋ Add goal to Notion'}
 };
