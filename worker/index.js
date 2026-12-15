@@ -80,7 +80,23 @@ export default {
     try {
       if (url.pathname === "/api/bootstrap" && request.method === "GET") {
         const entries = await Promise.all(Object.entries(SOURCES).map(async ([key, id]) => [key, await querySource(env, id)]));
-        return json({ ok: true, fetchedAt: new Date().toISOString(), data: Object.fromEntries(entries) }, 200, origin);
+        const data = Object.fromEntries(entries);
+        const today = new Date().toISOString().slice(0, 10);
+        let unlockedNow = 0;
+        for (const badge of (data.achievements || [])) {
+          const props = badge.properties || {};
+          const ready = props["Ready to Unlock"]?.formula?.boolean === true;
+          const alreadyUnlocked = props.Unlocked?.checkbox === true;
+          if (ready && !alreadyUnlocked) {
+            const properties = { Unlocked: { checkbox: true } };
+            if (!props["Date Unlocked"]?.date?.start) properties["Date Unlocked"] = { date: { start: today } };
+            const updated = await notion(env, "/pages/" + pageId(badge.id), "PATCH", { properties });
+            if (updated.error) throw new Error("Could not unlock achievement " + badge.id + ": " + JSON.stringify(updated.details));
+            unlockedNow++;
+          }
+        }
+        if (unlockedNow) data.achievements = await querySource(env, SOURCES.achievements);
+        return json({ ok: true, fetchedAt: new Date().toISOString(), unlockedNow, data }, 200, origin);
       }
       if (url.pathname === "/api/daily-checkin" && request.method === "POST") {
         const body = await request.json();
