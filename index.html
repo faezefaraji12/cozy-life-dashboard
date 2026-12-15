@@ -40,7 +40,7 @@
 <label class="sub" for="appPassword" style="display:block;margin-top:10px">App password (APP_PASSWORD from Cloudflare)</label>
 <input class="field" id="appPassword" type="password" placeholder="Paste your APP_PASSWORD here" autocomplete="off">
 <div class="actions"><button class="btn" id="connectNotion">Test connection & load Notion data</button><button class="btn alt" id="saveHabits">Save today’s habits to Notion</button><button class="btn soft" id="forgetNotion">Forget saved connection</button></div>
-<div id="notionStatus" class="hint" role="status">Not connected yet. This test only reads data; it does not change Notion.</div><div id="notionCounts" class="hint"></div>
+<div id="notionStatus" class="hint" role="status">Not connected yet. Connecting loads Notion data and automatically unlocks eligible achievements.</div><div id="notionCounts" class="hint"></div>
 <div id="notionLive" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
 </section>
 <div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
@@ -282,7 +282,7 @@ document.getElementById('connectNotion').onclick=async()=>{
   localStorage.setItem('cozy-notion-connection',JSON.stringify({url:base,password}));
   const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category'};
   notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ')+(unlockedNow?' · '+unlockedNow+' new badge(s) unlocked':'');
-  notionStatus.textContent='✓ Connected to Notion. Read-only test successful · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
+  notionStatus.textContent='✓ Connected to Notion · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
   applyNotionTasks(result.data?.tasks||[]);
   await renderEarnedBadgesTop(result.data?.achievements||[]);
   const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';const reportSelect=document.getElementById('monthlyReportSelect');if(reportSelect)reportSelect.onchange=()=>{const box=document.getElementById('monthlyReportSelect');const report=box?.closest('#notionLive');if(report){const currentId=box.value;const start=report.innerHTML.indexOf('<div class="report-head">');const end=report.innerHTML.indexOf('<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>');if(start>=0&&end>start)report.innerHTML=report.innerHTML.slice(0,start)+monthlyReportHtml(result.data?.monthly||[],currentId)+report.innerHTML.slice(end);const next=document.getElementById('monthlyReportSelect');if(next)next.onchange=reportSelect.onchange;}};render();
