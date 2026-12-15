@@ -155,6 +155,19 @@ function monthlyReportHtml(monthly,selectedId){
  '<div class="kicker" style="margin-top:14px">XP BREAKDOWN</div><div class="report-grid">'+xpCards+'</div>';
 }
 
+const badgeCategoryOrder=['Reading','Python','Ukulele','Body Measurements','Milestone'];
+function groupedBadges(badges){
+ const groups=new Map();
+ (badges||[]).forEach(p=>{
+  const category=notionProp(p,'Category')||'Other';
+  if(!groups.has(category))groups.set(category,[]);
+  groups.get(category).push(p);
+ });
+ return [...groups.entries()].sort((a,b)=>{
+  const ai=badgeCategoryOrder.indexOf(a[0]),bi=badgeCategoryOrder.indexOf(b[0]);
+  return (ai<0?999:ai)-(bi<0?999:bi)||a[0].localeCompare(b[0]);
+ }).map(([category,items])=>({category,items:items.sort((a,b)=>(Number(notionProp(a,'XP Threshold'))||0)-(Number(notionProp(b,'XP Threshold'))||0))}));
+}
 async function renderEarnedBadgesTop(badges){
  const unlocked=(badges||[]).filter(p=>
   notionProp(p,'Unlocked')===true ||
@@ -163,14 +176,15 @@ async function renderEarnedBadgesTop(badges){
  );
  const host=document.getElementById('earnedBadgesTop');if(!host)return;
  if(!unlocked.length){host.style.display='none';host.innerHTML='';return;}
- const cards=unlocked.map(p=>{
-  const name=notionProp(p,'Achievement')||'Achievement',emoji=notionProp(p,'Badge Emoji')||'🏅';
-  const files=p.properties?.['Badge Image']?.files||[],image=files[0]?.file?.url||files[0]?.external?.url||'';
-  return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 88px;text-align:center">'+(image?'<img src="'+esc(image)+'" alt="" style="width:78px;height:78px;object-fit:contain;flex-shrink:0">':'<div style="width:78px;height:78px;display:grid;place-items:center;font-size:48px">'+esc(emoji)+'</div>')+'<div style="font-size:10px;line-height:1.3;font-weight:650;max-width:88px;overflow-wrap:anywhere">'+esc(name)+'</div></div>';
- }).join('');
- host.style.display='block';host.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px"><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div class="sub">'+unlocked.length+' collected</div></div><div style="display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:4px 2px 12px">'+cards+'</div>';
+ const rows=groupedBadges(unlocked).map(group=>
+  '<div style="margin:8px 0 12px"><div class="kicker" style="margin:0 2px 5px">'+esc(group.category)+'</div><div style="display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:4px 2px 8px">'+group.items.map(p=>{
+   const name=notionProp(p,'Achievement')||'Achievement',emoji=notionProp(p,'Badge Emoji')||'🏅',threshold=notionProp(p,'XP Threshold');
+   const files=p.properties?.['Badge Image']?.files||[],image=files[0]?.file?.url||files[0]?.external?.url||'';
+   return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 88px;text-align:center">'+(image?'<img src="'+esc(image)+'" alt="" style="width:78px;height:78px;object-fit:contain;flex-shrink:0">':'<div style="width:78px;height:78px;display:grid;place-items:center;font-size:48px">'+esc(emoji)+'</div>')+'<div style="font-size:10px;line-height:1.3;font-weight:650;max-width:88px;overflow-wrap:anywhere">'+esc(name)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:9px;color:var(--muted)">'+esc(threshold)+' XP</div>':'')+'</div>';
+  }).join('')+'</div></div>'
+ ).join('');
+ host.style.display='block';host.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px"><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div class="sub">'+unlocked.length+' collected</div></div>'+rows;
 }
-
 function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
  const today=new Date().toISOString().slice(0,10);
@@ -218,7 +232,8 @@ function notionLiveSummary(payload){
  };
  const unlockedBadges=badges.filter(p=>notionProp(p,'Unlocked')===true);
  const lockedBadges=badges.filter(p=>notionProp(p,'Unlocked')!==true);
- const badgeSection='<section style="margin:18px 0"><div class="kicker">🏅 ACHIEVEMENT COLLECTION · '+unlockedBadges.length+'/'+badges.length+'</div><div style="font-size:12px;color:var(--muted);margin:4px 0 10px">Your collected badges appear at the top of the dashboard.</div><div class="kicker" style="margin:10px 0 7px">🔒 STILL GROWING · '+lockedBadges.length+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px 5px">'+(lockedBadges.length?lockedBadges.map(p=>badgeCard(p,false)).join(''):'<div class="empty">All badges unlocked!</div>')+'</div></section>';
+ const lockedRows=groupedBadges(lockedBadges).map(group=>'<div style="margin:12px 0 16px"><div class="kicker" style="margin:0 2px 6px">'+esc(group.category)+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px 5px">'+group.items.map(p=>badgeCard(p,false)).join('')+'</div></div>').join('');
+ const badgeSection='<section style="margin:18px 0"><div class="kicker">🏅 ACHIEVEMENT COLLECTION · '+unlockedBadges.length+'/'+badges.length+'</div><div style="font-size:12px;color:var(--muted);margin:4px 0 10px">Your collected badges appear at the top of the dashboard.</div><div class="kicker" style="margin:10px 0 7px">🔒 STILL GROWING · '+lockedBadges.length+'</div>'+(lockedBadges.length?lockedRows:'<div class="empty">All badges unlocked!</div>')+'</section>';
  const score=current?notionProp(current,'Overall Score'):null;
  const earned=current?notionProp(current,'Total XP'):null;
  const latest=[...habits].sort((a,b)=>String(b.created_time||b.createdTime||'').localeCompare(String(a.created_time||a.createdTime||'')))[0];
