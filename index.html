@@ -105,7 +105,11 @@ function monthlyReportHtml(monthly,selectedId){
 }
 
 async function renderEarnedBadgesTop(badges){
- const unlocked=(badges||[]).filter(p=>notionProp(p,'Unlocked')===true);
+ const unlocked=(badges||[]).filter(p=>
+  notionProp(p,'Unlocked')===true ||
+  notionProp(p,'Ready to Unlock')===true ||
+  !!notionProp(p,'Date Unlocked')
+ );
  const host=document.getElementById('earnedBadgesTop');if(!host)return;
  if(!unlocked.length){host.style.display='none';host.innerHTML='';return;}
  const cards=unlocked.map(p=>{
@@ -280,6 +284,7 @@ document.getElementById('connectNotion').onclick=async()=>{
   notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ')+(unlockedNow?' · '+unlockedNow+' new badge(s) unlocked':'');
   notionStatus.textContent='✓ Connected to Notion. Read-only test successful · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
   applyNotionTasks(result.data?.tasks||[]);
+  await renderEarnedBadgesTop(result.data?.achievements||[]);
   const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';const reportSelect=document.getElementById('monthlyReportSelect');if(reportSelect)reportSelect.onchange=()=>{const box=document.getElementById('monthlyReportSelect');const report=box?.closest('#notionLive');if(report){const currentId=box.value;const start=report.innerHTML.indexOf('<div class="report-head">');const end=report.innerHTML.indexOf('<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>');if(start>=0&&end>start)report.innerHTML=report.innerHTML.slice(0,start)+monthlyReportHtml(result.data?.monthly||[],currentId)+report.innerHTML.slice(end);const next=document.getElementById('monthlyReportSelect');if(next)next.onchange=reportSelect.onchange;}};render();
   notionStatus.textContent='✓ Connected · today’s Daily Tasks loaded from Notion.';
  }catch(error){notionStatus.textContent='Connection failed: '+error.message}
