@@ -172,17 +172,15 @@ async function syncTaskToNotion(task,done,dayKey=todayKey()){
  return result;
 }
 function applyNotionTasks(pages){
-  const today=todayKey(),d=day();
-  (pages||[]).forEach(page=>{
-   const task=notionProp(page,'Task'),date=notionProp(page,'Date');
-   if(!task||String(date||'').slice(0,10)!==today)return;
-   const done=notionProp(page,'Done')===true,category=notionProp(page,'Category')||'Life';
-   let index=d.questItems.findIndex(q=>q.name===task);
-   if(index<0){d.questItems.push({name:task,cat:category});index=d.questItems.length-1;}
-   else d.questItems[index]={...d.questItems[index],cat:category};
-   d.quests[index]=done;
-  });
-  try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}
+ const today=todayKey(),d=day();
+ (pages||[]).forEach(page=>{
+  const task=notionProp(page,'Task'),date=notionProp(page,'Date');
+  if(!task||String(date||'').slice(0,10)!==today)return;
+  const done=notionProp(page,'Done')===true,category=notionProp(page,'Category')||'Life';
+  let index=d.questItems.findIndex(q=>q.name===task);
+  if(index<0){d.questItems.push({name:task,cat:category});index=d.questItems.length-1;}
+  else d.questItems[index]={...d.questItems[index],cat:category};
+  d.quests[index]=done;
  });
  try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}
 }
