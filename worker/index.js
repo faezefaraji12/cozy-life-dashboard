@@ -118,7 +118,7 @@ export default {
         const category = String(body.category || "Life");
         const done = body.done;
         const allowedCategories = ["Life", "Health", "Work", "Selfcare"];
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(day) || !task || task.length > 200 ||
+        if (!/^\d{4}-\d{2}-\d{2}$.test(day) || !task || task.length > 200 ||
             typeof done !== "boolean" || !allowedCategories.includes(category)) {
           return json({ error: "Invalid task, date, category, or done value." }, 400, origin);
         }
