@@ -87,7 +87,7 @@ export default {
         const day = String(body.day || "");
         const habits = body.habits;
         const allowed = ["🎸 Ukulele","🐍 Python","💊 Vitamins","📖 Reading","📵 Mindful Scrolling","🛏️ Sleep","🥗 Nutrition","🥣 1500 Calories","🧘 Movement","🧴 Skincare","🧺 Tidy Space","🪥 Brush Teeth"];
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(day) || !habits || typeof habits !== "object" ||
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !habits || typeof habits !== "object" ||
             allowed.some(name => typeof habits[name] !== "boolean") ||
             Object.keys(habits).some(name => !allowed.includes(name))) {
           return json({ error: "Invalid day or habit values." }, 400, origin);
