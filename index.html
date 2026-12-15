@@ -15,6 +15,7 @@
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
+<div id="earnedBadgesTop" style="display:none"></div>
 <section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">🌷 Add a photo that inspires you</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="kicker">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong><div><span id="xpText">0 XP</span> <span class="sub">to next bloom</span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="streak" id="streak" aria-label="Recent activity"></div><div class="sub">Your last 7 days of consistency</div></div></section>
 <section class="grid">
 <div class="card"><div class="kicker">✨ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">all-time little wins</div></div>
@@ -103,7 +104,19 @@ function monthlyReportHtml(monthly,selectedId){
  '<div class="kicker" style="margin-top:14px">XP BREAKDOWN</div><div class="report-grid">'+xpCards+'</div>';
 }
 
-async function unlockEligibleAchievements(data,base,password){
+async function renderEarnedBadgesTop(badges){
+ const unlocked=(badges||[]).filter(p=>notionProp(p,'Unlocked')===true);
+ const host=document.getElementById('earnedBadgesTop');if(!host)return;
+ if(!unlocked.length){host.style.display='none';host.innerHTML='';return;}
+ const cards=unlocked.map(p=>{
+  const name=notionProp(p,'Achievement')||'Achievement',emoji=notionProp(p,'Badge Emoji')||'🏅';
+  const files=p.properties?.['Badge Image']?.files||[],image=files[0]?.file?.url||files[0]?.external?.url||'';
+  return '<div style="display:flex;align-items:center;gap:10px;min-width:0;padding:9px 13px;border:1px solid #f0e3ef;background:#ffffffd9;border-radius:16px;box-shadow:var(--shadow)">'+(image?'<img src="'+esc(image)+'" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:13px;flex-shrink:0">':'<div style="width:52px;height:52px;border-radius:13px;background:#f8e8f2;display:grid;place-items:center;font-size:27px;flex-shrink:0">'+esc(emoji)+'</div>')+'<div style="font-size:12px;font-weight:700;overflow-wrap:anywhere">'+esc(name)+'</div></div>';
+ }).join('');
+ host.style.display='block';host.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px"><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div class="sub">'+unlocked.length+' collected</div></div><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px">'+cards+'</div>';
+}
+
+function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
  const today=new Date().toISOString().slice(0,10);
  let changed=0;
@@ -141,7 +154,7 @@ function notionLiveSummary(payload){
   const files=p.properties?.['Badge Image']?.files||[];
   const image=files[0]?.file?.url||files[0]?.external?.url||'';
   return '<div style="border:1px solid var(--line);border-radius:16px;padding:13px;background:'+(isUnlocked?'linear-gradient(145deg,#fff8fc,#f8f5ff)':'#faf9fc')+';display:flex;gap:12px;align-items:center;min-width:0;opacity:'+(isUnlocked?'1':'.72')+'">'+
-   (image?'<img src="'+esc(image)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:13px;flex-shrink:0">':'<div style="width:58px;height:58px;border-radius:13px;background:'+(isUnlocked?'#f7e9f4':'#eeedf1')+';display:grid;place-items:center;font-size:29px;flex-shrink:0">'+(isUnlocked?esc(emoji):'🔒')+'</div>')+
+   (image?'<div style="position:relative;width:58px;height:58px;flex-shrink:0"><img src="'+esc(image)+'" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:13px;'+(isUnlocked?'':'filter:grayscale(1) blur(1.5px);opacity:.45;')+'">'+(isUnlocked?'':'<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:23px;text-shadow:0 1px 5px #fff">🔒</span>')+'</div>':'<div style="width:58px;height:58px;border-radius:13px;background:'+(isUnlocked?'#f7e9f4':'#eeedf1')+';display:grid;place-items:center;font-size:29px;flex-shrink:0">'+(isUnlocked?esc(emoji):'🔒')+'</div>')+
    '<div style="min-width:0;flex:1"><div style="font-weight:700;font-size:13px;overflow-wrap:anywhere">'+esc(name)+'</div><div style="font-size:11px;color:var(--muted);margin-top:3px">'+esc(category)+' · '+(isUnlocked?'Unlocked':'Locked')+'</div><div style="font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere">'+esc(condition)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:11px;margin-top:5px">'+esc(threshold)+' XP threshold</div>':'')+(isUnlocked&&date?'<div style="font-size:10px;color:var(--muted);margin-top:3px">Unlocked: '+esc(date)+'</div>':'')+'</div></div>';
  };
  const unlockedBadges=badges.filter(p=>notionProp(p,'Unlocked')===true);
@@ -172,7 +185,7 @@ function notionLiveSummary(payload){
  return '<div class="kicker">LIVE DATA FROM NOTION · READ ONLY</div>'+
  '<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0">'+
  '<div class="card"><div class="kicker">✨ LIFETIME XP</div><div class="metric">'+totalXP+'</div><div class="sub">Sum of Notion category XP</div></div>'+
- '<div class="card"><div class="kicker">🏅 EARNED BADGES</div><div class="metric">'+unlocked+'/'+badges.length+'</div><div class="sub">Ready to Unlock formula</div></div>'+
+ '<div class="card"><div class="kicker">🏅 EARNED BADGES</div><div class="metric">'+unlocked+'/'+badges.length+'</div><div class="sub">Unlocked badges</div></div>'+
  '<div class="card"><div class="kicker">🌙 CURRENT MONTH XP</div><div class="metric">'+(earned??'—')+'</div><div class="sub">'+esc(current?notionProp(current,'Month')||'Latest month':'No monthly record')+'</div></div>'+
  '<div class="card"><div class="kicker">📊 MONTHLY SCORE</div><div class="metric">'+(score===null||score===undefined?'—':score+(Number(score)<=1?'':'%'))+'</div><div class="sub">Notion formula result</div></div></div>'+
  '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0"><span>🌱 Level: <strong>'+esc(currentLevel??'—')+'</strong></span><span>Next level: <strong>'+esc(next?notionProp(next,'Level'):'Max level / not set')+'</strong></span></div>'+
@@ -257,6 +270,7 @@ document.getElementById('connectNotion').onclick=async()=>{
   const response=await fetch(base+'/api/bootstrap',{headers:{'Authorization':'Bearer '+password}});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
   const unlockedNow=await unlockEligibleAchievements(result,base,password);
+  renderEarnedBadgesTop(result.data?.achievements||[]);
   localStorage.setItem('cozy-notion-connection',JSON.stringify({url:base,password}));
   const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category'};
   notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ')+(unlockedNow?' · '+unlockedNow+' new badge(s) unlocked':'');
