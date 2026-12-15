@@ -212,8 +212,8 @@ function unlockEligibleAchievements(data,base,password){
 function notionLiveSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
  const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
- const totalXP=categories.filter(p=>notionProp(p,'Category')!=='Overall XP').reduce((s,p)=>s+(Number(notionProp(p,'Lifetime XP'))||0),0);
-  notionLifetimeXP=totalXP;
+ const notionTotalXP=categories.filter(p=>notionProp(p,'Category')!=='Overall XP').reduce((s,p)=>s+(Number(notionProp(p,'Lifetime XP'))||0),0);
+  notionLifetimeXP=notionTotalXP;
   notionLocalXPBaseline=totalXP();
  const unlocked=badges.filter(p=>notionProp(p,'Unlocked')===true).length;
  const badgeCard=(p,isUnlocked)=>{
