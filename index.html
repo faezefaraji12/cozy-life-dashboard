@@ -132,12 +132,15 @@ function drawChart(vals){let max=Math.max(20,...vals.map(x=>x.xp)),pts=vals.map(
 async function syncTaskToNotion(task,done,dayKey=todayKey()){
  const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
  if(!saved.url||!saved.password)return {skipped:true};
- const category=['Life','Health','Work','Selfcare'].includes(task.cat)?task.cat:'Life';
+ const taskName=typeof task==='string'?task.trim():String(task?.name||'').trim();
+ if(!taskName)throw new Error('Task name is missing in this browser. Please remove the empty task and add it again.');
+ const category=['Life','Health','Work','Selfcare'].includes(task?.cat)?task.cat:'Life';
+ const validDay=/^\\d{4}-\\d{2}-\\d{2}$/.test(String(dayKey))?String(dayKey):todayKey();
  const workerBase=saved.url.endsWith('/')?saved.url.slice(0,-1):saved.url;
  const response=await fetch(workerBase+'/api/daily-task',{
   method:'POST',
   headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},
-  body:JSON.stringify({day:dayKey,task:task.name,category,done:!!done})
+  body:JSON.stringify({day:validDay,task:taskName,category,done:!!done})
  });
  const result=await response.json();
  if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
@@ -146,7 +149,10 @@ async function syncTaskToNotion(task,done,dayKey=todayKey()){
 async function syncCurrentTasksToNotion(){
  const d=day();
  for(let i=0;i<data.quests.length;i++){
-  await syncTaskToNotion(data.quests[i],!!d.quests[i]);
+  const task=data.quests[i];
+  const name=typeof task==='string'?task.trim():String(task?.name||'').trim();
+  if(!name)continue;
+  await syncTaskToNotion(task,!!d.quests[i]);
  }
 }
 function renderGallery(){let g=document.getElementById('gallery');g.innerHTML=data.gallery.map((x,i)=>'<article class="gallery-card"><img src="'+x.src+'" alt="'+esc(x.caption||'Personal photo')+'"><p>'+esc(x.caption||'A little memory ♡')+'</p><div class="actions"><button class="mini" data-edit-gallery="'+i+'">Edit caption</button><button class="mini" data-delete-gallery="'+i+'">Delete</button></div></article>').join('');document.getElementById('galleryEmpty').style.display=data.gallery.length?'none':'block'}
