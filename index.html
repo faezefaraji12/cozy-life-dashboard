@@ -116,7 +116,7 @@ async function renderEarnedBadgesTop(badges){
  host.style.display='block';host.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px"><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div class="sub">'+unlocked.length+' collected</div></div><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px">'+cards+'</div>';
 }
 
-function unlockEligibleAchievements(data,base,password){
+async function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
  const today=new Date().toISOString().slice(0,10);
  let changed=0;
