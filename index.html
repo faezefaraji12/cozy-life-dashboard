@@ -37,7 +37,7 @@
 <input class="field" id="workerUrl" value="https://cozy-life-notion-api.faeze-faraji79-f51.workers.dev" spellcheck="false">
 <label class="sub" for="appPassword" style="display:block;margin-top:10px">App password (APP_PASSWORD from Cloudflare)</label>
 <input class="field" id="appPassword" type="password" placeholder="Paste your APP_PASSWORD here" autocomplete="off">
-<div class="actions"><button class="btn" id="connectNotion">Test connection & load Notion data</button><button class="btn soft" id="forgetNotion">Forget saved connection</button></div>
+<div class="actions"><button class="btn" id="connectNotion">Test connection & load Notion data</button><button class="btn alt" id="saveHabits">Save today’s habits to Notion</button><button class="btn soft" id="forgetNotion">Forget saved connection</button></div>
 <div id="notionStatus" class="hint" role="status">Not connected yet. This test only reads data; it does not change Notion.</div><div id="notionCounts" class="hint"></div>
 <div id="notionLive" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
 </section>
@@ -148,6 +148,36 @@ document.getElementById('connectNotion').onclick=async()=>{
   notionStatus.textContent='✓ Connected to Notion. Read-only test successful · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
   const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';
  }catch(error){notionStatus.textContent='Connection failed: '+error.message}
+};
+document.getElementById('saveHabits').onclick=async()=>{
+ const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
+ const base=(saved.url||workerUrlInput.value).trim().replace(/\/$/,'');
+ const password=saved.password||appPasswordInput.value;
+ if(!base||!password){notionStatus.textContent='Connect to Notion first and enter your APP_PASSWORD.';return}
+ const local=day().habits||{};
+ const habits={
+  '🎸 Ukulele':!!local['Ukulele'],
+  '🐍 Python':!!local['Python'],
+  '💊 Vitamins':!!local['Vitamins'],
+  '📖 Reading':!!local['Reading'],
+  '📵 Mindful Scrolling':!!local['Mindful scrolling'],
+  '🛏️ Sleep':!!local['Sleep routine'],
+  '🥗 Nutrition':!!local['Nutrition'],
+  '🥣 1500 Calories':!!local['1500 Calories'],
+  '🧘 Movement':!!local['Movement'],
+  '🧴 Skincare':!!local['Skincare'],
+  '🧺 Tidy Space':!!local['Tidy space'],
+  '🪥 Brush Teeth':!!local['Brush teeth']
+ };
+ const button=document.getElementById('saveHabits');
+ button.disabled=true;button.textContent='Saving…';notionStatus.textContent='Saving today’s check-in to Notion…';
+ try{
+  const response=await fetch(base+'/api/daily-checkin',{method:'POST',headers:{'Authorization':'Bearer '+password,'Content-Type':'application/json'},body:JSON.stringify({day:todayKey(),habits})});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
+  notionStatus.textContent='✓ Today’s habits saved to Notion ('+(result.action||'saved')+').';
+ }catch(error){notionStatus.textContent='Save failed: '+error.message}
+ finally{button.disabled=false;button.textContent='Save today’s habits to Notion'}
 };
 document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionCounts.textContent='';document.getElementById('notionLive').style.display='none';document.getElementById('notionLive').innerHTML='';notionStatus.textContent='Saved connection removed from this browser.'};
 render();
