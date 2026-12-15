@@ -82,7 +82,6 @@ function notionLiveSummary(payload){
  const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
  const totalXP=categories.filter(p=>notionProp(p,'Category')!=='Overall XP').reduce((s,p)=>s+(Number(notionProp(p,'Lifetime XP'))||0),0);
  const unlocked=badges.filter(p=>notionProp(p,'Ready to Unlock')===true).length;
- const currentLevel=current?notionProp(current,'Level'):null;
  const score=current?notionProp(current,'Overall Score'):null;
  const earned=current?notionProp(current,'Total XP'):null;
  const latest=[...habits].sort((a,b)=>String(b.created_time||b.createdTime||'').localeCompare(String(a.created_time||a.createdTime||'')))[0];
@@ -91,6 +90,8 @@ function notionLiveSummary(payload){
   return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span>'+esc(name)+'</span><strong>'+xp+' XP</strong></div>';
  }).join('');
  const levelRows=[...levels].sort((a,b)=>(Number(notionProp(a,'Minimum XP'))||0)-(Number(notionProp(b,'Minimum XP'))||0));
+ const currentLevelRow=[...levelRows].reverse().find(p=>(Number(notionProp(p,'Minimum XP'))||0)<=totalXP);
+ const currentLevel=currentLevelRow?notionProp(currentLevelRow,'Level'):'—';
  const next=levelRows.find(p=>(Number(notionProp(p,'Minimum XP'))||0)>totalXP);
  const dailyNames=['🎸 Ukulele','🐍 Python','💊 Vitamins','📖 Reading','📵 Mindful Scrolling','🛏️ Sleep','🥗 Nutrition','🥣 1500 Calories','🧘 Movement','🧴 Skincare','🧺 Tidy Space','🪥 Brush Teeth'];
  const daily=latest?dailyNames.filter(n=>notionProp(latest,n)===true).length:0;
