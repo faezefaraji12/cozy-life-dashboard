@@ -394,6 +394,84 @@ body{
  .cozy-side-nav{background:rgba(250,245,235,.97)}
 }
 
+
+
+/* More character: collected vintage picnic journal, not minimal UI */
+:root{
+ --ink:#55463e;--muted:#8d786c;--line:#dfcdbb;
+ --shadow:0 10px 24px rgba(104,76,58,.12);
+}
+body{
+ background-image:
+  linear-gradient(90deg,rgba(218,157,165,.18) 50%,transparent 50%),
+  linear-gradient(rgba(143,177,185,.19) 50%,transparent 50%),
+  radial-gradient(ellipse at 18% 12%,rgba(255,250,231,.75),transparent 40%),
+  linear-gradient(135deg,#f3eadc,#f7eee7 52%,#e8eeea)!important;
+ background-size:48px 48px,48px 48px,100% 100%,100% 100%!important;
+}
+.top{position:relative;padding:13px 15px 20px;border-bottom:2px solid #d8c4ae}
+.top:after{content:"✿  ✦  ❀";position:absolute;right:8px;bottom:-12px;padding:2px 12px;background:#f4ede3;color:#b78a7b;font-size:13px;letter-spacing:7px}
+.top h1,.hero h2,.section h3,.cozy-tool-title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.1px}
+.top h1{font-size:clamp(31px,4.2vw,45px);text-shadow:1px 2px 0 #fff8ee}
+.eyebrow{border:1px solid #e3c9c1;box-shadow:inset 0 0 0 2px rgba(255,250,241,.65);letter-spacing:1.8px}
+.pill{font-family:Georgia,serif;font-style:italic;letter-spacing:.7px;border:1px solid #d6c6ae;box-shadow:inset 0 0 0 2px #f8f1e7}
+.hero{border:2px solid #fff9ee!important;outline:1px solid #d8c2b1;outline-offset:3px;position:relative}
+.hero:before{content:"";position:absolute;inset:9px;border:1px dashed rgba(153,112,101,.27);border-radius:23px;pointer-events:none}
+.hero:after{content:"✿";position:absolute;right:25px;top:15px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,238,.5);color:#b98583;font-size:23px}
+.hero h2{font-size:clamp(26px,3vw,34px)}
+.hero p{font-family:Georgia,serif;font-size:15px}
+.grid>.card,.columns>.card,.cozy-tool-card,.gallery-card{
+ border:1px solid #dfcbb9!important;
+ outline:1px solid rgba(255,250,239,.9);
+ outline-offset:-5px;
+ box-shadow:0 4px 0 rgba(151,115,91,.08),0 12px 25px rgba(104,76,58,.10);
+}
+.grid>.card{position:relative;overflow:hidden}
+.grid>.card:after{
+ content:"✦";position:absolute;right:13px;top:9px;color:#b88b7c;font-size:14px;opacity:.72
+}
+.metric{font-family:Georgia,serif;font-size:36px!important;font-weight:700}
+.kicker{text-transform:uppercase;letter-spacing:1.2px;font-size:10px}
+.section{position:relative}
+.section h3{
+ background:linear-gradient(180deg,#fff9ee,#f0e2d6)!important;
+ border:1px solid #d9c2ad!important;border-radius:4px!important;
+ box-shadow:2px 3px 0 #d8c7b8, inset 0 0 0 3px #fff9ef!important;
+ padding:11px 18px!important;color:#725447!important;
+}
+.section h3:before{content:"❧";color:#a67f70;font-size:17px}
+.card,.gallery-card{border-radius:17px!important}
+.columns>.card:first-child{background:linear-gradient(145deg,#fff9ed,#f2dfdc)!important}
+.columns>.card:nth-child(2){background:linear-gradient(145deg,#fbfcf5,#dce9e9)!important}
+.habit,.quest{padding-top:14px;padding-bottom:14px}
+.habit label,.quest label{font-family:Georgia,serif;font-size:14px}
+.tag{border:1px solid #d7c6ac;border-radius:5px;background:#efe5d2;color:#826b4d}
+.btn,.cozy-tools button{border-radius:7px!important;box-shadow:0 2px 0 rgba(116,83,63,.12),inset 0 1px 0 rgba(255,255,255,.75)!important;font-family:Georgia,serif;letter-spacing:.1px}
+.btn:not(.alt):not(.soft):not(.danger){background:linear-gradient(#e8edef,#d6e4e6)!important;color:#5e7477!important;border-color:#c4d5d7!important}
+.btn.alt{background:linear-gradient(#f4e1df,#e9ccca)!important;color:#8b5e5e!important;border-color:#dfc0bd!important}
+.btn.soft{background:linear-gradient(#edf0e3,#dfe6d4)!important;color:#68765e!important;border-color:#d0d9c5!important}
+.field{border-radius:7px!important;border-color:#d9c8b7!important;background:#fffaf0!important}
+.photo-slot{border:2px dashed #c9ad9c!important;background:repeating-linear-gradient(45deg,#f8eee7,#f8eee7 8px,#f2e8e4 8px,#f2e8e4 16px)!important}
+.report-item{border-radius:8px!important;border-color:#dfcdbb!important;background:#fff9ed!important;box-shadow:inset 0 0 0 2px #fffdf6}
+.cozy-side-nav{border:1px solid #d7c4ae!important;border-radius:13px!important;background:rgba(247,239,225,.97)!important;box-shadow:4px 5px 0 rgba(151,115,91,.10),0 14px 35px rgba(104,76,58,.13)!important}
+.cozy-side-brand{font-family:Georgia,serif;font-size:15px!important;color:#725344!important}
+.cozy-side-brand span{border-radius:50%!important;background:#ead4d0!important;border:1px solid #d8bdb3}
+.cozy-side-link{font-family:Georgia,serif!important;border-radius:7px!important}
+.cozy-side-link .nav-icon{border-radius:7px!important;background:#e8e0d2!important}
+.cozy-side-link.active{background:linear-gradient(90deg,#f1d8d5,#dce8e7)!important;color:#654d46!important;box-shadow:inset 0 0 0 1px #d5beb0!important}
+.cozy-tool-card{border-radius:17px!important}
+.cozy-tool-title{font-size:19px!important}
+.focus-center{border:1px solid #d8c4b5;box-shadow:inset 0 0 0 5px #fffaf0,0 8px 18px #b69a8540}
+.calendar-day{border:1px solid rgba(210,192,172,.55);border-radius:7px!important}
+.calendar-day.today{box-shadow:inset 0 0 0 2px #fff9ed,0 3px 8px #c5a99c66!important}
+.gallery-card img{border:3px solid #fff9ed;box-shadow:0 2px 8px #8d746022}
+.foot{font-family:Georgia,serif;font-style:italic;letter-spacing:.4px}
+@media(max-width:760px){
+ .top:after{right:4px;font-size:11px}
+ .hero:after{right:15px;top:12px}
+ .metric{font-size:29px!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
