@@ -844,6 +844,75 @@ body:after{
  radial-gradient(3px 3px at 535px 225px,#fff 98%,transparent);
  background-size:590px 260px;animation:winterSnowfall 18s linear infinite reverse;
 }
+
+/* COZY VISUAL EDITOR · IN-PAGE EDIT MODE */
+#cozyVisualEditToggle{
+ position:fixed;left:18px;bottom:18px;z-index:10020;
+ display:flex;align-items:center;gap:8px;padding:11px 15px;
+ border:1px solid #d9c8df;border-radius:999px;
+ background:linear-gradient(135deg,#fffdfb,#f0e9f8);
+ color:#665371;font:700 12px Inter,system-ui,sans-serif;
+ box-shadow:0 8px 26px rgba(67,48,75,.18);cursor:pointer;
+}
+#cozyVisualEditToggle:hover{transform:translateY(-2px);box-shadow:0 11px 30px rgba(67,48,75,.22)}
+#cozyVisualEditorPanel{
+ position:fixed;left:18px;bottom:76px;z-index:10021;width:min(340px,calc(100vw - 28px));
+ max-height:min(76vh,690px);overflow:auto;padding:16px;
+ background:rgba(255,252,249,.98);border:1px solid #e8dce8;border-radius:20px;
+ box-shadow:0 18px 55px rgba(54,41,61,.2);backdrop-filter:blur(16px);
+ color:#514253;font:13px Inter,system-ui,sans-serif;
+}
+#cozyVisualEditorPanel[hidden]{display:none}
+.ve-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+.ve-panel-head strong{font-family:Georgia,serif;font-size:17px;color:#604963}
+.ve-panel-close{border:0;background:#f2eaf2;color:#765f7a;border-radius:9px;width:30px;height:30px;cursor:pointer;font-size:17px}
+.ve-help{font-size:11px;color:#928398;line-height:1.55;margin-bottom:12px}
+.ve-mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 13px}
+.ve-mode{border:1px solid #e5d9e8;background:#faf6fa;color:#78677f;border-radius:10px;padding:9px 5px;font-size:10px;font-weight:750;cursor:pointer}
+.ve-mode.active{background:#e9dfef;border-color:#cdbbd8;color:#5d456a;box-shadow:inset 0 0 0 1px #d8c8e0}
+.ve-selected-name{padding:9px 11px;margin:0 0 12px;background:#f7f1f5;border:1px solid #eee3eb;border-radius:10px;color:#765e75;font-size:11px;overflow-wrap:anywhere}
+.ve-control-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ve-control{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ve-control label{font-size:10px;color:#88788c;font-weight:750}
+.ve-control input[type=color]{width:100%;height:35px;padding:3px;border:1px solid #e8dce8;border-radius:9px;background:#fff;cursor:pointer}
+.ve-control input[type=range]{width:100%;accent-color:#9273a0}
+.ve-control select{width:100%;border:1px solid #e8dce8;border-radius:9px;background:#fff;padding:8px;color:#5c4c62;font:inherit;font-size:11px}
+.ve-image-row{display:flex;gap:7px;align-items:center;margin-top:12px}
+.ve-image-row button,.ve-panel-actions button{border:1px solid #e4d7e5;background:#f8f2f7;color:#705b77;border-radius:10px;padding:9px 10px;font-size:10px;font-weight:750;cursor:pointer}
+.ve-image-row button{flex:1}
+.ve-panel-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+.ve-panel-actions .ve-danger{background:#fbefed;border-color:#f0d7d4;color:#9a6268}
+.ve-panel-actions .ve-done{background:#715b7c;border-color:#715b7c;color:#fff}
+.ve-mode-tip{font-size:10px;color:#9b8ba0;margin-top:10px;line-height:1.5}
+.ve-movable-handle{
+ display:none;position:absolute;right:7px;top:7px;z-index:10010;
+ width:28px;height:28px;padding:0;border:1px solid #d9c5df;border-radius:8px;
+ background:#fffdfb;color:#765b82;box-shadow:0 2px 8px #61496b22;
+ cursor:grab;font-size:17px;line-height:26px;
+}
+.visual-editing .ve-movable{outline:2px dashed rgba(139,105,154,.55)!important;outline-offset:3px}
+.visual-editing .ve-movable-handle{display:block}
+.visual-editing [data-ve-surface-key]{cursor:pointer}
+.visual-editing [data-ve-surface-key].ve-selected{
+ outline:2px solid #986faf!important;outline-offset:2px!important;
+ box-shadow:0 0 0 5px rgba(165,132,180,.14)!important;
+}
+.visual-editing [data-ve-text-key]{cursor:text}
+.visual-editing [data-ve-text-key][contenteditable=true]{
+ outline:2px dashed #a47ab2!important;outline-offset:3px!important;
+ background-color:rgba(255,251,255,.76);
+ border-radius:4px;
+}
+.visual-editing .ve-section-block{position:relative;border-radius:18px}
+.ve-dragging{opacity:.55!important;outline:2px dashed #9a75ac!important}
+.ve-drop-target{outline:2px solid #8e6aa1!important;outline-offset:5px!important}
+.ve-move-text{touch-action:none;user-select:none;cursor:move!important}
+@media(max-width:600px){
+ #cozyVisualEditToggle{left:10px;bottom:10px;padding:10px 12px}
+ #cozyVisualEditorPanel{left:10px;bottom:65px;width:calc(100vw - 20px);max-height:72vh}
+ .ve-mode{font-size:9px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -942,6 +1011,37 @@ body:after{
  </button>
 </div>
 </main>
+
+<button id="cozyVisualEditToggle" type="button" aria-expanded="false"><span style="font-size:17px">✎</span><span>ویرایش داشبورد</span></button>
+<aside id="cozyVisualEditorPanel" hidden aria-label="ویرایشگر ظاهری داشبورد">
+ <div class="ve-panel-head"><strong>ویرایشگر داشبورد ✿</strong><button class="ve-panel-close" id="veClose" type="button" aria-label="بستن">×</button></div>
+ <div class="ve-help">اول حالت موردنظرت را انتخاب کن، بعد روی بخش یا نوشته‌ای که می‌خواهی تغییر کند بزن. تغییرات خودکار ذخیره می‌شوند.</div>
+ <div class="ve-mode-row">
+  <button class="ve-mode active" data-ve-mode="select" type="button">انتخاب بخش</button>
+  <button class="ve-mode" data-ve-mode="text" type="button">ویرایش نوشته</button>
+  <button class="ve-mode" data-ve-mode="move" type="button">جابجایی نوشته</button>
+ </div>
+ <div class="ve-selected-name" id="veSelectedName">هنوز بخشی انتخاب نشده</div>
+ <div class="ve-control-grid">
+  <div class="ve-control"><label for="veBgColor">رنگ پس‌زمینه</label><input id="veBgColor" type="color" value="#fffaf0"></div>
+  <div class="ve-control"><label for="veTextColor">رنگ نوشته</label><input id="veTextColor" type="color" value="#514253"></div>
+  <div class="ve-control"><label for="vePattern">طرح پس‌زمینه</label><select id="vePattern"><option value="plain">ساده</option><option value="paper">کاغذی نرم</option><option value="stripes">راه‌راه</option><option value="gingham">چهارخانه</option></select></div>
+  <div class="ve-control"><label for="veRadius">گردی گوشه‌ها <span id="veRadiusValue">18</span></label><input id="veRadius" type="range" min="0" max="40" value="18"></div>
+  <div class="ve-control" style="grid-column:1/-1"><label for="veFontSize">اندازه نوشته <span id="veFontValue">16</span> px</label><input id="veFontSize" type="range" min="10" max="44" value="16"></div>
+ </div>
+ <div class="ve-image-row">
+  <button id="veChooseImage" type="button">▧ گذاشتن عکس پس‌زمینه</button>
+  <button id="veRemoveImage" type="button">حذف عکس</button>
+  <input id="veImageInput" type="file" accept="image/*" hidden>
+ </div>
+ <div class="ve-panel-actions">
+  <button id="veResetSelected" type="button">بازگردانی این بخش</button>
+  <button id="veResetAll" class="ve-danger" type="button">پاک‌کردن همه تغییرات</button>
+  <button id="veDone" class="ve-done" type="button" style="grid-column:1/-1">اتمام و بستن ویرایشگر ✓</button>
+ </div>
+ <div class="ve-mode-tip" id="veModeTip">انتخاب بخش: روی کارت، هدر یا عنوان کلیک کن تا ظاهرش را تغییر بدهی. برای جابه‌جایی کل بخش‌ها از دستگیره ⠿ استفاده کن.</div>
+</aside>
+
 <script>
 const habitNames=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutrition','Movement','Tidy space','Brush teeth','Vitamins','Ukulele','Python','1500 Calories'];
 const todayKey=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1506,4 +1606,290 @@ buildCozySideNav();
 })();
 
 render();
+
+/* COZY VISUAL EDITOR · all visual preferences stay local to this browser */
+(function setupCozyVisualEditor(){
+ const KEY='cozy-dashboard-visual-editor-v1';
+ const wrap=document.querySelector('.wrap');
+ if(!wrap)return;
+ let state={styles:{},texts:{},moves:{},order:[]};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.order=Array.isArray(state.order)?state.order:[]}catch(_){}
+ let editOn=false,mode='select',selected=null,dragBlock=null,pointerMove=null;
+
+ /* Put each section heading and its matching content in one movable group. */
+ [...wrap.querySelectorAll('.section')].forEach((heading,index)=>{
+  if(heading.parentElement.classList.contains('ve-section-block'))return;
+  const content=heading.nextElementSibling;
+  const group=document.createElement('div');
+  group.className='ve-section-block';
+  const baseId=heading.id||('section-'+index);
+  group.dataset.veMovable='true';group.dataset.veBlockKey='section-'+baseId;
+  heading.parentNode.insertBefore(group,heading);
+  group.appendChild(heading);
+  if(content&&!content.classList.contains('section')&&content.id!=='cozy-tools'&&!content.classList.contains('chick-dock'))group.appendChild(content);
+ });
+ const fixedBlocks=[
+  ['.top','top'],['.hero','hero'],['.grid','metrics'],['.cozy-tools','focus-calendar'],['.foot','footer']
+ ];
+ fixedBlocks.forEach(([selector,key])=>{
+  const el=wrap.querySelector(selector);
+  if(el){el.dataset.veMovable='true';el.dataset.veBlockKey=key}
+ });
+ const movable=[...wrap.querySelectorAll('[data-ve-movable="true"]')];
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('فضای ذخیره مرورگر کافی نیست. لطفاً عکس پس‌زمینه کوچک‌تری انتخاب کن.');}}
+ function applyBackground(el,st){
+  if(st.image){
+   el.style.setProperty('background','linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url("'+st.image+'") center/cover no-repeat','important');
+   return;
+  }
+  const bg=st.bg||'#fffaf0',pattern=st.pattern||'plain';
+  let value=bg;
+  if(pattern==='paper')value='linear-gradient(135deg,rgba(255,255,255,.48),rgba(255,255,255,0)), '+bg;
+  if(pattern==='stripes')value='repeating-linear-gradient(135deg,rgba(255,255,255,.32) 0 9px,transparent 9px 18px), '+bg;
+  if(pattern==='gingham')value='linear-gradient(90deg,rgba(255,255,255,.25) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.25) 50%,transparent 50%), '+bg;
+  el.style.setProperty('background',value,'important');
+  if(pattern==='gingham')el.style.setProperty('background-size','28px 28px,28px 28px,auto','important');
+  else el.style.removeProperty('background-size');
+ }
+ function applyTextColor(el,color){
+  el.style.setProperty('color',color,'important');
+  el.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>node.style.setProperty('color',color,'important'));
+ }
+ function applyStyle(el){
+  const key=el.dataset.veSurfaceKey,st=state.styles[key];
+  if(!st)return;
+  if(st.bg||st.image)applyBackground(el,st);
+  if(st.text)applyTextColor(el,st.text);
+  if(st.radius!==undefined)el.style.setProperty('border-radius',st.radius+'px','important');
+  if(st.fontSize!==undefined)el.style.setProperty('font-size',st.fontSize+'px','important');
+ }
+ function assignSurfaceKeys(){
+  let metricIndex=0,columnIndex=0,toolIndex=0,headingIndex=0,otherIndex=0;
+  wrap.querySelectorAll('.top,.hero,.grid>.card,.columns>.card,.section h3,.card,.cozy-tool-card,.cozy-side-nav,.gallery-card,.ve-section-block,.grid').forEach(el=>{
+   if(el.dataset.veSurfaceKey)return;
+   let key='';
+   if(el.matches('.top'))key='surface-top';
+   else if(el.matches('.hero'))key='surface-hero';
+   else if(el.matches('.grid'))key='surface-metrics';
+   else if(el.matches('.grid>.card'))key='surface-metric-'+(metricIndex++);
+   else if(el.matches('.columns>.card'))key='surface-column-'+(columnIndex++);
+   else if(el.matches('.section h3'))key='surface-heading-'+(el.parentElement.id||headingIndex++);
+   else if(el.matches('.cozy-tool-card'))key='surface-tool-'+(toolIndex++);
+   else if(el.matches('.cozy-side-nav'))key='surface-side-nav';
+   else if(el.matches('.gallery-card'))key='surface-gallery-'+(el.dataset.galleryIndex||otherIndex++);
+   else if(el.matches('.ve-section-block'))key='surface-'+(el.dataset.veBlockKey||otherIndex++);
+   else{
+    const group=el.closest('.ve-section-block');
+    const cardIndex=group?[...group.querySelectorAll('.card')].indexOf(el):otherIndex++;
+    key='surface-card-'+(group?.dataset.veBlockKey||'misc')+'-'+cardIndex;
+   }
+   el.dataset.veSurfaceKey=key;
+   applyStyle(el);
+  });
+ }
+ function assignTextKeys(){
+  const nodes=[...wrap.querySelectorAll('.top .eyebrow,.top h1,.hero h2,.hero p,.section h3,.section small,.cozy-tool-title,.cozy-tool-sub')];
+  nodes.forEach((el,index)=>{
+   if(!el.dataset.veTextKey){
+    if(el.matches('.top .eyebrow'))el.dataset.veTextKey='text-eyebrow';
+    else if(el.matches('.top h1'))el.dataset.veTextKey='text-main-title';
+    else if(el.matches('.hero h2'))el.dataset.veTextKey='text-hero-title';
+    else if(el.matches('.hero p'))el.dataset.veTextKey='text-hero-copy';
+    else if(el.matches('.section h3'))el.dataset.veTextKey='text-heading-'+(el.parentElement.id||index);
+    else if(el.matches('.section small'))el.dataset.veTextKey='text-description-'+(el.parentElement.querySelector('h3')?.id||index);
+    else if(el.matches('.cozy-tool-title'))el.dataset.veTextKey='text-tool-title-'+index;
+    else el.dataset.veTextKey='text-tool-sub-'+index;
+   }
+   const savedText=state.texts[el.dataset.veTextKey];
+   if(typeof savedText==='string'&&el.textContent!==savedText)el.textContent=savedText;
+   const move=state.moves[el.dataset.veTextKey];
+   if(move){el.style.position='relative';el.style.transform='translate('+move.x+'px,'+move.y+'px)';}
+  });
+ }
+ assignSurfaceKeys();assignTextKeys();
+
+ const panelHTML="\n<button id=\"cozyVisualEditToggle\" type=\"button\" aria-expanded=\"false\"><span style=\"font-size:17px\">✎</span><span>ویرایش داشبورد</span></button>\n<aside id=\"cozyVisualEditorPanel\" hidden aria-label=\"ویرایشگر ظاهری داشبورد\">\n <div class=\"ve-panel-head\"><strong>ویرایشگر داشبورد ✿</strong><button class=\"ve-panel-close\" id=\"veClose\" type=\"button\" aria-label=\"بستن\">×</button></div>\n <div class=\"ve-help\">اول حالت موردنظرت را انتخاب کن، بعد روی بخش یا نوشته‌ای که می‌خواهی تغییر کند بزن. تغییرات خودکار ذخیره می‌شوند.</div>\n <div class=\"ve-mode-row\">\n  <button class=\"ve-mode active\" data-ve-mode=\"select\" type=\"button\">انتخاب بخش</button>\n  <button class=\"ve-mode\" data-ve-mode=\"text\" type=\"button\">ویرایش نوشته</button>\n  <button class=\"ve-mode\" data-ve-mode=\"move\" type=\"button\">جابجایی نوشته</button>\n </div>\n <div class=\"ve-selected-name\" id=\"veSelectedName\">هنوز بخشی انتخاب نشده</div>\n <div class=\"ve-control-grid\">\n  <div class=\"ve-control\"><label for=\"veBgColor\">رنگ پس‌زمینه</label><input id=\"veBgColor\" type=\"color\" value=\"#fffaf0\"></div>\n  <div class=\"ve-control\"><label for=\"veTextColor\">رنگ نوشته</label><input id=\"veTextColor\" type=\"color\" value=\"#514253\"></div>\n  <div class=\"ve-control\"><label for=\"vePattern\">طرح پس‌زمینه</label><select id=\"vePattern\"><option value=\"plain\">ساده</option><option value=\"paper\">کاغذی نرم</option><option value=\"stripes\">راه‌راه</option><option value=\"gingham\">چهارخانه</option></select></div>\n  <div class=\"ve-control\"><label for=\"veRadius\">گردی گوشه‌ها <span id=\"veRadiusValue\">18</span></label><input id=\"veRadius\" type=\"range\" min=\"0\" max=\"40\" value=\"18\"></div>\n  <div class=\"ve-control\" style=\"grid-column:1/-1\"><label for=\"veFontSize\">اندازه نوشته <span id=\"veFontValue\">16</span> px</label><input id=\"veFontSize\" type=\"range\" min=\"10\" max=\"44\" value=\"16\"></div>\n </div>\n <div class=\"ve-image-row\">\n  <button id=\"veChooseImage\" type=\"button\">▧ گذاشتن عکس پس‌زمینه</button>\n  <button id=\"veRemoveImage\" type=\"button\">حذف عکس</button>\n  <input id=\"veImageInput\" type=\"file\" accept=\"image/*\" hidden>\n </div>\n <div class=\"ve-panel-actions\">\n  <button id=\"veResetSelected\" type=\"button\">بازگردانی این بخش</button>\n  <button id=\"veResetAll\" class=\"ve-danger\" type=\"button\">پاک‌کردن همه تغییرات</button>\n  <button id=\"veDone\" class=\"ve-done\" type=\"button\" style=\"grid-column:1/-1\">اتمام و بستن ویرایشگر ✓</button>\n </div>\n <div class=\"ve-mode-tip\" id=\"veModeTip\">انتخاب بخش: روی کارت، هدر یا عنوان کلیک کن تا ظاهرش را تغییر بدهی. برای جابه‌جایی کل بخش‌ها از دستگیره ⠿ استفاده کن.</div>\n</aside>\n";
+ document.body.insertAdjacentHTML('beforeend',panelHTML);
+ const toggle=document.getElementById('cozyVisualEditToggle'),panel=document.getElementById('cozyVisualEditorPanel');
+ const $=id=>document.getElementById(id);
+ const bg=$('veBgColor'),textColor=$('veTextColor'),pattern=$('vePattern'),radius=$('veRadius'),font=$('veFontSize');
+ const name=$('veSelectedName'),tip=$('veModeTip');
+ function updateModeUI(){
+  document.body.classList.toggle('visual-editing',editOn);
+  document.querySelectorAll('.ve-mode').forEach(btn=>btn.classList.toggle('active',btn.dataset.veMode===mode));
+  toggle.innerHTML=editOn?'<span style="font-size:17px">✓</span><span>پایان ویرایش</span>':'<span style="font-size:17px">✎</span><span>ویرایش داشبورد</span>';
+  toggle.setAttribute('aria-expanded',String(editOn));panel.hidden=!editOn;
+  const tips={
+   select:'انتخاب بخش: روی کارت، هدر یا عنوان کلیک کن. رنگ، طرح و گوشه‌های همان قسمت را تغییر بده. دستگیره ⠿ برای جابه‌جایی کل بخش است.',
+   text:'ویرایش نوشته: این حالت را انتخاب کن و روی عنوان یا توضیح کلیک کن؛ متن را مستقیم تایپ کن. بعد بیرون نوشته کلیک کن تا ذخیره شود.',
+   move:'جابجایی نوشته: متن موردنظر را بگیر و با ماوس یا انگشت بکش. برای جابه‌جایی بخش‌های بزرگ از دستگیره ⠿ استفاده کن.'
+  };
+  tip.textContent=tips[mode];
+  if(!editOn)finishTextEditing();
+  document.querySelectorAll('.grid>.card,.columns>.card,.gallery-card').forEach(el=>el.draggable=editOn);
+ }
+ function finishTextEditing(){
+  wrap.querySelectorAll('[contenteditable="true"]').forEach(el=>{el.contentEditable='false';saveText(el)});
+ }
+ function setMode(next){finishTextEditing();mode=next;updateModeUI()}
+ function saveText(el){
+  const key=el.dataset.veTextKey;
+  if(key){state.texts[key]=el.textContent.trim();save()}
+ }
+ function selectElement(el){
+  if(selected)selected.classList.remove('ve-selected');
+  selected=el;
+  if(!selected){name.textContent='هنوز بخشی انتخاب نشده';return}
+  selected.classList.add('ve-selected');
+  const label=selected.dataset.veSurfaceKey||selected.dataset.veTextKey||selected.dataset.veBlockKey||'بخش انتخاب‌شده';
+  name.textContent='انتخاب‌شده: '+label.replace(/^surface-|^text-|^section-/,'').replace(/-/g,' ');
+  const st=state.styles[selected.dataset.veSurfaceKey]||{};
+  bg.value=st.bg||'#fffaf0';textColor.value=st.text||'#514253';pattern.value=st.pattern||'plain';
+  radius.value=st.radius??Math.min(40,Math.max(0,parseInt(getComputedStyle(selected).borderRadius)||18));
+  font.value=st.fontSize??Math.min(44,Math.max(10,parseInt(getComputedStyle(selected).fontSize)||16));
+  $('veRadiusValue').textContent=radius.value;$('veFontValue').textContent=font.value;
+ }
+ function selectedStyle(){
+  if(!selected||!selected.dataset.veSurfaceKey)return null;
+  const key=selected.dataset.veSurfaceKey;
+  state.styles[key]=state.styles[key]||{};
+  return state.styles[key];
+ }
+ function saveOrder(){
+  state.order=movable.map(el=>el.dataset.veBlockKey);
+  save();
+ }
+ function restoreOrder(){
+  if(!state.order.length)return;
+  const map=new Map(movable.map(el=>[el.dataset.veBlockKey,el]));
+  const ordered=state.order.map(key=>map.get(key)).filter(Boolean);
+  movable.forEach(el=>{if(!ordered.includes(el))ordered.push(el)});
+  ordered.forEach(el=>wrap.appendChild(el));
+ }
+ movable.forEach(el=>{
+  el.classList.add('ve-movable');
+  if(!el.querySelector(':scope > .ve-movable-handle')){
+   const handle=document.createElement('button');
+   handle.type='button';handle.className='ve-movable-handle';handle.draggable=true;
+   handle.textContent='⠿';handle.title='برای جابه‌جایی کل بخش، بکش';
+   handle.setAttribute('aria-label','جابجایی بخش');
+   el.insertBefore(handle,el.firstChild);
+  }
+ });
+ restoreOrder();
+
+ toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
+ $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
+ $('veDone').addEventListener('click',()=>{editOn=false;updateModeUI()});
+ document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.veMode)));
+ $('veResetSelected').addEventListener('click',()=>{
+  if(!selected)return;
+  const key=selected.dataset.veSurfaceKey;
+  if(key){delete state.styles[key];['background','background-image','background-size','color','border-radius','font-size'].forEach(prop=>selected.style.removeProperty(prop));save();selectElement(selected)}
+ });
+ $('veResetAll').addEventListener('click',()=>{
+  if(!confirm('همه تغییرات ظاهری، متن‌های ویرایش‌شده و چیدمان به حالت اولیه برگردند؟ اطلاعات عادت‌ها و Notion پاک نمی‌شوند.'))return;
+  localStorage.removeItem(KEY);location.reload();
+ });
+ bg.addEventListener('input',()=>{
+  const st=selectedStyle();if(!st)return;st.bg=bg.value;st.pattern=pattern.value;delete st.image;applyBackground(selected,st);save();
+ });
+ pattern.addEventListener('change',()=>{
+  const st=selectedStyle();if(!st)return;st.pattern=pattern.value;delete st.image;applyBackground(selected,st);save();
+ });
+ textColor.addEventListener('input',()=>{
+  const st=selectedStyle();if(!st)return;st.text=textColor.value;applyTextColor(selected,st.text);save();
+ });
+ radius.addEventListener('input',()=>{
+  $('veRadiusValue').textContent=radius.value;const st=selectedStyle();if(!st)return;st.radius=Number(radius.value);selected.style.setProperty('border-radius',radius.value+'px','important');save();
+ });
+ font.addEventListener('input',()=>{
+  $('veFontValue').textContent=font.value;const st=selectedStyle();if(!st)return;st.fontSize=Number(font.value);selected.style.setProperty('font-size',font.value+'px','important');save();
+ });
+ $('veChooseImage').addEventListener('click',()=>{if(!selected){alert('اول یک بخش را انتخاب کن.');return}$('veImageInput').click()});
+ $('veImageInput').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];if(!file||!selected)return;
+  if(!file.type.startsWith('image/')){alert('لطفاً یک فایل تصویری انتخاب کن.');return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const image=new Image();
+   image.onload=()=>{
+    const max=1200,scale=Math.min(1,max/Math.max(image.width,image.height));
+    const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const dataUrl=canvas.toDataURL('image/jpeg',.76);
+    const st=selectedStyle();if(!st)return;st.image=dataUrl;applyBackground(selected,st);
+    try{save()}catch(_){}
+   };
+   image.onerror=()=>alert('این تصویر قابل بارگذاری نیست.');
+   image.src=reader.result;
+  };
+  reader.readAsDataURL(file);e.target.value='';
+ });
+ $('veRemoveImage').addEventListener('click',()=>{
+  const st=selectedStyle();if(!st)return;delete st.image;applyBackground(selected,st);save();
+ });
+ wrap.addEventListener('click',e=>{
+  if(!editOn||e.target.closest('#cozyVisualEditorPanel,#cozyVisualEditToggle,.ve-movable-handle'))return;
+  const textEl=e.target.closest('[data-ve-text-key]');
+  if(mode==='text'&&textEl){
+   selectElement(textEl);textEl.contentEditable='true';textEl.focus();
+   textEl.onblur=()=>{textEl.contentEditable='false';saveText(textEl)};
+   return;
+  }
+  if(mode==='move'&&textEl){selectElement(textEl);return}
+  const target=e.target.closest('[data-ve-surface-key]');
+  if(target)selectElement(target);
+ });
+ wrap.addEventListener('focusout',e=>{
+  if(e.target.matches('[data-ve-text-key]'))saveText(e.target);
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&editOn){finishTextEditing();editOn=false;updateModeUI()}
+ });
+ /* Drag a whole section by its visible grip. */
+ document.addEventListener('dragstart',e=>{
+  const handle=e.target.closest('.ve-movable-handle');
+  if(!handle||!editOn){e.preventDefault();return}
+  dragBlock=handle.parentElement;
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragBlock.dataset.veBlockKey);
+  dragBlock.classList.add('ve-dragging');
+ });
+ document.addEventListener('dragover',e=>{
+  const target=e.target.closest('[data-ve-movable="true"]');
+  if(!editOn||!dragBlock||!target||target===dragBlock||target.parentElement!==dragBlock.parentElement)return;
+  e.preventDefault();document.querySelectorAll('.ve-drop-target').forEach(el=>el.classList.remove('ve-drop-target'));target.classList.add('ve-drop-target');
+ });
+ document.addEventListener('drop',e=>{
+  const target=e.target.closest('[data-ve-movable="true"]');
+  if(!editOn||!dragBlock||!target||target===dragBlock||target.parentElement!==dragBlock.parentElement)return;
+  e.preventDefault();const rect=target.getBoundingClientRect(),after=e.clientY>rect.top+rect.height/2;
+  target.parentElement.insertBefore(dragBlock,after?target.nextSibling:target);
+  document.querySelectorAll('.ve-drop-target').forEach(el=>el.classList.remove('ve-drop-target'));
+  dragBlock.classList.remove('ve-dragging');dragBlock=null;
+  saveOrder();
+ });
+ document.addEventListener('dragend',()=>{
+  document.querySelectorAll('.ve-dragging,.ve-drop-target').forEach(el=>el.classList.remove('ve-dragging','ve-drop-target'));dragBlock=null;
+ });
+ /* Drag individual text labels in move mode; their offsets persist. */
+ wrap.addEventListener('pointerdown',e=>{
+  if(!editOn||mode!=='move')return;
+  const el=e.target.closest('[data-ve-text-key]');if(!el)return;
+  e.preventDefault();selectElement(el);el.classList.add('ve-move-text');
+  const key=el.dataset.veTextKey,current=state.moves[key]||{x:0,y:0};
+  pointerMove={el,key,startX:e.clientX,startY:e.clientY,baseX:current.x,baseY:current.y};
+ });
+ document.addEventListener('pointermove',e=>{
+  if(!pointerMove)return;
+  const x=pointerMove.baseX+e.clientX-pointerMove.startX,y=pointerMove.baseY+e.clientY-pointerMove.startY;
+  pointerMove.el.style.position='relative';pointerMove.el.style.transform='translate('+x+'px,'+y+'px)';
+  state.moves[pointerMove.key]={x:Math.round(x),y:Math.round(y)};
+ });
+ document.addEventListener('pointerup',()=>{
+  if(!pointerMove)return;pointerMove.el.classList.remove('ve-move-text');save();pointerMove=null;
+ });
+ updateModeUI();
+})();
+
 </script></body></html>
