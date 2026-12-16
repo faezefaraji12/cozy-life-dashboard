@@ -921,7 +921,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  border-radius:4px;
 }
 .visual-editing .ve-section-block{position:relative;border-radius:18px}
-.visual-editing .ve-section-delete{position:absolute;top:8px;left:8px;z-index:10020;border:1px solid #e8b9c6;border-radius:10px;background:#fff3f5;color:#a33f60;padding:7px 11px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #7d40501c;cursor:pointer}
+.ve-section-delete{display:none}.visual-editing .ve-section-delete{display:block;position:absolute;top:8px;left:8px;z-index:10020;border:1px solid #e8b9c6;border-radius:10px;background:#fff3f5;color:#a33f60;padding:7px 11px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #7d40501c;cursor:pointer}
 .visual-editing .ve-section-delete:hover{background:#ffe5ec}
 .ve-dragging{opacity:.55!important;outline:2px dashed #9a75ac!important}
 .ve-drop-target{outline:2px solid #8e6aa1!important;outline-offset:5px!important}
@@ -1898,7 +1898,14 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    move:'Move text: drag text with your mouse or finger. Use the ⠿ handle to move larger sections.'
   };
   tip.textContent=tips[mode];
-  if(!editOn)finishTextEditing();
+  if(!editOn){
+   finishTextEditing();
+   document.querySelectorAll('.ve-section-delete').forEach(button=>button.remove());
+   if(selected)selected.classList.remove('ve-selected');
+   selected=null;
+   name.textContent='No section selected';
+   applyText.disabled=true;
+  }
   document.querySelectorAll('.grid>.card,.columns>.card,.gallery-card').forEach(el=>el.draggable=editOn);
  }
  function finishTextEditing(){
@@ -1918,8 +1925,9 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  });
  function selectElement(el){
   if(selected)selected.classList.remove('ve-selected');
+  document.querySelectorAll('.ve-section-delete').forEach(button=>button.remove());
   selected=el;
-  if(!selected){name.textContent='No section selected';return}
+  if(!selected){name.textContent='No section selected';applyText.disabled=true;return}
   selected.classList.add('ve-selected');
   document.querySelectorAll('.ve-section-delete').forEach(button=>button.remove());
   const ownerBlock=selected.closest('[data-ve-movable="true"]');
