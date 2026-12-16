@@ -127,9 +127,9 @@ async function reloadNotionPanels(){
  if(!saved.url||!saved.password)throw new Error('Connect to Notion first.');
  const response=await fetch(saved.url+'/api/bootstrap',{headers:{'Authorization':'Bearer '+saved.password}}),result=await response.json();
  if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
- const newlyUnlocked=await unlockEligibleAchievements(result,saved.url,saved.password);
+ const badgeChanges=await unlockEligibleAchievements(result,saved.url,saved.password);
  renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);renderNotionLive(result);render();
- if(newlyUnlocked)notionStatus.textContent='✨ '+newlyUnlocked+' new badge(s) unlocked!';
+ if(badgeChanges.unlocked||badgeChanges.relocked)notionStatus.textContent='✨ Badge status synced · '+badgeChanges.unlocked+' unlocked · '+badgeChanges.relocked+' relocked.';
  return result;
 }
 
@@ -404,7 +404,7 @@ document.getElementById('connectNotion').onclick=async()=>{
  try{
   const response=await fetch(base+'/api/bootstrap',{headers:{'Authorization':'Bearer '+password}});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
-  const unlockedNow=await unlockEligibleAchievements(result,base,password);
+  const badgeChanges=await unlockEligibleAchievements(result,base,password);
   renderEarnedBadgesTop(result.data?.achievements||[]);
   localStorage.setItem('cozy-notion-connection',JSON.stringify({url:base,password}));
   const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category',goals:'Goals & Projects'};
