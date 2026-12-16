@@ -1656,7 +1656,7 @@ render();
   el.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>node.style.setProperty('color',color,'important'));
  }
  function applyStyle(el){
-  const key=el.dataset.veSurfaceKey,st=state.styles[key];
+  const key=el.dataset.veSurfaceKey||el.dataset.veTextKey,st=state.styles[key];
   if(!st)return;
   if(st.bg||st.image)applyBackground(el,st);
   if(st.text)applyTextColor(el,st.text);
@@ -1665,7 +1665,7 @@ render();
  }
  function assignSurfaceKeys(){
   let metricIndex=0,columnIndex=0,toolIndex=0,headingIndex=0,otherIndex=0;
-  wrap.querySelectorAll('.top,.hero,.grid>.card,.columns>.card,.section h3,.card,.cozy-tool-card,.cozy-side-nav,.gallery-card,.ve-section-block,.grid').forEach(el=>{
+  document.querySelectorAll('.top,.hero,.grid>.card,.columns>.card,.section h3,.card,.cozy-tool-card,.cozy-side-nav,.gallery-card,.ve-section-block,.grid').forEach(el=>{
    if(el.dataset.veSurfaceKey)return;
    let key='';
    if(el.matches('.top'))key='surface-top';
@@ -1704,6 +1704,7 @@ render();
    if(typeof savedText==='string'&&el.textContent!==savedText)el.textContent=savedText;
    const move=state.moves[el.dataset.veTextKey];
    if(move){el.style.position='relative';el.style.transform='translate('+move.x+'px,'+move.y+'px)';}
+   applyStyle(el);
   });
  }
  assignSurfaceKeys();assignTextKeys();
@@ -1750,13 +1751,13 @@ render();
   $('veRadiusValue').textContent=radius.value;$('veFontValue').textContent=font.value;
  }
  function selectedStyle(){
-  if(!selected||!selected.dataset.veSurfaceKey)return null;
-  const key=selected.dataset.veSurfaceKey;
+  if(!selected||!(selected.dataset.veSurfaceKey||selected.dataset.veTextKey))return null;
+  const key=selected.dataset.veSurfaceKey||selected.dataset.veTextKey;
   state.styles[key]=state.styles[key]||{};
   return state.styles[key];
  }
  function saveOrder(){
-  state.order=movable.map(el=>el.dataset.veBlockKey);
+  state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey);
   save();
  }
  function restoreOrder(){
@@ -1784,7 +1785,7 @@ render();
  document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.veMode)));
  $('veResetSelected').addEventListener('click',()=>{
   if(!selected)return;
-  const key=selected.dataset.veSurfaceKey;
+  const key=selected.dataset.veSurfaceKey||selected.dataset.veTextKey;
   if(key){delete state.styles[key];['background','background-image','background-size','color','border-radius','font-size'].forEach(prop=>selected.style.removeProperty(prop));save();selectElement(selected)}
  });
  $('veResetAll').addEventListener('click',()=>{
@@ -1829,8 +1830,8 @@ render();
  $('veRemoveImage').addEventListener('click',()=>{
   const st=selectedStyle();if(!st)return;delete st.image;applyBackground(selected,st);save();
  });
- wrap.addEventListener('click',e=>{
-  if(!editOn||e.target.closest('#cozyVisualEditorPanel,#cozyVisualEditToggle,.ve-movable-handle'))return;
+ document.addEventListener('click',e=>{
+  if(!editOn||e.target.closest('#cozyVisualEditorPanel,#cozyVisualEditToggle,.ve-movable-handle,.chick-dock'))return;
   const textEl=e.target.closest('[data-ve-text-key]');
   if(mode==='text'&&textEl){
    selectElement(textEl);textEl.contentEditable='true';textEl.focus();
