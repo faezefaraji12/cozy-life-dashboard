@@ -75,9 +75,9 @@ let notionLocalXPBaseline=null;
 if(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}
 data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.photos=data.photos||{};data.gallery=data.gallery||[];
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[],questItems:[]};let entry=data.days[k];if(!entry||typeof entry!=='object')entry=data.days[k]={};entry.habits=entry.habits&&typeof entry.habits==='object'?entry.habits:{};entry.quests=Array.isArray(entry.quests)?entry.quests:[];if(!Array.isArray(entry.questItems)){entry.questItems=(k===todayKey()?(data.quests||[]):[]).map(q=>typeof q==='string'?{name:q,cat:'Life'}:{name:q.name,cat:q.cat||'Life'}).filter(q=>q.name);entry.quests=entry.questItems.map((_,i)=>!!entry.quests[i]);}habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});return entry}
-function dayXP(entry){return Object.values(entry.habits||{}).filter(v=>v===true).length+(entry.quests||[]).filter(Boolean).length}
+function dayXP(entry){return habitNames.filter(name=>entry.habits?.[name]===true).length+(entry.quests||[]).filter(Boolean).length}
 function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
-function totals(){let d=day(),h=Object.values(d.habits).filter(Boolean).length,q=d.quests.filter(Boolean).length;return {h,q,xp:h+q}}
+function totals(){let d=day(),h=habitNames.filter(name=>d.habits[name]===true).length,q=d.quests.filter(Boolean).length;return {h,q,xp:h+q}}
 function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0)}
 function last7(){let out=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out.push({key:k,label:d.toLocaleDateString(undefined,{weekday:'short'}),xp:data.days[k]?dayXP(data.days[k]):0})}return out}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -241,7 +241,7 @@ function notionLiveSummary(payload){
  const badgeSection='<section style="margin:18px 0"><div class="kicker">🏅 ACHIEVEMENT COLLECTION · '+unlockedBadges.length+'/'+badges.length+'</div><div style="font-size:12px;color:var(--muted);margin:4px 0 10px">Your collected badges appear at the top of the dashboard.</div><div class="kicker" style="margin:10px 0 7px">🔒 STILL GROWING · '+lockedBadges.length+'</div>'+(lockedBadges.length?lockedRows:'<div class="empty">All badges unlocked!</div>')+'</section>';
  const score=current?notionProp(current,'Overall Score'):null;
  const earned=current?notionProp(current,'Total XP'):null;
- const latest=[...habits].sort((a,b)=>String(b.created_time||b.createdTime||'').localeCompare(String(a.created_time||a.createdTime||'')))[0];
+ const latest=[...habits].sort((a,b)=>String(notionProp(b,'Day')||'').localeCompare(String(notionProp(a,'Day')||'')))[0];
  const categoriesHtml=categories.map(p=>{
   const name=notionProp(p,'Category')||'Category',xp=Number(notionProp(p,'Lifetime XP'))||0;
   return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span>'+esc(name)+'</span><strong>'+xp+' XP</strong></div>';
@@ -446,7 +446,7 @@ document.getElementById('saveHabits').onclick=async()=>{
  }catch(error){notionStatus.textContent='Save failed: '+error.message}
  finally{button.disabled=false;button.textContent='Save today’s habits to Notion'}
 };
-document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionCounts.textContent='';document.getElementById('notionLive').style.display='none';document.getElementById('notionLive').innerHTML='';notionStatus.textContent='Saved connection removed from this browser.'};
+document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');notionLifetimeXP=null;notionLocalXPBaseline=null;appPasswordInput.value='';notionCounts.textContent='';document.getElementById('notionLive').style.display='none';document.getElementById('notionLive').innerHTML='';render();notionStatus.textContent='Saved connection removed from this browser.'};
 const layoutStorageKey='cozy-dashboard-card-layout-v1';
 restoreCardLayout();
 function restoreCardLayout(){
