@@ -171,6 +171,47 @@ body{padding-left:0}
  .wrap{margin:0 auto;padding:12px 14px 42px}
 }
 
+
+/* Cozy tools: focus, dual calendar and tiny chick */
+body{padding-left:250px}
+.wrap{margin-left:auto;margin-right:auto;max-width:1240px}
+.cozy-side-nav{left:16px;top:50%;width:205px;max-height:82vh;overflow-y:auto;z-index:100}
+.cozy-side-link{font-size:12px}
+.cozy-tools{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin:22px 0}
+.cozy-tool-card{background:rgba(255,253,251,.9);border:1px solid #f0e5ec;border-radius:23px;padding:20px;box-shadow:0 12px 30px rgba(116,82,104,.07);min-width:0}
+.cozy-tool-title{font-size:16px;font-weight:800;color:#73566d;margin:0 0 5px}
+.cozy-tool-sub{font-size:11px;color:#a18e9d;margin-bottom:15px}
+.focus-face{font-size:42px;text-align:center;margin:10px 0 2px}
+.focus-clock{font-size:42px;font-weight:850;letter-spacing:1px;text-align:center;color:#795d7b;font-variant-numeric:tabular-nums;margin:4px 0 12px}
+.focus-presets,.focus-actions{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.cozy-tools button,.chick-panel button{border:0;border-radius:13px;padding:9px 13px;background:#f5e6ef;color:#765c73;font-weight:750;cursor:pointer}
+.cozy-tools button:hover,.chick-panel button:hover{filter:brightness(.97);transform:translateY(-1px)}
+.cozy-tools button.selected{background:#e8ddf5;box-shadow:inset 0 0 0 1px #d4c3e9}
+.focus-actions{margin-top:12px}
+.focus-status{text-align:center;color:#9b8296;font-size:11px;margin-top:10px;min-height:16px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.calendar-head strong{font-size:14px;color:#755c73}
+.calendar-head button{padding:7px 11px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.calendar-grid span{font-size:10px;color:#a48f9e;padding:5px 0}
+.calendar-day{font-size:11px!important;color:#6e5a6c!important;background:#fbf4f7;border-radius:10px;padding:8px 1px!important;min-height:32px}
+.calendar-day.today{background:linear-gradient(135deg,#f3d7e3,#e7def5);font-weight:900;color:#674d68!important;outline:1px solid #dfc7df}
+.calendar-foot{font-size:10px;color:#a18e9d;margin-top:11px;line-height:1.7}
+.chick-dock{position:fixed;right:22px;bottom:18px;z-index:120;display:flex;align-items:flex-end;gap:8px;filter:drop-shadow(0 8px 18px rgba(105,75,91,.16))}
+.chick-bubble{background:#fffdfa;border:1px solid #f1e4e9;border-radius:18px 18px 4px 18px;padding:9px 12px;color:#806b7a;font-size:11px;max-width:150px;line-height:1.5}
+.chick-toggle{border:0;background:linear-gradient(145deg,#fff1c9,#f7dce5);border-radius:50%;width:74px;height:74px;font-size:43px;cursor:pointer;box-shadow:0 6px 20px #c9aebc66;animation:chick-bob 2.8s ease-in-out infinite}
+@keyframes chick-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.chick-panel{display:none;position:fixed;right:20px;bottom:105px;width:260px;z-index:121;background:#fffdfa;border:1px solid #f0e3e9;border-radius:22px;padding:17px;box-shadow:0 15px 40px #74526826;text-align:center}
+.chick-panel.open{display:block}
+.chick-big{font-size:70px;line-height:1.2}
+.chick-name{font-weight:850;color:#795e72;margin:5px 0}
+.chick-mood{font-size:11px;color:#a18e9d;min-height:32px;margin:7px 0}
+.chick-stats{font-size:10px;color:#9c8797;margin-bottom:10px}
+.chick-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.chick-actions button{font-size:11px;padding:9px 10px}
+@media(max-width:900px){body{padding-left:0}.cozy-side-nav{position:sticky;top:0;left:auto;transform:none;width:auto;max-height:none;margin:8px 10px 12px;padding:9px;display:flex;overflow-x:auto;white-space:nowrap}.cozy-side-brand,.cozy-side-label,.cozy-side-foot{display:none}.cozy-side-link{width:auto;flex:0 0 auto;gap:6px;padding:8px 10px;margin:0}.wrap{margin:0 auto;padding:12px 14px 120px}.cozy-tools{grid-template-columns:1fr}}
+@media(max-width:520px){.chick-dock{right:12px;bottom:12px}.chick-toggle{width:62px;height:62px;font-size:36px}.chick-panel{right:10px;bottom:85px;width:min(260px,calc(100vw - 20px))}.chick-bubble{max-width:125px}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -223,6 +264,30 @@ body{padding-left:0}
 <div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
 <section class="card"><div class="actions"><button class="btn" id="export">Export backup</button><label class="btn alt" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden><button class="btn soft" id="clearPhotos">Remove all photos</button></div><div class="hint">Export includes your habits, quests, notes, progress history, and photos. Large photo collections create larger backup files.</div></section>
 <div class="foot">Saved in this browser on this device. Use Export / Import to move your data between devices. This dashboard is not automatically synced with Notion.</div>
+
+<section id="cozy-tools" class="cozy-tools" aria-label="Focus timer and calendar">
+ <div class="cozy-tool-card">
+  <h3 class="cozy-tool-title">⏳ Little Focus Corner</h3><div class="cozy-tool-sub">A gentle timer for getting one thing done.</div>
+  <div class="focus-face" id="focusFace">🍅</div><div class="focus-clock" id="focusClock">25:00</div>
+  <div class="focus-presets"><button data-focus-min="25" class="selected">25 min</button><button data-focus-min="15">15 min</button><button data-focus-min="5">5 min</button></div>
+  <div class="focus-actions"><button id="focusStart">▶ Start</button><button id="focusPause">Ⅱ Pause</button><button id="focusReset">↺ Reset</button></div>
+  <div class="focus-status" id="focusStatus">One tiny step. You’ve got this ♡</div>
+ </div>
+ <div class="cozy-tool-card">
+  <h3 class="cozy-tool-title">🗓️ Your little calendar</h3><div class="cozy-tool-sub" id="calendarDualDate">Persian & Hijri dates</div>
+  <div class="calendar-head"><button id="calendarPrev" aria-label="Previous month">‹</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="Next month">›</button></div>
+  <div class="calendar-grid" id="calendarGrid"></div>
+  <div class="calendar-foot" id="calendarToday"></div>
+ </div>
+</section>
+<div class="chick-dock"><div class="chick-bubble" id="chickBubble">جیک‌جیک! بیا با هم دوست بشیم 🥹</div><button class="chick-toggle" id="chickToggle" aria-label="Open your chick">🐥</button></div>
+<div class="chick-panel" id="chickPanel">
+ <div class="chick-big" id="chickBig">🐥</div><div class="chick-name">Pip · جوجه کوچولوت</div>
+ <div class="chick-mood" id="chickMood">سلام! من تازه از تخمم اومدم بیرون 💛</div>
+ <div class="chick-stats" id="chickStats">🍓 غذا: ۰ · 💤 چرت: ۰</div>
+ <div class="chick-actions"><button id="chickFeed">🌾 غذا بده</button><button id="chickSleep">🌙 بخوابونش</button></div>
+</div>
+
 </main>
 <script>
 const habitNames=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutrition','Movement','Tidy space','Brush teeth','Vitamins','Ukulele','Python','1500 Calories'];
@@ -689,7 +754,8 @@ function buildCozySideNav(){
   {icon:'📓',label:'Little Notes',target:'little-notes'},
   {icon:'🖼️',label:'Gallery',target:'cozy-gallery'},
   {icon:'🔗',label:'Notion',target:'notion-connection'},
-  {icon:'⚙️',label:'Your Data',target:'your-data'}
+  {icon:'⚙️',label:'Your Data',target:'your-data'},
+  {icon:'⏳',label:'Focus & Calendar',target:'cozy-tools'}
  ];
  const ids=['habit-garden','daily-quests','goals-projects','little-notes','cozy-gallery','notion-connection','your-data'];
  headers.forEach((el,i)=>{if(ids[i])el.id=ids[i]});
@@ -718,6 +784,69 @@ function buildCozySideNav(){
  }
 }
 buildCozySideNav();
+
+
+/* Tiny built-in tools: no Notion data is changed */
+(()=>{
+ const $=id=>document.getElementById(id);
+ // Persian and Hijri date labels
+ const now=new Date();
+ const faDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'full'}).format(now);
+ const hijriDate=new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura',{dateStyle:'full'}).format(now);
+ $('calendarDualDate').textContent=faDate+'  ·  '+hijriDate;
+ $('calendarToday').textContent='امروز: '+faDate+'\nتقویم قمری: '+hijriDate;
+ // Gregorian month navigation, day numbers displayed in Persian calendar.
+ let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
+ const fmt=(d,opts)=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',opts).format(d);
+ function drawCalendar(){
+  $('calendarMonth').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',year:'numeric'}).format(shownMonth);
+  const first=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),1);
+  const count=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,0).getDate();
+  const offset=(first.getDay()+1)%7;
+  const labels=['ش','ی','د','س','چ','پ','ج'];
+  $('calendarGrid').innerHTML=labels.map(x=>'<span>'+x+'</span>').join('');
+  for(let i=0;i<offset;i++)$('calendarGrid').insertAdjacentHTML('beforeend','<span></span>');
+  for(let d=1;d<=count;d++){
+   const date=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),d);
+   const isToday=date.toDateString()===now.toDateString();
+   $('calendarGrid').insertAdjacentHTML('beforeend','<span class="calendar-day'+(isToday?' today':'')+'" title="'+date.toLocaleDateString('fa-IR')+'">'+fmt(date,{day:'numeric'})+'</span>');
+  }
+ }
+ $('calendarPrev').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()-1,1);drawCalendar()};
+ $('calendarNext').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,1);drawCalendar()};
+ drawCalendar();
+ // Focus timer
+ let duration=25*60,remaining=duration,interval=null;
+ const clock=()=>$( 'focusClock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+ document.querySelectorAll('[data-focus-min]').forEach(btn=>btn.onclick=()=>{
+  clearInterval(interval);interval=null;duration=Number(btn.dataset.focusMin)*60;remaining=duration;
+  document.querySelectorAll('[data-focus-min]').forEach(b=>b.classList.toggle('selected',b===btn));
+  $('focusStatus').textContent='Timer ready. Take a breath, then begin.';clock();
+ });
+ $('focusStart').onclick=()=>{
+  if(interval)return;
+  if(remaining<=0)remaining=duration;
+  $('focusStatus').textContent='You’re in your focus zone. One thing at a time ✨';
+  interval=setInterval(()=>{remaining--;clock();if(remaining<=0){clearInterval(interval);interval=null;$('focusFace').textContent='🎉';$('focusStatus').textContent='Session complete! Stretch and take a little break.';try{if('Notification'in window&&Notification.permission==='granted')new Notification('Focus session complete!')}catch(_){} }},1000);
+ };
+ $('focusPause').onclick=()=>{clearInterval(interval);interval=null;$('focusStatus').textContent='Paused. Come back whenever you’re ready.'};
+ $('focusReset').onclick=()=>{clearInterval(interval);interval=null;remaining=duration;$('focusFace').textContent='🍅';$('focusStatus').textContent='Fresh start, no pressure ♡';clock()};
+ // Chick companion, saved locally on this device only
+ let chick={food:0,naps:0,sleeping:false};
+ try{chick={...chick,...JSON.parse(localStorage.getItem('cozy-pip-chick')||'{}')}}catch(_){}
+ const saveChick=()=>{try{localStorage.setItem('cozy-pip-chick',JSON.stringify(chick))}catch(_){}};
+ function paintChick(){
+  $('chickBig').textContent=chick.sleeping?'🐣💤':'🐥';
+  $('chickMood').textContent=chick.sleeping?'هیسسس… پیپ داره یه چرت کوچولو می‌زنه 😴':chick.food?'نوکش رو تمیز کرد و خوشحاله! جیک‌جیک 💛':'یکم گرسنمه… برام دونه میاری؟';
+  $('chickStats').textContent='🌾 غذا: '+chick.food+' · 💤 چرت: '+chick.naps;
+  $('chickBubble').textContent=chick.sleeping?'هیس… کوچولوت خوابه 💤':chick.food?'مرسییی! جیک‌جیک! 💛':'جیک‌جیک! یه کم دونه می‌خوام 🥹';
+  $('chickToggle').textContent=chick.sleeping?'🐣':'🐥';
+ }
+ $('chickToggle').onclick=()=>$('chickPanel').classList.toggle('open');
+ $('chickFeed').onclick=()=>{if(chick.sleeping){chick.sleeping=false}chick.food++;paintChick();saveChick()};
+ $('chickSleep').onclick=()=>{if(!chick.sleeping)chick.naps++;chick.sleeping=!chick.sleeping;paintChick();saveChick()};
+ paintChick();
+})();
 
 render();
 </script></body></html>
