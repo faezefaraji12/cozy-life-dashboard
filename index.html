@@ -1706,13 +1706,17 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   });
  }
  function assignTextKeys(){
-  const nodes=[...wrap.querySelectorAll('.top .eyebrow,.top h1,.hero h2,.hero p,.section h3,.section small,.cozy-tool-title,.cozy-tool-sub')];
+  const nodes=[...wrap.querySelectorAll('.top .eyebrow,.top h1,.hero h2,.hero p,.level .kicker,.level strong,#xpText,.level .sub,.section h3,.section small,.cozy-tool-title,.cozy-tool-sub')];
   nodes.forEach((el,index)=>{
    if(!el.dataset.veTextKey){
     if(el.matches('.top .eyebrow'))el.dataset.veTextKey='text-eyebrow';
     else if(el.matches('.top h1'))el.dataset.veTextKey='text-main-title';
     else if(el.matches('.hero h2'))el.dataset.veTextKey='text-hero-title';
     else if(el.matches('.hero p'))el.dataset.veTextKey='text-hero-copy';
+    else if(el.matches('.level .kicker'))el.dataset.veTextKey='text-level-kicker';
+    else if(el.matches('.level strong'))el.dataset.veTextKey='text-level-name';
+    else if(el.matches('#xpText'))el.dataset.veTextKey='text-level-xp';
+    else if(el.matches('.level .sub'))el.dataset.veTextKey='text-level-caption-'+index;
     else if(el.matches('.section h3'))el.dataset.veTextKey='text-heading-'+(el.parentElement.id||index);
     else if(el.matches('.section small'))el.dataset.veTextKey='text-description-'+(el.parentElement.querySelector('h3')?.id||index);
     else if(el.matches('.cozy-tool-title'))el.dataset.veTextKey='text-tool-title-'+index;
@@ -1759,7 +1763,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   selected.classList.add('ve-selected');
   const label=selected.dataset.veSurfaceKey||selected.dataset.veTextKey||selected.dataset.veBlockKey||'بخش انتخاب‌شده';
   name.textContent='Selected: '+label.replace(/^surface-|^text-|^section-/,'').replace(/-/g,' ');
-  const st=state.styles[selected.dataset.veSurfaceKey]||{};
+  const styleKey=selected.dataset.veTextKey||selected.dataset.veSurfaceKey;
+  const st=state.styles[styleKey]||{};
   bg.value=st.bg||'#fffaf0';textColor.value=st.text||'#514253';pattern.value=st.pattern||'plain';
   radius.value=st.radius??Math.min(40,Math.max(0,parseInt(getComputedStyle(selected).borderRadius)||18));
   font.value=st.fontSize??18;align.value=st.align||'center';
@@ -1767,7 +1772,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  }
  function selectedStyle(){
   if(!selected||!(selected.dataset.veSurfaceKey||selected.dataset.veTextKey))return null;
-  const key=selected.dataset.veSurfaceKey||selected.dataset.veTextKey;
+  const key=selected.dataset.veTextKey||selected.dataset.veSurfaceKey;
   state.styles[key]=state.styles[key]||{};
   return state.styles[key];
  }
