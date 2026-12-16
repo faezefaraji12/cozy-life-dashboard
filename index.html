@@ -1079,9 +1079,9 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  <div class="ve-panel-head"><strong>Dashboard Editor ✿</strong><button class="ve-panel-close" id="veClose" type="button" aria-label="Close">×</button></div>
  <div class="ve-help">Choose a mode, then click a section or text to edit it. Your changes are saved automatically in this browser.</div>
  <div class="ve-mode-row">
-  <button class="ve-mode active" data-ve-mode="select" type="button">Select section</button>
-  <button class="ve-mode" data-ve-mode="text" type="button">Edit text</button>
-  <button class="ve-mode" data-ve-mode="move" type="button">Move text</button>
+  <button class="ve-mode active" data-ve-mode="select" type="button">Edit all</button>
+  <button class="ve-mode" data-ve-mode="sticker" type="button">✿ Add sticker</button>
+  <button class="ve-mode" data-ve-mode="section" type="button">＋ Add section</button>
  </div>
  <div class="ve-selected-name" id="veSelectedName">No section selected</div>
  <div class="ve-text-editor">
@@ -1886,7 +1886,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  }
  assignSurfaceKeys();assignTextKeys();
 
- const panelHTML="\n<button id=\"cozyVisualEditToggle\" type=\"button\" aria-expanded=\"false\"><span style=\"font-size:17px\">✎</span><span>Edit Dashboard</span></button>\n<aside id=\"cozyVisualEditorPanel\" hidden aria-label=\"ویرایشگر ظاهری داشبورد\">\n <div class=\"ve-panel-head\"><strong>Dashboard Editor ✿</strong><button class=\"ve-panel-close\" id=\"veClose\" type=\"button\" aria-label=\"بستن\">×</button></div>\n <div class=\"ve-help\">اول حالت موردنظرت را انتخاب کن، بعد روی بخش یا نوشته‌ای که می‌خواهی تغییر کند بزن. تغییرات خودکار ذخیره می‌شوند.</div>\n <div class=\"ve-mode-row\">\n  <button class=\"ve-mode active\" data-ve-mode=\"select\" type=\"button\">Select section</button>\n  <button class=\"ve-mode\" data-ve-mode=\"text\" type=\"button\">Edit text</button>\n  <button class=\"ve-mode\" data-ve-mode=\"move\" type=\"button\">Move text</button>\n </div>\n <div class=\"ve-selected-name\" id=\"veSelectedName\">No section selected</div>\n <div class=\"ve-control-grid\">\n  <div class=\"ve-control\"><label for=\"veBgColor\">Background color</label><input id=\"veBgColor\" type=\"color\" value=\"#fffaf0\"></div>\n  <div class=\"ve-control\"><label for=\"veTextColor\">Text color</label><input id=\"veTextColor\" type=\"color\" value=\"#514253\"></div>\n  <div class=\"ve-control\"><label for=\"vePattern\">Background pattern</label><select id=\"vePattern\"><option value=\"plain\">Plain</option><option value=\"paper\">Soft paper</option><option value=\"stripes\">Stripes</option><option value=\"gingham\">Gingham</option></select></div>\n  <div class=\"ve-control\"><label for=\"veRadius\">Corner radius <span id=\"veRadiusValue\">18</span></label><input id=\"veRadius\" type=\"range\" min=\"0\" max=\"40\" value=\"18\"></div>\n  <div class=\"ve-control\" style=\"grid-column:1/-1\"><label for=\"veFontSize\">Text size <span id=\"veFontValue\">16</span> px</label><input id=\"veFontSize\" type=\"range\" min=\"10\" max=\"44\" value=\"16\"></div>\n </div>\n <div class=\"ve-image-row\">\n  <button id=\"veChooseImage\" type=\"button\">▧ Add background image</button>\n  <button id=\"veRemoveImage\" type=\"button\">Remove image</button>\n  <input id=\"veImageInput\" type=\"file\" accept=\"image/*\" hidden>\n </div>\n <div class=\"ve-panel-actions\">\n  <button id=\"veResetSelected\" type=\"button\">Reset this section</button>\n  <button id=\"veResetAll\" class=\"ve-danger\" type=\"button\">Reset all changes</button>\n  <button id=\"veDone\" class=\"ve-done\" type=\"button\" style=\"grid-column:1/-1\">Done ✓</button>\n </div>\n <div class=\"ve-mode-tip\" id=\"veModeTip\">Select section: click a card, header, or title to customize it. Drag the ⠿ handle to move a whole section.</div>\n</aside>\n";
+ const panelHTML="\n<button id=\"cozyVisualEditToggle\" type=\"button\" aria-expanded=\"false\"><span style=\"font-size:17px\">✎</span><span>Edit Dashboard</span></button>\n<aside id=\"cozyVisualEditorPanel\" hidden aria-label=\"ویرایشگر ظاهری داشبورد\">\n <div class=\"ve-panel-head\"><strong>Dashboard Editor ✿</strong><button class=\"ve-panel-close\" id=\"veClose\" type=\"button\" aria-label=\"بستن\">×</button></div>\n <div class=\"ve-help\">اول حالت موردنظرت را انتخاب کن، بعد روی بخش یا نوشته‌ای که می‌خواهی تغییر کند بزن. تغییرات خودکار ذخیره می‌شوند.</div>\n <div class=\"ve-mode-row\">\n  <button class=\"ve-mode active\" data-ve-mode=\"select\" type=\"button\">Edit all</button>\n  <button class=\"ve-mode\" data-ve-mode=\"sticker\" type=\"button\">✿ Add sticker</button>\n  <button class=\"ve-mode\" data-ve-mode=\"section\" type=\"button\">＋ Add section</button>\n </div>\n <div class=\"ve-selected-name\" id=\"veSelectedName\">No section selected</div>\n <div class=\"ve-control-grid\">\n  <div class=\"ve-control\"><label for=\"veBgColor\">Background color</label><input id=\"veBgColor\" type=\"color\" value=\"#fffaf0\"></div>\n  <div class=\"ve-control\"><label for=\"veTextColor\">Text color</label><input id=\"veTextColor\" type=\"color\" value=\"#514253\"></div>\n  <div class=\"ve-control\"><label for=\"vePattern\">Background pattern</label><select id=\"vePattern\"><option value=\"plain\">Plain</option><option value=\"paper\">Soft paper</option><option value=\"stripes\">Stripes</option><option value=\"gingham\">Gingham</option></select></div>\n  <div class=\"ve-control\"><label for=\"veRadius\">Corner radius <span id=\"veRadiusValue\">18</span></label><input id=\"veRadius\" type=\"range\" min=\"0\" max=\"40\" value=\"18\"></div>\n  <div class=\"ve-control\" style=\"grid-column:1/-1\"><label for=\"veFontSize\">Text size <span id=\"veFontValue\">16</span> px</label><input id=\"veFontSize\" type=\"range\" min=\"10\" max=\"44\" value=\"16\"></div>\n </div>\n <div class=\"ve-image-row\">\n  <button id=\"veChooseImage\" type=\"button\">▧ Add background image</button>\n  <button id=\"veRemoveImage\" type=\"button\">Remove image</button>\n  <input id=\"veImageInput\" type=\"file\" accept=\"image/*\" hidden>\n </div>\n <div class=\"ve-panel-actions\">\n  <button id=\"veResetSelected\" type=\"button\">Reset this section</button>\n  <button id=\"veResetAll\" class=\"ve-danger\" type=\"button\">Reset all changes</button>\n  <button id=\"veDone\" class=\"ve-done\" type=\"button\" style=\"grid-column:1/-1\">Done ✓</button>\n </div>\n <div class=\"ve-mode-tip\" id=\"veModeTip\">Select section: click a card, header, or title to customize it. Drag the ⠿ handle to move a whole section.</div>\n</aside>\n";
 
 
  function updateModeUI(){
@@ -1895,9 +1895,9 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   toggle.innerHTML=editOn?'<span style="font-size:17px">✓</span><span>Finish editing</span>':'<span style="font-size:17px">✎</span><span>Edit Dashboard</span>';
   toggle.setAttribute('aria-expanded',String(editOn));panel.hidden=!editOn;
   const tips={
-   select:'Select section: click a card, header, or title to change its colors, pattern, and corners. Use ⠿ to move a whole section.',
-   text:'Edit text: choose this mode and click a title or description to type directly. Click outside the text to save.',
-   move:'Move text: drag text with your mouse or finger. Use the ⠿ handle to move larger sections.'
+   select:'Edit all: select any section or text to customize its appearance. Double-click text to edit its words. Use ⠿ to move sections.',
+   sticker:'Add sticker: choose an image or GIF from your device, then drag it anywhere on the page.',
+   section:'Add section: create a new custom section on the current page.'
   };
   tip.textContent=tips[mode];
   if(!editOn){
@@ -2111,7 +2111,24 @@ $('veStickerInput').addEventListener('change',e=>{
 
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
  $('veDone').addEventListener('click',()=>{editOn=false;updateModeUI()});
- document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.veMode)));
+ document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>{
+  const action=btn.dataset.veMode;
+  if(action==='sticker'){setMode('select');$('veStickerInput').click();return;}
+  if(action==='section'){
+   setMode('select');
+   const title=prompt('Section title:');if(!title||!title.trim())return;
+   const body=prompt('Section text or description (optional):')||'';
+   const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+   const item={id,page:window.cozyActivePage||'overview',title:title.trim(),subtitle:'',text:body,image:''};
+   state.customSections.push(item);
+   const block=makeCustomSection(item);
+   block.hidden=false;
+   state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey);
+   save();ensureResizeHandles();selectElement(block.querySelector('h3'));
+   return;
+  }
+  setMode(action);
+ }));
  $('veResetSelected').addEventListener('click',()=>{
   if(!selected)return;
   const key=selected.dataset.veSurfaceKey||selected.dataset.veTextKey;
@@ -2171,6 +2188,12 @@ $('veStickerInput').addEventListener('change',e=>{
   if(mode==='move'&&textEl){selectElement(textEl);return}
   const target=e.target.closest('[data-ve-surface-key]');
   if(target)selectElement(target);
+ });
+ document.addEventListener('dblclick',e=>{
+  if(!editOn||!e.target.closest('[data-ve-text-key]'))return;
+  const el=e.target.closest('[data-ve-text-key]');
+  finishTextEditing();selectElement(el);el.contentEditable='true';el.focus();
+  el.onblur=()=>{el.contentEditable='false';saveText(el)};
  });
  wrap.addEventListener('focusout',e=>{
   if(e.target.matches('[data-ve-text-key]'))saveText(e.target);
