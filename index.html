@@ -662,6 +662,92 @@ body{
  .cozy-side-nav{background:#e6d7ba}
 }
 
+
+/* DECEMBER · Snowfall & Christmas theme — visual layer only */
+:root{
+ --ink:#354b55;--muted:#81959b;--line:#dce9e9;--cream:#f7fbfa;--white:#fff;
+ --shadow:0 14px 34px rgba(42,78,83,.11);
+ --winter-pine:#315f55;--winter-red:#b85f65;--winter-ice:#dceef2;--winter-gold:#d8bd83;
+}
+html[data-season="winter-christmas"]{color-scheme:light}
+body{
+ color:#354b55;
+ background:
+ radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.98),transparent 25%),
+ radial-gradient(ellipse at 88% 22%,rgba(207,229,235,.65),transparent 31%),
+ linear-gradient(155deg,#f5faf9 0%,#eaf3f3 48%,#f8f5ef 100%);
+ font-family:Georgia,"Palatino Linotype",serif;
+}
+body:before{
+ content:"";position:fixed;inset:-100px 0 0;z-index:80;pointer-events:none;opacity:.62;
+ background-image:
+ radial-gradient(3px 3px at 30px 40px,#fff 98%,transparent),
+ radial-gradient(2px 2px at 110px 150px,#fff 98%,transparent),
+ radial-gradient(3px 3px at 210px 80px,#fff 98%,transparent),
+ radial-gradient(2px 2px at 310px 220px,#fff 98%,transparent),
+ radial-gradient(3px 3px at 420px 110px,#fff 98%,transparent),
+ radial-gradient(2px 2px at 520px 30px,#fff 98%,transparent);
+ background-size:570px 280px;
+ animation:winterSnowfall 16s linear infinite;
+}
+@keyframes winterSnowfall{from{transform:translateY(-30px)}to{transform:translateY(300px)}}
+.top h1,.hero h2,.section h3,.cozy-tool-title,.metric{font-family:Georgia,"Palatino Linotype",serif}
+.eyebrow{color:#66877f;background:#e4efea}
+.top h1{color:#31564f}
+.date,.section small,.kicker,.sub{color:#81989a}
+.pill{background:#fffdf8;border-color:#e6dfce;color:#927a4d}
+.hero{
+ background:linear-gradient(112deg,#e1efea 0%,#edf4f1 42%,#e1edf3 76%,#f5e9e3 100%);
+ border:1px solid #fff;border-radius:28px;box-shadow:0 18px 42px rgba(55,94,88,.13)
+}
+.hero:after{content:"❄  ✧  ❄";width:auto;height:auto;right:5%;top:12%;border-radius:0;background:transparent;color:rgba(255,255,255,.8);font-size:38px;letter-spacing:15px}
+.hero h2,.level strong{color:#31564f}
+.hero p{color:#668078}
+.track{background:#ffffffb8}.fill{background:linear-gradient(90deg,#7da99a,#a8cbd3,#d6b77c)}
+.grid>.card:nth-child(4n+1){background:linear-gradient(145deg,#fff,#e8f2ed);border-color:#fff}
+.grid>.card:nth-child(4n+2){background:linear-gradient(145deg,#fff,#e6f0f5);border-color:#fff}
+.grid>.card:nth-child(4n+3){background:linear-gradient(145deg,#fff,#f5eee2);border-color:#fff}
+.grid>.card:nth-child(4n+4){background:linear-gradient(145deg,#fff,#f7e9e7);border-color:#fff}
+.card,.gallery-card{border-color:rgba(255,255,255,.95);box-shadow:var(--shadow)}
+.section h3{color:#31564f;background:#f8fbf8;border-color:#e2ece6}
+.habit,.quest{border-bottom-color:#e5eeeb}
+.habit label,.quest label{color:#49645f}
+.habit input,.quest input{accent-color:#668f7f}
+.bar,.report-track{background:#e8efed}
+.bar span,.report-track span{background:linear-gradient(90deg,#7fa995,#a9cbd1,#d9bd83)}
+.tag{background:#e5efeb;color:#54786b}
+.btn,.cozy-tools button,.chick-panel button{background:#e6efeb;color:#466d60;border-color:#d8e6df}
+.btn.alt{background:#f4e3e1;color:#986268}
+.btn.soft{background:#e2edf2;color:#567b89}
+.btn.danger{background:#f7e5e3;color:#a35f65}
+.field{background:#fffefa;border-color:#dce8e4;color:#405b55}
+.field:focus{border-color:#a8c8b9;box-shadow:0 0 0 3px #dcece4}
+.photo-slot{background:linear-gradient(135deg,#f8fbf8,#eaf2f4);border-color:#bfd5cc}
+.photo-placeholder,.empty,.hint,.foot{color:#849a96}
+.report-item{background:#fbfdf9;border-color:#e1ebe5}
+.cozy-side-nav{background:rgba(248,252,249,.94);border-color:#fff;box-shadow:0 18px 48px rgba(48,85,77,.15)}
+.cozy-side-brand{color:#315c51;border-bottom-color:#e1ebe5}
+.cozy-side-brand span{background:linear-gradient(135deg,#dcece3,#e1edf3)}
+.cozy-side-label,.cozy-side-foot{color:#8ba39a}
+.cozy-side-link{color:#6e8980}
+.cozy-side-link .nav-icon{background:#e8f1ec}
+.cozy-side-link:hover{background:#eaf3ed;color:#315f55}
+.cozy-side-link.active{background:linear-gradient(110deg,#e1eee7,#e1edf3);color:#315f55;box-shadow:inset 0 0 0 1px #cddfd5}
+.cozy-tool-card{background:linear-gradient(145deg,#fffefa,#f0f6f2 58%,#eaf2f5);border-color:#dfeae5;box-shadow:0 16px 38px rgba(48,85,77,.1)}
+.cozy-tool-title,.calendar-head strong{color:#315c51}
+.cozy-tool-sub,.focus-status,.calendar-foot{color:#819992}
+.focus-ring .ring-track{stroke:#e2ece8}
+.focus-center{background:radial-gradient(circle at 35% 25%,#fff 0%,#f4faf6 58%,#e4eff0 100%);box-shadow:inset 0 0 0 1px #fff,0 10px 28px #9bbdb355}
+.focus-clock{color:#426d61}.focus-caption{color:#8ca79c}
+.cozy-tools button.selected{background:linear-gradient(135deg,#dcece3,#e1edf3);border-color:#c9ddd2;color:#315f55}
+.focus-actions button:first-child{background:linear-gradient(135deg,#d7e9df,#e0edf3);color:#315f55}
+.calendar-day{background:#edf4f0;color:#526e66!important}
+.calendar-day.today{background:linear-gradient(135deg,#d5e9dd,#dcebf1);color:#315f55!important;outline-color:#b8d2c4;box-shadow:0 4px 12px #a9cabb55}
+.calendar-grid span{color:#8ba097}
+.calendar-foot{border-top-color:#e3ece7}
+.pip-dock,.chick-panel{filter:drop-shadow(0 8px 18px rgba(49,95,85,.12))}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
