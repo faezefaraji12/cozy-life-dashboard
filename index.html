@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#192b23">
-<title>The Cozy Life OS · Christmas Edition</title>
+<meta name="theme-color" content="#fff7fb">
+<title>The Cozy Life OS · Dashboard</title>
 <style>
 :root{--ink:#514b62;--muted:#918aa0;--pink:#f6cddd;--lav:#ddd5fa;--blue:#d4e8fb;--green:#d8efdf;--cream:#fffaf7;--line:#eee8f0;--white:#fff;--shadow:0 10px 28px #b9a6c21a}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff8fb,#f7f5ff 48%,#f2faff);font-family:Inter,ui-rounded,system-ui,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}.wrap{max-width:1180px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:2px;color:#a18ca7;text-transform:uppercase}.top h1{font-size:clamp(25px,4vw,38px);margin:5px 0}.date{color:var(--muted);font-size:14px}.pill{border:1px solid #eadfea;background:#ffffffb8;border-radius:30px;padding:10px 15px;color:#786b87;font-size:11px}
@@ -844,320 +844,23 @@ body:after{
  radial-gradient(3px 3px at 535px 225px,#fff 98%,transparent);
  background-size:590px 260px;animation:winterSnowfall 18s linear infinite reverse;
 }
-
-/* ==========================================================
-   CHRISTMAS AT HOME · editorial pine, cranberry & snowfall
-   Presentation only — all dashboard logic and data untouched.
-   ========================================================== */
-:root{
- --x-red:#7f1a1c;
- --x-red-soft:#a84949;
- --x-mint:#7b925e;
- --x-snow:#fcf1db;
- --x-pine:#192b23;
- --x-pine-2:#294235;
- --x-choco:#563a25;
- --x-paper:#fffaf0;
- --x-paper-2:#f7ecd8;
- --x-ink:#293b31;
- --x-muted:#8e826d;
- --x-line:#e6d8bd;
- --shadow:0 12px 30px rgba(49,43,29,.10);
-}
-html{color-scheme:light;scroll-behavior:smooth}
-body{
- color:var(--x-ink)!important;
- background-color:var(--x-snow)!important;
- background-image:
-  radial-gradient(ellipse at 8% 7%,rgba(255,255,255,.96),transparent 29%),
-  radial-gradient(ellipse at 91% 18%,rgba(221,231,207,.7),transparent 30%),
-  radial-gradient(ellipse at 78% 88%,rgba(217,180,158,.18),transparent 30%),
-  repeating-linear-gradient(90deg,transparent 0 78px,rgba(127,26,28,.025) 78px 80px),
-  linear-gradient(145deg,#fcf1db 0%,#f8f0df 52%,#edf0e3 100%)!important;
- background-attachment:fixed!important;
- font-family:"Trebuchet MS",Arial,sans-serif!important;
-}
-/* Two delicate layers of actual snowflake shapes, not round dots. */
-body:before,body:after{content:"";position:fixed;inset:-110px 0 -110px;pointer-events:none;background-repeat:repeat;will-change:transform}
-body:before{
- z-index:90;opacity:.34;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7M8 4.3L12 2l4 2.3M8 19.7L12 22l4-2.3M3.4 10.1L3.34 7l3.1.1M17.56 16.9l3.1.1-.0-3.1M3.4 13.9l-.06 3.1 3.1-.1M17.56 7.1l3.1-.1-.0 3.1'/%3E%3C/g%3E%3C/svg%3E");
- background-size:112px 112px;
- animation:xmas-snow-a 23s linear infinite;
-}
-body:after{
- z-index:89;opacity:.24;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%237b925e' stroke-width='1.15' stroke-linecap='round'%3E%3Cpath d='M9 1v16M2.1 5l13.8 8M2.1 13L15.9 5M6 2.8L9 1l3 1.8M6 15.2L9 17l3-1.8'/%3E%3C/g%3E%3C/svg%3E");
- background-size:79px 79px;
- animation:xmas-snow-b 31s linear infinite reverse;
-}
-@keyframes xmas-snow-a{from{transform:translateY(-28px)}to{transform:translateY(360px)}}
-@keyframes xmas-snow-b{from{transform:translateY(-60px)}to{transform:translateY(290px)}}
-
-.wrap{max-width:1320px!important;padding-top:24px!important;padding-bottom:72px!important}
-.top{
- position:relative;isolation:isolate;overflow:hidden;
- padding:19px 23px 21px!important;margin-bottom:25px!important;
- border:1px solid #59715a!important;border-bottom:5px solid var(--x-red)!important;
- border-radius:21px!important;
- background:
-  repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 8px,transparent 8px 17px),
-  linear-gradient(112deg,#192b23 0%,#243d30 58%,#344b36 100%)!important;
- box-shadow:0 10px 0 rgba(25,43,35,.07),0 17px 36px rgba(40,52,36,.16)!important;
-}
-.top:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#7f1a1c 0 18px,#fcf1db 18px 36px);opacity:.95}
-.top:after{
- content:"☃";position:absolute;right:27%;top:50%;transform:translateY(-50%) rotate(5deg);
- width:62px;height:62px;display:grid;place-items:center;
- color:#fcf1db;font-size:43px;text-shadow:0 3px 0 rgba(0,0,0,.12);
- opacity:.94;pointer-events:none;
-}
-.eyebrow{
- display:inline-flex;align-items:center;
- padding:6px 11px!important;border:1px solid #b96b5e!important;border-radius:4px!important;
- background:var(--x-red)!important;color:#fff4df!important;
- font-family:Georgia,"Times New Roman",serif!important;font-size:10px!important;
- letter-spacing:2px!important;font-weight:700!important;text-transform:uppercase;
-}
-.top h1{
- margin:8px 0 5px!important;color:var(--x-snow)!important;
- font-family:Georgia,"Times New Roman",serif!important;
- font-size:clamp(29px,4vw,43px)!important;font-weight:500!important;
- letter-spacing:-.8px!important;text-shadow:0 2px 0 rgba(0,0,0,.12);
-}
-.date{color:#d7e1ce!important;font-size:12px!important;letter-spacing:.3px}
-.pill{
- background:#fcf1db!important;border:1px solid #d5bd8d!important;
- border-radius:4px!important;color:#563a25!important;
- font-family:Georgia,"Times New Roman",serif!important;font-style:italic;
- letter-spacing:1px!important;font-size:10px!important;font-weight:700!important;
- box-shadow:3px 3px 0 rgba(127,26,28,.45)!important;
-}
-.hero{
- position:relative;isolation:isolate;overflow:hidden;
- background:
-  repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 10px,transparent 10px 22px),
-  linear-gradient(115deg,#192b23 0%,#294235 57%,#3e5a43 100%)!important;
- border:2px solid #d8c49a!important;border-radius:25px!important;
- padding:31px 32px!important;
- box-shadow:0 7px 0 #d8c49a,0 17px 36px rgba(45,58,40,.16)!important;
-}
-.hero:before{
- content:"☃";position:absolute;right:34%;bottom:-18px;top:auto;
- width:auto;height:auto;border:0;border-radius:0;background:transparent;
- color:rgba(252,241,219,.17);font-size:105px;line-height:1;
- transform:rotate(-8deg);pointer-events:none;z-index:0;
-}
-.hero:after{
- content:"❄   ✦   ❄";position:absolute;right:24px;top:17px;width:auto;height:auto;
- border:0;border-radius:0;background:transparent;color:#f6e8c9;
- font-size:19px;letter-spacing:9px;opacity:.9;pointer-events:none;
-}
-.hero>div{position:relative;z-index:1}
-.hero h2,.level strong{color:var(--x-snow)!important}
-.hero h2{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(24px,3vw,32px)!important;font-weight:500!important;letter-spacing:-.3px}
-.hero p{color:#e0e7d5!important;font-family:Georgia,"Times New Roman",serif!important;font-size:14px!important;line-height:1.75!important}
-.level{
- background:rgba(252,241,219,.11)!important;border:1px solid rgba(252,241,219,.42)!important;
- border-radius:18px!important;padding:19px!important;backdrop-filter:blur(5px);
-}
-.level .kicker,.level .sub{color:#e5ddc7!important}
-.level strong{font-family:Georgia,serif!important;font-size:27px!important}
-.track{background:rgba(252,241,219,.23)!important;border:1px solid rgba(252,241,219,.3);height:12px!important}
-.fill{background:linear-gradient(90deg,#7b925e 0%,#d7c58e 52%,#b95d55 100%)!important}
-
-.grid{gap:15px!important;margin:22px 0 28px!important}
-.card,.gallery-card,.cozy-tool-card{
- background:var(--x-paper)!important;border:1px solid #e4d4b8!important;
- border-radius:18px!important;box-shadow:var(--shadow)!important;
-}
-.grid>.card{
- position:relative;overflow:hidden;min-height:126px;
- border-top:4px solid var(--x-mint)!important;
- outline:1px solid rgba(255,255,255,.72);outline-offset:-5px;
-}
-.grid>.card:nth-child(4n+1){background:linear-gradient(145deg,#fffaf0,#f6ead3)!important;border-top-color:var(--x-red)!important}
-.grid>.card:nth-child(4n+2){background:linear-gradient(145deg,#fffaf0,#e8eddf)!important;border-top-color:var(--x-mint)!important}
-.grid>.card:nth-child(4n+3){background:linear-gradient(145deg,#fffaf0,#f3e1dc)!important;border-top-color:#a84949!important}
-.grid>.card:nth-child(4n+4){background:linear-gradient(145deg,#fffaf0,#e5ebe4)!important;border-top-color:var(--x-pine)!important}
-.grid>.card:before,.card:before,.gallery-card:before,.cozy-tool-card:before{
- content:"❄";position:absolute;right:14px;top:8px;z-index:2;
- color:#b9c9ae;font-size:16px;letter-spacing:0;opacity:.8;pointer-events:none;
-}
-.grid>.card:after{content:"✧";position:absolute;right:15px;bottom:8px;top:auto;color:#b58a69;font-size:19px;opacity:.55;pointer-events:none}
-.metric{font-family:Georgia,"Times New Roman",serif!important;color:var(--x-pine)!important;font-size:34px!important;font-weight:700!important}
-.kicker{color:#7d684e!important;font-size:10px!important;letter-spacing:1.15px!important;font-weight:800!important}
-.sub,.hint{color:var(--x-muted)!important}
-.section{margin:31px 3px 14px!important;position:relative}
-.section h3{
- display:inline-flex;align-items:center;gap:8px;
- padding:10px 14px!important;
- border:1px solid #d7c6a5!important;border-left:5px solid var(--x-red)!important;
- border-radius:5px!important;background:linear-gradient(180deg,#fffaf0,#f1e4ce)!important;
- box-shadow:3px 3px 0 rgba(86,58,37,.12)!important;
- color:var(--x-pine)!important;font-family:Georgia,"Times New Roman",serif!important;
- font-size:19px!important;font-weight:600!important;
-}
-.section h3:before{content:"✦";color:var(--x-red);font-size:13px}
-.section small{color:#8f8067!important;font-family:Georgia,serif!important;font-style:italic}
-.columns{gap:16px!important}
-.columns>.card:first-child{background:linear-gradient(145deg,#fffaf0,#f2e7d5)!important}
-.columns>.card:nth-child(2){background:linear-gradient(145deg,#fffaf0,#e8eee2)!important}
-.habit,.quest{padding:12px 2px!important;border-bottom:1px dashed #e2d5be!important}
-.habit label,.quest label{color:#3f5143!important;font-family:"Trebuchet MS",Arial,sans-serif!important}
-.habit input,.quest input{accent-color:var(--x-red)!important}
-.xp{color:#9a725d!important}
-.bar,.report-track{background:#e8dfce!important;border-radius:4px!important}
-.bar span,.report-track span{background:linear-gradient(90deg,#7b925e,#b3bd8f,#a84949)!important;border-radius:4px!important}
-.tag{background:#e8eddf!important;color:#40583f!important;border:1px solid #ccd7be!important;border-radius:4px!important}
-.btn,.cozy-tools button,.chick-panel button{
- background:linear-gradient(180deg,#963033,#7f1a1c)!important;
- color:#fff5e3!important;border:1px solid #6c1719!important;
- border-radius:8px!important;box-shadow:0 3px 0 #5e191a!important;
- font-family:"Trebuchet MS",Arial,sans-serif!important;font-weight:750!important;
- transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
-}
-.btn.alt{background:linear-gradient(180deg,#365542,#192b23)!important;color:#fcf1db!important;border-color:#192b23!important;box-shadow:0 3px 0 #101d17!important}
-.btn.soft{background:linear-gradient(180deg,#e8eddf,#d8e2cb)!important;color:#41583c!important;border-color:#c4d2b5!important;box-shadow:0 3px 0 #b5c3a7!important}
-.btn.danger{background:linear-gradient(180deg,#b65b53,#963c38)!important;color:#fff8e9!important;border-color:#8b3431!important;box-shadow:0 3px 0 #7f302d!important}
-.btn:hover,.cozy-tools button:hover,.chick-panel button:hover{filter:brightness(1.05)!important;transform:translateY(-1px)!important;box-shadow:0 4px 0 rgba(86,58,37,.3)!important}
-.btn:active,.cozy-tools button:active{transform:translateY(1px)!important;box-shadow:0 1px 0 rgba(86,58,37,.3)!important}
-.field{
- background:#fffdf6!important;border:1px solid #ddceb2!important;border-radius:9px!important;
- color:#344536!important;box-shadow:inset 0 1px 2px rgba(86,58,37,.035)!important;
-}
-.field:focus{border-color:#9eaf82!important;box-shadow:0 0 0 3px rgba(123,146,94,.2)!important;outline:none}
-.photo-slot{
- border:2px dashed #b6a27d!important;border-radius:13px!important;
- background:
-  repeating-linear-gradient(135deg,rgba(127,26,28,.055) 0 8px,transparent 8px 16px),
-  linear-gradient(145deg,#fffaf0,#f1ead8)!important;
-}
-.photo-placeholder{color:#8b7b62!important;font-family:Georgia,serif!important;font-style:italic}
-.mini{background:#fffaf0!important;color:#563a25!important;border:1px solid #d8c6a5!important;border-radius:7px!important}
-.gallery{gap:13px!important}
-.gallery-card{padding:12px!important}
-.gallery-card img{border:3px solid #fffaf0!important;outline:1px solid #d7c6a5;border-radius:11px!important}
-.gallery-card p{color:#514634!important;font-family:Georgia,serif!important}
-.report-item{background:#fffaf0!important;border:1px solid #e4d5bb!important;border-radius:10px!important;box-shadow:inset 0 0 0 2px #fffdf6!important}
-.report-item strong{color:#344b38!important}
-.report-small{color:#907f66!important}
-.report-track{background:#e8dfce!important}
-.empty{color:#93836d!important}
-.foot{color:#8a785f!important;font-family:Georgia,serif!important;font-style:italic;letter-spacing:.25px}
-
-/* Pine-green navigation with cranberry active tab */
-.cozy-side-nav{
- background:
-  repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 7px,transparent 7px 14px),
-  linear-gradient(165deg,#192b23,#263d30)!important;
- border:1px solid #52694f!important;border-right:4px solid var(--x-red)!important;
- border-radius:17px!important;
- box-shadow:5px 7px 0 rgba(25,43,35,.09),0 16px 38px rgba(37,53,39,.2)!important;
- backdrop-filter:blur(12px)!important;
-}
-.cozy-side-brand{color:#fcf1db!important;border-bottom:1px solid rgba(252,241,219,.2)!important;font-family:Georgia,serif!important}
-.cozy-side-brand span{background:linear-gradient(145deg,#a84949,#7f1a1c)!important;border:1px solid #d7a99a!important;color:#fff5e4!important;border-radius:11px!important}
-.cozy-side-label{color:#c3d0ad!important;letter-spacing:1.6px!important}
-.cozy-side-link{color:#e6e5d4!important;border-radius:9px!important}
-.cozy-side-link .nav-icon{background:rgba(252,241,219,.11)!important;border:1px solid rgba(252,241,219,.12)!important;border-radius:8px!important}
-.cozy-side-link:hover{background:rgba(123,146,94,.22)!important;color:#fff8e8!important}
-.cozy-side-link.active{background:linear-gradient(100deg,#8f292b,#762023)!important;color:#fff7e6!important;box-shadow:inset 0 0 0 1px rgba(255,241,219,.22),0 3px 9px rgba(0,0,0,.13)!important}
-.cozy-side-link.active .nav-icon{background:rgba(255,255,255,.15)!important}
-.cozy-side-foot{border-top:1px solid rgba(252,241,219,.2)!important;color:#c5cfb5!important;font-family:Georgia,serif!important;font-style:italic}
-
-/* Fireside timer & paper calendar */
-.cozy-tool-card{
- background:
-  linear-gradient(145deg,rgba(255,255,255,.62),transparent 53%),
-  linear-gradient(150deg,#fffaf0,#f0eadb 100%)!important;
- border:1px solid #dfcfb0!important;border-radius:19px!important;
- box-shadow:0 7px 0 rgba(86,58,37,.07),0 15px 32px rgba(49,43,29,.1)!important;
-}
-.cozy-tool-title,.calendar-head strong{color:var(--x-pine)!important;font-family:Georgia,"Times New Roman",serif!important}
-.cozy-tool-title{font-size:19px!important}
-.cozy-tool-sub,.focus-status,.calendar-foot{color:#89785f!important}
-.focus-ring .ring-track{stroke:#e6dbc5!important}
-.focus-ring .ring-progress{stroke:#7f1a1c!important}
-.focus-center{
- background:radial-gradient(circle at 35% 22%,#fffdf4,#f4e8d3 68%,#e7e8d8)!important;
- border:1px solid #d9c6a6!important;
- box-shadow:inset 0 0 0 5px #fffaf0,0 7px 0 #d5c29e!important;
-}
-.focus-face{filter:drop-shadow(0 2px 1px rgba(86,58,37,.12))}
-.focus-clock{color:#563a25!important;font-family:Georgia,serif!important}
-.focus-caption{color:#977c5b!important}
-.cozy-tools button{border-color:#d6c6a8!important}
-.cozy-tools button.selected{background:linear-gradient(180deg,#e8eddf,#d8e2cb)!important;color:#344d38!important;border-color:#aebd9c!important;box-shadow:0 3px 0 #b5c3a7!important}
-.focus-actions button:first-child{background:linear-gradient(180deg,#a84949,#7f1a1c)!important;color:#fff4df!important;border-color:#7f1a1c!important}
-.calendar-head button{background:#192b23!important;color:#fcf1db!important;border:1px solid #536d50!important;border-radius:9px!important;box-shadow:0 2px 0 #101d17!important}
-.calendar-grid span{color:#88785f!important}
-.calendar-day{background:#e8eddf!important;color:#40563b!important;border:1px solid #d2ddc6!important;border-radius:8px!important}
-.calendar-day:nth-child(7n+1),.calendar-day:nth-child(7n+7){background:#f4e5dc!important;color:#89514b!important}
-.calendar-day.today{background:linear-gradient(145deg,#a84949,#7f1a1c)!important;color:#fff8e8!important;outline:2px solid #d8c49b!important;box-shadow:0 3px 0 #651b1d!important}
-.calendar-day.today small{color:#f8e6d1!important}
-.calendar-day.other-month{opacity:.3!important}
-.calendar-foot{border-top:1px solid #e1d3bb!important}
-
-/* Tiny holiday trim on Pip's little corner — chick itself stays unchanged. */
-.chick-dock{
- width:88px!important;height:90px!important;right:17px!important;bottom:12px!important;
- border:1px solid #d7c49f;border-radius:48% 48% 43% 43%;
- background:radial-gradient(circle at 50% 32%,#fffdf5 0%,#fcf1db 66%,#e9dfc9 100%);
- box-shadow:0 5px 0 rgba(86,58,37,.09),0 10px 25px rgba(49,43,29,.13);
-}
-.chick-dock:before{content:"❄";position:absolute;top:3px;left:8px;color:#a84949;font-size:15px;opacity:.85;pointer-events:none}
-.chick-dock:after{content:"✦";position:absolute;top:9px;right:8px;color:#7b925e;font-size:13px;pointer-events:none}
-.pip-shadow{background:#765b43!important;opacity:.18!important}
-.pip-pet:focus-visible{outline:2px solid #7f1a1c!important;outline-offset:3px;border-radius:50%}
-@media(max-width:1050px){
- .top:after{right:25%;font-size:37px}
-}
-@media(max-width:760px){
- .wrap{padding:14px 14px 55px!important}
- .top{padding:15px 14px 18px!important;border-radius:16px!important}
- .top:after{right:10px;top:12px;transform:none;font-size:30px;width:auto;height:auto}
- .top h1{font-size:clamp(25px,7vw,34px)!important;max-width:78%}
- .eyebrow{font-size:9px!important;letter-spacing:1.4px!important}
- .hero{padding:22px 19px!important;border-radius:18px!important}
- .hero:before{right:4%;font-size:72px;opacity:.12}
- .hero:after{right:14px;top:12px;font-size:13px}
- .level{padding:14px!important}
- .grid{gap:10px!important}
- .grid>.card{min-height:112px;padding:15px!important;border-radius:15px!important}
- .metric{font-size:27px!important}
- .section{margin-top:25px!important}
- .section h3{font-size:17px!important;padding:9px 11px!important}
- .cozy-side-nav{background:linear-gradient(90deg,#192b23,#294235)!important}
- .chick-dock{right:7px!important;bottom:5px!important;transform:scale(.88);transform-origin:bottom right}
-}
-@media(max-width:420px){
- .grid>.card{padding:13px!important}
- .metric{font-size:24px!important}
- .pill{display:none!important}
- .hero h2{font-size:23px!important}
-}
-@media(prefers-reduced-motion:reduce){
- body:before,body:after{animation:none!important}
-}
-
 </style></head>
 <body><main class="wrap">
-<header class="top"><div><div class="eyebrow">a little christmas life system ✦</div><h1>🎄 Cozy Christmas Dashboard</h1><div class="date" id="today"></div></div><div class="pill">CHRISTMAS EDITION · DECEMBER MAGIC</div></header>
+<header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
 <div id="earnedBadgesTop" style="display:none"></div>
-<section class="hero"><div><h2>Make room for a little Christmas magic. ✨</h2><p>Warm drinks, snowy days, tiny wins. Let’s make this season feel a little more magical, one gentle step at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">☃️ Add a little winter inspiration</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="kicker">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong><div><span id="xpText">0 XP</span> <span class="sub">to next bloom</span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="streak" id="streak" aria-label="Recent activity"></div><div class="sub">Your last 7 days of consistency</div></div></section>
+<section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">🌷 Add a photo that inspires you</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="kicker">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong><div><span id="xpText">0 XP</span> <span class="sub">to next bloom</span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="streak" id="streak" aria-label="Recent activity"></div><div class="sub">Your last 7 days of consistency</div></div></section>
 <section class="grid">
-<div class="card"><div class="kicker">❄️ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">all-time little wins</div></div>
-<div class="card"><div class="kicker">🌲 HABITS TODAY</div><div class="metric" id="habitCount">0/12</div><div class="sub">today's tiny promises</div></div>
-<div class="card"><div class="kicker">🎁 DAILY PROGRESS</div><div class="metric" id="progress">0%</div><div class="sub">one step at a time</div></div>
-<div class="card"><div class="kicker">⭐ QUESTS DONE</div><div class="metric" id="questCount">0</div><div class="sub">tasks checked off today</div></div>
+<div class="card"><div class="kicker">✨ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">all-time little wins</div></div>
+<div class="card"><div class="kicker">🌱 HABITS TODAY</div><div class="metric" id="habitCount">0/12</div><div class="sub">today's tiny promises</div></div>
+<div class="card"><div class="kicker">🎀 DAILY PROGRESS</div><div class="metric" id="progress">0%</div><div class="sub">one step at a time</div></div>
+<div class="card"><div class="kicker">🌈 QUESTS DONE</div><div class="metric" id="questCount">0</div><div class="sub">tasks checked off today</div></div>
 </section>
-<div class="section"><h3>❄️ Your Winter Habit Garden</h3><small>Check in on the habits you complete each day</small></div>
+<div class="section"><h3>🌸 Your Habit Garden</h3><small>Check in on the habits you complete each day</small></div>
 <div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
-<section class="card"><div class="kicker">🎄 WEEKLY SPARKLE</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
-<div class="section"><h3>🎁 Daily Christmas Quests</h3><small>Small tasks, meaningful momentum · 1 XP each</small></div>
+<section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
+<div class="section"><h3>🌈 Daily Quests</h3><small>Small tasks, meaningful momentum · 1 XP each</small></div>
 <section class="card"><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section>
-<div class="section"><h3>🎄 Goals & Projects</h3><small>Complete a goal, earn its XP, and grow your badges ♡</small></div>
+<div class="section"><h3>🎯 Goals & Projects</h3><small>Complete a goal, earn its XP, and grow your badges ♡</small></div>
 <section class="card" id="goalsPanel">
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
   <div><div class="kicker">🌱 GOAL XP EARNED</div><div class="metric" id="goalXPEarned">0 XP</div><div class="sub" id="goalXPSub">Connect to Notion to load your goals</div></div>
@@ -1175,9 +878,9 @@ body:after{
   <div class="actions"><button class="btn" id="addGoal">＋ Add goal to Notion</button><span class="hint">XP is awarded once when you tick Done.</span></div>
  </div>
 </section>
-<div class="section"><h3>☕ Little Notes</h3><small>Keep thoughts, reminders, and tiny wins</small></div>
+<div class="section"><h3>📓 Little Notes</h3><small>Keep thoughts, reminders, and tiny wins</small></div>
 <section class="card"><textarea class="field note" id="notes" placeholder="What went well today? What do you want to remember?"></textarea><div class="hint">Notes are saved automatically in this browser.</div></section>
-<div class="section"><h3>🎀 Christmas Memories</h3><small>Add as many personal photos as you like</small></div>
+<div class="section"><h3>🖼️ My Cozy Gallery</h3><small>Add as many personal photos as you like</small></div>
 <section class="card"><div class="gallery" id="gallery"></div><div class="empty" id="galleryEmpty">Your gallery is waiting for its first little memory. ♡</div><div class="actions"><button class="btn" id="addPhotoCard">＋ Add a photo card</button></div></section>
 <div class="section"><h3>🔗 Notion Connection</h3><small>Connect this dashboard to your Cozy Life OS</small></div>
 <section class="card">
@@ -1190,17 +893,17 @@ body:after{
 <div id="notionStatus" class="hint" role="status">Not connected yet. Connecting loads Notion data and automatically unlocks eligible achievements.</div><div id="notionCounts" class="hint"></div>
 <div id="notionLive" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
 </section>
-<div class="section"><h3>📦 Your Data</h3><small>Backup and restore your dashboard</small></div>
+<div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
 <section class="card"><div class="actions"><button class="btn" id="export">Export backup</button><label class="btn alt" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden><button class="btn soft" id="clearPhotos">Remove all photos</button></div><div class="hint">Export includes your habits, quests, notes, progress history, and photos. Large photo collections create larger backup files.</div></section>
 <div class="foot">Saved in this browser on this device. Use Export / Import to move your data between devices. This dashboard is not automatically synced with Notion.</div>
 
 <section id="cozy-tools" class="cozy-tools" aria-label="Focus timer and Gregorian calendar">
  <div class="cozy-tool-card focus-card">
-  <h3 class="cozy-tool-title">☕ Fireside Focus Corner</h3><div class="cozy-tool-sub">Settle in, sip something warm, and enjoy a little quiet focus.</div>
+  <h3 class="cozy-tool-title">✨ Little Focus Corner</h3><div class="cozy-tool-sub">A soft little space to focus, one step at a time.</div>
   <div class="focus-stage">
    <div class="focus-ring">
     <svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="focusGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d7c3ef"/><stop offset="100%" stop-color="#edbcd1"/></linearGradient></defs><circle class="ring-track" cx="90" cy="90" r="80"/><circle class="ring-progress" id="focusProgress" cx="90" cy="90" r="80"/></svg>
-    <div class="focus-center"><div class="focus-face" id="focusFace">☃️</div><div class="focus-clock" id="focusClock">25:00</div><div class="focus-caption">FOCUS TIME</div></div>
+    <div class="focus-center"><div class="focus-face" id="focusFace">🌷</div><div class="focus-clock" id="focusClock">25:00</div><div class="focus-caption">FOCUS TIME</div></div>
    </div>
    <div class="focus-presets"><button data-focus-min="25" class="selected">25 min</button><button data-focus-min="15">15 min</button><button data-focus-min="5">5 min</button></div>
    <div class="focus-actions"><button id="focusStart">▶ Start</button><button id="focusPause">Ⅱ Pause</button><button id="focusReset">↺ Reset</button></div>
@@ -1208,7 +911,7 @@ body:after{
   </div>
  </div>
  <div class="cozy-tool-card">
-  <h3 class="cozy-tool-title">❄️ Your winter calendar</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div>
+  <h3 class="cozy-tool-title">🗓️ Your calendar</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div>
   <div class="calendar-head"><button id="calendarPrev" aria-label="Previous month">‹</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="Next month">›</button></div>
   <div class="calendar-grid" id="calendarGrid"></div>
   <div class="calendar-foot" id="calendarToday"></div>
@@ -1715,7 +1418,7 @@ function buildCozySideNav(){
  if(header)header.id='overview';
  const nav=document.createElement('nav');
  nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
- nav.innerHTML='<div class="cozy-side-brand"><span>❄</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#b9cfb8;margin-top:2px">christmas at home</div></div></div><div class="cozy-side-label">Christmas desk</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">merry moments, tiny wins ♡</div>';
+ nav.innerHTML='<div class="cozy-side-brand"><span>❄</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#ad98a8;margin-top:2px">your little corner</div></div></div><div class="cozy-side-label">Workspace</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">little steps, lovely days ♡</div>';
  document.body.insertBefore(nav,main);
  const links=[...nav.querySelectorAll('[data-nav-target]')];
  links.forEach(link=>link.addEventListener('click',e=>{
