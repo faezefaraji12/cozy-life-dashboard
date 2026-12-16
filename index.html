@@ -2131,8 +2131,8 @@ $('veStickerInput').addEventListener('change',e=>{
  document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>{
   const action=btn.dataset.veMode;
   document.querySelectorAll('.ve-mode').forEach(item=>item.classList.toggle('active',item===btn));
-  if(action==='sticker'){setMode('select');sectionMenu.hidden=true;stickerMenu.hidden=!stickerMenu.hidden;tip.textContent='Sticker Studio: add, resize, move, or remove stickers on this page.';return;}
-  if(action==='section'){setMode('select');stickerMenu.hidden=true;sectionMenu.hidden=!sectionMenu.hidden;tip.textContent='Section Studio: create a new custom section on this page.';return;}
+  if(action==='sticker'){const opening=stickerMenu.hidden;setMode(opening?'sticker':'select');sectionMenu.hidden=true;stickerMenu.hidden=!opening;tip.textContent=opening?'Sticker Studio: add, resize, move, or remove stickers on this page.':'Edit all: select any section or text to customize its appearance.';return;}
+  if(action==='section'){const opening=sectionMenu.hidden;setMode(opening?'section':'select');stickerMenu.hidden=true;sectionMenu.hidden=!opening;tip.textContent=opening?'Section Studio: create a new custom section on this page.':'Edit all: select any section or text to customize its appearance.';return;}
   closeEditorMenus();setMode('select');tip.textContent='Edit all: select any section or text to customize its appearance. Double-click text to edit its words. Use ⠿ to move sections.';
  }));
  $('veCreateSection').addEventListener('click',()=>{
