@@ -197,12 +197,12 @@ body{padding-left:250px}
 .calendar-day{font-size:11px!important;color:#6e5a6c!important;background:#fbf4f7;border-radius:10px;padding:8px 1px!important;min-height:32px}
 .calendar-day.today{background:linear-gradient(135deg,#f3d7e3,#e7def5);font-weight:900;color:#674d68!important;outline:1px solid #dfc7df}
 .calendar-foot{font-size:10px;color:#a18e9d;margin-top:11px;line-height:1.7}
-.chick-dock{position:fixed;right:22px;bottom:18px;z-index:120;display:flex;align-items:flex-end;gap:8px;filter:drop-shadow(0 8px 18px rgba(105,75,91,.16))}
+.chick-dock{position:fixed!important;right:22px!important;bottom:18px!important;z-index:9999!important;display:flex!important;visibility:visible!important;opacity:1!important;display:flex;align-items:flex-end;gap:8px;filter:drop-shadow(0 8px 18px rgba(105,75,91,.16))}
 .chick-bubble{background:#fffdfa;border:1px solid #f1e4e9;border-radius:18px 18px 4px 18px;padding:9px 12px;color:#806b7a;font-size:11px;max-width:150px;line-height:1.5}
 .chick-toggle{border:0;background:linear-gradient(145deg,#fff1c9,#f7dce5);border-radius:50%;width:74px;height:74px;font-size:43px;cursor:pointer;box-shadow:0 6px 20px #c9aebc66;animation:chick-bob 2.8s ease-in-out infinite}
 @keyframes chick-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-.chick-panel{display:none;position:fixed;right:20px;bottom:105px;width:260px;z-index:121;background:#fffdfa;border:1px solid #f0e3e9;border-radius:22px;padding:17px;box-shadow:0 15px 40px #74526826;text-align:center}
-.chick-panel.open{display:block}
+.chick-panel{display:none;position:fixed!important;right:20px!important;bottom:105px!important;width:260px;z-index:9998!important;background:#fffdfa;border:1px solid #f0e3e9;border-radius:22px;padding:17px;box-shadow:0 15px 40px #74526826;text-align:center}
+.chick-panel.open{display:block!important;visibility:visible!important;opacity:1!important}
 .chick-big{font-size:70px;line-height:1.2}
 .chick-name{font-weight:850;color:#795e72;margin:5px 0}
 .chick-mood{font-size:11px;color:#a18e9d;min-height:32px;margin:7px 0}
@@ -281,7 +281,7 @@ body{padding-left:250px}
  </div>
 </section>
 <div class="chick-dock"><div class="chick-bubble" id="chickBubble">جیک‌جیک! بیا با هم دوست بشیم 🥹</div><button class="chick-toggle" id="chickToggle" aria-label="Open your chick">🐥</button></div>
-<div class="chick-panel" id="chickPanel">
+<div class="chick-panel open" id="chickPanel">
  <div class="chick-big" id="chickBig">🐥</div><div class="chick-name">Pip · جوجه کوچولوت</div>
  <div class="chick-mood" id="chickMood">سلام! من تازه از تخمم اومدم بیرون 💛</div>
  <div class="chick-stats" id="chickStats">🍓 غذا: ۰ · 💤 چرت: ۰</div>
