@@ -147,6 +147,30 @@ body{background:linear-gradient(135deg,#fff8f2 0%,#fff4f7 42%,#f4effb 100%)}
  .section h3{padding:8px 12px}
 }
 
+
+/* Cozy left navigation */
+body{padding-left:0}
+.cozy-side-nav{position:fixed;z-index:50;left:18px;top:50%;transform:translateY(-50%);width:218px;padding:17px 13px;border:1px solid rgba(255,255,255,.9);border-radius:25px;background:rgba(255,251,249,.88);box-shadow:0 18px 48px rgba(111,75,99,.13);backdrop-filter:blur(16px)}
+.cozy-side-brand{display:flex;align-items:center;gap:9px;padding:5px 9px 16px;margin-bottom:9px;border-bottom:1px solid #f0e5e9;color:#72566c;font-size:13px;font-weight:800;letter-spacing:.2px}
+.cozy-side-brand span{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#f7dce7,#e9e1f6);font-size:18px}
+.cozy-side-label{padding:7px 10px 6px;color:#b29aa9;font-size:9px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+.cozy-side-link{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;margin:3px 0;border:0;border-radius:13px;background:transparent;color:#817181;text-align:left;text-decoration:none;font-size:12px;font-weight:650;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.cozy-side-link .nav-icon{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#f7edf2;font-size:14px}
+.cozy-side-link:hover{background:#fbf0f4;color:#78566c;transform:translateX(2px)}
+.cozy-side-link.active{background:linear-gradient(110deg,#f8e3eb,#eee8f8);color:#70536c;box-shadow:inset 0 0 0 1px rgba(224,195,215,.3)}
+.cozy-side-link.active .nav-icon{background:rgba(255,255,255,.75)}
+.cozy-side-foot{margin:12px 8px 2px;padding-top:11px;border-top:1px solid #f0e5e9;color:#b19eaa;font-size:10px;text-align:center}
+.wrap{margin-left:250px;margin-right:28px;max-width:none;padding-top:34px}
+.section[id]{scroll-margin-top:24px}
+@media(max-width:1050px){.cozy-side-nav{left:10px;width:185px}.wrap{margin-left:207px;margin-right:16px;padding-left:16px;padding-right:16px}}
+@media(max-width:760px){
+ .cozy-side-nav{position:sticky;top:0;left:auto;transform:none;width:auto;margin:8px 10px 14px;padding:9px;border-radius:18px;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap}
+ .cozy-side-brand,.cozy-side-label,.cozy-side-foot{display:none}
+ .cozy-side-link{width:auto;flex:0 0 auto;gap:6px;padding:8px 10px;margin:0;font-size:11px}
+ .cozy-side-link .nav-icon{width:25px;height:25px;flex-basis:25px}
+ .wrap{margin:0 auto;padding:12px 14px 42px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -653,6 +677,47 @@ document.addEventListener('drop',e=>{
   if(Number.isInteger(from)&&Number.isInteger(to)){const [item]=data.gallery.splice(from,1);data.gallery.splice(to,0,item);save();}
  }else saveCardLayout();
 });
+
+
+function buildCozySideNav(){
+ const headers=[...document.querySelectorAll('.section')];
+ const config=[
+  {icon:'🌷',label:'Overview',target:'overview'},
+  {icon:'🌸',label:'Habit Garden',target:'habit-garden'},
+  {icon:'🌈',label:'Daily Quests',target:'daily-quests'},
+  {icon:'🎯',label:'Goals & Projects',target:'goals-projects'},
+  {icon:'📓',label:'Little Notes',target:'little-notes'},
+  {icon:'🖼️',label:'Gallery',target:'cozy-gallery'},
+  {icon:'🔗',label:'Notion',target:'notion-connection'},
+  {icon:'⚙️',label:'Your Data',target:'your-data'}
+ ];
+ const ids=['habit-garden','daily-quests','goals-projects','little-notes','cozy-gallery','notion-connection','your-data'];
+ headers.forEach((el,i)=>{if(ids[i])el.id=ids[i]});
+ const main=document.querySelector('.wrap');
+ if(!main)return;
+ const header=document.querySelector('.top');
+ if(header)header.id='overview';
+ const nav=document.createElement('nav');
+ nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
+ nav.innerHTML='<div class="cozy-side-brand"><span>✿</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#ad98a8;margin-top:2px">your little corner</div></div></div><div class="cozy-side-label">Workspace</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">little steps, lovely days ♡</div>';
+ document.body.insertBefore(nav,main);
+ const links=[...nav.querySelectorAll('[data-nav-target]')];
+ links.forEach(link=>link.addEventListener('click',e=>{
+  const target=document.getElementById(link.dataset.navTarget);
+  if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#'+link.dataset.navTarget)}
+ }));
+ const observed=[header,...headers].filter(Boolean);
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+   const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+   if(!visible)return;
+   const activeId=visible.target.id;
+   links.forEach(link=>link.classList.toggle('active',link.dataset.navTarget===activeId));
+  },{rootMargin:'-18% 0px -65% 0px',threshold:[0,.15,.4]});
+  observed.forEach(el=>observer.observe(el));
+ }
+}
+buildCozySideNav();
 
 render();
 </script></body></html>
