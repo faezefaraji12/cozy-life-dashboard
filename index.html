@@ -472,6 +472,97 @@ body{
  .metric{font-size:29px!important}
 }
 
+
+/* 70s playful retro palette — visual layer only */
+:root{
+ --ink:#49352f;--muted:#987c6b;--line:#ead9bd;--cream:#fff4d8;
+ --pink:#eaa0a0;--blue:#8eb8b0;--green:#a9b99a;
+ --shadow:0 7px 0 rgba(91,62,47,.09),0 13px 25px rgba(91,62,47,.08);
+}
+body{
+ color:#49352f;
+ background-color:#f8edcf;
+ background-image:
+  radial-gradient(circle at 12px 12px,rgba(188,119,76,.10) 1.5px,transparent 2px),
+  linear-gradient(90deg,rgba(255,255,255,.32),rgba(255,255,255,.32));
+ background-size:24px 24px,auto;
+ font-family:'Trebuchet MS',Arial,sans-serif;
+}
+.top{border:0;padding:12px 16px 18px;background:#fff8e7;border-radius:20px;box-shadow:var(--shadow);margin-bottom:20px}
+.eyebrow{background:#e8b1a2;color:#684438;border-radius:5px;letter-spacing:2px}
+.top h1,.hero h2,.section h3,.cozy-tool-title,.calendar-head strong{font-family:Georgia,'Times New Roman',serif;color:#56392e}
+.top h1{letter-spacing:-1.4px}
+.pill{background:#dce8d7;border:2px solid #718c78;color:#49624e;border-radius:6px;box-shadow:3px 3px 0 #9fb49a}
+.hero{
+ background:linear-gradient(115deg,#e9a29b 0%,#f2c58f 48%,#a9c5b5 100%);
+ border:3px solid #684638;border-radius:22px;box-shadow:7px 7px 0 #bd8a68;
+}
+.hero:after{width:190px;height:190px;right:4%;top:12%;border:18px solid rgba(255,248,220,.25);background:transparent}
+.hero h2{color:#51352b;font-size:29px}
+.hero p{color:#684b3e}
+.level{background:rgba(255,248,224,.48);border:2px solid rgba(104,70,56,.35);border-radius:16px}
+.level strong{color:#56392e}
+.track{background:#fff0d4;border:1px solid #89634c;border-radius:5px}
+.fill{background:linear-gradient(90deg,#bd695e,#e6a45e,#658d7d);border-radius:4px}
+.card,.gallery-card,.cozy-tool-card{
+ background:#fff8e7!important;border:2px solid #80604b!important;border-radius:17px!important;
+ box-shadow:4px 5px 0 rgba(119,82,57,.16),0 10px 20px rgba(119,82,57,.06)!important;
+ backdrop-filter:none!important;
+}
+.grid>.card:nth-child(4n+1){background:#f5d6c6!important}
+.grid>.card:nth-child(4n+2){background:#d8e6d3!important}
+.grid>.card:nth-child(4n+3){background:#f4dfaa!important}
+.grid>.card:nth-child(4n+4){background:#d5e5e5!important}
+.kicker,.sub,.section small,.date{color:#806957}
+.metric{color:#56392e;font-family:Georgia,serif;font-weight:800}
+.section h3{background:#f0d7b1;border:2px solid #80604b;border-radius:7px;box-shadow:3px 3px 0 #c6a17b}
+.columns>.card:first-child{background:#f5e1d4!important}
+.columns>.card:nth-child(2){background:#e1e9d9!important}
+.habit,.quest{border-bottom:1px dashed #c9ad91}
+.habit label,.quest label,.report-item strong{color:#594237}
+.habit input,.quest input{accent-color:#b9655d}
+.bar,.report-track{background:#eadbc3;border-radius:4px}
+.bar span,.report-track span{background:linear-gradient(90deg,#c66d61,#e6ae65,#789b83);border-radius:4px}
+.tag{background:#e9b9a7;color:#633f35;border-radius:5px}
+.btn,.cozy-tools button,.chick-panel button{
+ background:#e9b49f;color:#56392e;border:2px solid #76513e;border-radius:7px;
+ box-shadow:3px 3px 0 #b98569;font-weight:800;
+}
+.btn.alt{background:#f1d59d;color:#60452d}
+.btn.soft{background:#c9ded1;color:#3e5b4b}
+.btn.danger{background:#e9b1a9;color:#713d39}
+.btn:hover,.cozy-tools button:hover,.chick-panel button:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 #b98569}
+.field{background:#fffaf0;border:2px solid #c6a98a;border-radius:7px;color:#56392e}
+.field:focus{border-color:#b9655d;box-shadow:0 0 0 3px #e9b49f55}
+.photo-slot{background:repeating-linear-gradient(45deg,#f8edcf,#f8edcf 9px,#f2dfc1 9px,#f2dfc1 18px);border:2px dashed #a8795c;border-radius:12px}
+.gallery-card img{border:2px solid #80604b;border-radius:8px}
+.report-item{background:#fff4df;border:1px solid #d5bd9e;border-radius:8px}
+.cozy-side-nav{background:#e6d9bd;border:2px solid #795640;border-radius:14px;box-shadow:5px 5px 0 rgba(91,62,47,.18);backdrop-filter:none}
+.cozy-side-brand{color:#56392e;border-bottom:1px dashed #b39472}
+.cozy-side-brand span{background:#e8a79a;border:2px solid #795640;border-radius:9px}
+.cozy-side-label{color:#96765c}
+.cozy-side-link{color:#684c3d;border-radius:7px}
+.cozy-side-link .nav-icon{background:#f4e8cc;border-radius:7px}
+.cozy-side-link:hover{background:#f2c8a9;color:#56392e}
+.cozy-side-link.active{background:#b8cdb8;color:#3e5846;box-shadow:inset 0 0 0 2px #718c78}
+.cozy-side-link.active .nav-icon{background:#f7f0dc}
+.cozy-side-foot{border-top:1px dashed #b39472;color:#96765c}
+.calendar-day{background:#f3e5c9!important;color:#5d4435!important;border:1px solid #d6bd99;border-radius:6px!important}
+.calendar-day.today{background:#e9a79a!important;color:#56392e!important;outline:2px solid #795640;box-shadow:2px 2px 0 #c38d77}
+.calendar-grid span{color:#92755d}
+.calendar-foot{border-color:#d8c3a6;color:#92755d}
+.focus-center{background:radial-gradient(circle at 35% 25%,#fff9e9,#f2dfc0);box-shadow:inset 0 0 0 2px #fff8e7,0 6px 0 #d6b995}
+.focus-clock{color:#684536}
+.focus-ring .ring-track{stroke:#ead9bd}
+.focus-ring .ring-progress{stroke:#b9655d}
+.foot{color:#967b64}
+@media(max-width:760px){
+ .top{padding:12px;border-radius:14px}
+ .hero{border-radius:16px}
+ .grid>.card{border-radius:13px!important}
+ .cozy-side-nav{background:#e6d9bd}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
