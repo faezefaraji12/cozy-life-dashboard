@@ -12,6 +12,97 @@
 .report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.report-item{padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:#fffaff;min-width:0}.report-item strong{font-size:14px}.report-track{height:7px;border-radius:20px;background:#f0edf4;overflow:hidden;margin-top:7px}.report-track span{display:block;height:100%;background:linear-gradient(90deg,#efbfd4,#b9a9e8,#a9d8e9);border-radius:20px}.report-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.report-head select{max-width:190px}.report-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.report-small{font-size:11px;color:var(--muted)}@media(max-width:520px){.report-grid,.report-list{grid-template-columns:1fr}}
 @media(max-width:760px){.wrap{padding:18px 14px 40px}.hero{grid-template-columns:1fr;padding:22px}.level{text-align:left}.grid{grid-template-columns:repeat(2,1fr);gap:9px}.card{padding:15px}.columns{grid-template-columns:1fr}.top{align-items:flex-start}.pill{display:none}.gallery{grid-template-columns:repeat(2,1fr)}.section{align-items:flex-start;flex-direction:column;gap:4px}}
 @media(max-width:420px){.gallery{grid-template-columns:1fr}.metric{font-size:24px}}
+
+/* Pastel Modern × Soft & Cozy visual refresh — presentation only */
+:root{
+ --ink:#514253;--muted:#99899a;--pink:#f5cbd9;--lav:#ddd2f2;--blue:#d9e8f4;
+ --green:#dcebdd;--cream:#fff9f1;--line:#f0e5e9;--white:#fffdfb;
+ --shadow:0 12px 30px rgba(116,82,104,.075);
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+ radial-gradient(ellipse at 8% 5%,rgba(249,218,229,.55),transparent 30%),
+ radial-gradient(ellipse at 92% 18%,rgba(224,215,245,.5),transparent 32%),
+ linear-gradient(145deg,#fffaf5 0%,#fff7f7 48%,#f8f5fc 100%);
+ color:var(--ink);
+}
+.wrap{max-width:1240px;padding-top:34px}
+.top{margin-bottom:25px}
+.eyebrow{color:#b18b9d;letter-spacing:2.4px;font-weight:750}
+.top h1{letter-spacing:-1.1px;font-weight:800;color:#594657}
+.date{color:#a18e9d}
+.pill{background:rgba(255,253,250,.8);border-color:#f0e2e8;color:#9b7e91;letter-spacing:1.1px;font-weight:750;box-shadow:0 4px 14px rgba(116,82,104,.04)}
+.hero{
+ background:linear-gradient(112deg,#f9dce5 0%,#f4e3e8 34%,#e9e1f4 72%,#e5edf5 100%);
+ border:1px solid rgba(255,255,255,.9);border-radius:30px;padding:30px 32px;
+ box-shadow:0 18px 42px rgba(153,112,139,.12);
+}
+.hero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:35%;top:-155px;background:rgba(255,255,255,.22);pointer-events:none}
+.hero h2{color:#5d4858;font-size:25px;letter-spacing:-.5px}
+.hero p{color:#806f7d}
+.level{position:relative;z-index:1}
+.level strong{color:#594657}
+.track{background:rgba(255,255,255,.65);height:13px}
+.fill{background:linear-gradient(90deg,#d994ae,#b7a3d8,#91b9ce)}
+.grid{gap:15px;margin:20px 0}
+.card,.gallery-card{
+ background:rgba(255,253,251,.9);border:1px solid rgba(255,255,255,.95);
+ border-radius:23px;box-shadow:var(--shadow);backdrop-filter:blur(8px);
+ transition:transform .2s ease,box-shadow .2s ease;
+}
+.card{padding:20px}
+.grid>.card:nth-child(4n+1){background:linear-gradient(145deg,#fffdfb,#fff1f4)}
+.grid>.card:nth-child(4n+2){background:linear-gradient(145deg,#fffdfb,#f2edf9)}
+.grid>.card:nth-child(4n+3){background:linear-gradient(145deg,#fffdfb,#fff5eb)}
+.grid>.card:nth-child(4n+4){background:linear-gradient(145deg,#fffdfb,#eef5f7)}
+.grid>.card:hover,.gallery-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(116,82,104,.11)}
+.kicker{color:#a18c9e;font-weight:750;letter-spacing:.65px}
+.metric{color:#594657;font-size:30px;letter-spacing:-.8px}
+.sub{color:#a08f9d}
+.section{margin:31px 3px 13px;align-items:center}
+.section h3{color:#5d4858;font-size:19px;letter-spacing:-.3px}
+.section small{color:#a08f9d}
+.columns{gap:17px}
+.columns>.card{background:rgba(255,253,251,.94)}
+.habit{border-bottom-color:#f2e9ed;padding:12px 2px}
+.habit label{color:#655464}
+.habit input,.quest input{accent-color:#c987a6}
+.bar,.report-track{background:#f3edf1}
+.bar span,.report-track span{background:linear-gradient(90deg,#e9b9cb,#c7b5e5,#a8cad7)}
+.quest{border-bottom-color:#f2e9ed;padding:12px 2px}
+.quest label{color:#655464}
+.tag{background:#f0e9f8;color:#88739e}
+.btn{
+ border:1px solid rgba(255,255,255,.8);border-radius:13px;padding:10px 15px;
+ background:#eee5f7;color:#705b83;box-shadow:0 4px 10px rgba(116,82,104,.06);
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.btn.alt{background:#f9e5eb;color:#956b7d}
+.btn.soft{background:#e8f0f5;color:#668397}
+.btn.danger{background:#fbe9e8;color:#9b7079}
+.btn:hover{filter:brightness(.985);transform:translateY(-2px);box-shadow:0 7px 15px rgba(116,82,104,.09)}
+.field{border:1px solid #eee3e9;background:#fffdfa;border-radius:13px;color:var(--ink);box-shadow:inset 0 1px 2px rgba(116,82,104,.025)}
+.field:focus{border-color:#d6b6cd;box-shadow:0 0 0 3px rgba(224,190,211,.22)}
+.photo-slot{border:1px dashed #ddcbd8;background:linear-gradient(135deg,#fff8f5,#f7f1fa);border-radius:19px}
+.photo-placeholder{color:#a18d9f}
+.mini{background:rgba(255,253,251,.94);color:#745d77;border:1px solid #f1e7ec}
+.gallery-card{padding:11px}
+.gallery-card img{border-radius:14px}
+.report-item{background:#fffaf9;border-color:#f1e7eb;border-radius:15px}
+.report-item strong{color:#665365}
+.chart{overflow:visible}
+.note{min-height:112px}
+.foot{color:#ad9ba9}
+.empty{color:#a18f9e}
+@media(max-width:760px){
+ .wrap{padding:20px 14px 42px}
+ .hero{padding:23px;border-radius:25px}
+ .card{padding:16px;border-radius:20px}
+ .section{margin-top:26px}
+}
+@media(max-width:420px){.metric{font-size:25px}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
