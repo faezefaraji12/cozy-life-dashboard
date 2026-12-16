@@ -806,20 +806,8 @@ body{
 .cozy-tool-card:after{
  content:"🎄";position:absolute;right:13px;bottom:10px;font-size:23px;opacity:.55;pointer-events:none
 }
-/* Pip gets a knitted red-and-cream scarf */
-.pip-pet{position:relative!important;overflow:visible!important}
-.pip-pet:after{
- content:"";position:absolute;z-index:5;left:20%;top:68%;width:61%;height:9px;
- border-radius:8px 8px 6px 6px;
- background:repeating-linear-gradient(90deg,#b9575d 0 7px,#fff0dc 7px 10px);
- border:1px solid #9f4b52;box-shadow:0 2px 3px rgba(80,45,35,.18);
- transform:rotate(-5deg);pointer-events:none
-}
-.pip-pet:before{
- content:"";position:absolute;z-index:6;left:67%;top:70%;width:9px;height:20px;
- border-radius:4px;background:repeating-linear-gradient(180deg,#b9575d 0 6px,#fff0dc 6px 9px);
- border:1px solid #9f4b52;transform:rotate(-8deg);pointer-events:none
-}
+/* Pip's scarf is drawn inside the chick SVG so it follows the body naturally */
+.pip-pet:before,.pip-pet:after{content:none!important;display:none!important}
 @media(max-width:760px){.hero:before{font-size:30px;right:12px}.pip-pet:after{height:7px}}
 
 </style></head>
@@ -912,6 +900,10 @@ body{
     <g class="pip-sleep-eyes" fill="none" stroke="#634637" stroke-width="2" stroke-linecap="round"><path d="M40 58q6 5 12 0"/><path d="M69 58q6 5 12 0"/></g>
     <path d="M55 61 Q61 56 67 61 Q61 69 55 61Z" fill="#f3a12f" stroke="#d98525" stroke-width="1"/>
     <path d="M43 101 Q39 106 34 106 M77 101 Q81 106 86 106" fill="none" stroke="#df8b38" stroke-width="3" stroke-linecap="round"/>
+    <path d="M28 82 Q61 89 94 81 L92 89 Q61 97 30 89Z" fill="#b85e62" stroke="#985052" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M31 84 Q61 91 92 83" fill="none" stroke="#f4d8c8" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="3 4"/>
+    <path d="M84 87 Q91 91 88 101 Q82 98 80 91Z" fill="#b85e62" stroke="#985052" stroke-width="1"/>
+    <path d="M84 91 Q87 94 86 98" fill="none" stroke="#f4d8c8" stroke-width="1.5" stroke-linecap="round"/>
    </g>
    <g class="pip-hearts"><path d="M22 29 C12 20 24 12 29 22 C34 12 46 20 36 29 L29 36Z"/><path d="M82 19 C74 12 84 5 89 13 C95 5 104 13 96 20 L89 26Z"/><path d="M102 42 C96 36 104 30 108 37 C113 30 120 37 113 43 L108 48Z"/></g>
    <g class="pip-crumbs"><circle cx="23" cy="37" r="2.5"/><circle cx="96" cy="34" r="2"/><circle cx="105" cy="27" r="1.8"/></g>
