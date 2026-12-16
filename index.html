@@ -884,6 +884,7 @@ body:after{
 .ve-panel-actions .ve-danger{background:#fbefed;border-color:#f0d7d4;color:#9a6268}
 .ve-panel-actions .ve-done{background:#715b7c;border-color:#715b7c;color:#fff}
 .ve-mode-tip{font-size:10px;color:#9b8ba0;margin-top:10px;line-height:1.5}
+.ve-movable{position:relative}
 .ve-movable-handle{
  display:none;position:absolute;right:7px;top:7px;z-index:10010;
  width:28px;height:28px;padding:0;border:1px solid #d9c5df;border-radius:8px;
@@ -1661,7 +1662,13 @@ render();
   if(st.bg||st.image)applyBackground(el,st);
   if(st.text)applyTextColor(el,st.text);
   if(st.radius!==undefined)el.style.setProperty('border-radius',st.radius+'px','important');
-  if(st.fontSize!==undefined)el.style.setProperty('font-size',st.fontSize+'px','important');
+  if(st.fontSize!==undefined){
+   if(el.dataset.veTextKey)el.style.setProperty('font-size',st.fontSize+'px','important');
+   else el.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>{
+    if(!node.dataset.veBaseFontSize)node.dataset.veBaseFontSize=parseFloat(getComputedStyle(node).fontSize)||16;
+    node.style.setProperty('font-size',(Number(node.dataset.veBaseFontSize)*(st.fontSize/18))+'px','important');
+   });
+  }
  }
  function assignSurfaceKeys(){
   let metricIndex=0,columnIndex=0,toolIndex=0,headingIndex=0,otherIndex=0;
@@ -1747,7 +1754,7 @@ render();
   const st=state.styles[selected.dataset.veSurfaceKey]||{};
   bg.value=st.bg||'#fffaf0';textColor.value=st.text||'#514253';pattern.value=st.pattern||'plain';
   radius.value=st.radius??Math.min(40,Math.max(0,parseInt(getComputedStyle(selected).borderRadius)||18));
-  font.value=st.fontSize??Math.min(44,Math.max(10,parseInt(getComputedStyle(selected).fontSize)||16));
+  font.value=st.fontSize??18;
   $('veRadiusValue').textContent=radius.value;$('veFontValue').textContent=font.value;
  }
  function selectedStyle(){
@@ -1786,7 +1793,7 @@ render();
  $('veResetSelected').addEventListener('click',()=>{
   if(!selected)return;
   const key=selected.dataset.veSurfaceKey||selected.dataset.veTextKey;
-  if(key){delete state.styles[key];['background','background-image','background-size','color','border-radius','font-size'].forEach(prop=>selected.style.removeProperty(prop));save();selectElement(selected)}
+  if(key){delete state.styles[key];['background','background-image','background-size','color','border-radius','font-size'].forEach(prop=>selected.style.removeProperty(prop));selected.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>['color','font-size'].forEach(prop=>node.style.removeProperty(prop)));save();selectElement(selected)}
  });
  $('veResetAll').addEventListener('click',()=>{
   if(!confirm('همه تغییرات ظاهری، متن‌های ویرایش‌شده و چیدمان به حالت اولیه برگردند؟ اطلاعات عادت‌ها و Notion پاک نمی‌شوند.'))return;
@@ -1805,7 +1812,7 @@ render();
   $('veRadiusValue').textContent=radius.value;const st=selectedStyle();if(!st)return;st.radius=Number(radius.value);selected.style.setProperty('border-radius',radius.value+'px','important');save();
  });
  font.addEventListener('input',()=>{
-  $('veFontValue').textContent=font.value;const st=selectedStyle();if(!st)return;st.fontSize=Number(font.value);selected.style.setProperty('font-size',font.value+'px','important');save();
+  $('veFontValue').textContent=font.value;const st=selectedStyle();if(!st)return;st.fontSize=Number(font.value);applyStyle(selected);save();
  });
  $('veChooseImage').addEventListener('click',()=>{if(!selected){alert('اول یک بخش را انتخاب کن.');return}$('veImageInput').click()});
  $('veImageInput').addEventListener('change',e=>{
