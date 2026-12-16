@@ -314,6 +314,86 @@ body{padding-left:250px}
 @media(max-width:760px){.chick-dock{right:7px!important;bottom:5px!important;transform:scale(.88);transform-origin:bottom right}}
 @media(prefers-reduced-motion:reduce){.chick-dock *{animation:none!important}}
 
+
+
+/* Vintage picnic refresh — soft gingham, dusty blue, rose and western accents */
+:root{
+ --ink:#51483f;--muted:#8d8580;--line:#e8ddd2;
+ --shadow:0 12px 30px rgba(105,83,70,.09);
+}
+body{
+ background-color:#f6f0e7!important;
+ background-image:
+  linear-gradient(90deg,rgba(224,166,177,.13) 50%,transparent 50%),
+  linear-gradient(rgba(159,190,202,.15) 50%,transparent 50%),
+  linear-gradient(135deg,#fbf6ed 0%,#f7f0e8 55%,#eef3f1 100%)!important;
+ background-size:56px 56px,56px 56px,100% 100%!important;
+ background-attachment:fixed!important;
+}
+.wrap{position:relative}
+.top{border-bottom-color:#d9c9b9}
+.top h1{color:#665044}
+.eyebrow{background:#f2e0d9;color:#9b6f67}
+.date,.section small{color:#8c8981}
+.pill{background:#e5eef0;border-color:#cddde0;color:#627f88}
+.hero{
+ background:linear-gradient(112deg,#f1d4d7 0%,#eadbd8 34%,#dce8e9 72%,#e9e3d3 100%)!important;
+ border:1px solid #fff9f0;
+ box-shadow:0 18px 42px rgba(129,99,87,.13);
+}
+.hero h2,.level strong{color:#655047}
+.hero p{color:#77675e}
+.level{background:rgba(255,250,241,.48);border-color:rgba(255,255,255,.7)}
+.grid>.card:nth-child(4n+1){background:linear-gradient(145deg,#fffaf3,#f3dfe0)!important;border-color:#ead3d1}
+.grid>.card:nth-child(4n+2){background:linear-gradient(145deg,#fffdf7,#e1edf0)!important;border-color:#d7e4e5}
+.grid>.card:nth-child(4n+3){background:linear-gradient(145deg,#fffaf1,#eee4d0)!important;border-color:#e8ddc8}
+.grid>.card:nth-child(4n+4){background:linear-gradient(145deg,#fffaf4,#e4e9dc)!important;border-color:#dce3d6}
+.card,.gallery-card,.cozy-tool-card{
+ border-color:rgba(255,250,241,.95);
+ box-shadow:var(--shadow);
+}
+.columns>.card:first-child{background:linear-gradient(145deg,#fffaf4,#f5e6e5)!important}
+.columns>.card:nth-child(2){background:linear-gradient(145deg,#fbfdf9,#e5eef0)!important}
+.section h3{background:#f8f0e5;border-color:#e9ddcf;color:#72584b}
+.kicker{color:#967b6d}
+.metric{color:#604d42}
+.sub,.hint{color:#92847a}
+.btn:not(.danger){background:#e7edf0;color:#5f7880;border-color:#d5e0e1}
+.btn.alt{background:#f2dfe0;color:#91656b;border-color:#ead0d2}
+.btn.soft{background:#e4eadc;color:#6e8068;border-color:#d5dfd0}
+.btn.danger{background:#f2e1d8;color:#966e60}
+.field{background:#fffaf2;border-color:#e8dbce;color:#5b4c42}
+.field:focus{border-color:#b8cbd0;box-shadow:0 0 0 3px rgba(166,194,201,.22)}
+.photo-slot{background:linear-gradient(135deg,#f8e9e4,#e8f0ef);border-color:#d8c8b9}
+.tag{background:#e5edf0;color:#66808a}
+.habit,.quest{border-bottom-color:#eadfd6}
+.habit input,.quest input{accent-color:#b77d83}
+.bar,.report-track{background:#eee5dc}
+.bar span,.report-track span{background:linear-gradient(90deg,#d9aab0,#a8c4cc,#c9bd91)}
+.report-item{background:#fffaf3;border-color:#e9ddd1}
+.cozy-side-nav{background:rgba(250,245,235,.94);border-color:#e7d9ca;box-shadow:0 18px 48px rgba(105,83,70,.13)}
+.cozy-side-brand{color:#765b4c;border-bottom-color:#e9ddd1}
+.cozy-side-brand span{background:linear-gradient(135deg,#f0d7d8,#dce9e9)}
+.cozy-side-label,.cozy-side-foot{color:#a18b7e}
+.cozy-side-link{color:#7d7066}
+.cozy-side-link .nav-icon{background:#f1e5df}
+.cozy-side-link:hover{background:#f3e5e2;color:#815e5b}
+.cozy-side-link.active{background:linear-gradient(110deg,#f1dfe0,#dfeaec);color:#70534d;box-shadow:inset 0 0 0 1px rgba(181,143,139,.22)}
+.cozy-tool-card{background:linear-gradient(145deg,#fffaf3,#f2e5e4 58%,#e8eff0);border-color:#e7d9cd}
+.cozy-tool-title,.calendar-head strong{color:#72594d}
+.cozy-tool-sub,.focus-status,.calendar-foot{color:#95847a}
+.focus-center{background:radial-gradient(circle at 35% 25%,#fffdf7,#f7e9e7 65%,#e5edef)}
+.focus-clock{color:#775b55}
+.focus-ring .ring-track{stroke:#eee1d9}
+.calendar-day{background:#f4e9e5!important;color:#6d5a50!important}
+.calendar-day:nth-child(7n+2),.calendar-day:nth-child(7n+5){background:#e6eff0!important}
+.calendar-day.today{background:linear-gradient(135deg,#e8d2d4,#dce9e9)!important;color:#5f5049!important;outline-color:#d4c0b9}
+.calendar-day small{color:#9a7778}
+@media(max-width:760px){
+ body{background-size:42px 42px,42px 42px,100% 100%!important}
+ .cozy-side-nav{background:rgba(250,245,235,.97)}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
