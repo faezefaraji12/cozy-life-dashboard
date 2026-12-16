@@ -190,7 +190,7 @@ async function renderEarnedBadgesTop(badges){
 }
 function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
- const today=new Date().toISOString().slice(0,10);
+ const today=todayKey();
  let changed=0;
  return badges.reduce((chain,badge)=>chain.then(()=>{
   const props=badge.properties||{};
@@ -247,9 +247,9 @@ function notionLiveSummary(payload){
   return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span>'+esc(name)+'</span><strong>'+xp+' XP</strong></div>';
  }).join('');
  const levelRows=[...levels].sort((a,b)=>(Number(notionProp(a,'Minimum XP'))||0)-(Number(notionProp(b,'Minimum XP'))||0));
- const currentLevelRow=[...levelRows].reverse().find(p=>(Number(notionProp(p,'Minimum XP'))||0)<=totalXP);
+ const currentLevelRow=[...levelRows].reverse().find(p=>(Number(notionProp(p,'Minimum XP'))||0)<=notionTotalXP);
  const currentLevel=currentLevelRow?notionProp(currentLevelRow,'Level'):'—';
- const next=levelRows.find(p=>(Number(notionProp(p,'Minimum XP'))||0)>totalXP);
+ const next=levelRows.find(p=>(Number(notionProp(p,'Minimum XP'))||0)>notionTotalXP);
  const raw=(page,name)=>page?.properties?.[name]||null;
  const relationIds=(page,name)=>(raw(page,name)?.relation||[]).map(x=>x.id);
  const auditFields=['Task XP','Goal XP','Habit XP','Manual · Reading','Reading Goals Earned XP','Reading Daily XP','Reading XP Earned','Total XP'];
@@ -263,7 +263,7 @@ function notionLiveSummary(payload){
  const dateText=latest?(notionProp(latest,'Date')||notionProp(latest,'Day')||'Latest check-in'):'No check-ins';
  return '<div class="kicker">LIVE DATA FROM NOTION · READ ONLY</div>'+
  '<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0">'+
- '<div class="card"><div class="kicker">✨ LIFETIME XP</div><div class="metric">'+totalXP+'</div><div class="sub">Sum of Notion category XP</div></div>'+
+ '<div class="card"><div class="kicker">✨ LIFETIME XP</div><div class="metric">'+notionTotalXP+'</div><div class="sub">Sum of Notion category XP</div></div>'+
  '<div class="card"><div class="kicker">🏅 EARNED BADGES</div><div class="metric">'+unlocked+'/'+badges.length+'</div><div class="sub">Unlocked badges</div></div>'+
  '<div class="card"><div class="kicker">🌙 CURRENT MONTH XP</div><div class="metric">'+(earned??'—')+'</div><div class="sub">'+esc(current?notionProp(current,'Month')||'Latest month':'No monthly record')+'</div></div>'+
  '<div class="card"><div class="kicker">📊 MONTHLY SCORE</div><div class="metric">'+(score===null||score===undefined?'—':score+(Number(score)<=1?'':'%'))+'</div><div class="sub">Notion formula result</div></div></div>'+
