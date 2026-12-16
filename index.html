@@ -252,6 +252,32 @@ body{padding-left:250px}
 .pip-launch-emoji{font-size:30px;line-height:1}
 .pip-launch-label{font-size:11px;font-weight:800;color:#795e72;white-space:nowrap}
 .chick-panel{display:none!important}
+
+/* Pip — tiny animated fluffy chick, entirely local to the dashboard */
+.chick-dock{position:fixed!important;right:17px!important;bottom:10px!important;z-index:9999!important;width:76px;height:82px;display:grid!important;place-items:center;filter:none!important;pointer-events:none}
+.chick-dock .pip-pet{width:72px;height:76px;overflow:visible;pointer-events:auto;cursor:pointer;transform-origin:50% 90%;animation:pip-idle 3.8s ease-in-out infinite;filter:drop-shadow(0 5px 5px #9d789022)}
+.pip-shadow{position:absolute;bottom:5px;width:34px;height:6px;border-radius:50%;background:#a98b9d;opacity:.16;filter:blur(3px);animation:pip-shadow 3.8s ease-in-out infinite}
+.pip-bob{transform-origin:60px 110px;animation:pip-breathe 2.9s ease-in-out infinite}
+.pip-body{transform-origin:60px 80px;animation:pip-body-wiggle 5.2s ease-in-out infinite}
+.pip-head{transform-origin:60px 60px;animation:pip-head-tilt 6.4s ease-in-out infinite}
+.pip-wing{transform-origin:80px 84px;animation:pip-flutter 4.8s ease-in-out infinite}
+.pip-eye{transform-box:fill-box;transform-origin:center;animation:pip-blink 5.3s infinite}
+.pip-hop-sparkles{opacity:0;animation:pip-sparkle 5.8s ease-in-out infinite}
+.pip-pet.pip-curious .pip-head{animation:pip-curious 0.65s ease-in-out 1}
+.pip-pet.pip-hop{animation:pip-hop .62s cubic-bezier(.2,.8,.3,1)}
+@keyframes pip-idle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes pip-shadow{0%,100%{transform:scaleX(1);opacity:.16}50%{transform:scaleX(.78);opacity:.11}}
+@keyframes pip-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.012)}}
+@keyframes pip-body-wiggle{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-3deg)}91%{transform:rotate(2deg)}95%{transform:rotate(0)}}
+@keyframes pip-head-tilt{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-5deg)}82%{transform:rotate(4deg)}88%{transform:rotate(0)}}
+@keyframes pip-flutter{0%,76%,100%{transform:rotate(0)}80%{transform:rotate(-24deg)}85%{transform:rotate(9deg)}90%{transform:rotate(0)}}
+@keyframes pip-blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+@keyframes pip-sparkle{0%,75%,100%{opacity:0}79%,87%{opacity:.85}92%{opacity:0}}
+@keyframes pip-curious{0%,100%{transform:rotate(0)}35%{transform:rotate(-13deg)}70%{transform:rotate(8deg)}}
+@keyframes pip-hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-17px) rotate(-8deg)}65%{transform:translateY(-5px) rotate(7deg)}}
+@media(max-width:760px){.chick-dock{right:7px!important;bottom:5px!important;transform:scale(.88);transform-origin:bottom right}}
+@media(prefers-reduced-motion:reduce){.chick-dock *{animation:none!important}}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -325,13 +351,39 @@ body{padding-left:250px}
   <div class="calendar-foot" id="calendarToday"></div>
  </div>
 </section>
-<div class="chick-dock"><button class="chick-toggle pip-launch" id="chickToggle" aria-label="Open real CS2 Pip"><span class="pip-launch-emoji">🐥</span><span class="pip-launch-label">Pip · CS2</span></button></div>
-<div class="chick-panel" id="chickPanel">
- <div class="chick-big" id="chickBig" aria-hidden="true"></div>
- <div class="chick-name">Pip · your tiny chick</div>
- <div class="chick-mood" id="chickMood">♡</div>
- <div class="chick-stats" id="chickStats">🌾 Food: 0 · 💤 Naps: 0</div>
- <div class="chick-actions"><button id="chickFeed">🌾 Feed Pip</button><button id="chickSleep">🌙 Put to sleep</button></div>
+<div class="chick-dock" aria-label="Pip the tiny chick">
+ <div class="pip-shadow"></div>
+ <svg class="pip-pet" viewBox="0 0 120 126" role="img" aria-label="A tiny animated fluffy yellow chick">
+  <defs>
+   <radialGradient id="pipFeather" cx="34%" cy="24%" r="76%"><stop offset="0" stop-color="#fff9bf"/><stop offset=".48" stop-color="#ffe879"/><stop offset="1" stop-color="#efb943"/></radialGradient>
+   <radialGradient id="pipHead" cx="35%" cy="22%" r="75%"><stop offset="0" stop-color="#fffbd0"/><stop offset=".58" stop-color="#ffe987"/><stop offset="1" stop-color="#f2c451"/></radialGradient>
+   <linearGradient id="pipBeak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffbd62"/><stop offset="1" stop-color="#ed823c"/></linearGradient>
+   <radialGradient id="pipCheek"><stop stop-color="#f7a4a0" stop-opacity=".8"/><stop offset="1" stop-color="#f7a4a0" stop-opacity="0"/></radialGradient>
+   <filter id="pipSoftShadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs>
+  <ellipse cx="60" cy="116" rx="27" ry="5" fill="#9d7890" opacity=".18" filter="url(#pipSoftShadow)"/>
+  <g class="pip-bob">
+   <g class="pip-body">
+    <ellipse cx="60" cy="79" rx="29" ry="31" fill="url(#pipFeather)"/>
+    <ellipse cx="49" cy="67" rx="10" ry="13" fill="#fff9cf" opacity=".42"/>
+    <path d="M37 78 Q23 69 29 59 Q39 59 45 73Z" fill="#f4cb59"/>
+    <path d="M83 78 Q97 68 91 59 Q81 60 76 74Z" fill="#f2c34e"/>
+    <g class="pip-wing"><path d="M82 77 Q99 74 94 87 Q88 98 76 91 Q72 84 82 77Z" fill="#f0bd49"/><path d="M82 81 Q90 78 89 86" fill="none" stroke="#ffe99a" stroke-width="2" stroke-linecap="round"/></g>
+    <path d="M45 103 Q39 110 43 112 M74 103 Q80 110 77 112" fill="none" stroke="#e99a43" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48 110 l-5 2 M48 110 l1 3 M73 110 l5 2 M73 110 l-1 3" fill="none" stroke="#e99a43" stroke-width="2.3" stroke-linecap="round"/>
+   </g>
+   <g class="pip-head">
+    <circle cx="60" cy="43" r="29" fill="url(#pipHead)"/>
+    <ellipse cx="48" cy="29" rx="10" ry="7" fill="#fff" opacity=".3"/>
+    <path d="M52 17 Q47 6 55 10 Q59 12 60 17 Q65 6 70 11 Q73 16 66 21Z" fill="#f5d15d"/>
+    <ellipse cx="49" cy="45" rx="3.3" ry="4.4" fill="#4d4140" class="pip-eye"/><ellipse cx="71" cy="45" rx="3.3" ry="4.4" fill="#4d4140" class="pip-eye"/>
+    <circle cx="50" cy="43.5" r="1.1" fill="#fff"/><circle cx="72" cy="43.5" r="1.1" fill="#fff"/>
+    <ellipse cx="39" cy="53" rx="8" ry="5" fill="url(#pipCheek)"/><ellipse cx="81" cy="53" rx="8" ry="5" fill="url(#pipCheek)"/>
+    <path d="M55 51 Q60 57 65 51 Q60 62 55 51Z" fill="url(#pipBeak)"/>
+   </g>
+  </g>
+  <g class="pip-hop-sparkles" fill="#f2c77b"><path d="M18 45 l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/><circle cx="101" cy="34" r="2"/><path d="M99 77 l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5Z"/></g>
+ </svg>
 </div>
 
 </main>
@@ -883,20 +935,13 @@ buildCozySideNav();
  $('focusPause').onclick=()=>{clearInterval(interval);interval=null;$('focusStatus').textContent='Paused. Take your time ♡'};
  $('focusReset').onclick=()=>{clearInterval(interval);interval=null;remaining=duration;$('focusFace').textContent='🌷';$('focusStatus').textContent='A fresh little start ♡';clock()};
  clock();
- // CS2 chick viewer; counters are saved locally on this device only
- let chick={food:0,naps:0,sleeping:false};
- try{chick={...chick,...JSON.parse(localStorage.getItem('cozy-pip-chick')||'{}')}}catch(_){}
- const saveChick=()=>{try{localStorage.setItem('cozy-pip-chick',JSON.stringify(chick))}catch(_){}};
- function paintChick(){
-  document.querySelectorAll('.pip-svg').forEach(svg=>svg.classList.toggle('sleeping',!!chick.sleeping));
-  $('chickMood').textContent=chick.sleeping?'Pip is marked as resting':'Pip is here ♡';
-  $('chickStats').textContent='🌾 Feed count: '+chick.food+' · 💤 Rest count: '+chick.naps;
-  $('chickSleep').textContent=chick.sleeping?'☀️ Wake Pip':'🌙 Put to sleep';
+ // Pip is a tiny decorative companion; no external viewer or popup.
+ const pip=document.querySelector('.pip-pet');
+ if(pip){
+  pip.addEventListener('pointerenter',()=>pip.classList.add('pip-curious'));
+  pip.addEventListener('pointerleave',()=>pip.classList.remove('pip-curious'));
+  pip.addEventListener('click',()=>{pip.classList.remove('pip-hop');void pip.getBoundingClientRect();pip.classList.add('pip-hop')});
  }
- $('chickToggle').onclick=()=>window.open('https://www.steamanalyst.com/tools/pet-inspector','_blank','noopener,noreferrer');
- $('chickFeed').onclick=()=>{chick.sleeping=false;chick.food++;paintChick();saveChick()};
- $('chickSleep').onclick=()=>{if(!chick.sleeping)chick.naps++;chick.sleeping=!chick.sleeping;paintChick();saveChick()};
- paintChick();
 })();
 
 render();
