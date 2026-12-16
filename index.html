@@ -879,7 +879,7 @@ body:after{
 .ve-panel-head strong{font-family:Georgia,serif;font-size:17px;color:#604963}
 .ve-panel-close{border:0;background:#f2eaf2;color:#765f7a;border-radius:9px;width:30px;height:30px;cursor:pointer;font-size:17px}
 .ve-help{font-size:11px;color:#928398;line-height:1.55;margin-bottom:12px}
-.ve-mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 13px}
+.ve-submenu{margin:10px 0;padding:13px;border:1px solid var(--line,#eaddea);border-radius:14px;background:rgba(255,255,255,.72);display:grid;gap:9px}.ve-submenu[hidden]{display:none!important}.ve-submenu strong{font-size:13px}.ve-submenu p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}.ve-submenu .ve-control{margin:0}.ve-submenu input[type=text],.ve-submenu textarea{width:100%;box-sizing:border-box}.ve-mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 13px}
 .ve-mode{border:1px solid #e5d9e8;background:#faf6fa;color:#78677f;border-radius:10px;padding:9px 5px;font-size:10px;font-weight:750;cursor:pointer}
 .ve-mode.active{background:#e9dfef;border-color:#cdbbd8;color:#5d456a;box-shadow:inset 0 0 0 1px #d8c8e0}
 .ve-selected-name{padding:9px 11px;margin:0 0 12px;background:#f7f1f5;border:1px solid #eee3eb;border-radius:10px;color:#765e75;font-size:11px;overflow-wrap:anywhere}
@@ -1080,8 +1080,23 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  <div class="ve-help">Choose a mode, then click a section or text to edit it. Your changes are saved automatically in this browser.</div>
  <div class="ve-mode-row">
   <button class="ve-mode active" data-ve-mode="select" type="button">Edit all</button>
-  <button class="ve-mode" data-ve-mode="sticker" type="button">✿ Add sticker</button>
-  <button class="ve-mode" data-ve-mode="section" type="button">＋ Add section</button>
+  <button class="ve-mode" data-ve-mode="sticker" type="button">✿ Stickers</button>
+  <button class="ve-mode" data-ve-mode="section" type="button">＋ Sections</button>
+ </div>
+ <div class="ve-submenu" id="veStickerMenu" hidden>
+  <strong>✿ Sticker Studio</strong>
+  <p>Upload an image or GIF, then drag it onto your dashboard.</p>
+  <button id="veAddSticker" type="button">＋ Choose sticker</button>
+  <input id="veStickerInput" type="file" accept="image/*" hidden>
+  <div class="ve-control"><label for="veStickerSize">Sticker size</label><input id="veStickerSize" type="range" min="32" max="240" value="100"></div>
+  <button id="veRemoveSticker" type="button">Remove selected sticker</button>
+ </div>
+ <div class="ve-submenu" id="veSectionMenu" hidden>
+  <strong>＋ Section Studio</strong>
+  <p>Create a new section on the page you're currently viewing.</p>
+  <div class="ve-control"><label for="veNewSectionTitle">Section title</label><input id="veNewSectionTitle" type="text" placeholder="e.g. Little moments"></div>
+  <div class="ve-control"><label for="veNewSectionText">Description or text</label><textarea id="veNewSectionText" rows="3" placeholder="Write something..."></textarea></div>
+  <button id="veCreateSection" type="button">Create section ✓</button>
  </div>
  <div class="ve-selected-name" id="veSelectedName">No section selected</div>
  <div class="ve-text-editor">
@@ -1100,7 +1115,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  <div class="ve-image-row">
   <button id="veChooseImage" type="button">▧ Add background image</button>
   <button id="veRemoveImage" type="button">Remove image</button>
-  <input id="veImageInput" type="file" accept="image/*" hidden><button id="veAddSticker" type="button">✿ Add sticker</button><input id="veStickerInput" type="file" accept="image/*" hidden><div class="ve-control" style="margin-top:8px"><label for="veStickerSize">Sticker size</label><input id="veStickerSize" type="range" min="32" max="240" value="100"></div><button id="veRemoveSticker" type="button">Remove selected sticker</button>
+  <input id="veImageInput" type="file" accept="image/*" hidden>
  </div>
  <div class="ve-panel-actions">
   <button id="veResetSelected" type="button">Reset this section</button>
@@ -2111,24 +2126,26 @@ $('veStickerInput').addEventListener('change',e=>{
 
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
  $('veDone').addEventListener('click',()=>{editOn=false;updateModeUI()});
+ const stickerMenu=$('veStickerMenu'),sectionMenu=$('veSectionMenu');
+ function closeEditorMenus(){stickerMenu.hidden=true;sectionMenu.hidden=true;}
  document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>{
   const action=btn.dataset.veMode;
-  if(action==='sticker'){setMode('select');$('veStickerInput').click();return;}
-  if(action==='section'){
-   setMode('select');
-   const title=prompt('Section title:');if(!title||!title.trim())return;
-   const body=prompt('Section text or description (optional):')||'';
-   const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-   const item={id,page:window.cozyActivePage||'overview',title:title.trim(),subtitle:'',text:body,image:''};
-   state.customSections.push(item);
-   const block=makeCustomSection(item);
-   block.hidden=false;
-   state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey);
-   save();ensureResizeHandles();selectElement(block.querySelector('h3'));
-   return;
-  }
-  setMode(action);
+  document.querySelectorAll('.ve-mode').forEach(item=>item.classList.toggle('active',item===btn));
+  if(action==='sticker'){setMode('select');sectionMenu.hidden=true;stickerMenu.hidden=!stickerMenu.hidden;tip.textContent='Sticker Studio: add, resize, move, or remove stickers on this page.';return;}
+  if(action==='section'){setMode('select');stickerMenu.hidden=true;sectionMenu.hidden=!sectionMenu.hidden;tip.textContent='Section Studio: create a new custom section on this page.';return;}
+  closeEditorMenus();setMode('select');tip.textContent='Edit all: select any section or text to customize its appearance. Double-click text to edit its words. Use ⠿ to move sections.';
  }));
+ $('veCreateSection').addEventListener('click',()=>{
+  const title=$('veNewSectionTitle').value.trim();if(!title){$('veNewSectionTitle').focus();return;}
+  const body=$('veNewSectionText').value.trim();
+  const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const item={id,page:window.cozyActivePage||'overview',title,subtitle:'',text:body,image:''};
+  state.customSections.push(item);
+  const block=makeCustomSection(item);block.hidden=false;
+  state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey);
+  save();ensureResizeHandles();selectElement(block.querySelector('h3'));
+  $('veNewSectionTitle').value='';$('veNewSectionText').value='';sectionMenu.hidden=true;
+ });
  $('veResetSelected').addEventListener('click',()=>{
   if(!selected)return;
   const key=selected.dataset.veSurfaceKey||selected.dataset.veTextKey;
