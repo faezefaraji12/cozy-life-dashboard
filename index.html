@@ -245,6 +245,13 @@ body{padding-left:250px}
 .chick-big{display:none!important}
 .chick-panel{bottom:178px!important}
 @media(max-width:520px){.chick-dock{right:8px!important;bottom:8px!important}.chick-toggle,.pip-cs2-viewer{width:118px!important;height:128px!important}}
+
+/* Pip launcher — real CS2 model opens in its dedicated viewer */
+.chick-dock{filter:none!important}
+.chick-toggle.pip-launch{width:auto!important;height:auto!important;min-width:94px;padding:10px 13px!important;border:1px solid #f1e2eb!important;border-radius:22px!important;background:linear-gradient(135deg,#fffdfb,#f9e8f0)!important;box-shadow:0 10px 28px #74526822!important;display:flex!important;align-items:center;gap:8px;animation:pip-float 3s ease-in-out infinite}
+.pip-launch-emoji{font-size:30px;line-height:1}
+.pip-launch-label{font-size:11px;font-weight:800;color:#795e72;white-space:nowrap}
+.chick-panel{display:none!important}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -318,8 +325,8 @@ body{padding-left:250px}
   <div class="calendar-foot" id="calendarToday"></div>
  </div>
 </section>
-<div class="chick-dock"><div class="chick-toggle"><iframe class="pip-cs2-viewer" title="Pip · Counter-Strike 2 chick" src="https://cs2inspect.skin/embed?key=pk_live_yz3MhhwgnIypi26XkjjRuw&kind=pet&pet=chick&spin=0&card=0&ui=0" loading="lazy" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><button id="chickToggle" class="chick-open-button" aria-label="Open Pip controls">♡</button></div></div>
-<div class="chick-panel open" id="chickPanel">
+<div class="chick-dock"><button class="chick-toggle pip-launch" id="chickToggle" aria-label="Open real CS2 Pip"><span class="pip-launch-emoji">🐥</span><span class="pip-launch-label">Pip · CS2</span></button></div>
+<div class="chick-panel" id="chickPanel">
  <div class="chick-big" id="chickBig" aria-hidden="true"></div>
  <div class="chick-name">Pip · your tiny chick</div>
  <div class="chick-mood" id="chickMood">♡</div>
@@ -886,7 +893,7 @@ buildCozySideNav();
   $('chickStats').textContent='🌾 Feed count: '+chick.food+' · 💤 Rest count: '+chick.naps;
   $('chickSleep').textContent=chick.sleeping?'☀️ Wake Pip':'🌙 Put to sleep';
  }
- $('chickToggle').onclick=()=>$('chickPanel').classList.toggle('open');
+ $('chickToggle').onclick=()=>window.open('https://www.steamanalyst.com/tools/pet-inspector','_blank','noopener,noreferrer');
  $('chickFeed').onclick=()=>{chick.sleeping=false;chick.food++;paintChick();saveChick()};
  $('chickSleep').onclick=()=>{if(!chick.sleeping)chick.naps++;chick.sleeping=!chick.sleeping;paintChick();saveChick()};
  paintChick();
