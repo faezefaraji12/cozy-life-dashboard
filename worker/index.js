@@ -99,7 +99,7 @@ export default {
         ]);
         const matches = existing.filter(page => {
           const title = page.properties?.Day?.title || [];
-          return title.map(item => item.plain_text || item.text?.content || "").join("") === day;
+          return title.map(item => item.plain_text || item.text?.content || "").join("") === day && !page.in_trash;
         }).sort((a,b) => String(b.created_time || "").localeCompare(String(a.created_time || "")));
         const month = months.find(page => (page.properties?.Start?.date?.start || "").slice(0, 7) === day.slice(0, 7));
         const properties = { Day: { title: [{ text: { content: day } }] } };
@@ -140,7 +140,7 @@ export default {
           archived.push(page.id);
         }
         const allowed = ["🎸 Ukulele","🐍 Python","💊 Vitamins","📖 Reading","📵 Mindful Scrolling","🛏️ Sleep","🥗 Nutrition","🥣 1500 Calories","🧘 Movement","🧴 Skincare","🧺 Tidy Space","🪥 Brush Teeth"];
-        const existing = habits.filter(page => titleOf(page) === day && !page.archived)
+        const existing = habits.filter(page => titleOf(page) === day && !page.in_trash)
           .sort((a,b) => String(b.created_time || "").localeCompare(String(a.created_time || "")));
         const month = months.find(page => (page.properties?.Start?.date?.start || "").slice(0, 7) === day.slice(0, 7));
         const properties = { Day: { title: [{ text: { content: day } }] } };
@@ -171,7 +171,7 @@ export default {
         ]);
         const titleOf = page => (page.properties?.Task?.title || []).map(item => item.plain_text || item.text?.content || "").join("");
         const dateOf = page => page.properties?.Date?.date?.start || "";
-        const matches = tasks.filter(page => titleOf(page) === task && dateOf(page).slice(0, 10) === day)
+        const matches = tasks.filter(page => !page.in_trash && titleOf(page) === task && dateOf(page).slice(0, 10) === day)
           .sort((a, b) => String(b.created_time || "").localeCompare(String(a.created_time || "")));
         const month = months.find(page => (page.properties?.Start?.date?.start || "").slice(0, 7) === day.slice(0, 7));
         const properties = {
