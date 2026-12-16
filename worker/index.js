@@ -49,16 +49,16 @@ async function notion(env, path, method = "GET", body) {
 async function querySource(env, id) {
   const results = [];
   let cursor;
-  for (let page = 0; page < 3; page++) {
+  for (let page = 0; page < 100; page++) {
     const body = { page_size: 100 };
     if (cursor) body.start_cursor = cursor;
     const result = await notion(env, "/data_sources/" + id + "/query", "POST", body);
     if (result.error) throw new Error("Notion query failed (" + result.status + "): " + JSON.stringify(result.details));
     results.push(...(result.results || []));
-    if (!result.has_more || !result.next_cursor) break;
+    if (!result.has_more || !result.next_cursor) return results;
     cursor = result.next_cursor;
   }
-  return results;
+  throw new Error("Notion data source exceeded the 10,000-row safety limit.");
 }
 export default {
   async fetch(request, env) {
