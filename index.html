@@ -1102,17 +1102,6 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
   <button id="veRemoveImage" type="button">Remove image</button>
   <input id="veImageInput" type="file" accept="image/*" hidden><button id="veAddSticker" type="button">✿ Add sticker</button><input id="veStickerInput" type="file" accept="image/*" hidden><div class="ve-control" style="margin-top:8px"><label for="veStickerSize">Sticker size</label><input id="veStickerSize" type="range" min="32" max="240" value="100"></div><button id="veRemoveSticker" type="button">Remove selected sticker</button>
  </div>
- <div class="ve-section-manager" style="margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.55)">
-  <strong style="display:block;margin-bottom:8px">🧩 Sections</strong>
-  <div class="ve-control"><label>Show or hide sections on this page</label><div id="veExistingSections" style="display:grid;gap:6px;margin-top:7px"></div></div>
-  <div style="height:1px;background:var(--line);margin:12px 0"></div>
-  <strong style="display:block;margin-bottom:8px">＋ Create a section</strong>
-  <div class="ve-control"><label for="veNewSectionTitle">Title</label><input id="veNewSectionTitle" type="text" maxlength="70" placeholder="e.g. My little goals"></div>
-  <div class="ve-control" style="margin-top:8px"><label for="veNewSectionText">Text / description</label><textarea id="veNewSectionText" rows="3" maxlength="1200" placeholder="Write something for this section..."></textarea></div>
-  <div class="ve-control" style="margin-top:8px"><label for="veNewSectionImage">Photo (optional)</label><input id="veNewSectionImage" type="file" accept="image/*"></div>
-  <button id="veCreateSection" type="button" style="width:100%;margin-top:9px">＋ Add this section</button>
-  <div class="ve-text-hint" style="margin-top:7px">You can hide built-in sections and bring them back anytime. Deleting a custom section removes only that custom section.</div>
- </div>
  <div class="ve-panel-actions">
   <button id="veResetSelected" type="button">Reset this section</button>
   <button id="veResetAll" class="ve-danger" type="button">Reset all changes</button>
@@ -2037,21 +2026,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   });
   if(!blocks.length){const empty=document.createElement('div');empty.textContent='No sections on this page.';empty.style.cssText='font-size:12px;color:var(--muted)';host.appendChild(empty);}
  }
- $('veCreateSection').addEventListener('click',()=>{
-  const title=$('veNewSectionTitle').value.trim(),body=$('veNewSectionText').value.trim(),file=$('veNewSectionImage').files?.[0];
-  if(!title){alert('Please enter a section title.');return;}
-  const create=image=>{
-   const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),item={id,page:window.cozyActivePage||'overview',title,subtitle:'',text:body,image:image||''};
-   state.customSections.push(item);const block=makeCustomSection(item);
-   block.hidden=false;state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey);
-   $('veNewSectionTitle').value='';$('veNewSectionText').value='';$('veNewSectionImage').value='';
-   save();renderSectionManager();selectElement(block.querySelector('h3'));
-  };
-  if(file){
-   if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
-   const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);create(canvas.toDataURL('image/jpeg',.78));};img.onerror=()=>alert('Could not read that image.');img.src=reader.result;};reader.readAsDataURL(file);
-  }else create('');
- });
+ 
  const stickerLayer=document.createElement('div');stickerLayer.className='ve-sticker-layer';stickerLayer.id='veStickerLayer';document.body.appendChild(stickerLayer);
  let selectedSticker=null;
  function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';let normalized=false;const page=window.cozyActivePage||'overview';state.stickers.forEach((item,index)=>{if(!item.page){item.page=page;normalized=true;}const legacyPages={'cozy-gallery':'shared','gallery':'shared'};if(legacyPages[item.page]){item.page='overview';normalized=true;}if(item.page!==page)return;const fixed=gifDataUrlWithInfiniteLoop(item.src);if(fixed!==item.src){item.src=fixed;normalized=true;}const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);if(editOn){const grip=makeResizeHandle('sticker-'+index,'sticker');grip.dataset.stickerIndex=index;grip.classList.add('ve-sticker-resize');stickerLayer.appendChild(grip);requestAnimationFrame(()=>{grip.style.left=(img.offsetLeft+img.offsetWidth-12)+'px';grip.style.top=(img.offsetTop+img.offsetHeight-12)+'px';});}});if(selectedSticker!==null&&!state.stickers[selectedSticker])selectedSticker=null;if(normalized){try{save();}catch(_){}}}
