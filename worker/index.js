@@ -117,6 +117,43 @@ export default {
         if (result.error) return json({ error: "Notion create failed", details: result.details }, result.status, origin);
         return json({ ok: true, action: "created", page: result }, 201, origin);
       }
+      if (url.pathname === "/api/reset-day" && request.method === "POST") {
+        const body = await request.json();
+        const day = String(body.day || "");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+          return json({ error: "Invalid day." }, 400, origin);
+        }
+        const [tasks, habits, months] = await Promise.all([
+          querySource(env, SOURCES.tasks),
+          querySource(env, SOURCES.habits),
+          querySource(env, SOURCES.monthly)
+        ]);
+        const dateOf = page => page.properties?.Date?.date?.start || "";
+        const titleOf = page => (page.properties?.Day?.title || []).map(item => item.plain_text || item.text?.content || "").join("");
+        const todaysTasks = tasks.filter(page => dateOf(page).slice(0, 10) === day && !page.archived);
+        const archived = [];
+        for (const page of todaysTasks) {
+          const result = await notion(env, "/pages/" + pageId(page.id), "PATCH", { archived: true });
+          if (result.error) {
+            return json({ error: "Some tasks could not be archived in Notion.", details: result.details, archivedCount: archived.length }, result.status, origin);
+          }
+          archived.push(page.id);
+        }
+        const allowed = ["🎸 Ukulele","🐍 Python","💊 Vitamins","📖 Reading","📵 Mindful Scrolling","🛏️ Sleep","🥗 Nutrition","🥣 1500 Calories","🧘 Movement","🧴 Skincare","🧺 Tidy Space","🪥 Brush Teeth"];
+        const existing = habits.filter(page => titleOf(page) === day && !page.archived)
+          .sort((a,b) => String(b.created_time || "").localeCompare(String(a.created_time || "")));
+        const month = months.find(page => (page.properties?.Start?.date?.start || "").slice(0, 7) === day.slice(0, 7));
+        const properties = { Day: { title: [{ text: { content: day } }] } };
+        for (const name of allowed) properties[name] = { checkbox: false };
+        if (month) properties["Month Link"] = { relation: [{ id: month.id }] };
+        let checkinAction = "none";
+        if (existing.length) {
+          const result = await notion(env, "/pages/" + pageId(existing[0].id), "PATCH", { properties });
+          if (result.error) return json({ error: "Tasks archived, but habit check-ins could not be reset.", details: result.details, archivedCount: archived.length }, result.status, origin);
+          checkinAction = "reset";
+        }
+        return json({ ok: true, day, archivedTasks: archived.length, checkinAction }, 200, origin);
+      }
       if (url.pathname === "/api/daily-task" && request.method === "POST") {
         const body = await request.json();
         const day = String(body.day || "");
