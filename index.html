@@ -1725,7 +1725,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  function updateModeUI(){
   document.body.classList.toggle('visual-editing',editOn);
   document.querySelectorAll('.ve-mode').forEach(btn=>btn.classList.toggle('active',btn.dataset.veMode===mode));
-  toggle.innerHTML=editOn?'<span style="font-size:17px">✓</span><span>پایان ویرایش</span>':'<span style="font-size:17px">✎</span><span>Edit Dashboard</span>';
+  toggle.innerHTML=editOn?'<span style="font-size:17px">✓</span><span>Finish editing</span>':'<span style="font-size:17px">✎</span><span>Edit Dashboard</span>';
   toggle.setAttribute('aria-expanded',String(editOn));panel.hidden=!editOn;
   const tips={
    select:'Select section: click a card, header, or title to change its colors, pattern, and corners. Use ⠿ to move a whole section.',
@@ -1779,14 +1779,15 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   if(!el.querySelector(':scope > .ve-movable-handle')){
    const handle=document.createElement('button');
    handle.type='button';handle.className='ve-movable-handle';handle.draggable=true;
-   handle.textContent='⠿';handle.title='برای جابه‌جایی کل بخش، بکش';
-   handle.setAttribute('aria-label','جابجایی بخش');
+   handle.textContent='⠿';handle.title='Drag to move this section';
+   handle.setAttribute('aria-label','Move section');
    el.insertBefore(handle,el.firstChild);
   }
  });
  restoreOrder();
 
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
+ toggle.onclick=()=>{editOn=!editOn;updateModeUI()};
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
  $('veDone').addEventListener('click',()=>{editOn=false;updateModeUI()});
  document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.veMode)));
