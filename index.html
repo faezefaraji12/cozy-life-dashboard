@@ -1643,6 +1643,9 @@ function buildCozySideNav(){
  function showPage(id,updateHash){
   const valid=config.some(item=>item.target===id)?id:'overview';
   pages.forEach(el=>{const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');el.hidden=!(assigned.includes('shared')||assigned.includes(valid));});
+  if(valid==='habit-garden'){
+   pages.forEach(el=>{const heading=(el.textContent||'').trim();if(el.classList.contains('section')&&(/Your Data/i.test(heading)||/Notion Connection/i.test(heading))){el.hidden=true;if(el.nextElementSibling)el.nextElementSibling.hidden=true;}});
+  }
   links.forEach(link=>link.classList.toggle('active',link.dataset.navTarget===valid));
   window.cozyActivePage=valid;document.dispatchEvent(new CustomEvent('cozy-dashboard-page-change',{detail:{page:valid}}));
   if(updateHash)history.pushState(null,'','#'+valid);window.scrollTo({top:0,behavior:'instant'});
