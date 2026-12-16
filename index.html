@@ -907,6 +907,11 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  background:#fffdfb;color:#765b82;box-shadow:0 2px 8px #61496b22;
  cursor:grab;font-size:17px;line-height:26px;
 }
+.ve-resize-handle{display:none;position:absolute;right:-7px;bottom:-7px;z-index:10030;width:23px;height:23px;border:1px solid #b99bc5;border-radius:7px;background:#fff;color:#765b82;box-shadow:0 2px 8px #61496b30;font-size:15px;line-height:20px;padding:0;cursor:nwse-resize;touch-action:none}
+.ve-resize-image{position:relative;display:inline-block;max-width:100%;vertical-align:middle}
+.ve-resize-image>.ve-resize-handle{right:-7px;bottom:-7px}
+.ve-section-block>.ve-resize-handle{right:5px;bottom:5px}
+.visual-editing .ve-resize-handle{display:block}
 .visual-editing .ve-movable{outline:2px dashed rgba(139,105,154,.55)!important;outline-offset:3px}
 .visual-editing .ve-movable-handle{display:block}
 .visual-editing [data-ve-surface-key]{cursor:pointer}
@@ -1759,8 +1764,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const wordText=$('veWordText'),wordEmoji=$('veWordEmoji'),applyText=$('veApplyText');
  if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!align||!name||!tip){console.error('Visual editor markup is incomplete');return;}
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
- let state={styles:{},texts:{},moves:{},order:[],stickers:[],hiddenSections:{},customSections:[]};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.order=Array.isArray(state.order)?state.order:[];state.stickers=Array.isArray(state.stickers)?state.stickers:[];state.hiddenSections=state.hiddenSections||{};state.customSections=Array.isArray(state.customSections)?state.customSections:[]}catch(_){}
+ let state={styles:{},texts:{},moves:{},resizes:{},order:[],stickers:[],hiddenSections:{},customSections:[]};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.resizes=state.resizes||{};state.order=Array.isArray(state.order)?state.order:[];state.stickers=Array.isArray(state.stickers)?state.stickers:[];state.hiddenSections=state.hiddenSections||{};state.customSections=Array.isArray(state.customSections)?state.customSections:[]}catch(_){}
  /* Put each section heading and its matching content in one movable group. */
  [...wrap.querySelectorAll('.section')].forEach((heading,index)=>{
   if(heading.parentElement.classList.contains('ve-section-block'))return;
@@ -1797,6 +1802,16 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  state.customSections.forEach(makeCustomSection);
  const movable=[...wrap.querySelectorAll('[data-ve-movable="true"]')];
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Not enough browser storage. Please choose a smaller background image.');}}
+ function makeResizeHandle(key,kind){const b=document.createElement('button');b.type='button';b.className='ve-resize-handle';b.dataset.resizeKey=key;b.dataset.resizeKind=kind;b.textContent='↘';b.title='Drag to resize';return b;}
+ function applyResize(el,key){const s=state.resizes[key];if(!s)return;if(s.width)el.style.width=s.width+'px';if(s.height)el.style.minHeight=s.height+'px';}
+ function ensureResizeHandles(){
+  wrap.querySelectorAll('img:not(.ve-sticker)').forEach((img,i)=>{if(img.closest('.ve-resize-image'))return;const p=img.parentElement;if(!p)return;const key='image-'+(p.id||img.dataset.veSurfaceKey||img.dataset.veTextKey||i);const holder=document.createElement('span');holder.className='ve-resize-image';holder.dataset.resizeKey=key;img.parentNode.insertBefore(holder,img);holder.appendChild(img);img.style.maxWidth='100%';applyResize(img,key);holder.appendChild(makeResizeHandle(key,'image'));});
+  wrap.querySelectorAll('[data-ve-movable=true]').forEach((block,i)=>{const key='section-'+(block.dataset.veBlockKey||i);if(!block.querySelector(':scope > .ve-section-resize')){const h=makeResizeHandle(key,'section');h.classList.add('ve-section-resize');block.appendChild(h);}applyResize(block,key);});
+ }
+ let activeResize=null;
+ document.addEventListener('pointerdown',e=>{const h=e.target.closest('.ve-resize-handle');if(!h||!editOn)return;const kind=h.dataset.resizeKind,key=h.dataset.resizeKey;const target=kind==='section'?h.parentElement:h.parentElement.querySelector('img');if(!target)return;const r=target.getBoundingClientRect();activeResize={kind,key,target,x:e.clientX,y:e.clientY,w:r.width,h:r.height};e.preventDefault();e.stopPropagation();});
+ document.addEventListener('pointermove',e=>{if(!activeResize)return;const w=Math.max(45,Math.min(1400,activeResize.w+e.clientX-activeResize.x));const ht=Math.max(40,Math.min(1600,activeResize.h+e.clientY-activeResize.y));const s=state.resizes[activeResize.key]||{};s.width=Math.round(w);if(activeResize.kind==='section'){s.height=Math.round(ht);activeResize.target.style.minHeight=s.height+'px';}else{activeResize.target.style.height='auto';}activeResize.target.style.width=s.width+'px';state.resizes[activeResize.key]=s;});
+ document.addEventListener('pointerup',()=>{if(activeResize){save();activeResize=null;}});
  function applyBackground(el,st){
   if(st.image){
    el.style.setProperty('background','linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url("'+st.image+'") center/cover no-repeat','important');
@@ -1904,6 +1919,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    applyText.disabled=true;
   }
   document.querySelectorAll('.grid>.card,.columns>.card,.gallery-card').forEach(el=>el.draggable=editOn);
+  ensureResizeHandles();
  }
  function finishTextEditing(){
   wrap.querySelectorAll('[contenteditable="true"]').forEach(el=>{el.contentEditable='false';saveText(el)});
@@ -1999,6 +2015,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   }
  });
  restoreOrder();
+ ensureResizeHandles();
  function blockBelongsToPage(block,page){
   if(block.dataset.veCustomId)return block.dataset.veCustomPage===page;
   const nodes=block.classList.contains('ve-section-block')?[...block.children].filter(el=>el.classList.contains('section')||el.matches('section,.card')):[block];
