@@ -149,6 +149,13 @@ body{background:linear-gradient(135deg,#fff8f2 0%,#fff4f7 42%,#f4effb 100%)}
 
 
 /* Separate dashboard pages */
+.ve-text-editor{display:grid;grid-template-columns:1fr 92px;gap:8px;margin:10px 0 14px;padding:11px;border:1px solid #eee3ed;border-radius:15px;background:#fffafd}
+.ve-text-editor .ve-control:first-child{grid-column:1/-1}
+.ve-text-editor textarea,.ve-text-editor input{width:100%;box-sizing:border-box;border:1px solid #eadde9;border-radius:10px;background:#fff;padding:9px;color:#625268;font:inherit;font-size:12px;resize:vertical}
+.ve-text-editor button{grid-column:1/-1;border:0;border-radius:11px;background:linear-gradient(110deg,#f3dce8,#e9e1f6);padding:10px;color:#71566e;font-weight:750;cursor:pointer}
+.ve-text-editor button:disabled{opacity:.45;cursor:not-allowed}
+.ve-text-hint{grid-column:1/-1;color:#a18e9d;font-size:10px;line-height:1.5}
+
 body .wrap>[data-dashboard-page][hidden]{display:none!important}
 
 .wrap>[data-dashboard-page][hidden]{display:none!important}
@@ -1069,6 +1076,12 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
   <button class="ve-mode" data-ve-mode="move" type="button">Move text</button>
  </div>
  <div class="ve-selected-name" id="veSelectedName">No section selected</div>
+ <div class="ve-text-editor">
+  <div class="ve-control"><label for="veWordText">Text and words</label><textarea id="veWordText" rows="2" placeholder="Select a text element first..."></textarea></div>
+  <div class="ve-control"><label for="veWordEmoji">Emoji</label><input id="veWordEmoji" type="text" maxlength="16" placeholder="🌷"></div>
+  <button id="veApplyText" type="button" disabled>Apply text changes ✓</button>
+  <div class="ve-text-hint">In Edit text mode, select a title or sentence. Change its words and emoji here, then apply.</div>
+ </div>
  <div class="ve-control-grid">
   <div class="ve-control"><label for="veBgColor">Background color</label><input id="veBgColor" type="color" value="#fffaf0"></div>
   <div class="ve-control"><label for="veTextColor">Text color</label><input id="veTextColor" type="color" value="#514253"></div>
@@ -1707,6 +1720,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const $=id=>document.getElementById(id);
  const bg=$('veBgColor'),textColor=$('veTextColor'),pattern=$('vePattern'),radius=$('veRadius'),font=$('veFontSize'),align=$('veAlign');
  const name=$('veSelectedName'),tip=$('veModeTip');
+ const wordText=$('veWordText'),wordEmoji=$('veWordEmoji'),applyText=$('veApplyText');
  if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!align||!name||!tip){console.error('Visual editor markup is incomplete');return;}
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
  let state={styles:{},texts:{},moves:{},order:[],stickers:[]};
@@ -1839,13 +1853,26 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  function setMode(next){finishTextEditing();mode=next;updateModeUI()}
  function saveText(el){
   const key=el.dataset.veTextKey;
-  if(key){state.texts[key]=el.textContent.trim();save()}
+  if(key){state.texts[key]=el.textContent.trim();save();if(selected===el){const raw=el.textContent.trim();const leading=raw.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)*)\s*/u);wordEmoji.value=leading?leading[1]:'';wordText.value=leading?raw.slice(leading[0].length):raw;}}
  }
+ applyText.addEventListener('click',()=>{
+  if(!selected||!selected.dataset.veTextKey)return;
+  const value=[wordEmoji.value.trim(),wordText.value.trim()].filter(Boolean).join(' ');
+  selected.textContent=value;selected.contentEditable='false';state.texts[selected.dataset.veTextKey]=value;save();
+ });
  function selectElement(el){
   if(selected)selected.classList.remove('ve-selected');
   selected=el;
   if(!selected){name.textContent='No section selected';return}
   selected.classList.add('ve-selected');
+  const isText=!!selected.dataset.veTextKey;
+  applyText.disabled=!isText;
+  if(isText){
+   const raw=selected.textContent.trim();
+   const leading=raw.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)*)\s*/u);
+   wordEmoji.value=leading?leading[1]:'';
+   wordText.value=leading?raw.slice(leading[0].length):raw;
+  }else{wordText.value='';wordEmoji.value='';}
   const label=selected.dataset.veSurfaceKey||selected.dataset.veTextKey||selected.dataset.veBlockKey||'بخش انتخاب‌شده';
   name.textContent='Selected: '+label.replace(/^surface-|^text-|^section-/,'').replace(/-/g,' ');
   const styleKey=selected.dataset.veTextKey||selected.dataset.veSurfaceKey;
