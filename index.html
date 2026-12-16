@@ -1600,50 +1600,49 @@ function buildCozySideNav(){
   {icon:'⚙️',label:'Your Data',target:'your-data'},
   {icon:'☃️',label:'Focus & Calendar',target:'cozy-tools'}
  ];
- const main=document.querySelector('.wrap');
- if(!main)return;
- const header=main.querySelector('.top');
- if(header)header.id='overview';
+ const main=document.querySelector('.wrap');if(!main)return;
+ const header=main.querySelector('.top');if(header)header.id='overview';
  const titleTargets=[
-  [/your habit garden/i,'habit-garden'],
-  [/daily quests/i,'daily-quests'],
-  [/goals & projects/i,'goals-projects'],
-  [/daily mood journal|mood journal/i,'little-notes'],
-  [/my cozy gallery/i,'cozy-gallery'],
-  [/notion connection/i,'notion-connection'],
+  [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
+  [/goals & projects/i,'goals-projects'],[/daily mood journal|mood journal/i,'little-notes'],
+  [/my cozy gallery/i,'cozy-gallery'],[/notion connection/i,'notion-connection'],
   [/your data/i,'your-data']
  ];
  let current='habit-garden';
  [...main.children].forEach(el=>{
   if(el.classList.contains('section')){
-   const heading=el.querySelector('h1,h2,h3,h4');
-   const label=(heading?.textContent||el.textContent||'').trim();
-   const match=titleTargets.find(([pattern])=>pattern.test(label));
-   if(match)current=match[1];
+   const label=(el.querySelector('h1,h2,h3,h4')?.textContent||el.textContent||'').trim();
+   const match=titleTargets.find(([pattern])=>pattern.test(label));if(match)current=match[1];
   }
   if(el.id==='cozy-tools')current='cozy-tools';
-  const isGallery=current==='cozy-gallery';
-  const shared=el.matches('.top,#earnedBadgesTop,.hero,.grid')||isGallery;
-  el.dataset.dashboardPage=shared?'shared':current;
+  let pages=[current];
+  if(el.matches('.top,#earnedBadgesTop,.hero,.grid'))pages=['shared'];
+  else if(current==='cozy-gallery')pages=['shared'];
+  else if(current==='your-data'||current==='notion-connection')pages=[current,'overview'];
+  else if(current==='cozy-tools')pages=['cozy-tools','overview'];
+  el.dataset.dashboardPages=pages.join(',');
+  el.dataset.dashboardPage=pages[0];
  });
- const nav=document.createElement('nav');
- nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
+ const findSection=(id)=>[...main.children].find(el=>el.classList.contains('section')&&new RegExp(id,'i').test(el.textContent||''));
+ const findCardAfter=section=>section?.nextElementSibling;
+ const dataSection=findSection('Your Data'),notionSection=findSection('Notion Connection');
+ if(dataSection&&notionSection){
+  const notionCard=findCardAfter(notionSection),foot=main.querySelector('.foot');
+  if(notionCard){main.insertBefore(notionSection,foot||null);main.insertBefore(notionCard,foot||null);}
+ }
+ const nav=document.createElement('nav');nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
  nav.innerHTML='<div class="cozy-side-brand"><span>❄</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#ad98a8;margin-top:2px">your little corner</div></div></div><div class="cozy-side-label">Workspace</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">little steps, lovely days ♡</div>';
  document.body.insertBefore(nav,main);
- const links=[...nav.querySelectorAll('[data-nav-target]')];
- const pages=[...main.children];
+ const links=[...nav.querySelectorAll('[data-nav-target]')],pages=[...main.children];
  function showPage(id,updateHash){
   const valid=config.some(item=>item.target===id)?id:'overview';
-  pages.forEach(el=>{el.hidden=!(el.dataset.dashboardPage==='shared'||el.dataset.dashboardPage===valid);});
+  pages.forEach(el=>{const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');el.hidden=!(assigned.includes('shared')||assigned.includes(valid));});
   links.forEach(link=>link.classList.toggle('active',link.dataset.navTarget===valid));
-  window.cozyActivePage=valid;
-  document.dispatchEvent(new CustomEvent('cozy-dashboard-page-change',{detail:{page:valid}}));
-  if(updateHash)history.pushState(null,'','#'+valid);
-  window.scrollTo({top:0,behavior:'instant'});
+  window.cozyActivePage=valid;document.dispatchEvent(new CustomEvent('cozy-dashboard-page-change',{detail:{page:valid}}));
+  if(updateHash)history.pushState(null,'','#'+valid);window.scrollTo({top:0,behavior:'instant'});
  }
  links.forEach(link=>link.addEventListener('click',e=>{e.preventDefault();showPage(link.dataset.navTarget,true);}));
- window.addEventListener('popstate',()=>showPage(location.hash.slice(1),false));
- showPage(location.hash.slice(1)||'overview',false);
+ window.addEventListener('popstate',()=>showPage(location.hash.slice(1),false));showPage(location.hash.slice(1)||'overview',false);
 }
 buildCozySideNav();
 
