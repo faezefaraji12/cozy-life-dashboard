@@ -128,7 +128,7 @@ async function reloadNotionPanels(){
  const response=await fetch(saved.url+'/api/bootstrap',{headers:{'Authorization':'Bearer '+saved.password}}),result=await response.json();
  if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
  const newlyUnlocked=await unlockEligibleAchievements(result,saved.url,saved.password);
- renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);renderNotionLive(result);
+ renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);renderNotionLive(result);render();
  if(newlyUnlocked)notionStatus.textContent='✨ '+newlyUnlocked+' new badge(s) unlocked!';
  return result;
 }
@@ -326,7 +326,21 @@ async function syncCurrentTasksToNotion(){
 function renderGallery(){let g=document.getElementById('gallery');g.innerHTML=data.gallery.map((x,i)=>'<article class="gallery-card" draggable="true" data-gallery-index="'+i+'"><img src="'+x.src+'" alt="'+esc(x.caption||'Personal photo')+'"><p>'+esc(x.caption||'A little memory ♡')+'</p><div class="actions"><button class="mini" data-edit-gallery="'+i+'">Edit caption</button><button class="mini" data-delete-gallery="'+i+'">Delete</button></div></article>').join('');document.getElementById('galleryEmpty').style.display=data.gallery.length?'none':'block'}
 function readPhoto(file,done){if(!file||!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{let max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.78))};img.src=reader.result};reader.readAsDataURL(file)}
 function choosePhoto(cb){let input=document.createElement('input');input.type='file';input.accept='image/*';input.onchange=()=>readPhoto(input.files[0],cb);input.click()}
-document.addEventListener('change',async e=>{let d=day();if(e.target.dataset.habit){d.habits[e.target.dataset.habit]=e.target.checked;save()}if(e.target.dataset.quest!==undefined){let i=+e.target.dataset.quest;d.quests[i]=e.target.checked;save();try{let task=d.questItems[i],result=await syncTaskToNotion(task,d.quests[i]);if(!result.skipped)notionStatus.textContent='✓ Task '+(result.action==='created'?'saved':'updated')+' in Notion · '+task.name}catch(error){notionStatus.textContent='Task sync failed: '+error.message}}if(e.target.dataset.questCategory!==undefined){let i=+e.target.dataset.questCategory,task=d.questItems[i];if(task){task.cat=e.target.value;save();try{let result=await syncTaskToNotion(task,!!d.quests[i]);if(!result.skipped)notionStatus.textContent='✓ Category updated in Notion · '+task.name}catch(error){notionStatus.textContent='Category sync failed: '+error.message}}}});
+document.addEventListener('change',async e=>{
+ let d=day();
+ if(e.target.dataset.habit){d.habits[e.target.dataset.habit]=e.target.checked;save()}
+ if(e.target.dataset.quest!==undefined){
+  let i=+e.target.dataset.quest;d.quests[i]=e.target.checked;save();
+  try{
+   let task=d.questItems[i],result=await syncTaskToNotion(task,d.quests[i]);
+   if(!result.skipped){await reloadNotionPanels();notionStatus.textContent='✓ Task '+(result.action==='created'?'saved':'updated')+' in Notion · XP and badges refreshed.'}
+  }catch(error){notionStatus.textContent='Task sync failed: '+error.message}
+ }
+ if(e.target.dataset.questCategory!==undefined){
+  let i=+e.target.dataset.questCategory,task=d.questItems[i];
+  if(task){task.cat=e.target.value;save();try{let result=await syncTaskToNotion(task,!!d.quests[i]);if(!result.skipped)notionStatus.textContent='✓ Category updated in Notion · '+task.name}catch(error){notionStatus.textContent='Category sync failed: '+error.message}}
+ }
+});
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.photo)choosePhoto(src=>{data.photos[b.dataset.photo]=src;save()});if(b.dataset.removePhoto){delete data.photos[b.dataset.removePhoto];save()}if(b.dataset.deleteGallery!==undefined){data.gallery.splice(+b.dataset.deleteGallery,1);save()}if(b.dataset.editGallery!==undefined){let x=data.gallery[+b.dataset.editGallery],v=prompt('Write a short caption:',x.caption||'');if(v!==null){x.caption=v;save()}}});
 document.getElementById('addQuest').onclick=async()=>{let n=prompt('What is one task for today?');if(!n||!n.trim())return;let choice=prompt('Choose category:\\n1 = Life\\n2 = Health\\n3 = Work\\n4 = Selfcare','1');if(choice===null)return;let cats={1:'Life',2:'Health',3:'Work',4:'Selfcare'},category=cats[choice.trim()];if(!category){alert('Please choose 1, 2, 3, or 4.');return;}let d=day(),task={name:n.trim(),cat:category};d.questItems.push(task);d.quests.push(false);save();try{let result=await syncTaskToNotion(task,false);if(!result.skipped)notionStatus.textContent='✓ New task added to Notion.'}catch(error){notionStatus.textContent='Task sync failed: '+error.message}};
 document.getElementById('resetDay').onclick=()=>{if(confirm("Clear today's habit check-ins and today's task list? This will not delete tasks already saved in Notion.")){let d=day();Object.keys(d.habits).forEach(k=>d.habits[k]=false);d.quests=[];d.questItems=[];save()}};
@@ -426,7 +440,9 @@ document.getElementById('saveHabits').onclick=async()=>{
   const response=await fetch(base+'/api/daily-checkin',{method:'POST',headers:{'Authorization':'Bearer '+password,'Content-Type':'application/json'},body:JSON.stringify({day:todayKey(),habits})});
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
-  notionStatus.textContent='✓ Today’s habits saved to Notion ('+(result.action||'saved')+').';
+  notionStatus.textContent='✓ Today’s habits saved to Notion ('+(result.action||'saved')+'). Refreshing XP and badges…';
+  try{await reloadNotionPanels();notionStatus.textContent='✓ Today’s habits saved · XP and badges refreshed.'}
+  catch(refreshError){notionStatus.textContent='✓ Habits saved to Notion, but dashboard refresh failed: '+refreshError.message}
  }catch(error){notionStatus.textContent='Save failed: '+error.message}
  finally{button.disabled=false;button.textContent='Save today’s habits to Notion'}
 };
