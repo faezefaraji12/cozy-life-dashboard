@@ -191,21 +191,23 @@ async function renderEarnedBadgesTop(badges){
 function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
  const today=todayKey();
- let changed=0;
+ const changed={unlocked:0,relocked:0};
  return badges.reduce((chain,badge)=>chain.then(()=>{
   const props=badge.properties||{};
   const ready=props['Ready to Unlock']?.formula?.boolean===true;
   const unlocked=props.Unlocked?.checkbox===true;
-  if(!ready||unlocked)return;
-  const properties={Unlocked:{checkbox:true}};
-  if(!props['Date Unlocked']?.date?.start)properties['Date Unlocked']={date:{start:today}};
+  // Badge state follows current XP eligibility in both directions.
+  if(ready===unlocked)return;
+  const properties=ready
+   ? {Unlocked:{checkbox:true},'Date Unlocked':{date:{start:today}}}
+   : {Unlocked:{checkbox:false},'Date Unlocked':{date:null}};
   return fetch(base+'/api/pages',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})})
    .then(response=>response.json().then(result=>{
-    if(!response.ok||!result.ok)throw new Error(result.error||'Could not unlock achievement');
+    if(!response.ok||!result.ok)throw new Error(result.error||'Could not sync achievement state');
     badge.properties=badge.properties||{};
-    badge.properties.Unlocked={type:'checkbox',checkbox:true};
-    if(properties['Date Unlocked'])badge.properties['Date Unlocked']={type:'date',date:{start:today,end:null,time_zone:null}};
-    changed++;
+    badge.properties.Unlocked={type:'checkbox',checkbox:ready};
+    badge.properties['Date Unlocked']={type:'date',date:ready?{start:today,end:null,time_zone:null}:null};
+    changed[ready?'unlocked':'relocked']++;
    }));
  }),Promise.resolve()).then(()=>changed);
 }
@@ -406,7 +408,7 @@ document.getElementById('connectNotion').onclick=async()=>{
   renderEarnedBadgesTop(result.data?.achievements||[]);
   localStorage.setItem('cozy-notion-connection',JSON.stringify({url:base,password}));
   const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category',goals:'Goals & Projects'};
-  notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ')+(unlockedNow?' · '+unlockedNow+' new badge(s) unlocked':'');
+  notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ')+(badgeChanges.unlocked||badgeChanges.relocked?' · Badges synced: '+badgeChanges.unlocked+' unlocked, '+badgeChanges.relocked+' relocked':'');
   notionStatus.textContent='✓ Connected to Notion · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
   applyNotionTasks(result.data?.tasks||[]);
   await renderEarnedBadgesTop(result.data?.achievements||[]);
