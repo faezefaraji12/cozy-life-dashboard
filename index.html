@@ -798,22 +798,28 @@ buildCozySideNav();
  // Gregorian month navigation, day numbers displayed in Persian calendar.
  let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
  const fmt=(d,opts)=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',opts).format(d);
+ function persianParts(date){
+  const parts=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric'}).formatToParts(date);
+  return {year:parts.find(p=>p.type==='year')?.value,month:parts.find(p=>p.type==='month')?.value};
+ }
  function drawCalendar(){
+  const wanted=persianParts(shownMonth);
   $('calendarMonth').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',year:'numeric'}).format(shownMonth);
-  const first=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),1);
-  const count=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,0).getDate();
+  let first=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),shownMonth.getDate());
+  while(true){const prev=new Date(first);prev.setDate(prev.getDate()-1);const p=persianParts(prev);if(p.year!==wanted.year||p.month!==wanted.month)break;first=prev}
+  const dates=[];let cursor=new Date(first);
+  while(true){const p=persianParts(cursor);if(p.year!==wanted.year||p.month!==wanted.month)break;dates.push(new Date(cursor));cursor.setDate(cursor.getDate()+1)}
   const offset=(first.getDay()+1)%7;
   const labels=['ش','ی','د','س','چ','پ','ج'];
   $('calendarGrid').innerHTML=labels.map(x=>'<span>'+x+'</span>').join('');
   for(let i=0;i<offset;i++)$('calendarGrid').insertAdjacentHTML('beforeend','<span></span>');
-  for(let d=1;d<=count;d++){
-   const date=new Date(shownMonth.getFullYear(),shownMonth.getMonth(),d);
+  dates.forEach(date=>{
    const isToday=date.toDateString()===now.toDateString();
    $('calendarGrid').insertAdjacentHTML('beforeend','<span class="calendar-day'+(isToday?' today':'')+'" title="'+date.toLocaleDateString('fa-IR')+'">'+fmt(date,{day:'numeric'})+'</span>');
-  }
+  });
  }
- $('calendarPrev').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()-1,1);drawCalendar()};
- $('calendarNext').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,1);drawCalendar()};
+ $('calendarPrev').onclick=()=>{shownMonth=new Date(shownMonth);shownMonth.setDate(shownMonth.getDate()-35);drawCalendar()};
+ $('calendarNext').onclick=()=>{shownMonth=new Date(shownMonth);shownMonth.setDate(shownMonth.getDate()+35);drawCalendar()};
  drawCalendar();
  // Focus timer
  let duration=25*60,remaining=duration,interval=null;
