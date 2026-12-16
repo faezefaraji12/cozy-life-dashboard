@@ -1800,39 +1800,53 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  restoreOrder();
  const stickerLayer=document.createElement('div');stickerLayer.className='ve-sticker-layer';stickerLayer.id='veStickerLayer';document.body.appendChild(stickerLayer);
  let selectedSticker=null;
- function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';state.stickers.forEach((item,index)=>{const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);});}
+ function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';let normalized=false;state.stickers.forEach((item,index)=>{const fixed=gifDataUrlWithInfiniteLoop(item.src);if(fixed!==item.src){item.src=fixed;normalized=true;}const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);});if(normalized){try{save();}catch(_){}}}
  renderStickers();
  $('veAddSticker').addEventListener('click',()=>$('veStickerInput').click());
  function gifLoopForever(buffer){
   const src=new Uint8Array(buffer);
-  if(src.length<13||String.fromCharCode(...src.slice(0,3))!=='GIF')return src;
+  if(src.length<13||String.fromCharCode(src[0],src[1],src[2])!=='GIF')return src;
   let offset=13;const packed=src[10];
   if(packed&0x80)offset+=3*(1<<((packed&7)+1));
   if(offset>src.length)return src;
   const loopExt=new Uint8Array([0x21,0xff,0x0b,0x4e,0x45,0x54,0x53,0x43,0x41,0x50,0x45,0x32,0x2e,0x30,0x03,0x01,0x00,0x00,0x00]);
-  const kept=[];let i=offset,foundImage=false;
+  let i=offset,firstImage=-1;
   while(i<src.length){
-   const start=i,marker=src[i++];
-   if(marker===0x2c){foundImage=true;break;}
+   const marker=src[i++];
    if(marker===0x3b)break;
-   if(marker!==0x21||i>=src.length)break;
+   if(marker===0x2c){firstImage=i-1;break;}
+   if(marker!==0x21||i>=src.length)return src;
    const label=src[i++];
-   if(label===0xf9){if(i>=src.length)break;const n=src[i++];i+=n;if(i<src.length)i++;}
-   else{
-    let appName='';
-    if(label===0xff&&i<src.length){const n=src[i++];appName=String.fromCharCode(...src.slice(i,i+n));i+=n;}
-    let done=false;
-    while(i<src.length&&!done){const n=src[i++];if(n===0){done=true;break;}i+=n;}
-    if(label!==0xff||(!appName.startsWith('NETSCAPE2.0')&&!appName.startsWith('ANIMEXTS1.0')))kept.push(src.slice(start,i));
+   if(label===0xff){
+    if(i>=src.length)return src;
+    const appSize=src[i++],app=String.fromCharCode(...src.slice(i,i+appSize));i+=appSize;
+    let firstData=-1;
+    while(i<src.length){
+     const n=src[i++];if(n===0)break;
+     if(firstData<0)firstData=i;
+     i+=n;
+    }
+    if((app.startsWith('NETSCAPE2.0')||app.startsWith('ANIMEXTS1.0'))&&firstData>=0&&src[firstData]===1&&firstData+2<src.length){
+     src[firstData+1]=0;src[firstData+2]=0;return src;
+    }
+   }else{
+    while(i<src.length){const n=src[i++];if(n===0)break;i+=n;}
    }
   }
-  if(!foundImage)return src;
-  const total=offset+loopExt.length+kept.reduce((n,a)=>n+a.length,0)+(src.length-i);
-  const out=new Uint8Array(total);let p=0;
-  out.set(src.slice(0,offset),p);p+=offset;out.set(loopExt,p);p+=loopExt.length;
-  for(const block of kept){out.set(block,p);p+=block.length;}
-  out.set(src.slice(i),p);return out;
-}
+  if(firstImage<0)return src;
+  const out=new Uint8Array(src.length+loopExt.length);
+  out.set(src.slice(0,firstImage),0);out.set(loopExt,firstImage);out.set(src.slice(firstImage),firstImage+loopExt.length);
+  return out;
+ }
+ function gifDataUrlWithInfiniteLoop(dataUrl){
+  if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/gif'))return dataUrl;
+  const comma=dataUrl.indexOf(',');if(comma<0)return dataUrl;
+  const binary=atob(dataUrl.slice(comma+1)),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const fixed=gifLoopForever(bytes.buffer);let out='';
+  for(let i=0;i<fixed.length;i+=0x8000)out+=String.fromCharCode(...fixed.subarray(i,i+0x8000));
+  return 'data:image/gif;base64,'+btoa(out);
+ }
 $('veStickerInput').addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
   if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
