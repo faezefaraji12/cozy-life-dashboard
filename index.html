@@ -149,6 +149,8 @@ body{background:linear-gradient(135deg,#fff8f2 0%,#fff4f7 42%,#f4effb 100%)}
 
 
 /* Separate dashboard pages */
+body .wrap>[data-dashboard-page][hidden]{display:none!important}
+
 .wrap>[data-dashboard-page][hidden]{display:none!important}
 
 /* Cozy left navigation */
@@ -1593,11 +1595,12 @@ function buildCozySideNav(){
  if(!main)return;
  const header=main.querySelector('.top');
  if(header)header.id='overview';
- let current='overview';
+ let current='habit-garden';
  [...main.children].forEach(el=>{
   if(el.classList.contains('section'))current=el.id||current;
   if(el.id==='cozy-tools')current='cozy-tools';
-  el.dataset.dashboardPage=current;
+  const shared=el.matches('.top,#earnedBadgesTop,.hero,.grid')||el.id==='cozy-gallery';
+  el.dataset.dashboardPage=shared?'shared':current;
  });
  const nav=document.createElement('nav');
  nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
@@ -1607,8 +1610,13 @@ function buildCozySideNav(){
  const pages=[...main.children];
  function showPage(id,updateHash){
   const valid=config.some(item=>item.target===id)?id:'overview';
-  pages.forEach(el=>{el.hidden=el.dataset.dashboardPage!==valid});
+  pages.forEach(el=>{
+   const visible=el.dataset.dashboardPage==='shared'||el.dataset.dashboardPage===valid;
+   el.hidden=!visible;
+  });
   links.forEach(link=>link.classList.toggle('active',link.dataset.navTarget===valid));
+  window.cozyActivePage=valid;
+  document.dispatchEvent(new CustomEvent('cozy-dashboard-page-change',{detail:{page:valid}}));
   if(updateHash)history.pushState(null,'','#'+valid);
   window.scrollTo({top:0,behavior:'instant'});
  }
@@ -1877,7 +1885,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  restoreOrder();
  const stickerLayer=document.createElement('div');stickerLayer.className='ve-sticker-layer';stickerLayer.id='veStickerLayer';document.body.appendChild(stickerLayer);
  let selectedSticker=null;
- function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';let normalized=false;state.stickers.forEach((item,index)=>{const fixed=gifDataUrlWithInfiniteLoop(item.src);if(fixed!==item.src){item.src=fixed;normalized=true;}const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);});if(normalized){try{save();}catch(_){}}}
+ function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';let normalized=false;const page=window.cozyActivePage||'overview';state.stickers.forEach((item,index)=>{if(!item.page){item.page=page;normalized=true;}if(item.page!==page)return;const fixed=gifDataUrlWithInfiniteLoop(item.src);if(fixed!==item.src){item.src=fixed;normalized=true;}const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);});if(selectedSticker!==null&&!state.stickers[selectedSticker])selectedSticker=null;if(normalized){try{save();}catch(_){}}}
+ document.addEventListener('cozy-dashboard-page-change',()=>{selectedSticker=null;renderStickers();});
  renderStickers();
  $('veAddSticker').addEventListener('click',()=>$('veStickerInput').click());
  function gifLoopForever(buffer){
@@ -1927,7 +1936,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
 $('veStickerInput').addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
   if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
-  const addSticker=dataUrl=>{state.stickers.push({src:dataUrl,x:42,y:(window.scrollY+innerHeight*.38)/innerHeight*100,size:100});selectedSticker=state.stickers.length-1;try{save();renderStickers();$('veStickerSize').value=100;}catch(_){alert('This image is too large. Please use a smaller sticker image.');}};
+  const addSticker=dataUrl=>{state.stickers.push({src:dataUrl,page:window.cozyActivePage||'overview',x:42,y:(window.scrollY+innerHeight*.38)/innerHeight*100,size:100});selectedSticker=state.stickers.length-1;try{save();renderStickers();$('veStickerSize').value=100;}catch(_){alert('This image is too large. Please use a smaller sticker image.');}};
   if(file.type==='image/gif'||/\.gif$/i.test(file.name)){
    const reader=new FileReader();reader.onload=()=>{try{const bytes=gifLoopForever(reader.result);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));addSticker('data:image/gif;base64,'+btoa(binary));}catch(_){alert('This GIF could not be processed.');}};reader.readAsArrayBuffer(file);
   }else{
