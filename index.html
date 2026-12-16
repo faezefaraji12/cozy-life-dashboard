@@ -1803,7 +1803,47 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';state.stickers.forEach((item,index)=>{const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);});}
  renderStickers();
  $('veAddSticker').addEventListener('click',()=>$('veStickerInput').click());
- $('veStickerInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}const reader=new FileReader();reader.onload=()=>{state.stickers.push({src:reader.result,x:42,y:(window.scrollY+innerHeight*.38)/innerHeight*100,size:100});selectedSticker=state.stickers.length-1;try{save();renderStickers();$('veStickerSize').value=100;}catch(_){alert('This image is too large. Please use a smaller sticker image.');}};reader.readAsDataURL(file);e.target.value='';});
+ function gifLoopForever(buffer){
+  const src=new Uint8Array(buffer);
+  if(src.length<13||String.fromCharCode(...src.slice(0,3))!=='GIF')return src;
+  let offset=13;const packed=src[10];
+  if(packed&0x80)offset+=3*(1<<((packed&7)+1));
+  if(offset>src.length)return src;
+  const loopExt=new Uint8Array([0x21,0xff,0x0b,0x4e,0x45,0x54,0x53,0x43,0x41,0x50,0x45,0x32,0x2e,0x30,0x03,0x01,0x00,0x00,0x00]);
+  const kept=[];let i=offset,foundImage=false;
+  while(i<src.length){
+   const start=i,marker=src[i++];
+   if(marker===0x2c){foundImage=true;break;}
+   if(marker===0x3b)break;
+   if(marker!==0x21||i>=src.length)break;
+   const label=src[i++];
+   if(label===0xf9){if(i>=src.length)break;const n=src[i++];i+=n;if(i<src.length)i++;}
+   else{
+    let appName='';
+    if(label===0xff&&i<src.length){const n=src[i++];appName=String.fromCharCode(...src.slice(i,i+n));i+=n;}
+    let done=false;
+    while(i<src.length&&!done){const n=src[i++];if(n===0){done=true;break;}i+=n;}
+    if(label!==0xff||(!appName.startsWith('NETSCAPE2.0')&&!appName.startsWith('ANIMEXTS1.0')))kept.push(src.slice(start,i));
+   }
+  }
+  if(!foundImage)return src;
+  const total=offset+loopExt.length+kept.reduce((n,a)=>n+a.length,0)+(src.length-i);
+  const out=new Uint8Array(total);let p=0;
+  out.set(src.slice(0,offset),p);p+=offset;out.set(loopExt,p);p+=loopExt.length;
+  for(const block of kept){out.set(block,p);p+=block.length;}
+  out.set(src.slice(i),p);return out;
+}
+$('veStickerInput').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
+  const addSticker=dataUrl=>{state.stickers.push({src:dataUrl,x:42,y:(window.scrollY+innerHeight*.38)/innerHeight*100,size:100});selectedSticker=state.stickers.length-1;try{save();renderStickers();$('veStickerSize').value=100;}catch(_){alert('This image is too large. Please use a smaller sticker image.');}};
+  if(file.type==='image/gif'||/\.gif$/i.test(file.name)){
+   const reader=new FileReader();reader.onload=()=>{try{const bytes=gifLoopForever(reader.result);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));addSticker('data:image/gif;base64,'+btoa(binary));}catch(_){alert('This GIF could not be processed.');}};reader.readAsArrayBuffer(file);
+  }else{
+   const reader=new FileReader();reader.onload=()=>addSticker(reader.result);reader.readAsDataURL(file);
+  }
+  e.target.value='';
+});
  $('veStickerSize').addEventListener('input',e=>{if(selectedSticker===null)return;const item=state.stickers[selectedSticker];item.size=Number(e.target.value);const img=stickerLayer.querySelector('[data-sticker-index="'+selectedSticker+'"]');if(img)img.style.width=item.size+'px';save();});
  $('veRemoveSticker').addEventListener('click',()=>{if(selectedSticker===null)return;state.stickers.splice(selectedSticker,1);selectedSticker=null;save();renderStickers();});
  let stickerDrag=null;
