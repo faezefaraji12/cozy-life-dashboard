@@ -1599,7 +1599,7 @@ function buildCozySideNav(){
  [...main.children].forEach(el=>{
   if(el.classList.contains('section'))current=el.id||current;
   if(el.id==='cozy-tools')current='cozy-tools';
-  const shared=el.matches('.top,#earnedBadgesTop,.hero,.grid')||el.id==='cozy-gallery';
+  const shared=el.matches('.top,#earnedBadgesTop,.hero,.grid')||current==='cozy-gallery';
   el.dataset.dashboardPage=shared?'shared':current;
  });
  const nav=document.createElement('nav');
