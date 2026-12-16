@@ -1304,15 +1304,15 @@ document.addEventListener('drop',e=>{
 function buildCozySideNav(){
  const headers=[...document.querySelectorAll('.section')];
  const config=[
-  {icon:'🌷',label:'Overview',target:'overview'},
-  {icon:'🌸',label:'Habit Garden',target:'habit-garden'},
-  {icon:'🌈',label:'Daily Quests',target:'daily-quests'},
-  {icon:'🎯',label:'Goals & Projects',target:'goals-projects'},
-  {icon:'📓',label:'Little Notes',target:'little-notes'},
-  {icon:'🖼️',label:'Gallery',target:'cozy-gallery'},
+  {icon:'🎄',label:'Overview',target:'overview'},
+  {icon:'❄️',label:'Habit Garden',target:'habit-garden'},
+  {icon:'🧣',label:'Daily Quests',target:'daily-quests'},
+  {icon:'🎁',label:'Goals & Projects',target:'goals-projects'},
+  {icon:'🕯️',label:'Little Notes',target:'little-notes'},
+  {icon:'🌨️',label:'Gallery',target:'cozy-gallery'},
   {icon:'🔗',label:'Notion',target:'notion-connection'},
   {icon:'⚙️',label:'Your Data',target:'your-data'},
-  {icon:'⏳',label:'Focus & Calendar',target:'cozy-tools'}
+  {icon:'☃️',label:'Focus & Calendar',target:'cozy-tools'}
  ];
  const ids=['habit-garden','daily-quests','goals-projects','little-notes','cozy-gallery','notion-connection','your-data'];
  headers.forEach((el,i)=>{if(ids[i])el.id=ids[i]});
@@ -1322,7 +1322,7 @@ function buildCozySideNav(){
  if(header)header.id='overview';
  const nav=document.createElement('nav');
  nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
- nav.innerHTML='<div class="cozy-side-brand"><span>✿</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#ad98a8;margin-top:2px">your little corner</div></div></div><div class="cozy-side-label">Workspace</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">little steps, lovely days ♡</div>';
+ nav.innerHTML='<div class="cozy-side-brand"><span>❄</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#ad98a8;margin-top:2px">your little corner</div></div></div><div class="cozy-side-label">Workspace</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">little steps, lovely days ♡</div>';
  document.body.insertBefore(nav,main);
  const links=[...nav.querySelectorAll('[data-nav-target]')];
  links.forEach(link=>link.addEventListener('click',e=>{
@@ -1383,16 +1383,16 @@ buildCozySideNav();
  document.querySelectorAll('[data-focus-min]').forEach(btn=>btn.onclick=()=>{
   clearInterval(interval);interval=null;duration=Number(btn.dataset.focusMin)*60;remaining=duration;
   document.querySelectorAll('[data-focus-min]').forEach(b=>b.classList.toggle('selected',b===btn));
-  $('focusFace').textContent='🌷';$('focusStatus').textContent='Ready when you are ♡';clock();
+  $('focusFace').textContent='❄️';$('focusStatus').textContent='Ready when you are ♡';clock();
  });
  $('focusStart').onclick=()=>{
   if(interval)return;
   if(remaining<=0)remaining=duration;
-  $('focusFace').textContent='🌸';$('focusStatus').textContent='You’re in your focus zone ✨';
-  interval=setInterval(()=>{remaining--;clock();if(remaining<=0){clearInterval(interval);interval=null;$('focusFace').textContent='🎉';$('focusStatus').textContent='Lovely work. Time for a little break ♡';try{if('Notification'in window&&Notification.permission==='granted')new Notification('Focus session complete!')}catch(_){} }},1000);
+  $('focusFace').textContent='☕';$('focusStatus').textContent='You’re in your focus zone ✨';
+  interval=setInterval(()=>{remaining--;clock();if(remaining<=0){clearInterval(interval);interval=null;$('focusFace').textContent='🎄';$('focusStatus').textContent='Lovely work. Time for a little break ♡';try{if('Notification'in window&&Notification.permission==='granted')new Notification('Focus session complete!')}catch(_){} }},1000);
  };
  $('focusPause').onclick=()=>{clearInterval(interval);interval=null;$('focusStatus').textContent='Paused. Take your time ♡'};
- $('focusReset').onclick=()=>{clearInterval(interval);interval=null;remaining=duration;$('focusFace').textContent='🌷';$('focusStatus').textContent='A fresh little start ♡';clock()};
+ $('focusReset').onclick=()=>{clearInterval(interval);interval=null;remaining=duration;$('focusFace').textContent='❄️';$('focusStatus').textContent='A fresh little start ♡';clock()};
  clock();
  // Pip's little life: she naps and pecks at seeds by herself; a tap gives her affection.
  const pip=document.querySelector('.pip-pet');
