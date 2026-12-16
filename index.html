@@ -1618,6 +1618,9 @@ function buildCozySideNav(){
   let pages=[current];
   if(el.matches('.top,#earnedBadgesTop,.hero,.grid'))pages=['shared'];
   else if(el.classList.contains('columns'))pages=['habit-garden'];
+  else if(el.querySelector('#quests'))pages=['daily-quests'];
+  else if(el.id==='goalsPanel')pages=['goals-projects'];
+  else if(el.querySelector('#notes'))pages=['little-notes'];
   else if(current==='cozy-gallery')pages=['shared'];
   else if(current==='your-data'||current==='notion-connection')pages=[current,'overview'];
   else if(current==='cozy-tools')pages=['cozy-tools','overview'];
