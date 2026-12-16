@@ -1786,7 +1786,6 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  });
  restoreOrder();
 
- toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
  toggle.onclick=()=>{editOn=!editOn;updateModeUI()};
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
  $('veDone').addEventListener('click',()=>{editOn=false;updateModeUI()});
