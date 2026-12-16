@@ -130,10 +130,10 @@ export default {
         ]);
         const dateOf = page => page.properties?.Date?.date?.start || "";
         const titleOf = page => (page.properties?.Day?.title || []).map(item => item.plain_text || item.text?.content || "").join("");
-        const todaysTasks = tasks.filter(page => dateOf(page).slice(0, 10) === day && !page.archived);
+        const todaysTasks = tasks.filter(page => dateOf(page).slice(0, 10) === day && !page.in_trash);
         const archived = [];
         for (const page of todaysTasks) {
-          const result = await notion(env, "/pages/" + pageId(page.id), "PATCH", { archived: true });
+          const result = await notion(env, "/pages/" + pageId(page.id), "PATCH", { in_trash: true });
           if (result.error) {
             return json({ error: "Some tasks could not be archived in Notion.", details: result.details, archivedCount: archived.length }, result.status, origin);
           }
