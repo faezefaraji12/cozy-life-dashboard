@@ -872,7 +872,7 @@ body:after{
 .ve-mode.active{background:#e9dfef;border-color:#cdbbd8;color:#5d456a;box-shadow:inset 0 0 0 1px #d8c8e0}
 .ve-selected-name{padding:9px 11px;margin:0 0 12px;background:#f7f1f5;border:1px solid #eee3eb;border-radius:10px;color:#765e75;font-size:11px;overflow-wrap:anywhere}
 .ve-control-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ve-sticker-layer{position:fixed;inset:0;z-index:10010;pointer-events:none;overflow:hidden}
+.ve-sticker-layer{position:absolute;top:0;left:0;width:100%;height:100%;min-height:100%;z-index:10010;pointer-events:none;overflow:visible}
 .ve-sticker{position:absolute;object-fit:contain;max-width:none;pointer-events:auto;cursor:grab;user-select:none;touch-action:none;filter:drop-shadow(0 3px 5px #51425320)}
 body:not(.visual-editing) .ve-sticker{pointer-events:none}
 .ve-sticker.ve-sticker-selected{outline:2px dashed #b58fbd;outline-offset:4px}
@@ -1800,15 +1800,15 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  restoreOrder();
  const stickerLayer=document.createElement('div');stickerLayer.className='ve-sticker-layer';stickerLayer.id='veStickerLayer';document.body.appendChild(stickerLayer);
  let selectedSticker=null;
- function renderStickers(){stickerLayer.innerHTML='';state.stickers.forEach((item,index)=>{const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=item.y+'%';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);});}
+ function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';state.stickers.forEach((item,index)=>{const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);});}
  renderStickers();
  $('veAddSticker').addEventListener('click',()=>$('veStickerInput').click());
- $('veStickerInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}const reader=new FileReader();reader.onload=()=>{state.stickers.push({src:reader.result,x:42,y:38,size:100});selectedSticker=state.stickers.length-1;try{save();renderStickers();}catch(_){alert('This image is too large. Please use a smaller sticker image.');}};reader.readAsDataURL(file);e.target.value='';});
- $('veStickerSize').addEventListener('input',e=>{if(selectedSticker===null)return;state.stickers[selectedSticker].size=Number(e.target.value);save();renderStickers();});
+ $('veStickerInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}const reader=new FileReader();reader.onload=()=>{state.stickers.push({src:reader.result,x:42,y:(window.scrollY+innerHeight*.38)/innerHeight*100,size:100});selectedSticker=state.stickers.length-1;try{save();renderStickers();$('veStickerSize').value=100;}catch(_){alert('This image is too large. Please use a smaller sticker image.');}};reader.readAsDataURL(file);e.target.value='';});
+ $('veStickerSize').addEventListener('input',e=>{if(selectedSticker===null)return;const item=state.stickers[selectedSticker];item.size=Number(e.target.value);const img=stickerLayer.querySelector('[data-sticker-index="'+selectedSticker+'"]');if(img)img.style.width=item.size+'px';save();});
  $('veRemoveSticker').addEventListener('click',()=>{if(selectedSticker===null)return;state.stickers.splice(selectedSticker,1);selectedSticker=null;save();renderStickers();});
  let stickerDrag=null;
- stickerLayer.addEventListener('pointerdown',e=>{const img=e.target.closest('.ve-sticker');if(!img||!editOn)return;selectedSticker=Number(img.dataset.stickerIndex);$('veStickerSize').value=state.stickers[selectedSticker].size;renderStickers();stickerDrag={index:selectedSticker,x:e.clientX,y:e.clientY,left:state.stickers[selectedSticker].x,top:state.stickers[selectedSticker].y};img.setPointerCapture?.(e.pointerId);e.preventDefault();});
- document.addEventListener('pointermove',e=>{if(!stickerDrag)return;const item=state.stickers[stickerDrag.index];item.x=Math.max(0,Math.min(95,stickerDrag.left+(e.clientX-stickerDrag.x)/innerWidth*100));item.y=Math.max(0,Math.min(95,stickerDrag.top+(e.clientY-stickerDrag.y)/innerHeight*100));const img=stickerLayer.querySelector('[data-sticker-index="'+stickerDrag.index+'"]');if(img){img.style.left=item.x+'%';img.style.top=item.y+'%';}});
+ stickerLayer.addEventListener('pointerdown',e=>{const img=e.target.closest('.ve-sticker');if(!img||!editOn)return;selectedSticker=Number(img.dataset.stickerIndex);$('veStickerSize').value=state.stickers[selectedSticker].size;renderStickers();stickerDrag={index:selectedSticker,x:e.clientX,y:e.clientY,left:state.stickers[selectedSticker].x,top:state.stickers[selectedSticker].y,scrollY:window.scrollY};e.preventDefault();});
+ document.addEventListener('pointermove',e=>{if(!stickerDrag)return;const item=state.stickers[stickerDrag.index];item.x=Math.max(0,Math.min(95,stickerDrag.left+(e.clientX-stickerDrag.x)/innerWidth*100));item.y=Math.max(0,stickerDrag.top+(e.clientY-stickerDrag.y)/innerHeight*100);const img=stickerLayer.querySelector('[data-sticker-index="'+stickerDrag.index+'"]');if(img){img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';}});
  document.addEventListener('pointerup',()=>{if(stickerDrag){save();stickerDrag=null;}});
 
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
