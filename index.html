@@ -234,6 +234,8 @@ body{padding-left:250px}
 @keyframes pip-panel-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:900px){body{padding-left:0}.cozy-tools{grid-template-columns:1fr}.chick-dock{right:12px!important;bottom:12px!important}.chick-toggle{width:76px;height:84px}}
 @media(max-width:760px){.cozy-side-nav{position:sticky;top:0;left:auto;transform:none;width:auto;margin:8px 10px 14px;padding:9px;border-radius:18px;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap}.cozy-side-brand,.cozy-side-label,.cozy-side-foot{display:none}.cozy-side-link{width:auto;flex:0 0 auto;gap:6px;padding:8px 10px;margin:0;font-size:11px}.cozy-side-link .nav-icon{width:25px;height:25px;flex-basis:25px}.wrap{margin:0 auto;padding:12px 14px 42px}}
+
+.calendar-head strong{display:flex;flex-direction:column;align-items:center;gap:3px}.calendar-persian-month{font-size:10px;font-weight:650;color:#ad91a7}.calendar-day{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.05}.calendar-day b{font-size:12px}.calendar-day small{font-size:9px;color:#b18fa8;font-weight:650}.calendar-day.today small{color:#765b79}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -848,19 +850,24 @@ buildCozySideNav();
  const $=id=>document.getElementById(id);
  const now=new Date();
  const monthFmt=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'});
- $('calendarDualDate').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(now);
- $('calendarToday').textContent='Today · '+new Intl.DateTimeFormat('en-US',{dateStyle:'full'}).format(now);
+ const persianFull=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ const persianMonthFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long'});
+ const persianDayFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric'});
+ $('calendarDualDate').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(now)+'  ·  '+persianFull.format(now);
+ $('calendarToday').textContent='Today · '+new Intl.DateTimeFormat('en-US',{dateStyle:'full'}).format(now)+'  |  امروز · '+persianFull.format(now);
  let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
  function drawCalendar(){
   const year=shownMonth.getFullYear(),month=shownMonth.getMonth();
-  $('calendarMonth').textContent=monthFmt.format(shownMonth);
+  $('calendarMonth').innerHTML=monthFmt.format(shownMonth)+'<small class="calendar-persian-month">'+persianMonthFmt.format(shownMonth)+'</small>';
   const first=new Date(year,month,1),offset=first.getDay(),days=new Date(year,month+1,0).getDate();
   const labels=['SUN','MON','TUE','WED','THU','FRI','SAT'];
   let html=labels.map(x=>'<span>'+x+'</span>').join('');
   for(let i=0;i<offset;i++)html+='<span></span>';
   for(let day=1;day<=days;day++){
+   const date=new Date(year,month,day);
    const isToday=year===now.getFullYear()&&month===now.getMonth()&&day===now.getDate();
-   html+='<span class="calendar-day'+(isToday?' today':'')+'">'+day+'</span>';
+   const persianDay=persianDayFmt.format(date);
+   html+='<span class="calendar-day'+(isToday?' today':'')+'"><b>'+day+'</b><small>'+persianDay+'</small></span>';
   }
   $('calendarGrid').innerHTML=html;
  }
