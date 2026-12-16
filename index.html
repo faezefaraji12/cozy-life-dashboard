@@ -236,6 +236,15 @@ body{padding-left:250px}
 @media(max-width:760px){.cozy-side-nav{position:sticky;top:0;left:auto;transform:none;width:auto;margin:8px 10px 14px;padding:9px;border-radius:18px;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap}.cozy-side-brand,.cozy-side-label,.cozy-side-foot{display:none}.cozy-side-link{width:auto;flex:0 0 auto;gap:6px;padding:8px 10px;margin:0;font-size:11px}.cozy-side-link .nav-icon{width:25px;height:25px;flex-basis:25px}.wrap{margin:0 auto;padding:12px 14px 42px}}
 
 .calendar-head strong{display:flex;flex-direction:column;align-items:center;gap:3px}.calendar-persian-month{font-size:10px;font-weight:650;color:#ad91a7}.calendar-day{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.05}.calendar-day b{font-size:12px}.calendar-day small{font-size:9px;color:#b18fa8;font-weight:650}.calendar-day.today small{color:#765b79}
+
+/* Actual CS2 Pip model viewer */
+.chick-dock{filter:none!important}
+.chick-toggle{position:relative!important;width:142px!important;height:150px!important;display:block!important;animation:none!important;filter:drop-shadow(0 7px 12px #9d7b8840)}
+.pip-cs2-viewer{display:block;width:142px;height:150px;border:0;background:transparent;overflow:hidden}
+.chick-open-button{position:absolute;right:2px;bottom:2px;width:30px;height:30px;padding:0!important;border:1px solid #f0e3ed!important;border-radius:50%!important;background:#fff9fc!important;color:#956d86!important;font-size:17px!important;box-shadow:0 3px 10px #74526822;cursor:pointer}
+.chick-big{display:none!important}
+.chick-panel{bottom:178px!important}
+@media(max-width:520px){.chick-dock{right:8px!important;bottom:8px!important}.chick-toggle,.pip-cs2-viewer{width:118px!important;height:128px!important}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -309,69 +318,10 @@ body{padding-left:250px}
   <div class="calendar-foot" id="calendarToday"></div>
  </div>
 </section>
-<div class="chick-dock"><button class="chick-toggle" id="chickToggle" aria-label="Open Pip"><svg class="pip-svg" viewBox="0 0 160 160" role="img" aria-label="Pip, a tiny fluffy yellow chick">
- <defs>
-  <radialGradient id="pipFeather" cx="34%" cy="24%" r="78%"><stop offset="0" stop-color="#fff9c9"/><stop offset=".48" stop-color="#ffe98c"/><stop offset="1" stop-color="#eebf50"/></radialGradient>
-  <linearGradient id="pipWing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset="1" stop-color="#e9b94e"/></linearGradient>
-  <linearGradient id="pipBeak" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffbf59"/><stop offset="1" stop-color="#e98232"/></linearGradient>
-  <radialGradient id="pipCheek"><stop stop-color="#f6a0a0" stop-opacity=".65"/><stop offset="1" stop-color="#f6a0a0" stop-opacity="0"/></radialGradient>
-  <filter id="pipSoftShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
- </defs>
- <ellipse cx="80" cy="143" rx="39" ry="7" fill="#80677b" opacity=".18" filter="url(#pipSoftShadow)"/>
- <g class="pip-body">
-  <ellipse cx="81" cy="91" rx="48" ry="43" fill="url(#pipFeather)" stroke="#e9c65f" stroke-opacity=".45" stroke-width="1.2"/>
-  <path d="M43 69 Q34 49 48 43 Q54 25 68 39 Q79 19 91 39 Q108 28 111 49 Q128 50 119 72 Q112 84 99 79 L54 82Z" fill="url(#pipFeather)"/>
-  <ellipse cx="65" cy="104" rx="21" ry="22" fill="#fff5c8" opacity=".42"/>
-  <path class="pip-wing" d="M111 87 Q139 83 137 105 Q135 123 116 120 Q101 117 98 105 Q101 93 111 87Z" fill="url(#pipWing)" stroke="#e4b64e" stroke-width="1.3"/>
-  <path d="M112 99 Q126 97 130 106 M109 108 Q122 108 126 115" fill="none" stroke="#dcae49" stroke-width="2" stroke-linecap="round" opacity=".65"/>
-  <path d="M39 79 Q26 75 29 62 Q38 65 43 75 M119 76 Q132 70 132 59 Q121 63 116 74" fill="#f8dc7d" opacity=".9"/>
-  <ellipse class="pip-eye" cx="65" cy="81" rx="5.2" ry="7" fill="#302b31"/>
-  <ellipse class="pip-eye" cx="96" cy="81" rx="5.2" ry="7" fill="#302b31"/>
-  <ellipse cx="63.5" cy="78.5" rx="1.8" ry="2.3" fill="#fff"/>
-  <ellipse cx="94.5" cy="78.5" rx="1.8" ry="2.3" fill="#fff"/>
-  <ellipse cx="51" cy="96" rx="10" ry="6" fill="url(#pipCheek)"/>
-  <ellipse cx="110" cy="96" rx="10" ry="6" fill="url(#pipCheek)"/>
-  <path d="M73 91 Q80 86 87 91 L80 101 Q77 98 73 91Z" fill="url(#pipBeak)" stroke="#d97d32" stroke-width="1"/>
-  <path d="M76 93 Q80 95 84 93" fill="none" stroke="#ffd18a" stroke-width="1.2" stroke-linecap="round"/>
-  <path d="M45 115 Q54 132 76 132 Q92 134 107 120" fill="none" stroke="#fff7d1" stroke-width="3" opacity=".35" stroke-linecap="round"/>
- </g>
- <g class="pip-feet" fill="none" stroke="#e9953d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M67 128 L64 139 L55 142 M64 139 L70 143 M94 128 L97 139 L106 142 M97 139 L91 143"/>
- </g>
- <path d="M43 54 Q36 45 45 42 M107 53 Q116 43 109 39" fill="none" stroke="#fff6c4" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-</svg></button></div>
+<div class="chick-dock"><div class="chick-toggle"><iframe class="pip-cs2-viewer" title="Pip · Counter-Strike 2 chick" src="https://cs2inspect.skin/embed?key=pk_live_yz3MhhwgnIypi26XkjjRuw&kind=pet&pet=chick&spin=0&card=0&ui=0" loading="lazy" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><button id="chickToggle" class="chick-open-button" aria-label="Open Pip controls">♡</button></div></div>
 <div class="chick-panel open" id="chickPanel">
- <div class="chick-big" id="chickBig"><svg class="pip-svg" viewBox="0 0 160 160" role="img" aria-label="Pip, a tiny fluffy yellow chick">
- <defs>
-  <radialGradient id="pipFeather" cx="34%" cy="24%" r="78%"><stop offset="0" stop-color="#fff9c9"/><stop offset=".48" stop-color="#ffe98c"/><stop offset="1" stop-color="#eebf50"/></radialGradient>
-  <linearGradient id="pipWing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset="1" stop-color="#e9b94e"/></linearGradient>
-  <linearGradient id="pipBeak" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffbf59"/><stop offset="1" stop-color="#e98232"/></linearGradient>
-  <radialGradient id="pipCheek"><stop stop-color="#f6a0a0" stop-opacity=".65"/><stop offset="1" stop-color="#f6a0a0" stop-opacity="0"/></radialGradient>
-  <filter id="pipSoftShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
- </defs>
- <ellipse cx="80" cy="143" rx="39" ry="7" fill="#80677b" opacity=".18" filter="url(#pipSoftShadow)"/>
- <g class="pip-body">
-  <ellipse cx="81" cy="91" rx="48" ry="43" fill="url(#pipFeather)" stroke="#e9c65f" stroke-opacity=".45" stroke-width="1.2"/>
-  <path d="M43 69 Q34 49 48 43 Q54 25 68 39 Q79 19 91 39 Q108 28 111 49 Q128 50 119 72 Q112 84 99 79 L54 82Z" fill="url(#pipFeather)"/>
-  <ellipse cx="65" cy="104" rx="21" ry="22" fill="#fff5c8" opacity=".42"/>
-  <path class="pip-wing" d="M111 87 Q139 83 137 105 Q135 123 116 120 Q101 117 98 105 Q101 93 111 87Z" fill="url(#pipWing)" stroke="#e4b64e" stroke-width="1.3"/>
-  <path d="M112 99 Q126 97 130 106 M109 108 Q122 108 126 115" fill="none" stroke="#dcae49" stroke-width="2" stroke-linecap="round" opacity=".65"/>
-  <path d="M39 79 Q26 75 29 62 Q38 65 43 75 M119 76 Q132 70 132 59 Q121 63 116 74" fill="#f8dc7d" opacity=".9"/>
-  <ellipse class="pip-eye" cx="65" cy="81" rx="5.2" ry="7" fill="#302b31"/>
-  <ellipse class="pip-eye" cx="96" cy="81" rx="5.2" ry="7" fill="#302b31"/>
-  <ellipse cx="63.5" cy="78.5" rx="1.8" ry="2.3" fill="#fff"/>
-  <ellipse cx="94.5" cy="78.5" rx="1.8" ry="2.3" fill="#fff"/>
-  <ellipse cx="51" cy="96" rx="10" ry="6" fill="url(#pipCheek)"/>
-  <ellipse cx="110" cy="96" rx="10" ry="6" fill="url(#pipCheek)"/>
-  <path d="M73 91 Q80 86 87 91 L80 101 Q77 98 73 91Z" fill="url(#pipBeak)" stroke="#d97d32" stroke-width="1"/>
-  <path d="M76 93 Q80 95 84 93" fill="none" stroke="#ffd18a" stroke-width="1.2" stroke-linecap="round"/>
-  <path d="M45 115 Q54 132 76 132 Q92 134 107 120" fill="none" stroke="#fff7d1" stroke-width="3" opacity=".35" stroke-linecap="round"/>
- </g>
- <g class="pip-feet" fill="none" stroke="#e9953d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M67 128 L64 139 L55 142 M64 139 L70 143 M94 128 L97 139 L106 142 M97 139 L91 143"/>
- </g>
- <path d="M43 54 Q36 45 45 42 M107 53 Q116 43 109 39" fill="none" stroke="#fff6c4" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-</svg></div><div class="chick-name">Pip · your tiny chick</div>
+ <div class="chick-big" id="chickBig" aria-hidden="true"></div>
+ <div class="chick-name">Pip · your tiny chick</div>
  <div class="chick-mood" id="chickMood">♡</div>
  <div class="chick-stats" id="chickStats">🌾 Food: 0 · 💤 Naps: 0</div>
  <div class="chick-actions"><button id="chickFeed">🌾 Feed Pip</button><button id="chickSleep">🌙 Put to sleep</button></div>
@@ -926,14 +876,14 @@ buildCozySideNav();
  $('focusPause').onclick=()=>{clearInterval(interval);interval=null;$('focusStatus').textContent='Paused. Take your time ♡'};
  $('focusReset').onclick=()=>{clearInterval(interval);interval=null;remaining=duration;$('focusFace').textContent='🌷';$('focusStatus').textContent='A fresh little start ♡';clock()};
  clock();
- // Animated silent chick, saved locally on this device only
+ // CS2 chick viewer; counters are saved locally on this device only
  let chick={food:0,naps:0,sleeping:false};
  try{chick={...chick,...JSON.parse(localStorage.getItem('cozy-pip-chick')||'{}')}}catch(_){}
  const saveChick=()=>{try{localStorage.setItem('cozy-pip-chick',JSON.stringify(chick))}catch(_){}};
  function paintChick(){
   document.querySelectorAll('.pip-svg').forEach(svg=>svg.classList.toggle('sleeping',!!chick.sleeping));
-  $('chickMood').textContent=chick.sleeping?'Zzz…':'♡';
-  $('chickStats').textContent='🌾 Food: '+chick.food+' · 💤 Naps: '+chick.naps;
+  $('chickMood').textContent=chick.sleeping?'Pip is marked as resting':'Pip is here ♡';
+  $('chickStats').textContent='🌾 Feed count: '+chick.food+' · 💤 Rest count: '+chick.naps;
   $('chickSleep').textContent=chick.sleeping?'☀️ Wake Pip':'🌙 Put to sleep';
  }
  $('chickToggle').onclick=()=>$('chickPanel').classList.toggle('open');
