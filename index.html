@@ -1630,6 +1630,8 @@ function buildCozySideNav(){
  const findSection=(id)=>[...main.children].find(el=>el.classList.contains('section')&&new RegExp(id,'i').test(el.textContent||''));
  const findCardAfter=section=>section?.nextElementSibling;
  const dataSection=findSection('Your Data'),notionSection=findSection('Notion Connection');
+ if(dataSection){dataSection.dataset.dashboardPages='your-data,overview';dataSection.dataset.dashboardPage='your-data';}
+ if(notionSection){notionSection.dataset.dashboardPages='notion-connection,overview';notionSection.dataset.dashboardPage='notion-connection';}
  if(dataSection&&notionSection){
   const notionCard=findCardAfter(notionSection),foot=main.querySelector('.foot');
   if(notionCard){main.insertBefore(notionSection,foot||null);main.insertBefore(notionCard,foot||null);}
