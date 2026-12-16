@@ -872,6 +872,10 @@ body:after{
 .ve-mode.active{background:#e9dfef;border-color:#cdbbd8;color:#5d456a;box-shadow:inset 0 0 0 1px #d8c8e0}
 .ve-selected-name{padding:9px 11px;margin:0 0 12px;background:#f7f1f5;border:1px solid #eee3eb;border-radius:10px;color:#765e75;font-size:11px;overflow-wrap:anywhere}
 .ve-control-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ve-sticker-layer{position:fixed;inset:0;z-index:10010;pointer-events:none;overflow:hidden}
+.ve-sticker{position:absolute;object-fit:contain;max-width:none;pointer-events:auto;cursor:grab;user-select:none;touch-action:none;filter:drop-shadow(0 3px 5px #51425320)}
+body:not(.visual-editing) .ve-sticker{pointer-events:none}
+.ve-sticker.ve-sticker-selected{outline:2px dashed #b58fbd;outline-offset:4px}
 .ve-control{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ve-control label{font-size:10px;color:#88788c;font-weight:750}
 .ve-control input[type=color]{width:100%;height:35px;padding:3px;border:1px solid #e8dce8;border-radius:9px;background:#fff;cursor:pointer}
@@ -1028,12 +1032,12 @@ body:after{
   <div class="ve-control"><label for="veTextColor">Text color</label><input id="veTextColor" type="color" value="#514253"></div>
   <div class="ve-control"><label for="vePattern">Background pattern</label><select id="vePattern"><option value="plain">Plain</option><option value="paper">Soft paper</option><option value="stripes">Stripes</option><option value="gingham">Gingham</option></select></div>
   <div class="ve-control"><label for="veRadius">Corner radius <span id="veRadiusValue">18</span></label><input id="veRadius" type="range" min="0" max="40" value="18"></div>
-  <div class="ve-control" style="grid-column:1/-1"><label for="veFontSize">Text size <span id="veFontValue">16</span> px</label><input id="veFontSize" type="range" min="10" max="44" value="16"></div>
+  <div class="ve-control" style="grid-column:1/-1"><label for="veFontSize">Text size <span id="veFontValue">16</span> px</label><input id="veFontSize" type="range" min="10" max="44" value="16"></div><div class="ve-control" style="grid-column:1/-1"><label for="veAlign">Text alignment</label><select id="veAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></div>
  </div>
  <div class="ve-image-row">
   <button id="veChooseImage" type="button">▧ Add background image</button>
   <button id="veRemoveImage" type="button">Remove image</button>
-  <input id="veImageInput" type="file" accept="image/*" hidden>
+  <input id="veImageInput" type="file" accept="image/*" hidden><button id="veAddSticker" type="button">✿ Add sticker</button><input id="veStickerInput" type="file" accept="image/*" hidden><div class="ve-control" style="margin-top:8px"><label for="veStickerSize">Sticker size</label><input id="veStickerSize" type="range" min="32" max="240" value="100"></div><button id="veRemoveSticker" type="button">Remove selected sticker</button>
  </div>
  <div class="ve-panel-actions">
   <button id="veResetSelected" type="button">Reset this section</button>
@@ -1616,12 +1620,12 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  let editOn=false,mode='select',selected=null,dragBlock=null,pointerMove=null;
  const toggle=document.getElementById('cozyVisualEditToggle'),panel=document.getElementById('cozyVisualEditorPanel');
  const $=id=>document.getElementById(id);
- const bg=$('veBgColor'),textColor=$('veTextColor'),pattern=$('vePattern'),radius=$('veRadius'),font=$('veFontSize');
+ const bg=$('veBgColor'),textColor=$('veTextColor'),pattern=$('vePattern'),radius=$('veRadius'),font=$('veFontSize'),align=$('veAlign');
  const name=$('veSelectedName'),tip=$('veModeTip');
- if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!name||!tip){console.error('Visual editor markup is incomplete');return;}
+ if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!align||!name||!tip){console.error('Visual editor markup is incomplete');return;}
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
- let state={styles:{},texts:{},moves:{},order:[]};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.order=Array.isArray(state.order)?state.order:[]}catch(_){}
+ let state={styles:{},texts:{},moves:{},order:[],stickers:[]};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.order=Array.isArray(state.order)?state.order:[];state.stickers=Array.isArray(state.stickers)?state.stickers:[]}catch(_){}
  /* Put each section heading and its matching content in one movable group. */
  [...wrap.querySelectorAll('.section')].forEach((heading,index)=>{
   if(heading.parentElement.classList.contains('ve-section-block'))return;
@@ -1667,6 +1671,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   if(st.bg||st.image)applyBackground(el,st);
   if(st.text)applyTextColor(el,st.text);
   if(st.radius!==undefined)el.style.setProperty('border-radius',st.radius+'px','important');
+  if(st.align)el.style.setProperty('text-align',st.align,'important');
   if(st.fontSize!==undefined){
    if(el.dataset.veTextKey)el.style.setProperty('font-size',st.fontSize+'px','important');
    else el.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>{
@@ -1677,10 +1682,11 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  }
  function assignSurfaceKeys(){
   let metricIndex=0,columnIndex=0,toolIndex=0,headingIndex=0,otherIndex=0;
-  document.querySelectorAll('.top,.hero,.grid>.card,.columns>.card,.section h3,.card,.cozy-tool-card,.cozy-side-nav,.gallery-card,.ve-section-block,.grid').forEach(el=>{
+  document.querySelectorAll('.top,.hero,.level,.grid>.card,.columns>.card,.section h3,.card,.cozy-tool-card,.cozy-side-nav,.gallery-card,.ve-section-block,.grid').forEach(el=>{
    if(el.dataset.veSurfaceKey)return;
    let key='';
    if(el.matches('.top'))key='surface-top';
+   else if(el.matches('.level'))key='surface-level';
    else if(el.matches('.hero'))key='surface-hero';
    else if(el.matches('.grid'))key='surface-metrics';
    else if(el.matches('.grid>.card'))key='surface-metric-'+(metricIndex++);
@@ -1756,7 +1762,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   const st=state.styles[selected.dataset.veSurfaceKey]||{};
   bg.value=st.bg||'#fffaf0';textColor.value=st.text||'#514253';pattern.value=st.pattern||'plain';
   radius.value=st.radius??Math.min(40,Math.max(0,parseInt(getComputedStyle(selected).borderRadius)||18));
-  font.value=st.fontSize??18;
+  font.value=st.fontSize??18;align.value=st.align||'center';
   $('veRadiusValue').textContent=radius.value;$('veFontValue').textContent=font.value;
  }
  function selectedStyle(){
@@ -1787,7 +1793,18 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   }
  });
  restoreOrder();
-
+ const stickerLayer=document.createElement('div');stickerLayer.className='ve-sticker-layer';stickerLayer.id='veStickerLayer';document.body.appendChild(stickerLayer);
+ let selectedSticker=null;
+ function renderStickers(){stickerLayer.innerHTML='';state.stickers.forEach((item,index)=>{const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=item.y+'%';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);});}
+ renderStickers();
+ $('veAddSticker').addEventListener('click',()=>$('veStickerInput').click());
+ $('veStickerInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}const reader=new FileReader();reader.onload=()=>{state.stickers.push({src:reader.result,x:42,y:38,size:100});selectedSticker=state.stickers.length-1;try{save();renderStickers();}catch(_){alert('This image is too large. Please use a smaller sticker image.');}};reader.readAsDataURL(file);e.target.value='';});
+ $('veStickerSize').addEventListener('input',e=>{if(selectedSticker===null)return;state.stickers[selectedSticker].size=Number(e.target.value);save();renderStickers();});
+ $('veRemoveSticker').addEventListener('click',()=>{if(selectedSticker===null)return;state.stickers.splice(selectedSticker,1);selectedSticker=null;save();renderStickers();});
+ let stickerDrag=null;
+ stickerLayer.addEventListener('pointerdown',e=>{const img=e.target.closest('.ve-sticker');if(!img||!editOn)return;selectedSticker=Number(img.dataset.stickerIndex);$('veStickerSize').value=state.stickers[selectedSticker].size;renderStickers();stickerDrag={index:selectedSticker,x:e.clientX,y:e.clientY,left:state.stickers[selectedSticker].x,top:state.stickers[selectedSticker].y};img.setPointerCapture?.(e.pointerId);e.preventDefault();});
+ document.addEventListener('pointermove',e=>{if(!stickerDrag)return;const item=state.stickers[stickerDrag.index];item.x=Math.max(0,Math.min(95,stickerDrag.left+(e.clientX-stickerDrag.x)/innerWidth*100));item.y=Math.max(0,Math.min(95,stickerDrag.top+(e.clientY-stickerDrag.y)/innerHeight*100));const img=stickerLayer.querySelector('[data-sticker-index="'+stickerDrag.index+'"]');if(img){img.style.left=item.x+'%';img.style.top=item.y+'%';}});
+ document.addEventListener('pointerup',()=>{if(stickerDrag){save();stickerDrag=null;}});
 
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
  $('veDone').addEventListener('click',()=>{editOn=false;updateModeUI()});
@@ -1795,7 +1812,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  $('veResetSelected').addEventListener('click',()=>{
   if(!selected)return;
   const key=selected.dataset.veSurfaceKey||selected.dataset.veTextKey;
-  if(key){delete state.styles[key];['background','background-image','background-size','color','border-radius','font-size'].forEach(prop=>selected.style.removeProperty(prop));selected.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>['color','font-size'].forEach(prop=>node.style.removeProperty(prop)));save();selectElement(selected)}
+  if(key){delete state.styles[key];['background','background-image','background-size','color','border-radius','font-size','text-align'].forEach(prop=>selected.style.removeProperty(prop));selected.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>['color','font-size'].forEach(prop=>node.style.removeProperty(prop)));save();selectElement(selected)}
  });
  $('veResetAll').addEventListener('click',()=>{
   if(!confirm('Reset all visual changes, edited text, and layout? Your habits and Notion data will not be deleted.'))return;
@@ -1816,6 +1833,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  font.addEventListener('input',()=>{
   $('veFontValue').textContent=font.value;const st=selectedStyle();if(!st)return;st.fontSize=Number(font.value);applyStyle(selected);save();
  });
+ align.addEventListener('change',()=>{const st=selectedStyle();if(!st)return;st.align=align.value;selected.style.setProperty('text-align',align.value,'important');save();});
  $('veChooseImage').addEventListener('click',()=>{if(!selected){alert('Select a section first.');return}$('veImageInput').click()});
  $('veImageInput').addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0];if(!file||!selected)return;
@@ -1840,7 +1858,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   const st=selectedStyle();if(!st)return;delete st.image;applyBackground(selected,st);save();
  });
  document.addEventListener('click',e=>{
-  if(!editOn||e.target.closest('#cozyVisualEditorPanel,#cozyVisualEditToggle,.ve-movable-handle,.chick-dock'))return;
+  if(!editOn||e.target.closest('#cozyVisualEditorPanel,#cozyVisualEditToggle,.ve-movable-handle,.chick-dock,#veStickerLayer'))return;
   const textEl=e.target.closest('[data-ve-text-key]');
   if(mode==='text'&&textEl){
    selectElement(textEl);textEl.contentEditable='true';textEl.focus();
@@ -1884,7 +1902,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  });
  /* Drag individual text labels in move mode; their offsets persist. */
  wrap.addEventListener('pointerdown',e=>{
-  if(!editOn||mode!=='move')return;
+  if(!editOn||mode!=='move'||e.target.closest('#veStickerLayer'))return;
   const el=e.target.closest('[data-ve-text-key]');if(!el)return;
   e.preventDefault();selectElement(el);el.classList.add('ve-move-text');
   const key=el.dataset.veTextKey,current=state.moves[key]||{x:0,y:0};
