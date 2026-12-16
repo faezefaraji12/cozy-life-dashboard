@@ -93,13 +93,18 @@ export default {
             Object.keys(habits).some(name => !allowed.includes(name))) {
           return json({ error: "Invalid day or habit values." }, 400, origin);
         }
-        const existing = await querySource(env, SOURCES.habits);
+        const [existing, months] = await Promise.all([
+          querySource(env, SOURCES.habits),
+          querySource(env, SOURCES.monthly)
+        ]);
         const matches = existing.filter(page => {
           const title = page.properties?.Day?.title || [];
           return title.map(item => item.plain_text || item.text?.content || "").join("") === day;
         }).sort((a,b) => String(b.created_time || "").localeCompare(String(a.created_time || "")));
+        const month = months.find(page => (page.properties?.Start?.date?.start || "").slice(0, 7) === day.slice(0, 7));
         const properties = { Day: { title: [{ text: { content: day } }] } };
         for (const name of allowed) properties[name] = { checkbox: habits[name] };
+        if (month) properties["Month Link"] = { relation: [{ id: month.id }] };
         if (matches.length) {
           const result = await notion(env, "/pages/" + pageId(matches[0].id), "PATCH", { properties });
           if (result.error) return json({ error: "Notion update failed", details: result.details }, result.status, origin);
