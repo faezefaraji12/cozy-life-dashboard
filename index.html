@@ -1617,6 +1617,7 @@ function buildCozySideNav(){
   if(el.id==='cozy-tools')current='cozy-tools';
   let pages=[current];
   if(el.matches('.top,#earnedBadgesTop,.hero,.grid'))pages=['shared'];
+  else if(el.classList.contains('columns'))pages=['habit-garden'];
   else if(current==='cozy-gallery')pages=['shared'];
   else if(current==='your-data'||current==='notion-connection')pages=[current,'overview'];
   else if(current==='cozy-tools')pages=['cozy-tools','overview'];
