@@ -298,6 +298,9 @@ body{padding-left:250px}
 .pip-pet.pip-eating .pip-crumbs{opacity:1;animation:pip-crumbs .55s ease-in-out infinite alternate}
 .pip-pet.pip-eating .pip-chick-body{animation:pip-peck .38s ease-in-out infinite alternate}
 .pip-sleep-eyes{transition:opacity .2s}
+/* When Pip is petted, show curved happy eyelids instead of shrinking the eyes away */
+.pip-pet.pip-loved .pip-eyes{opacity:0!important;animation:none!important}
+.pip-pet.pip-loved .pip-sleep-eyes{opacity:1!important}
 @keyframes pip-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes pip-shadow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.82)}}
 @keyframes pip-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.99)}}
