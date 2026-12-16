@@ -1853,12 +1853,14 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  function setMode(next){finishTextEditing();mode=next;updateModeUI()}
  function saveText(el){
   const key=el.dataset.veTextKey;
-  if(key){state.texts[key]=el.textContent.trim();save();if(selected===el){const raw=el.textContent.trim();const leading=raw.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)*)\s*/u);wordEmoji.value=leading?leading[1]:'';wordText.value=leading?raw.slice(leading[0].length):raw;}}
+  if(key){state.texts[key]=el.textContent.trim();save();}
  }
  applyText.addEventListener('click',()=>{
   if(!selected||!selected.dataset.veTextKey)return;
   const value=[wordEmoji.value.trim(),wordText.value.trim()].filter(Boolean).join(' ');
-  selected.textContent=value;selected.contentEditable='false';state.texts[selected.dataset.veTextKey]=value;save();
+  selected.textContent=value;selected.contentEditable='false';
+  state.texts[selected.dataset.veTextKey]=value;
+  save();
  });
  function selectElement(el){
   if(selected)selected.classList.remove('ve-selected');
@@ -2034,7 +2036,7 @@ $('veStickerInput').addEventListener('change',e=>{
   const textEl=e.target.closest('[data-ve-text-key]');
   if(mode==='text'&&textEl){
    selectElement(textEl);textEl.contentEditable='true';textEl.focus();
-   textEl.onblur=()=>{textEl.contentEditable='false';saveText(textEl)};
+   textEl.onblur=()=>{textEl.contentEditable='false';if(!document.activeElement?.closest('#cozyVisualEditorPanel'))saveText(textEl)};
    return;
   }
   if(mode==='move'&&textEl){selectElement(textEl);return}
