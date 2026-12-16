@@ -921,6 +921,8 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  border-radius:4px;
 }
 .visual-editing .ve-section-block{position:relative;border-radius:18px}
+.visual-editing .ve-section-delete{position:absolute;top:8px;left:8px;z-index:10020;border:1px solid #e8b9c6;border-radius:10px;background:#fff3f5;color:#a33f60;padding:7px 11px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #7d40501c;cursor:pointer}
+.visual-editing .ve-section-delete:hover{background:#ffe5ec}
 .ve-dragging{opacity:.55!important;outline:2px dashed #9a75ac!important}
 .ve-drop-target{outline:2px solid #8e6aa1!important;outline-offset:5px!important}
 .ve-move-text{touch-action:none;user-select:none;cursor:move!important}
@@ -1919,6 +1921,33 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   selected=el;
   if(!selected){name.textContent='No section selected';return}
   selected.classList.add('ve-selected');
+  document.querySelectorAll('.ve-section-delete').forEach(button=>button.remove());
+  const ownerBlock=selected.closest('[data-ve-movable="true"]');
+  if(ownerBlock){
+   const removeButton=document.createElement('button');
+   removeButton.type='button';removeButton.className='ve-section-delete';
+   removeButton.textContent='✕ Delete section';
+   removeButton.addEventListener('click',event=>{
+    event.preventDefault();event.stopPropagation();
+    if(ownerBlock.dataset.veCustomId){
+     if(!confirm('Delete this custom section permanently?'))return;
+     const id=ownerBlock.dataset.veCustomId;
+     state.customSections=state.customSections.filter(item=>item.id!==id);
+     ['custom-card-','custom-heading-'].forEach(prefix=>delete state.styles[prefix+id]);
+     ['custom-title-','custom-subtitle-','custom-text-'].forEach(prefix=>delete state.texts[prefix+id]);
+     ownerBlock.remove();
+    }else{
+     if(!confirm('Remove this section from the current page? You can show it again from Sections.'))return;
+     const page=window.cozyActivePage||'overview',key=ownerBlock.dataset.veBlockKey;
+     state.hiddenSections[page]=state.hiddenSections[page]||{};
+     state.hiddenSections[page][key]=true;
+     ownerBlock.hidden=true;
+    }
+    selected=null;name.textContent='No section selected';applyText.disabled=true;
+    save();renderSectionManager();
+   });
+   ownerBlock.appendChild(removeButton);
+  }
   const isText=!!selected.dataset.veTextKey;
   applyText.disabled=!isText;
   if(isText){
@@ -1975,7 +2004,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   const page=window.cozyActivePage||'overview',hidden=state.hiddenSections[page]||{};
   const blocks=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].filter(el=>blockBelongsToPage(el,page));
   blocks.forEach(block=>{
-   const key=block.dataset.veBlockKey,label=block.dataset.veCustomId?(state.customSections.find(x=>x.id===block.dataset.veCustomId)?.title||'Custom section'):(block.querySelector('.section h3')?.textContent||block.dataset.veBlockKey||'Section');
+   const key=block.dataset.veBlockKey,label=block.dataset.veCustomId?(state.customSections.find(x=>x.id===block.dataset.veCustomId)?.title||'Custom section'):(block.querySelector('.section h3, .section, h3')?.textContent||block.dataset.veBlockKey||'Section');
    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:7px;font-size:12px';
    const toggleBox=document.createElement('input');toggleBox.type='checkbox';toggleBox.checked=!(hidden[key]||false);toggleBox.setAttribute('aria-label','Show '+label);toggleBox.addEventListener('change',()=>{state.hiddenSections[page]=state.hiddenSections[page]||{};state.hiddenSections[page][key]=!toggleBox.checked;applyCustomSectionPage();save();});
    const text=document.createElement('span');text.textContent=label;text.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';
