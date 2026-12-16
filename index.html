@@ -318,6 +318,8 @@ async function resetTodayInNotion(dayKey=todayKey()){
 }
 function applyNotionTasks(pages){
  const today=todayKey(),d=day();
+ // Notion is the source of truth for today's task list; remove stale local rows first.
+ d.questItems=[];d.quests=[];
  (pages||[]).forEach(page=>{
   const task=notionProp(page,'Task'),date=notionProp(page,'Date');
   if(!task||String(date||'').slice(0,10)!==today)return;
@@ -357,7 +359,7 @@ document.addEventListener('change',async e=>{
  }
 });
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.photo)choosePhoto(src=>{data.photos[b.dataset.photo]=src;save()});if(b.dataset.removePhoto){delete data.photos[b.dataset.removePhoto];save()}if(b.dataset.deleteGallery!==undefined){data.gallery.splice(+b.dataset.deleteGallery,1);save()}if(b.dataset.editGallery!==undefined){let x=data.gallery[+b.dataset.editGallery],v=prompt('Write a short caption:',x.caption||'');if(v!==null){x.caption=v;save()}}});
-document.getElementById('addQuest').onclick=async()=>{let n=prompt('What is one task for today?');if(!n||!n.trim())return;let choice=prompt('Choose category:\\n1 = Life\\n2 = Health\\n3 = Work\\n4 = Selfcare','1');if(choice===null)return;let cats={1:'Life',2:'Health',3:'Work',4:'Selfcare'},category=cats[choice.trim()];if(!category){alert('Please choose 1, 2, 3, or 4.');return;}let d=day(),task={name:n.trim(),cat:category};d.questItems.push(task);d.quests.push(false);save();try{let result=await syncTaskToNotion(task,false);if(!result.skipped)notionStatus.textContent='✓ New task added to Notion.'}catch(error){notionStatus.textContent='Task sync failed: '+error.message}};
+document.getElementById('addQuest').onclick=async()=>{let n=prompt('What is one task for today?');if(!n||!n.trim())return;let choice=prompt('Choose category:\\n1 = Life\\n2 = Health\\n3 = Work\\n4 = Selfcare','1');if(choice===null)return;let cats={1:'Life',2:'Health',3:'Work',4:'Selfcare'},category=cats[choice.trim()];if(!category){alert('Please choose 1, 2, 3, or 4.');return;}let d=day();if(d.questItems.some(q=>String(q?.name||'').trim().toLowerCase()===n.trim().toLowerCase())){alert('A task with this name already exists today.');return;}let task={name:n.trim(),cat:category};d.questItems.push(task);d.quests.push(false);save();try{let result=await syncTaskToNotion(task,false);if(!result.skipped)notionStatus.textContent='✓ New task added to Notion.'}catch(error){notionStatus.textContent='Task sync failed: '+error.message}};
 document.getElementById('resetDay').onclick=async()=>{
  if(!confirm("Reset today's habit check-ins and remove today's tasks from Notion too? This action archives today's task records in Notion."))return;
  const button=document.getElementById('resetDay');button.disabled=true;
