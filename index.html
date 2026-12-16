@@ -1613,10 +1613,11 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const KEY='cozy-dashboard-visual-editor-v1';
  const wrap=document.querySelector('.wrap');
  if(!wrap)return;
- let state={styles:{},texts:{},moves:{},order:[]};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.order=Array.isArray(state.order)?state.order:[]}catch(_){}
  let editOn=false,mode='select',selected=null,dragBlock=null,pointerMove=null;
 
+ toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
+ let state={styles:{},texts:{},moves:{},order:[]};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.order=Array.isArray(state.order)?state.order:[]}catch(_){}
  /* Put each section heading and its matching content in one movable group. */
  [...wrap.querySelectorAll('.section')].forEach((heading,index)=>{
   if(heading.parentElement.classList.contains('ve-section-block'))return;
@@ -1717,7 +1718,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  assignSurfaceKeys();assignTextKeys();
 
  const panelHTML="\n<button id=\"cozyVisualEditToggle\" type=\"button\" aria-expanded=\"false\"><span style=\"font-size:17px\">✎</span><span>Edit Dashboard</span></button>\n<aside id=\"cozyVisualEditorPanel\" hidden aria-label=\"ویرایشگر ظاهری داشبورد\">\n <div class=\"ve-panel-head\"><strong>Dashboard Editor ✿</strong><button class=\"ve-panel-close\" id=\"veClose\" type=\"button\" aria-label=\"بستن\">×</button></div>\n <div class=\"ve-help\">اول حالت موردنظرت را انتخاب کن، بعد روی بخش یا نوشته‌ای که می‌خواهی تغییر کند بزن. تغییرات خودکار ذخیره می‌شوند.</div>\n <div class=\"ve-mode-row\">\n  <button class=\"ve-mode active\" data-ve-mode=\"select\" type=\"button\">Select section</button>\n  <button class=\"ve-mode\" data-ve-mode=\"text\" type=\"button\">Edit text</button>\n  <button class=\"ve-mode\" data-ve-mode=\"move\" type=\"button\">Move text</button>\n </div>\n <div class=\"ve-selected-name\" id=\"veSelectedName\">No section selected</div>\n <div class=\"ve-control-grid\">\n  <div class=\"ve-control\"><label for=\"veBgColor\">Background color</label><input id=\"veBgColor\" type=\"color\" value=\"#fffaf0\"></div>\n  <div class=\"ve-control\"><label for=\"veTextColor\">Text color</label><input id=\"veTextColor\" type=\"color\" value=\"#514253\"></div>\n  <div class=\"ve-control\"><label for=\"vePattern\">Background pattern</label><select id=\"vePattern\"><option value=\"plain\">Plain</option><option value=\"paper\">Soft paper</option><option value=\"stripes\">Stripes</option><option value=\"gingham\">Gingham</option></select></div>\n  <div class=\"ve-control\"><label for=\"veRadius\">Corner radius <span id=\"veRadiusValue\">18</span></label><input id=\"veRadius\" type=\"range\" min=\"0\" max=\"40\" value=\"18\"></div>\n  <div class=\"ve-control\" style=\"grid-column:1/-1\"><label for=\"veFontSize\">Text size <span id=\"veFontValue\">16</span> px</label><input id=\"veFontSize\" type=\"range\" min=\"10\" max=\"44\" value=\"16\"></div>\n </div>\n <div class=\"ve-image-row\">\n  <button id=\"veChooseImage\" type=\"button\">▧ Add background image</button>\n  <button id=\"veRemoveImage\" type=\"button\">Remove image</button>\n  <input id=\"veImageInput\" type=\"file\" accept=\"image/*\" hidden>\n </div>\n <div class=\"ve-panel-actions\">\n  <button id=\"veResetSelected\" type=\"button\">Reset this section</button>\n  <button id=\"veResetAll\" class=\"ve-danger\" type=\"button\">Reset all changes</button>\n  <button id=\"veDone\" class=\"ve-done\" type=\"button\" style=\"grid-column:1/-1\">Done ✓</button>\n </div>\n <div class=\"ve-mode-tip\" id=\"veModeTip\">Select section: click a card, header, or title to customize it. Drag the ⠿ handle to move a whole section.</div>\n</aside>\n";
- document.body.insertAdjacentHTML('beforeend',panelHTML);
+
  const toggle=document.getElementById('cozyVisualEditToggle'),panel=document.getElementById('cozyVisualEditorPanel');
  const $=id=>document.getElementById(id);
  const bg=$('veBgColor'),textColor=$('veTextColor'),pattern=$('vePattern'),radius=$('veRadius'),font=$('veFontSize');
@@ -1786,7 +1787,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  });
  restoreOrder();
 
- toggle.onclick=()=>{editOn=!editOn;updateModeUI()};
+
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
  $('veDone').addEventListener('click',()=>{editOn=false;updateModeUI()});
  document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.veMode)));
