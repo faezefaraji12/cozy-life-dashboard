@@ -1610,7 +1610,8 @@ function unlockEligibleAchievements(data,base,password){
   const properties=ready
    ? {Unlocked:{checkbox:true},'Date Unlocked':{date:{start:today}}}
    : {Unlocked:{checkbox:false},'Date Unlocked':{date:null}};
-  return fetch(base+'/api/pages',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})})
+  const recordsEndpoint=localStorage.getItem('cozy-cloud-session')?'/api/dashboard-records':'/api/pages';
+  return fetch(base+recordsEndpoint,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})})
    .then(response=>response.json().then(result=>{
     if(!response.ok||!result.ok)throw new Error(result.error||'Could not sync achievement state');
     badge.properties=badge.properties||{};
@@ -1861,17 +1862,19 @@ document.getElementById('addGoal').onclick=async()=>{
   const snapshot=await reloadNotionPanels(),categoryRow=(snapshot.data?.categoryXP||[]).find(p=>notionProp(p,'Category')===category);
   const properties={Goal:{title:[{text:{content:name}}]},Category:{select:{name:category}},'Completion XP':{number:xp},Done:{checkbox:false},Status:{status:{name:'Planned'}},Current:{number:0},Target:{number:1}};
   if(categoryRow)properties['XP Category']={relation:[{id:categoryRow.id}]};
-  const response=await fetch(saved.url+'/api/pages',{method:'POST',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({sourceKey:'goals',properties})});
+  const recordsEndpoint=localStorage.getItem('cozy-cloud-session')?'/api/dashboard-records':'/api/pages';
+  const createBody=localStorage.getItem('cozy-cloud-session')?{collection:'goals',properties}:{sourceKey:'goals',properties};
+  const response=await fetch(saved.url+recordsEndpoint,{method:'POST',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify(createBody)});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
   const monthKey=todayKey().slice(0,7),monthRow=(snapshot.data?.monthly||[]).find(p=>String(notionProp(p,'Start')||'').slice(0,7)===monthKey);
   if(monthRow&&result.page?.id){
    const linked=monthRow.properties?.['Goal Rewards']?.relation||[],ids=new Set(linked.map(x=>x.id));ids.add(result.page.id);
-   const linkResponse=await fetch(saved.url+'/api/pages',{method:'PATCH',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({pageId:monthRow.id,properties:{'Goal Rewards':{relation:[...ids].map(id=>({id}))}}})});
+   const linkResponse=await fetch(saved.url+recordsEndpoint,{method:'PATCH',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({pageId:monthRow.id,properties:{'Goal Rewards':{relation:[...ids].map(id=>({id}))}}})});
    const linkResult=await linkResponse.json();if(!linkResponse.ok||!linkResult.ok)throw new Error('Goal saved, but monthly XP relation update failed: '+(linkResult.error||linkResult.message||linkResponse.status));
   }
-  document.getElementById('newGoalName').value='';await reloadNotionPanels();notionStatus.textContent='✓ New goal saved to Notion and linked to this month.';
+  document.getElementById('newGoalName').value='';await reloadNotionPanels();notionStatus.textContent='✓ New goal saved to your cloud dashboard and linked to this month.';
  }catch(error){notionStatus.textContent='Could not add goal: '+error.message}
- finally{button.disabled=false;button.textContent='＋ Add goal to Notion'}
+ finally{button.disabled=false;button.textContent='＋ Add goal'}
 };
 document.addEventListener('change',async e=>{
  if(e.target.dataset.goalDone===undefined)return;
@@ -1880,7 +1883,8 @@ document.addEventListener('change',async e=>{
  const checkbox=e.target;checkbox.disabled=true;
  try{
   const done=checkbox.checked,properties={Done:{checkbox:done},Status:{status:{name:done?'Completed':'Planned'}}};
-  const response=await fetch(saved.url+'/api/pages',{method:'PATCH',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
+  const recordsEndpoint=localStorage.getItem('cozy-cloud-session')?'/api/dashboard-records':'/api/pages';
+  const response=await fetch(saved.url+recordsEndpoint,{method:'PATCH',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
   notionStatus.textContent=done?'✓ Goal completed. Updating XP and badges…':'Goal reopened. XP recalculated.';
   await reloadNotionPanels();
