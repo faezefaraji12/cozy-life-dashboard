@@ -1015,7 +1015,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 .finance-opening>label{display:block;color:#86748a;font-size:11px;font-weight:750;margin-bottom:7px}
 .finance-opening-row{display:flex;gap:8px;align-items:center}.finance-opening-row .field{max-width:260px}
 .finance-opening>small{display:block;margin-top:7px;color:#a597a6;font-size:10px;line-height:1.6}
-.finance-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.finance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:980px){.finance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-opening-row{align-items:stretch;flex-direction:column}.finance-opening-row .field{max-width:none}.finance-month-control{margin-top:10px}}
 </style></head>
@@ -2424,14 +2424,15 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  function render(){
   const rows=state.transactions.filter(x=>(x.date||'').slice(0,7)===selectedMonth).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const income=rows.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
-  const expense=rows.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
-  const opening=openingFor(selectedMonth),closing=opening+income-expense;
+  const expense=rows.filter(x=>x.type==='expense'&&x.category!=='Debt / Installment').reduce((s,x)=>s+x.amount,0);
+  const debtPaid=rows.filter(x=>x.type==='expense'&&x.category==='Debt / Installment').reduce((s,x)=>s+x.amount,0);
+  const opening=openingFor(selectedMonth),closing=opening+income-expense-debtPaid;
   const owe=state.debts.filter(x=>x.direction==='owe').reduce((s,x)=>s+Math.max(0,x.total-x.paid),0);
   $('financeMonthPicker').value=selectedMonth;
   const monthDate=new Date(selectedMonth+'-15T12:00:00');
   $('financeMonthLabel').textContent=new Intl.DateTimeFormat('fa-IR',{month:'long',year:'numeric'}).format(monthDate);
   $('financeOpeningBalance').value=Number(state.openingBalance)||0;
-  $('financeStats').innerHTML=[['Opening balance',money(opening),'Carried from the previous month'],['Income this month',money(income),'Added to your balance'],['Expenses this month',money(expense),'Automatically deducted'],['Closing balance',money(closing),'Transferred to next month'],['Outstanding debt',money(owe),'Remaining amount you owe']].map(([a,b,d])=>'<div class="finance-stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+d+'</small></div>').join('');
+  $('financeStats').innerHTML=[['Opening balance',money(opening),'Carried from the previous month'],['Income this month',money(income),'Added to your balance'],['Expenses this month',money(expense),'Daily spending, excluding installments'],['Debt paid this month',money(debtPaid),'Installments deducted automatically'],['Closing balance',money(closing),'Transferred to next month'],['Outstanding debt',money(owe),'Remaining amount you owe']].map(([a,b,d])=>'<div class="finance-stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+d+'</small></div>').join('');
   $('financeTransactionCount').textContent=rows.length+' this month';
   $('financeTransactions').innerHTML=rows.length?rows.map(x=>'<div class="finance-row"><div class="finance-row-main"><strong>'+escHtml(x.title)+'</strong><small>'+escHtml(x.category)+' · '+escHtml(x.date)+'</small></div><div class="finance-row-side"><strong style="color:'+(x.type==='income'?'#6c9b7b':'#bd8292')+'">'+(x.type==='income'?'+':'−')+money(x.amount)+'</strong><div class="finance-row-actions"><button class="finance-mini-btn danger" data-finance-delete-transaction="'+x.id+'">Delete</button></div></div></div>').join(''):'<div class="finance-empty">No transactions recorded for this month yet ♡</div>';
   $('financeDebtCount').textContent=state.debts.length+' plans';
@@ -2445,7 +2446,7 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  document.addEventListener('click',e=>{
   const tx=e.target.closest('[data-finance-delete-transaction]');if(tx){state.transactions=state.transactions.filter(x=>x.id!==tx.dataset.financeDeleteTransaction);persist();return}
   const del=e.target.closest('[data-finance-delete-debt]');if(del){state.debts=state.debts.filter(x=>x.id!==del.dataset.financeDeleteDebt);persist();return}
-  const pay=e.target.closest('[data-finance-pay]');if(pay){const d=state.debts.find(x=>x.id===pay.dataset.financePay);if(!d)return;const amount=Math.min(d.installment,d.total-d.paid);if(amount<=0)return;d.paid+=amount;state.transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:(d.direction==='owe'?'Installment paid: ':'Installment received: ')+d.title,amount,type:d.direction==='owe'?'expense':'income',category:'Other',date:today()});if(d.paid<d.total){const due=new Date((d.due||today())+'T12:00:00');due.setMonth(due.getMonth()+1);d.due=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0')}persist()}
+  const pay=e.target.closest('[data-finance-pay]');if(pay){const d=state.debts.find(x=>x.id===pay.dataset.financePay);if(!d)return;const amount=Math.min(d.installment,d.total-d.paid);if(amount<=0)return;d.paid+=amount;state.transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:(d.direction==='owe'?'Installment paid: ':'Installment received: ')+d.title,amount,type:d.direction==='owe'?'expense':'income',category:'Debt / Installment',date:today()});if(d.paid<d.total){const due=new Date((d.due||today())+'T12:00:00');due.setMonth(due.getMonth()+1);d.due=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0')}persist()}
  });
  render();
 })();</script>
