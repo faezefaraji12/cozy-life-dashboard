@@ -1475,19 +1475,54 @@ function groupedBadges(badges){
   return an-bn||String(notionProp(a,'Achievement')||'').localeCompare(String(notionProp(b,'Achievement')||''));
  })}));
 }
+const BADGE_IMAGE_KEY='cozy-badge-image-overrides-v1';
+function readBadgeImageOverrides(){try{return JSON.parse(localStorage.getItem(BADGE_IMAGE_KEY)||'{}')}catch(_){return {}}}
+async function loadBadgeImageOverrides(){
+ const session=localStorage.getItem('cozy-cloud-session');if(!session)return readBadgeImageOverrides();
+ try{
+  const response=await fetch(CLOUD_API+'/api/state',{headers:{Authorization:'Bearer '+session}});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not load badge images');
+  const raw=result.items?.[BADGE_IMAGE_KEY]?.value,cloud=raw?JSON.parse(raw):{};
+  const merged={...readBadgeImageOverrides(),...cloud};localStorage.setItem(BADGE_IMAGE_KEY,JSON.stringify(merged));return merged;
+ }catch(error){console.warn('Badge image cloud load failed',error);return readBadgeImageOverrides()}
+}
+async function saveBadgeImageOverride(badgeId,dataUrl){
+ const overrides=readBadgeImageOverrides();overrides[badgeId]=dataUrl;localStorage.setItem(BADGE_IMAGE_KEY,JSON.stringify(overrides));
+ const session=localStorage.getItem('cozy-cloud-session');
+ if(session){
+  const response=await fetch(CLOUD_API+'/api/state',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session},body:JSON.stringify({key:BADGE_IMAGE_KEY,value:JSON.stringify(overrides)})});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not save badge image to cloud');
+ }else throw new Error('Cloud session not found. Please sign in again.');
+}
 async function renderEarnedBadgesTop(badges){
- // Only badges explicitly marked Unlocked in Notion belong in the earned strip.
  const unlocked=(badges||[]).filter(p=>notionProp(p,'Unlocked')===true);
  const host=document.getElementById('earnedBadgesTop');if(!host)return;
  if(!unlocked.length){host.style.display='none';host.innerHTML='';return;}
+ const overrides=await loadBadgeImageOverrides();
  const rows=groupedBadges(unlocked).map(group=>
   '<div style="margin:8px 0 12px"><div class="kicker" style="margin:0 2px 5px">'+esc(group.category)+'</div><div style="display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:4px 2px 8px">'+group.items.map(p=>{
    const name=notionProp(p,'Achievement')||'Achievement',emoji=notionProp(p,'Badge Emoji')||'🏅',threshold=notionProp(p,'XP Threshold');
-   const files=p.properties?.['Badge Image']?.files||[],image=files[0]?.file?.url||files[0]?.external?.url||'';
-   return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 88px;text-align:center">'+(image?'<img src="'+esc(image)+'" alt="" style="width:78px;height:78px;object-fit:contain;flex-shrink:0">':'<div style="width:78px;height:78px;display:grid;place-items:center;font-size:48px">'+esc(emoji)+'</div>')+'<div style="font-size:10px;line-height:1.3;font-weight:650;max-width:88px;overflow-wrap:anywhere">'+esc(name)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:9px;color:var(--muted)">'+esc(threshold)+' XP</div>':'')+'</div>';
+   const files=p.properties?.['Badge Image']?.files||[],original=files[0]?.file?.url||files[0]?.external?.url||'',image=overrides[p.id]||original;
+   return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 88px;text-align:center">'+(image?'<img src="'+esc(image)+'" alt="" style="width:78px;height:78px;object-fit:contain;flex-shrink:0;border-radius:12px">':'<div style="width:78px;height:78px;display:grid;place-items:center;font-size:48px">'+esc(emoji)+'</div>')+'<div style="font-size:10px;line-height:1.3;font-weight:650;max-width:88px;overflow-wrap:anywhere">'+esc(name)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:9px;color:var(--muted)">'+esc(threshold)+' XP</div>':'')+'<button type="button" data-edit-badge-image="'+esc(p.id)+'" style="font-size:9px;padding:4px 7px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);cursor:pointer">✎ Change image</button></div>';
   }).join('')+'</div></div>'
  ).join('');
  host.style.display='block';host.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px"><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div class="sub">'+unlocked.length+' collected</div></div>'+rows;
+ let picker=document.getElementById('badgeImagePicker');
+ if(!picker){
+  picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.id='badgeImagePicker';picker.style.display='none';document.body.appendChild(picker);
+  picker.addEventListener('change',async()=>{
+   const file=picker.files?.[0],badgeId=picker.dataset.badgeId;if(!file||!badgeId)return;
+   try{
+    if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read image'));reader.readAsDataURL(file)});
+    const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('Invalid image'));el.src=dataUrl});
+    const scale=Math.min(1,512/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    await saveBadgeImageOverride(badgeId,canvas.toDataURL('image/jpeg',.82));await renderEarnedBadgesTop(badges);
+   }catch(error){alert('Could not save badge image: '+error.message)}
+   picker.value='';
+  });
+ }
+ host.querySelectorAll('[data-edit-badge-image]').forEach(button=>button.addEventListener('click',()=>{picker.dataset.badgeId=button.dataset.editBadgeImage;picker.click()}));
 }
 function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
