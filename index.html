@@ -2471,9 +2471,12 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  /* Keep the Overview introduction, stats, badges and six-month journey in the intended order,
     even when an older Visual Editor layout has a previously saved section order. */
  const overviewAnchor=wrap.querySelector('.columns');
- const overviewIntro=['.hero','.grid','#earnedBadgesTop','#sixMonthJourney']
+ const overviewIntro=['.top','.hero','.grid','#earnedBadgesTop','#sixMonthJourney']
   .map(selector=>wrap.querySelector(selector)).filter(Boolean);
- if(overviewAnchor)overviewIntro.forEach(el=>wrap.insertBefore(el,overviewAnchor));
+ const firstVisible=wrap.querySelector('#migrationBackupCard')||wrap.firstElementChild;
+ if(firstVisible)overviewIntro.forEach(el=>wrap.insertBefore(el,firstVisible));
+ else overviewIntro.forEach(el=>wrap.appendChild(el));
+ if(overviewAnchor&&overviewIntro.length)overviewIntro.forEach(el=>wrap.insertBefore(el,overviewAnchor));
  ensureResizeHandles();
  function blockBelongsToPage(block,page){
   if(block.dataset.veCustomId)return block.dataset.veCustomPage===page;
