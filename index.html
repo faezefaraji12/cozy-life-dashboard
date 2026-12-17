@@ -1160,10 +1160,16 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
    <p class="hint">This is an illustrative graphic, not an exact prediction of body shape or body-fat percentage.</p>
   </div>
  </div>
- <section class="workout-planner-section" aria-label="Monthly workout links">
- <div class="workout-planner-heading"><div><div class="kicker">MOVE WITH INTENTION</div><h3>🗓️ برنامه‌ریزی ماهانه ورزشی</h3><p>برای هر روز، حداکثر دو لینک تمرینی دلخواهت را اضافه کن.</p></div><div class="workout-planner-note">30 DAYS · REUSABLE EVERY MONTH</div></div>
+  <section class="workout-planner-section" aria-label="Three-month workout links">
+ <div class="workout-planner-heading"><div><div class="kicker">MOVE WITH INTENTION</div><h3>🗓️ برنامه‌ریزی سه‌ماهه ورزشی</h3><p>ماه موردنظرت را انتخاب کن؛ برای هر روز تا دو لینک اختیاری داری.</p></div><div class="workout-planner-note">3 MONTHS · 30 DAYS EACH</div></div>
+ <div class="workout-month-tabs" id="workoutMonthTabs" role="tablist" aria-label="Workout months">
+  <button type="button" class="workout-month-tab active" data-workout-month="1" role="tab" aria-selected="true"><span>♡</span> Month 1</button>
+  <button type="button" class="workout-month-tab" data-workout-month="2" role="tab" aria-selected="false"><span>✿</span> Month 2</button>
+  <button type="button" class="workout-month-tab" data-workout-month="3" role="tab" aria-selected="false"><span>✧</span> Month 3</button>
+ </div>
+ <div class="workout-month-caption" id="workoutMonthCaption">MONTH 1 · YOUR 30-DAY PLAN</div>
  <div class="workout-days-grid" id="workoutDaysGrid"></div>
- <div class="workout-planner-foot">لینک‌ها اختیاری‌اند و در همین مرورگر ذخیره می‌شوند. ابتدای هر ماه می‌توانی لینک‌های ۳۰ روز را جایگزین کنی.</div>
+ <div class="workout-planner-foot">هر ماه لینک‌های جداگانه‌ی خودش را دارد. لینک‌ها اختیاری‌اند و در همین مرورگر ذخیره می‌شوند.</div>
 </section>
 <section class="body-progress-section" aria-label="Body progress chart">
   <div class="body-progress-heading"><div><div class="kicker">YOUR MONTHLY PROGRESS</div><h3>📈 Progress over time</h3><p>See how each measurement changes from month to month.</p></div><div class="body-progress-count" id="bodyProgressCount">0 records</div></div>
@@ -2590,27 +2596,45 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  const KEY='cozy-monthly-workout-days-v1';
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- let links={};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(saved&&typeof saved==='object')links=saved}catch(_){}
+ let months={'1':{},'2':{},'3':{}},activeMonth='1';
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  if(saved&&saved.months&&typeof saved.months==='object'){
+   ['1','2','3'].forEach(m=>{if(saved.months[m]&&typeof saved.months[m]==='object')months[m]=saved.months[m]});
+   activeMonth=['1','2','3'].includes(saved.activeMonth)?saved.activeMonth:'1';
+  }else if(saved&&typeof saved==='object'){
+   months['1']=saved;
+  }
+ }catch(_){}
  const validUrl=value=>{try{const u=new URL(value);return u.protocol==='http:'||u.protocol==='https:'}catch(_){return false}};
- const grid=$('workoutDaysGrid');if(!grid)return;
+ const grid=$('workoutDaysGrid'),tabs=$('workoutMonthTabs');if(!grid||!tabs)return;
  function render(){
+  tabs.querySelectorAll('[data-workout-month]').forEach(btn=>{
+   const selected=btn.dataset.workoutMonth===activeMonth;
+   btn.classList.toggle('active',selected);btn.setAttribute('aria-selected',selected?'true':'false');
+  });
+  $('workoutMonthCaption').textContent='MONTH '+activeMonth+' · YOUR 30-DAY PLAN';
+  const links=months[activeMonth]||{};
   grid.innerHTML=Array.from({length:30},(_,i)=>{
    const day=i+1,entry=links[day]||{};
    return '<article class="workout-day-card"><div class="workout-day-number"><span>DAY</span><strong>'+day+'</strong></div><div class="workout-day-links">'+[1,2].map(n=>{
     const value=entry['link'+n]||'',ok=validUrl(value);
-    return '<div class="workout-day-link-row"><input type="url" inputmode="url" aria-label="Day '+day+' link '+n+'" placeholder="Optional link '+n+'" data-day="'+day+'" data-link="'+n+'" value="'+esc(value)+'"><a class="workout-open-link '+(ok?'visible':'')+'" '+(ok?'href="'+esc(value)+'" target="_blank" rel="noopener noreferrer"':'hidden')+' aria-label="Open day '+day+' link '+n+'">↗</a></div>';
+    return '<div class="workout-day-link-row"><input type="url" inputmode="url" aria-label="Month '+activeMonth+', day '+day+' link '+n+'" placeholder="Optional link '+n+'" data-day="'+day+'" data-link="'+n+'" value="'+esc(value)+'"><a class="workout-open-link" '+(ok?'href="'+esc(value)+'" target="_blank" rel="noopener noreferrer"':'hidden')+' aria-label="Open day '+day+' link '+n+'">↗</a></div>';
    }).join('')+'</div></article>';
   }).join('');
  }
+ tabs.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-workout-month]');if(!btn)return;
+  activeMonth=btn.dataset.workoutMonth;save();render();
+ });
+ function save(){localStorage.setItem(KEY,JSON.stringify({months,activeMonth}))}
  grid.addEventListener('change',e=>{
   const input=e.target.closest('input[data-day][data-link]');if(!input)return;
   const day=input.dataset.day,n=input.dataset.link;
-  if(!links[day])links[day]={};
-  links[day]['link'+n]=input.value.trim();
-  if(!links[day].link1&&!links[day].link2)delete links[day];
-  localStorage.setItem(KEY,JSON.stringify(links));
-  render();
+  if(!months[activeMonth][day])months[activeMonth][day]={};
+  months[activeMonth][day]['link'+n]=input.value.trim();
+  if(!months[activeMonth][day].link1&&!months[activeMonth][day].link2)delete months[activeMonth][day];
+  save();render();
  });
  grid.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-day][data-link]')){e.preventDefault();e.target.blur()}});
  render();
@@ -2664,4 +2688,21 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
 .workout-day-links{display:grid;gap:6px}.workout-day-link-row{display:flex;align-items:center;gap:4px;min-width:0}.workout-day-link-row input{width:100%;min-width:0;height:30px;padding:5px 7px;border:1px solid #eee5ef;border-radius:9px;background:#fff;color:#806984;font-size:9px;outline:none;box-sizing:border-box}.workout-day-link-row input:focus{border-color:#c9afd0;box-shadow:0 0 0 2px #f2eaf5}.workout-day-link-row input::placeholder{color:#c0afc0}.workout-open-link{flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#eaf5f1;color:#6b9b8e;text-decoration:none;font-size:13px}.workout-open-link[hidden]{display:none}.workout-planner-foot{margin-top:14px;text-align:right;color:#a18d9f;font-size:10px;line-height:1.8}
 @media(max-width:850px){.workout-days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.workout-planner-section{padding:18px 13px}.workout-planner-heading{align-items:flex-start;flex-direction:column}.workout-days-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.workout-day-card{padding:10px 7px}.workout-day-link-row input{font-size:8px}}
+</style><style id="workout-days-board-styles">
+/* Three-month pastel workout planner */
+.workout-planner-section{margin:20px 0;padding:24px 26px;border:1px solid #eee1eb;border-radius:24px;background:linear-gradient(145deg,#fffafd,#fbf8ff 58%,#f3faf8);box-shadow:0 8px 26px rgba(124,91,119,.07);box-sizing:border-box}
+.workout-planner-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.workout-planner-heading h3{margin:5px 0;color:#70576f;font-size:20px}.workout-planner-heading p{margin:0;color:#a08e9f;font-size:12px}
+.workout-planner-note{padding:9px 13px;border-radius:30px;background:#f4edf7;color:#9b829d;font-size:10px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.workout-month-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 17px}
+.workout-month-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:1px solid #eee2ef;border-radius:15px;background:linear-gradient(145deg,#fff,#fbf7fc);color:#9a829c;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(133,105,137,.045);transition:all .18s}
+.workout-month-tab span{font-size:16px;color:#c39bbd}.workout-month-tab:nth-child(2) span{color:#a7bba9}.workout-month-tab:nth-child(3) span{color:#b4a7d2}
+.workout-month-tab.active{border-color:#d7c0db;background:linear-gradient(120deg,#f8eaf2,#f0eafa 65%,#eaf5f1);color:#765d7c;box-shadow:0 5px 14px rgba(133,105,137,.11);transform:translateY(-1px)}
+.workout-month-caption{margin:0 0 11px;text-align:center;color:#aa96ac;font-size:9px;font-weight:850;letter-spacing:.15em}
+.workout-days-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.workout-day-card{min-width:0;padding:12px 10px 11px;border:1px solid #eee3f0;border-radius:17px;background:linear-gradient(155deg,#fff 0%,#fffafd 58%,#f8f5fc 100%);box-shadow:0 4px 12px rgba(133,105,137,.055);display:grid;gap:10px;transition:transform .18s,box-shadow .18s}
+.workout-day-card:hover{transform:translateY(-2px);box-shadow:0 7px 17px rgba(133,105,137,.11)}
+.workout-day-number{display:flex;align-items:baseline;justify-content:center;gap:6px;color:#a58da8}.workout-day-number span{font-size:9px;font-weight:850;letter-spacing:.12em}.workout-day-number strong{font-size:23px;line-height:1;color:#806984}
+.workout-day-links{display:grid;gap:6px}.workout-day-link-row{display:flex;align-items:center;gap:4px;min-width:0}.workout-day-link-row input{width:100%;min-width:0;height:30px;padding:5px 7px;border:1px solid #eee5ef;border-radius:9px;background:#fff;color:#806984;font-size:9px;outline:none;box-sizing:border-box}.workout-day-link-row input:focus{border-color:#c9afd0;box-shadow:0 0 0 2px #f2eaf5}.workout-day-link-row input::placeholder{color:#c0afc0}.workout-open-link{flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#eaf5f1;color:#6b9b8e;text-decoration:none;font-size:13px}.workout-open-link[hidden]{display:none}.workout-planner-foot{margin-top:14px;text-align:right;color:#a18d9f;font-size:10px;line-height:1.8}
+@media(max-width:850px){.workout-days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.workout-planner-section{padding:18px 13px}.workout-planner-heading{align-items:flex-start;flex-direction:column}.workout-days-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.workout-day-card{padding:10px 7px}.workout-day-link-row input{font-size:8px}.workout-month-tabs{gap:6px}.workout-month-tab{font-size:10px;min-height:43px;gap:5px}}
 </style>
