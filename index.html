@@ -1111,7 +1111,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  <div class="finance-note">Saved in this browser on this device. These entries are separate from the existing Notion Finance Ledger and are not synced to Notion yet.</div>
 </section>
 
-<section id="bodyTrackerPage" class="body-tracker-page" data-dashboard-pages="body-tracker" data-dashboard-page="body-tracker">
+<section id="bodyTrackerPage" class="body-tracker-page" data-dashboard-pages="body-measurements" data-dashboard-page="body-measurements">
  <div class="section"><h3>📏 Body Tracker</h3><small>Little changes, measured month by month ♡</small></div>
  <div class="body-tracker-intro"><div><div class="kicker">MY BODY JOURNEY</div><h2>Every measurement tells a story.</h2><p>هر ماه اندازه‌هایت را ثبت کن تا تغییراتت را کنار هم ببینی؛ بدون قضاوت، فقط با عددهای واقعی.</p></div><div class="body-baseline"><span>Starting weight</span><strong>64.5 <small>kg</small></strong><span>Height · 160 cm</span></div></div>
  <div class="body-tracker-layout">
@@ -1786,14 +1786,14 @@ function buildCozySideNav(){
   {icon:'📝',label:'Mood Journal',target:'little-notes'},
   {icon:'📅',label:'My Calendar',target:'my-calendar'},
   {icon:'💰',label:'Finance',target:'finance'},
-  {icon:'📏',label:'اندازه‌گیری بدن',target:'body-tracker'}
+  {icon:'📏',label:'اندازه‌گیری بدن',target:'body-measurements'}
  ];
  const main=document.querySelector('.wrap');if(!main)return;
  const header=main.querySelector('.top');if(header)header.id='overview';
  const titleTargets=[
   [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
   [/goals & projects/i,'goals-projects'],[/daily mood journal|mood journal/i,'little-notes'],
-  [/my cozy gallery/i,'cozy-gallery'],[/body tracker|اندازه.?گیری بدن/i,'body-tracker'],[/finance/i,'finance'],[/notion connection/i,'notion-connection'],
+  [/my cozy gallery/i,'cozy-gallery'],[/body tracker|اندازه.?گیری بدن/i,'body-measurements'],[/finance/i,'finance'],[/notion connection/i,'notion-connection'],
   [/your data/i,'your-data']
  ];
  let current='habit-garden';
@@ -1804,7 +1804,7 @@ function buildCozySideNav(){
   }
   if(el.id==='cozy-tools')current='cozy-tools';
   if(el.id==='my-calendar-page')current='my-calendar';
-  if(el.id==='bodyTrackerPage')current='body-tracker';
+  if(el.id==='bodyTrackerPage')current='body-measurements';
   let pages=(el.id==='mycalOverviewEvents'||el.id==='sixMonthJourney')?['overview']:[current];
   if(el.matches('.top,#earnedBadgesTop,.hero,.grid'))pages=['shared'];
   else if(el.classList.contains('columns'))pages=['habit-garden'];
