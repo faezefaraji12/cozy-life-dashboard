@@ -2534,8 +2534,14 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   $('bodyRecordsList').innerHTML=records.length?records.map(r=>'<div class="body-record-item"><div class="body-record-item-head"><strong>'+esc(r.date)+'</strong><button type="button" data-body-delete="'+esc(r.id)+'">حذف رکورد</button></div><div class="body-record-values">'+fields.filter(f=>r[f[0]]!==null&&r[f[0]]!==undefined&&r[f[0]]!=='').map(f=>'<span>'+f[2]+' '+fmt(r[f[0]])+' '+f[3]+'</span>').join('')+'</div></div>').join(''):'<div class="empty">No records yet. Add your first measurement ♡</div>';
   drawFigure(records[0]||{weight:64.5});
   const summary=$('bodyChangeSummary');
-  if(records.length>=2){const newest=records[0],previous=records[1],items=fields.filter(f=>newest[f[0]]!=null&&previous[f[0]]!=null).map(f=>{const d=Number(newest[f[0]])-Number(previous[f[0]]);return f[2]+' '+(d<0?'−':d>0?'+':'')+fmt(Math.abs(d))+' '+f[3]});summary.textContent='Compared with previous record: '+(items.length?items.join(' · '):'Add more measurements to both records to compare.')}
-  else summary.textContent='Save your first record to compare future changes.';
+  if(records.length>=2){
+   const newest=records[0],previous=records[1];
+   const cmFields=fields.filter(f=>f[3]==='cm'&&newest[f[0]]!=null&&previous[f[0]]!=null);
+   if(cmFields.length){
+    const total=cmFields.reduce((sum,f)=>sum+(Number(newest[f[0]])-Number(previous[f[0]])),0);
+    summary.innerHTML='<strong>Overall measurement change</strong><span>'+(total<0?'−':total>0?'+':'')+fmt(Math.abs(total))+' cm</span><small>Combined change across '+cmFields.length+' measurements · compared with previous record</small>';
+   }else summary.textContent='Add matching measurements to both records to see your overall change.';
+  }else summary.textContent='Save your next monthly record to see your overall change.';
  }
  $('bodyRecordDate').value=today();
  $('bodySaveRecord').addEventListener('click',()=>{const date=$('bodyRecordDate').value||today(),r={id:Date.now().toString(36),date};fields.forEach(f=>{const v=$(f[1]).value.trim();r[f[0]]=v===''?null:Number(v)});if(Object.values(r).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v<=0)))return;if(!fields.some(f=>r[f[0]]!==null)){alert('Please enter at least one measurement.');return}const index=records.findIndex(x=>x.date===date);if(index>=0){r.id=records[index].id;records[index]=r}else records.push(r);save();render()});
