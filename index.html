@@ -1854,20 +1854,17 @@ document.getElementById('addGoal').onclick=async()=>{
  if(!Number.isFinite(xp)||xp<0||xp>500){alert('XP must be between 0 and 500.');return}
  const token=localStorage.getItem('cozy-cloud-session');
  if(!token){notionStatus.textContent='Sign in to your cloud dashboard first.';return}
- const button=document.getElementById('addGoal');button.disabled=true;button.textContent='Saving…';
+ const button=document.getElementById('addGoal');button.disabled=true;button.textContent='Saving…';notionStatus.textContent='Saving your new goal…';
  try{
-  const snapshot=await reloadNotionPanels(),categoryRow=(snapshot.data?.categoryXP||[]).find(p=>notionProp(p,'Category')===category);
   const properties={Goal:{type:'title',title:[{type:'text',text:{content:name}}]},Category:{type:'select',select:{name:category}},'Completion XP':{type:'number',number:xp},Done:{type:'checkbox',checkbox:false},Status:{type:'status',status:{name:'Planned'}},Current:{type:'number',number:0},Target:{type:'number',number:1},Archived:{type:'checkbox',checkbox:false}};
-  if(categoryRow)properties['XP Category']={relation:[{id:categoryRow.id}]};
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({collection:'goals',properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
-  const monthKey=todayKey().slice(0,7),monthRow=(snapshot.data?.monthly||[]).find(p=>String(notionProp(p,'Start')||'').slice(0,7)===monthKey);
-  if(monthRow&&result.page?.id){
-   const linked=monthRow.properties?.['Goal Rewards']?.relation||[],ids=new Set(linked.map(x=>x.id));ids.add(result.page.id);
-   const linkResponse=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:monthRow.id,properties:{'Goal Rewards':{relation:[...ids].map(id=>({id}))}}})});
-   const linkResult=await linkResponse.json();if(!linkResponse.ok||!linkResult.ok)throw new Error('Goal saved, but monthly XP relation update failed: '+(linkResult.error||linkResult.message||linkResponse.status));
-  }
-  document.getElementById('newGoalName').value='';await reloadNotionPanels();notionStatus.textContent='✓ New goal saved to your cloud dashboard and linked to this month.';
+  document.getElementById('newGoalName').value='';
+  const refresh=await fetch(CLOUD_API+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}});
+  const latest=await refresh.json();
+  if(!refresh.ok||!latest.ok)throw new Error('Goal was saved, but the list could not refresh. Reload the page to see it.');
+  renderGoals(latest.data?.goals||[]);
+  notionStatus.textContent='✓ Goal saved to your cloud dashboard.';
  }catch(error){notionStatus.textContent='Could not add goal: '+error.message}
  finally{button.disabled=false;button.textContent='＋ Add goal'}
 };
