@@ -130,7 +130,7 @@ export default {
       if (path === "/api/setup" && request.method === "POST") {
         if (await getAuth(db)) return response({ ok: false, error: "Password setup has already been completed." }, 409, corsOrigin);
         const body = await readJson(request), password = String(body.password || "");
-        if (password.length < 12) return response({ ok: false, error: "Choose a password with at least 12 characters." }, 400, corsOrigin);
+        if (!/^\\d{8}$/.test(password)) return response({ ok: false, error: "Choose an exactly 8-digit numeric password." }, 400, corsOrigin);
         const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
         const hash = await passwordHash(password, salt, PBKDF2_ITERATIONS);
         await db.prepare("INSERT OR IGNORE INTO auth(id,salt,password_hash,iterations,created_at) VALUES(1,?,?,?,?)")
