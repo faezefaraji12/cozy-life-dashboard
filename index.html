@@ -1337,6 +1337,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
   <button id="veCreateSection" type="button">Create section ✓</button>
  </div>
  <div class="ve-selected-name" id="veSelectedName">No section selected</div>
+ <button id="veChangeBadgeImage" type="button" hidden style="width:100%;margin:0 0 12px;padding:10px;border:1px solid #d9c8df;border-radius:11px;background:#f3eaf5;color:#665371;font-weight:750;cursor:pointer">🖼 Change the badge image</button>
  <div class="ve-text-editor">
   <div class="ve-control"><label for="veWordText">Text and words</label><textarea id="veWordText" rows="2" placeholder="Select a text element first..."></textarea></div>
   <div class="ve-control"><label for="veWordEmoji">Emoji</label><input id="veWordEmoji" type="text" maxlength="16" placeholder="🌷"></div>
@@ -1503,7 +1504,7 @@ async function renderEarnedBadgesTop(badges){
   '<div style="margin:8px 0 12px"><div class="kicker" style="margin:0 2px 5px">'+esc(group.category)+'</div><div style="display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:4px 2px 8px">'+group.items.map(p=>{
    const name=notionProp(p,'Achievement')||'Achievement',emoji=notionProp(p,'Badge Emoji')||'🏅',threshold=notionProp(p,'XP Threshold');
    const files=p.properties?.['Badge Image']?.files||[],original=files[0]?.file?.url||files[0]?.external?.url||'',image=overrides[p.id]||original;
-   return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 88px;text-align:center">'+(image?'<img src="'+esc(image)+'" alt="" style="width:78px;height:78px;object-fit:contain;flex-shrink:0;border-radius:12px">':'<div style="width:78px;height:78px;display:grid;place-items:center;font-size:48px">'+esc(emoji)+'</div>')+'<div style="font-size:10px;line-height:1.3;font-weight:650;max-width:88px;overflow-wrap:anywhere">'+esc(name)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:9px;color:var(--muted)">'+esc(threshold)+' XP</div>':'')+'<button type="button" data-edit-badge-image="'+esc(p.id)+'" style="font-size:9px;padding:4px 7px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);cursor:pointer">✎ Change image</button></div>';
+   return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 88px;text-align:center">'+(image?'<img src="'+esc(image)+'" alt="" style="width:78px;height:78px;object-fit:contain;flex-shrink:0;border-radius:12px">':'<div style="width:78px;height:78px;display:grid;place-items:center;font-size:48px">'+esc(emoji)+'</div>')+'<div style="font-size:10px;line-height:1.3;font-weight:650;max-width:88px;overflow-wrap:anywhere">'+esc(name)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:9px;color:var(--muted)">'+esc(threshold)+' XP</div>':'')+' </div>';
   }).join('')+'</div></div>'
  ).join('');
  host.style.display='block';host.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px"><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div class="sub">'+unlocked.length+' collected</div></div>'+rows;
@@ -1521,12 +1522,7 @@ async function renderEarnedBadgesTop(badges){
    }catch(error){alert('Could not save badge image: '+error.message)}
    picker.value='';
   });
-  document.addEventListener('click',event=>{
-   const target=event.target.closest('[data-edit-badge-image]');
-   if(!target)return;
-   event.preventDefault();event.stopPropagation();
-   picker.dataset.badgeId=target.dataset.editBadgeImage;picker.click();
-  });
+  window.cozyOpenBadgeImageEditor=badgeId=>{picker.dataset.badgeId=badgeId;picker.value='';picker.click()};
  }
 }
 function unlockEligibleAchievements(data,base,password){
@@ -1571,13 +1567,13 @@ function notionLiveSummary(payload){
   const original=files[0]?.file?.url||files[0]?.external?.url||'';
   const image=readBadgeImageOverrides()[p.id]||original;
   const visual=image?'<img src="'+esc(image)+'" alt="" style="width:94px;height:94px;object-fit:contain;display:block;'+(isUnlocked?'':'opacity:.48;filter:saturate(.68)')+'">':'<div style="width:94px;height:94px;display:grid;place-items:center;font-size:54px;'+(isUnlocked?'':'opacity:.48;filter:saturate(.68)')+'">'+esc(emoji)+'</div>';
-  return '<div data-edit-badge-image="'+esc(p.id)+'" title="Change the badge image" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;min-width:0;padding:8px 5px;background:transparent;border:0">'+
+  return '<div data-ve-surface-key="badge-'+esc(p.id)+'" data-badge-image-id="'+esc(p.id)+'" title="Select badge in Dashboard Editor" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;min-width:0;padding:8px 5px;background:transparent;border:0">'+
    '<div style="position:relative;width:100px;height:100px;display:grid;place-items:center">'+visual+(isUnlocked?'':'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#ffffffed;box-shadow:0 2px 7px #514b6240;font-size:11px;line-height:1">🔒</span>')+'</div>'+
    '<div style="font-weight:700;font-size:11px;line-height:1.35;overflow-wrap:anywhere;max-width:150px">'+esc(name)+'</div>'+
    '<div style="font-size:10px;color:var(--muted)">'+esc(category)+' · Locked</div>'+
    '<div style="font-size:10px;color:var(--muted);line-height:1.35;max-width:180px;overflow-wrap:anywhere">'+esc(condition)+'</div>'+
    (threshold!==null&&threshold!==undefined?'<div style="font-size:10px;color:var(--muted)">'+esc(threshold)+' XP</div>':'')+
-   '<button type="button" data-edit-badge-image="'+esc(p.id)+'" style="margin-top:4px;font-size:9px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);cursor:pointer">✎ Change the badge image</button>'+
+ 
   '</div>';
  };
  const unlockedBadges=badges.filter(p=>notionProp(p,'Unlocked')===true);
@@ -2099,6 +2095,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const $=id=>document.getElementById(id);
  const bg=$('veBgColor'),textColor=$('veTextColor'),pattern=$('vePattern'),radius=$('veRadius'),font=$('veFontSize'),align=$('veAlign');
  const name=$('veSelectedName'),tip=$('veModeTip');
+ const badgeEditButton=$('veChangeBadgeImage');
+ if(badgeEditButton)badgeEditButton.addEventListener('click',()=>{const id=badgeEditButton.dataset.badgeId;if(id&&window.cozyOpenBadgeImageEditor)window.cozyOpenBadgeImageEditor(id)});
  const wordText=$('veWordText'),wordEmoji=$('veWordEmoji'),applyText=$('veApplyText');
  if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!align||!name||!tip){console.error('Visual editor markup is incomplete');return;}
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
@@ -2308,6 +2306,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    ownerBlock.appendChild(removeButton);
   }
   const isText=!!selected.dataset.veTextKey;
+  const badgeEdit=$('veChangeBadgeImage');
+  if(badgeEdit){badgeEdit.hidden=!selected.dataset.badgeImageId;badgeEdit.dataset.badgeId=selected.dataset.badgeImageId||'';}
   applyText.disabled=!isText;
   if(isText){
    const raw=selected.textContent.trim();
