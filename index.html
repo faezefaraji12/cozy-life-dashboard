@@ -1889,16 +1889,15 @@ document.addEventListener('change',async e=>{
  if(e.target.dataset.goalDone===undefined)return;
  const token=localStorage.getItem('cozy-cloud-session');
  if(!token){e.target.checked=!e.target.checked;notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
- const checkbox=e.target;checkbox.disabled=true;
+ const checkbox=e.target,done=checkbox.checked;
+ notionStatus.textContent=done?'Saving goal…':'Saving change…';
+ const properties={Done:{type:'checkbox',checkbox:done},Status:{type:'status',status:{name:done?'Completed':'Planned'}}};
  try{
-  const done=checkbox.checked,properties={Done:{type:'checkbox',checkbox:done},Status:{type:'status',status:{name:done?'Completed':'Planned'}}};
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
-  notionStatus.textContent=done?'✓ Goal completed. Updating XP and badges…':'Goal reopened. XP recalculated.';
-  await reloadNotionPanels();
-  notionStatus.textContent=done?'🌷 Goal completed · XP and eligible badges refreshed.':'Goal reopened · XP updated.';
- }catch(error){checkbox.checked=!checkbox.checked;notionStatus.textContent='Goal update failed: '+error.message}
- finally{checkbox.disabled=false}
+  notionStatus.textContent=done?'✓ Goal saved · refreshing XP and badges…':'Goal reopened · refreshing XP…';
+  reloadNotionPanels().then(()=>{notionStatus.textContent=done?'🌷 Goal completed · XP and eligible badges refreshed.':'Goal reopened · XP updated.'}).catch(()=>{notionStatus.textContent='Goal saved. XP summary will refresh on reload.'});
+ }catch(error){checkbox.checked=!done;notionStatus.textContent='Goal update failed: '+error.message}
 });
 
 // Cloudflare connection: your session stays in this browser's local storage.
