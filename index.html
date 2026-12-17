@@ -2963,6 +2963,92 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  });
 })();
 </script>
+
+<script id="cozy-side-nav-recovery">
+(function(){
+ if(document.querySelector('.cozy-side-nav')) return;
+ function buildCozySideNav(){
+ const config=[
+  {icon:'🎄',label:'Overview',target:'overview'},
+  {icon:'❄️',label:'Habit Garden',target:'habit-garden'},
+  {icon:'🧣',label:'Daily Quests',target:'daily-quests'},
+  {icon:'🎁',label:'Goals & Projects',target:'goals-projects'},
+  {icon:'📝',label:'Mood Journal',target:'little-notes'},
+  {icon:'📅',label:'My Calendar',target:'my-calendar'},
+  {icon:'💰',label:'Finance',target:'finance'},
+  {icon:'🏋️',label:'Workout',target:'body-measurements'},
+  {icon:'📦',label:'Post Tracker',target:'post-tracker'}
+ ];
+ const main=document.querySelector('.wrap');if(!main)return;
+ const header=main.querySelector('.top');if(header)header.id='overview';
+ const titleTargets=[
+  [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
+  [/goals & projects/i,'goals-projects'],[/daily mood journal|mood journal/i,'little-notes'],[/little notes/i,'little-notes'],
+  [/my cozy gallery/i,'cozy-gallery'],[/body tracker|اندازه.?گیری بدن/i,'body-measurements'],[/finance/i,'finance'],[/notion connection/i,'notion-connection'],
+  [/your data/i,'your-data'],[/post tracker/i,'post-tracker']
+ ];
+ let current='habit-garden';
+ [...main.children].forEach(el=>{
+  if(el.classList.contains('section')){
+   const label=(el.querySelector('h1,h2,h3,h4')?.textContent||el.textContent||'').trim();
+   const match=titleTargets.find(([pattern])=>pattern.test(label));if(match)current=match[1];
+  }
+  if(el.id==='cozy-tools')current='cozy-tools';
+  if(el.id==='my-calendar-page')current='my-calendar';
+  if(el.id==='bodyTrackerPage')current='body-measurements';
+  let pages=(el.id==='mycalOverviewEvents'||el.id==='sixMonthJourney')?['overview']:[current];
+  if(el.matches('.top,#earnedBadgesTop,.hero,.grid'))pages=['shared'];
+  else if(el.classList.contains('columns'))pages=['habit-garden'];
+  else if(el.querySelector('#quests'))pages=['daily-quests'];
+  else if(el.id==='goalsPanel')pages=['goals-projects'];
+  else if(el.querySelector('#notes'))pages=['little-notes'];
+  else if(current==='cozy-gallery')pages=['shared'];
+  else if(current==='your-data'||current==='notion-connection')pages=[current,'overview'];
+  else if(current==='cozy-tools')pages=['cozy-tools','overview'];
+  el.dataset.dashboardPages=pages.join(',');
+  el.dataset.dashboardPage=pages[0];
+ });
+ const findSection=(id)=>[...main.children].find(el=>el.classList.contains('section')&&new RegExp(id,'i').test(el.textContent||''));
+ const findCardAfter=section=>section?.nextElementSibling;
+ const dataSection=findSection('Your Data'),notionSection=findSection('Notion Connection');
+ if(dataSection){dataSection.dataset.dashboardPages='your-data,overview';dataSection.dataset.dashboardPage='your-data';}
+ if(notionSection){notionSection.dataset.dashboardPages='notion-connection,overview';notionSection.dataset.dashboardPage='notion-connection';}
+ if(dataSection&&notionSection){
+  const notionCard=findCardAfter(notionSection),foot=main.querySelector('.foot');
+  if(notionCard){main.insertBefore(notionSection,foot||null);main.insertBefore(notionCard,foot||null);}
+ }
+ const nav=document.createElement('nav');nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
+ nav.innerHTML='<div class="cozy-side-brand"><span>❄</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#ad98a8;margin-top:2px">your little corner</div></div></div><div class="cozy-side-label">Workspace</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">little steps, lovely days ♡</div>';
+ document.body.insertBefore(nav,main);
+ const links=[...nav.querySelectorAll('[data-nav-target]')],pages=[...main.children];
+ function showPage(id,updateHash){
+  const valid=config.some(item=>item.target===id)?id:'overview';
+  pages.forEach(el=>{const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');el.hidden=!(assigned.includes('shared')||assigned.includes(valid));});
+  if(valid==='habit-garden'){
+   const hideToolSection=(controlId)=>{
+    const control=document.getElementById(controlId);
+    const card=control?.closest('.card,section');
+    if(card){card.hidden=true;const heading=card.previousElementSibling;if(heading?.classList.contains('section'))heading.hidden=true;}
+   };
+   hideToolSection('export');
+   hideToolSection('workerUrl');
+   pages.forEach(el=>{
+    if(el.classList.contains('section')&&(/Your Data/i.test(el.textContent||'')||/Notion Connection/i.test(el.textContent||''))){
+     el.hidden=true;
+     if(el.nextElementSibling)el.nextElementSibling.hidden=true;
+    }
+   });
+  }
+  links.forEach(link=>link.classList.toggle('active',link.dataset.navTarget===valid));
+  window.cozyActivePage=valid;document.dispatchEvent(new CustomEvent('cozy-dashboard-page-change',{detail:{page:valid}}));
+  if(updateHash)history.pushState(null,'','#'+valid);window.scrollTo({top:0,behavior:'instant'});
+ }
+ links.forEach(link=>link.addEventListener('click',e=>{e.preventDefault();showPage(link.dataset.navTarget,true);}));
+ window.addEventListener('popstate',()=>showPage(location.hash.slice(1),false));showPage(location.hash.slice(1)||'overview',false);
+}
+buildCozySideNav();
+})();
+</script>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
