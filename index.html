@@ -1035,6 +1035,11 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
+<section class="card" id="migrationBackupCard" style="margin:14px 0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+ <div><div class="kicker">☁️ DATA SAFETY</div><strong style="font-size:14px">Prepare your migration backup</strong><div class="sub" id="migrationBackupStatus" style="margin-top:4px">Create a protected copy of this browser’s dashboard data and connected Notion records before migration.</div></div>
+ <button class="btn" type="button" id="createMigrationBackup">Create full backup</button>
+</section>
+
 <div id="mycalOverviewEvents" class="mycal-overview-events" data-dashboard-pages="overview" data-dashboard-page="overview" style="display:none"></div>
 <div id="earnedBadgesTop" style="display:none"></div>
 <section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">🌷 Add a photo that inspires you</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="kicker">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong><div><span id="xpText">0 XP</span> <span class="sub">to next bloom</span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="streak" id="streak" aria-label="Recent activity"></div><div class="sub">Your last 7 days of consistency</div></div></section>
@@ -2783,7 +2788,38 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
 .workout-link-check input:focus-visible+span{outline:2px solid #9c7ca4;outline-offset:2px}
 .workout-day-link-row.is-done input[data-link]{text-decoration:line-through;opacity:.62;background:#f4faf6}
 .workout-day-link-row.is-done .workout-open-link{background:#e2f1e8}
-</style></body></html>
+</style>
+<script>
+(()=> {
+ const button=document.getElementById('createMigrationBackup');
+ const status=document.getElementById('migrationBackupStatus');
+ if(!button||!status)return;
+ button.addEventListener('click',async()=>{
+  button.disabled=true;const old=button.textContent;button.textContent='Preparing…';
+  status.textContent='Collecting local dashboard data and connected Notion records…';
+  try{
+   const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
+   if(!saved.url||!saved.password)throw new Error('Notion is not connected in this browser. Reconnect it before creating the migration backup.');
+   const base=String(saved.url).replace(/\/$/,'');
+   const response=await fetch(base+'/api/bootstrap',{headers:{'Authorization':'Bearer '+saved.password}});
+   const remote=await response.json();
+   if(!response.ok||!remote.ok)throw new Error(remote.message||remote.error||('Notion backup failed (HTTP '+response.status+').'));
+   const local={};
+   for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key&&key.startsWith('cozy-')&&key!=='cozy-notion-connection')local[key]=localStorage.getItem(key);
+   }
+   const payload={format:'cozy-life-full-migration-backup',version:1,createdAt:new Date().toISOString(),localStorage:local,notion:remote};
+   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='cozy-life-full-migration-backup.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+   status.textContent='✓ Full backup created: '+Object.keys(local).length+' local data/settings items plus connected Notion records. Your Notion password was not included.';
+  }catch(error){status.textContent='Backup not completed: '+error.message;}
+  finally{button.disabled=false;button.textContent=old;}
+ });
+})();
+</script>
+</body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
 .mycal-main,.mycal-side{padding:25px}
