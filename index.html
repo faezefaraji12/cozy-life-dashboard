@@ -691,347 +691,48 @@ body{
 }
 
 
-/* DECEMBER · Snowfall & Christmas theme — visual layer only */
-:root{
- --ink:#354b55;--muted:#81959b;--line:#dce9e9;--cream:#f7fbfa;--white:#fff;
- --shadow:0 14px 34px rgba(42,78,83,.11);
- --winter-pine:#315f55;--winter-red:#b85f65;--winter-ice:#dceef2;--winter-gold:#d8bd83;
-}
-html[data-season="winter-christmas"]{color-scheme:light}
-body{
- color:#354b55;
- background:
- radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.98),transparent 25%),
- radial-gradient(ellipse at 88% 22%,rgba(207,229,235,.65),transparent 31%),
- linear-gradient(155deg,#f5faf9 0%,#eaf3f3 48%,#f8f5ef 100%);
- font-family:Georgia,"Palatino Linotype",serif;
-}
-body:before{
- content:"";position:fixed;inset:-100px 0 0;z-index:80;pointer-events:none;opacity:.62;
- background-image:
- radial-gradient(3px 3px at 30px 40px,#fff 98%,transparent),
- radial-gradient(2px 2px at 110px 150px,#fff 98%,transparent),
- radial-gradient(3px 3px at 210px 80px,#fff 98%,transparent),
- radial-gradient(2px 2px at 310px 220px,#fff 98%,transparent),
- radial-gradient(3px 3px at 420px 110px,#fff 98%,transparent),
- radial-gradient(2px 2px at 520px 30px,#fff 98%,transparent);
- background-size:570px 280px;
- animation:winterSnowfall 16s linear infinite;
-}
-@keyframes winterSnowfall{from{transform:translateY(-30px)}to{transform:translateY(300px)}}
-.top h1,.hero h2,.section h3,.cozy-tool-title,.metric{font-family:Georgia,"Palatino Linotype",serif}
-.eyebrow{color:#66877f;background:#e4efea}
-.top h1{color:#31564f}
-.date,.section small,.kicker,.sub{color:#81989a}
-.pill{background:#fffdf8;border-color:#e6dfce;color:#927a4d}
-.hero{
- background:linear-gradient(112deg,#e1efea 0%,#edf4f1 42%,#e1edf3 76%,#f5e9e3 100%);
- border:1px solid #fff;border-radius:28px;box-shadow:0 18px 42px rgba(55,94,88,.13)
-}
-.hero:after{content:"❄  ✧  ❄";width:auto;height:auto;right:5%;top:12%;border-radius:0;background:transparent;color:rgba(255,255,255,.8);font-size:38px;letter-spacing:15px}
-.hero h2,.level strong{color:#31564f}
-.hero p{color:#668078}
-.track{background:#ffffffb8}.fill{background:linear-gradient(90deg,#7da99a,#a8cbd3,#d6b77c)}
-.grid>.card:nth-child(4n+1){background:linear-gradient(145deg,#fff,#e8f2ed);border-color:#fff}
-.grid>.card:nth-child(4n+2){background:linear-gradient(145deg,#fff,#e6f0f5);border-color:#fff}
-.grid>.card:nth-child(4n+3){background:linear-gradient(145deg,#fff,#f5eee2);border-color:#fff}
-.grid>.card:nth-child(4n+4){background:linear-gradient(145deg,#fff,#f7e9e7);border-color:#fff}
-.card,.gallery-card{border-color:rgba(255,255,255,.95);box-shadow:var(--shadow)}
-.section h3{color:#31564f;background:#f8fbf8;border-color:#e2ece6}
-.habit,.quest{border-bottom-color:#e5eeeb}
-.habit label,.quest label{color:#49645f}
-.habit input,.quest input{accent-color:#668f7f}
-.bar,.report-track{background:#e8efed}
-.bar span,.report-track span{background:linear-gradient(90deg,#7fa995,#a9cbd1,#d9bd83)}
-.tag{background:#e5efeb;color:#54786b}
-.btn,.cozy-tools button,.chick-panel button{background:#e6efeb;color:#466d60;border-color:#d8e6df}
-.btn.alt{background:#f4e3e1;color:#986268}
-.btn.soft{background:#e2edf2;color:#567b89}
-.btn.danger{background:#f7e5e3;color:#a35f65}
-.field{background:#fffefa;border-color:#dce8e4;color:#405b55}
-.field:focus{border-color:#a8c8b9;box-shadow:0 0 0 3px #dcece4}
-.photo-slot{background:linear-gradient(135deg,#f8fbf8,#eaf2f4);border-color:#bfd5cc}
-.photo-placeholder,.empty,.hint,.foot{color:#849a96}
-.report-item{background:#fbfdf9;border-color:#e1ebe5}
-.cozy-side-nav{background:rgba(248,252,249,.94);border-color:#fff;box-shadow:0 18px 48px rgba(48,85,77,.15)}
-.cozy-side-brand{color:#315c51;border-bottom-color:#e1ebe5}
-.cozy-side-brand span{background:linear-gradient(135deg,#dcece3,#e1edf3)}
-.cozy-side-label,.cozy-side-foot{color:#8ba39a}
-.cozy-side-link{color:#6e8980}
-.cozy-side-link .nav-icon{background:#e8f1ec}
-.cozy-side-link:hover{background:#eaf3ed;color:#315f55}
-.cozy-side-link.active{background:linear-gradient(110deg,#e1eee7,#e1edf3);color:#315f55;box-shadow:inset 0 0 0 1px #cddfd5}
-.cozy-tool-card{background:linear-gradient(145deg,#fffefa,#f0f6f2 58%,#eaf2f5);border-color:#dfeae5;box-shadow:0 16px 38px rgba(48,85,77,.1)}
-.cozy-tool-title,.calendar-head strong{color:#315c51}
-.cozy-tool-sub,.focus-status,.calendar-foot{color:#819992}
-.focus-ring .ring-track{stroke:#e2ece8}
-.focus-center{background:radial-gradient(circle at 35% 25%,#fff 0%,#f4faf6 58%,#e4eff0 100%);box-shadow:inset 0 0 0 1px #fff,0 10px 28px #9bbdb355}
-.focus-clock{color:#426d61}.focus-caption{color:#8ca79c}
-.cozy-tools button.selected{background:linear-gradient(135deg,#dcece3,#e1edf3);border-color:#c9ddd2;color:#315f55}
-.focus-actions button:first-child{background:linear-gradient(135deg,#d7e9df,#e0edf3);color:#315f55}
-.calendar-day{background:#edf4f0;color:#526e66!important}
-.calendar-day.today{background:linear-gradient(135deg,#d5e9dd,#dcebf1);color:#315f55!important;outline-color:#b8d2c4;box-shadow:0 4px 12px #a9cabb55}
-.calendar-grid span{color:#8ba097}
-.calendar-foot{border-top-color:#e3ece7}
-.pip-dock,.chick-panel{filter:drop-shadow(0 8px 18px rgba(49,95,85,.12))}
-@media(prefers-reduced-motion:reduce){body:before{animation:none}}
 
+/* COZY SEASONAL THEME STUDIO */
+:root{--season-bg:#fff8fb;--season-card:#fffdfd;--season-ink:#514b62;--season-muted:#918aa0;--season-line:#eee2ee;--season-accent:#c78caf;--season-soft:#f7e8f1;--season-shadow:0 10px 28px rgba(120,90,125,.10)}
+html[data-cozy-theme="christmas-snow"],html[data-cozy-theme="winter-snow"],html[data-cozy-theme="winter-calm"],html[data-cozy-theme="valentine-snow"],html[data-cozy-theme="valentine-calm"]{--season-bg:#eaf3f7;--season-card:#fbfdff;--season-ink:#405767;--season-muted:#8298a7;--season-line:#d8e6ed;--season-accent:#719eae;--season-soft:#dcecf2;--season-shadow:0 12px 30px rgba(64,100,120,.12)}
+html[data-cozy-theme="christmas-snow"]{--season-bg:#edf4f1;--season-card:#fffefa;--season-ink:#3e5b50;--season-muted:#82968d;--season-line:#dce9e1;--season-accent:#b96b70;--season-soft:#e5eee5}
+html[data-cozy-theme="nowruz-bloom"],html[data-cozy-theme="spring-bloom"],html[data-cozy-theme="spring-calm"]{--season-bg:#fff5f7;--season-card:#fffdfb;--season-ink:#66516a;--season-muted:#a18ca2;--season-line:#f0dfe9;--season-accent:#d78eae;--season-soft:#f8e4ed;--season-shadow:0 12px 30px rgba(175,115,155,.11)}
+html[data-cozy-theme="nowruz-bloom"]{--season-bg:#fdf4f0;--season-accent:#e39a83;--season-soft:#f8e7d8}
+html[data-cozy-theme="summer-sun"],html[data-cozy-theme="summer-calm"]{--season-bg:#fff8e9;--season-card:#fffefa;--season-ink:#69583e;--season-muted:#a38d6c;--season-line:#f0e3c9;--season-accent:#e3b45e;--season-soft:#faedce;--season-shadow:0 12px 30px rgba(170,135,75,.11)}
+html[data-cozy-theme="halloween-candy"],html[data-cozy-theme="halloween-spooky"]{--season-bg:#29243a;--season-card:#393047;--season-ink:#f7eaf6;--season-muted:#c6b4cf;--season-line:#55445e;--season-accent:#f19a56;--season-soft:#51405b;--season-shadow:0 12px 32px rgba(10,6,20,.25)}
+html[data-cozy-theme="autumn-rain"],html[data-cozy-theme="autumn-calm"]{--season-bg:#f4eadf;--season-card:#fffaf3;--season-ink:#685344;--season-muted:#9c806b;--season-line:#e8d7c6;--season-accent:#bd8060;--season-soft:#f0dfcf;--season-shadow:0 12px 30px rgba(120,85,55,.12)}
+html[data-cozy-theme="night-stars"],html[data-cozy-theme="night-calm"]{--season-bg:#171d35;--season-card:#242c49;--season-ink:#edf0ff;--season-muted:#aeb8d8;--season-line:#394365;--season-accent:#c6b5ff;--season-soft:#303958;--season-shadow:0 14px 34px rgba(5,8,24,.32)}
+html[data-cozy-theme="winter-calm"],html[data-cozy-theme="spring-calm"],html[data-cozy-theme="summer-calm"],html[data-cozy-theme="autumn-calm"],html[data-cozy-theme="valentine-calm"],html[data-cozy-theme="night-calm"]{}
+html[data-cozy-theme="christmas-snow"],html[data-cozy-theme="winter-snow"],html[data-cozy-theme="winter-calm"],html[data-cozy-theme="nowruz-bloom"],html[data-cozy-theme="spring-bloom"],html[data-cozy-theme="spring-calm"],html[data-cozy-theme="summer-sun"],html[data-cozy-theme="summer-calm"],html[data-cozy-theme="halloween-candy"],html[data-cozy-theme="halloween-spooky"],html[data-cozy-theme="autumn-rain"],html[data-cozy-theme="autumn-calm"],html[data-cozy-theme="valentine-snow"],html[data-cozy-theme="valentine-calm"],html[data-cozy-theme="night-stars"],html[data-cozy-theme="night-calm"]{color-scheme:light}
+html[data-cozy-theme^="night-"]{color-scheme:dark}
+html[data-cozy-theme="halloween-candy"],html[data-cozy-theme="halloween-spooky"]{color-scheme:dark}
+body{background:var(--season-bg)!important;color:var(--season-ink)!important}
+body:before,body:after{content:none!important;display:none!important}
+.top,.hero,.card,.gallery-card,.cozy-tool-card,.section h3,.cozy-side-nav,.focus-center,.calendar-day,.photo-slot,.report-item{box-shadow:var(--season-shadow)!important}
+.card,.gallery-card,.cozy-tool-card{background:var(--season-card)!important;border-color:var(--season-line)!important;color:var(--season-ink)!important}
+.hero{background:linear-gradient(125deg,var(--season-soft),var(--season-card))!important;border:1px solid var(--season-line)!important}
+.section h3{background:var(--season-soft)!important;border-color:var(--season-line)!important;color:var(--season-ink)!important}
+.top h1,.hero h2,.level strong,.metric,.cozy-tool-title,.calendar-head strong{color:var(--season-ink)!important}
+.date,.section small,.kicker,.sub,.hint,.foot,.cozy-tool-sub{color:var(--season-muted)!important}
+.pill,.tag{background:var(--season-soft)!important;border-color:var(--season-line)!important;color:var(--season-ink)!important}
+.btn,.cozy-tools button,.chick-panel button{background:var(--season-soft)!important;border-color:var(--season-line)!important;color:var(--season-ink)!important}
+.btn.alt{filter:saturate(.8)}.btn.soft{background:var(--season-card)!important}
+.field{background:var(--season-card)!important;border-color:var(--season-line)!important;color:var(--season-ink)!important}
+.cozy-side-nav{background:var(--season-card)!important;border-color:var(--season-line)!important}
+.cozy-side-link{color:var(--season-muted)!important}.cozy-side-link.active{background:var(--season-soft)!important;color:var(--season-ink)!important}
+.cozy-side-link .nav-icon{background:var(--season-soft)!important}
+.track,.bar,.report-track{background:var(--season-soft)!important}
+.fill,.bar span,.report-track span{background:linear-gradient(90deg,var(--season-accent),var(--season-soft))!important}
+.calendar-day{background:var(--season-soft)!important;color:var(--season-ink)!important}
+.focus-center{background:radial-gradient(circle at 35% 25%,var(--season-card),var(--season-soft))!important}
+.focus-clock{color:var(--season-ink)!important}
+#cozyThemeParticles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:75;contain:strict}
+.cozy-theme-particle{position:absolute;top:-9vh;left:var(--x);font-size:var(--size);opacity:var(--opacity);line-height:1;will-change:transform;animation:cozyThemeFall var(--duration) linear var(--delay) infinite}
+html[data-cozy-theme="night-stars"] .cozy-theme-particle{animation-name:cozyThemeTwinkle;top:var(--y)}
+@keyframes cozyThemeFall{0%{transform:translate3d(0,-8vh,0) rotate(0)}100%{transform:translate3d(var(--drift),115vh,0) rotate(300deg)}}
+@keyframes cozyThemeTwinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.cozy-theme-particle{animation:none!important;display:none!important}}
 
-/* WINTER CHRISTMAS DECOR · stronger palette + cozy ornaments */
-html,body{background:#e8f1f3!important}
-body{
- background:
- radial-gradient(ellipse at 12% 9%,#fff 0%,rgba(255,255,255,.55) 19%,transparent 36%),
- radial-gradient(ellipse at 88% 30%,rgba(190,219,228,.8),transparent 34%),
- linear-gradient(145deg,#e6f0ef 0%,#dce9ec 48%,#f2e9df 100%)!important;
- color:#35534f!important;
-}
-.wrap{position:relative}
-.top h1{color:#31594f!important}
-.hero{
- background:linear-gradient(115deg,#cfe4d9 0%,#e0eee8 34%,#cfe3eb 72%,#f2dfd8 100%)!important;
- border:1px solid #fff!important;box-shadow:0 18px 42px rgba(49,91,80,.2)!important;
-}
-.grid>.card,.columns>.card,.card,.gallery-card,.cozy-tool-card{
- background:linear-gradient(145deg,#fffefa 0%,#edf5f0 100%)!important;
- border:1px solid #cbded6!important;box-shadow:0 12px 30px rgba(48,88,78,.14)!important;
- color:#35534f!important;
-}
-.grid>.card:nth-child(4n+2){background:linear-gradient(145deg,#fff,#e5f0f5)!important}
-.grid>.card:nth-child(4n+3){background:linear-gradient(145deg,#fff,#f6eee1)!important}
-.grid>.card:nth-child(4n+4){background:linear-gradient(145deg,#fff,#f5e5e3)!important}
-.section h3{background:#f8fcf8!important;color:#31594f!important;border-color:#cbded6!important}
-.metric,.hero h2,.level strong,.cozy-tool-title,.calendar-head strong{color:#31594f!important}
-.kicker,.sub,.date,.section small,.cozy-tool-sub{color:#78938a!important}
-.btn,.cozy-tools button,.chick-panel button{background:#dcebe2!important;color:#365f52!important;border-color:#c3d9cd!important}
-.btn.alt{background:#f1ddda!important;color:#945b60!important}
-.btn.soft{background:#dcebf1!important;color:#527785!important}
-.field{background:#fffefa!important;border-color:#cbded6!important}
-.cozy-side-nav{background:rgba(248,252,248,.97)!important;border-color:#cbded6!important}
-.cozy-side-link.active{background:linear-gradient(110deg,#d9eae0,#dcebf1)!important;color:#31594f!important}
-.cozy-side-link .nav-icon{background:#e3efe8!important}
-.focus-center{background:radial-gradient(circle at 35% 25%,#fff,#edf6f0 60%,#dcebf0)!important}
-.focus-clock{color:#31594f!important}
-.calendar-day{background:#e4efe9!important;color:#45665d!important}
-.calendar-day.today{background:linear-gradient(135deg,#c8e1d2,#cfe4eb)!important;color:#31594f!important}
-.photo-slot{background:linear-gradient(135deg,#f9fcf8,#e3eff2)!important;border-color:#a9cbbd!important}
-
-/* Snow resting on card edges and tiny Christmas decorations */
-.card,.gallery-card,.cozy-tool-card,.hero{position:relative;overflow:hidden}
-.card:before,.gallery-card:before,.cozy-tool-card:before{
- content:"❄  ·";position:absolute;right:13px;top:8px;z-index:2;
- color:#a9cbd0;font-size:15px;letter-spacing:5px;opacity:.85;pointer-events:none
-}
-.hero:before{
- content:"🍪";position:absolute;right:22px;bottom:15px;font-size:42px;
- opacity:.8;transform:rotate(12deg);filter:drop-shadow(0 4px 3px #8e6d5630);pointer-events:none
-}
-.grid>.card:nth-child(2):after{content:"🎁";position:absolute;right:13px;bottom:9px;font-size:22px;opacity:.75;pointer-events:none}
-.grid>.card:nth-child(3):after{content:"🕯️";position:absolute;right:13px;bottom:9px;font-size:21px;opacity:.7;pointer-events:none}
-.grid>.card:nth-child(4):after{content:"🌲";position:absolute;right:13px;bottom:9px;font-size:21px;opacity:.7;pointer-events:none}
-.columns>.card:first-child:after{content:"❄️";position:absolute;right:16px;bottom:12px;font-size:20px;opacity:.55;pointer-events:none}
-.columns>.card:nth-child(2):after{content:"⭐";position:absolute;right:16px;bottom:12px;font-size:20px;opacity:.55;pointer-events:none}
-.cozy-tool-card:after{
- content:"🎄";position:absolute;right:13px;bottom:10px;font-size:23px;opacity:.55;pointer-events:none
-}
-/* Pip's scarf is drawn inside the chick SVG so it follows the body naturally */
-.pip-pet:before,.pip-pet:after{content:none!important;display:none!important}
-@media(max-width:760px){.hero:before{font-size:30px;right:12px}.pip-pet:after{height:7px}}
-
-/* WINTER ATMOSPHERE FIX · visible layered snowfall + richer snowy backdrop */
-html,body{background:#cbdfe8!important}
-body{
- background:
- radial-gradient(ellipse at 14% 12%,rgba(255,255,255,.92) 0%,transparent 27%),
- radial-gradient(ellipse at 84% 18%,rgba(164,202,220,.72) 0%,transparent 34%),
- radial-gradient(ellipse at 55% 88%,rgba(226,202,198,.55) 0%,transparent 38%),
- linear-gradient(135deg,#c8dce8 0%,#dce8eb 38%,#c4d9e3 72%,#eadedb 100%)!important;
- background-attachment:fixed!important;
-}
-body:before{
- opacity:.95!important;inset:-80px 0 0!important;z-index:9990!important;
- background-image:
- radial-gradient(4px 4px at 25px 35px,#fff 98%,transparent),
- radial-gradient(3px 3px at 90px 125px,#f8fdff 98%,transparent),
- radial-gradient(5px 5px at 180px 70px,#fff 98%,transparent),
- radial-gradient(3px 3px at 270px 205px,#eaf7ff 98%,transparent),
- radial-gradient(4px 4px at 365px 95px,#fff 98%,transparent),
- radial-gradient(3px 3px at 470px 170px,#f5fcff 98%,transparent),
- radial-gradient(5px 5px at 545px 25px,#fff 98%,transparent)!important;
- background-size:570px 280px!important;
- animation:winterSnowfall 11s linear infinite!important;
-}
-body:after{
- content:"";position:fixed;inset:-120px 0 0;z-index:9989;pointer-events:none;opacity:.72;
- background-image:
- radial-gradient(2px 2px at 45px 90px,#fff 98%,transparent),
- radial-gradient(2px 2px at 155px 190px,#fff 98%,transparent),
- radial-gradient(3px 3px at 245px 30px,#e9f7ff 98%,transparent),
- radial-gradient(2px 2px at 335px 145px,#fff 98%,transparent),
- radial-gradient(2px 2px at 445px 55px,#fff 98%,transparent),
- radial-gradient(3px 3px at 535px 225px,#fff 98%,transparent);
- background-size:590px 260px;animation:winterSnowfall 18s linear infinite reverse;
-}
-
-/* COZY VISUAL EDITOR · IN-PAGE EDIT MODE */
-#cozyVisualEditToggle{
- position:fixed;left:18px;bottom:18px;z-index:10020;
- display:flex;align-items:center;gap:8px;padding:11px 15px;
- border:1px solid #d9c8df;border-radius:999px;
- background:linear-gradient(135deg,#fffdfb,#f0e9f8);
- color:#665371;font:700 12px Inter,system-ui,sans-serif;
- box-shadow:0 8px 26px rgba(67,48,75,.18);cursor:pointer;
-}
-#cozyVisualEditToggle:hover{transform:translateY(-2px);box-shadow:0 11px 30px rgba(67,48,75,.22)}
-#cozyVisualEditorPanel{
- position:fixed;left:18px;bottom:76px;z-index:10021;width:min(340px,calc(100vw - 28px));
- max-height:min(76vh,690px);overflow:auto;padding:16px;
- background:rgba(255,252,249,.98);border:1px solid #e8dce8;border-radius:20px;
- box-shadow:0 18px 55px rgba(54,41,61,.2);backdrop-filter:blur(16px);
- color:#514253;font:13px Inter,system-ui,sans-serif;
-}
-#cozyVisualEditorPanel[hidden]{display:none}
-.ve-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
-.ve-panel-head strong{font-family:Georgia,serif;font-size:17px;color:#604963}
-.ve-panel-close{border:0;background:#f2eaf2;color:#765f7a;border-radius:9px;width:30px;height:30px;cursor:pointer;font-size:17px}
-.ve-help{font-size:11px;color:#928398;line-height:1.55;margin-bottom:12px}
-.ve-submenu{margin:10px 0;padding:13px;border:1px solid var(--line,#eaddea);border-radius:14px;background:rgba(255,255,255,.72);display:grid;gap:9px}.ve-submenu[hidden]{display:none!important}.ve-submenu strong{font-size:13px}.ve-submenu p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}.ve-submenu .ve-control{margin:0}.ve-submenu input[type=text],.ve-submenu textarea{width:100%;box-sizing:border-box}.ve-mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 13px}
-.ve-mode{border:1px solid #e5d9e8;background:#faf6fa;color:#78677f;border-radius:10px;padding:9px 5px;font-size:10px;font-weight:750;cursor:pointer}
-.ve-mode.active{background:#e9dfef;border-color:#cdbbd8;color:#5d456a;box-shadow:inset 0 0 0 1px #d8c8e0}
-.ve-selected-name{padding:9px 11px;margin:0 0 12px;background:#f7f1f5;border:1px solid #eee3eb;border-radius:10px;color:#765e75;font-size:11px;overflow-wrap:anywhere}
-.ve-control-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ve-sticker-layer{position:absolute;top:0;left:0;width:100%;height:100%;min-height:100%;z-index:10010;pointer-events:none;overflow:visible}
-.ve-sticker{position:absolute;object-fit:contain;max-width:none;pointer-events:auto;cursor:grab;user-select:none;touch-action:none;filter:drop-shadow(0 3px 5px #51425320)}
-body:not(.visual-editing) .ve-sticker{pointer-events:none}
-.ve-sticker.ve-sticker-selected{outline:2px dashed #b58fbd;outline-offset:4px}
-.ve-control{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ve-control label{font-size:10px;color:#88788c;font-weight:750}
-.ve-control input[type=color]{width:100%;height:35px;padding:3px;border:1px solid #e8dce8;border-radius:9px;background:#fff;cursor:pointer}
-.ve-control input[type=range]{width:100%;accent-color:#9273a0}
-.ve-control select{width:100%;border:1px solid #e8dce8;border-radius:9px;background:#fff;padding:8px;color:#5c4c62;font:inherit;font-size:11px}
-.ve-image-row{display:flex;gap:7px;align-items:center;margin-top:12px}
-.ve-image-row button,.ve-panel-actions button{border:1px solid #e4d7e5;background:#f8f2f7;color:#705b77;border-radius:10px;padding:9px 10px;font-size:10px;font-weight:750;cursor:pointer}
-.ve-image-row button{flex:1}
-.ve-panel-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
-.ve-panel-actions .ve-danger{background:#fbefed;border-color:#f0d7d4;color:#9a6268}
-.ve-panel-actions .ve-done{background:#715b7c;border-color:#715b7c;color:#fff}
-.ve-mode-tip{font-size:10px;color:#9b8ba0;margin-top:10px;line-height:1.5}
-.ve-movable{position:relative}
-.ve-movable-handle{
- display:none;position:absolute;right:7px;top:7px;z-index:10010;
- width:28px;height:28px;padding:0;border:1px solid #d9c5df;border-radius:8px;
- background:#fffdfb;color:#765b82;box-shadow:0 2px 8px #61496b22;
- cursor:grab;font-size:17px;line-height:26px;
-}
-.ve-resize-handle{display:none;position:absolute;right:5px;bottom:5px;z-index:10030;width:23px;height:23px;border:1px solid #b99bc5;border-radius:7px;background:#fff;color:#765b82;box-shadow:0 2px 8px #61496b30;font-size:15px;line-height:20px;padding:0;cursor:nwse-resize;touch-action:none}
-.ve-resize-image{position:relative;display:inline-block;max-width:100%;vertical-align:middle}
-.ve-resize-image>.ve-resize-handle{right:-7px;bottom:-7px}
-.ve-section-block>.ve-resize-handle{right:5px;bottom:5px}
-.ve-sticker-layer>.ve-sticker-resize{position:absolute;right:auto;bottom:auto;pointer-events:auto;background:#fff;border:2px solid #a783b7;border-radius:50%;width:24px;height:24px;padding:0;line-height:20px;box-shadow:0 2px 8px #51425355}
-.visual-editing .ve-resize-handle{display:block}
-.visual-editing .ve-movable{outline:2px dashed rgba(139,105,154,.55)!important;outline-offset:3px}
-.visual-editing .ve-movable-handle{display:block}
-.visual-editing [data-ve-surface-key]{cursor:pointer}
-.visual-editing [data-ve-surface-key].ve-selected{
- outline:2px solid #986faf!important;outline-offset:2px!important;
- box-shadow:0 0 0 5px rgba(165,132,180,.14)!important;
-}
-.visual-editing [data-ve-text-key]{cursor:text}
-.visual-editing [data-ve-text-key][contenteditable=true]{
- outline:2px dashed #a47ab2!important;outline-offset:3px!important;
- background-color:rgba(255,251,255,.76);
- border-radius:4px;
-}
-.visual-editing .ve-section-block{position:relative;border-radius:18px}
-.ve-section-delete{display:none}.visual-editing .ve-section-delete{display:block;position:absolute;top:8px;left:8px;z-index:10020;border:1px solid #e8b9c6;border-radius:10px;background:#fff3f5;color:#a33f60;padding:7px 11px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #7d40501c;cursor:pointer}
-.visual-editing .ve-section-delete:hover{background:#ffe5ec}
-.ve-dragging{opacity:.55!important;outline:2px dashed #9a75ac!important}
-.ve-drop-target{outline:2px solid #8e6aa1!important;outline-offset:5px!important}
-.ve-move-text{touch-action:none;user-select:none;cursor:move!important}
-@media(max-width:600px){
- #cozyVisualEditToggle{left:10px;bottom:10px;padding:10px 12px}
- #cozyVisualEditorPanel{left:10px;bottom:65px;width:calc(100vw - 20px);max-height:72vh}
- .ve-mode{font-size:9px}
-}
-
-
-/* Compact daily mood journal and six-month memory archive */
-.journal-card{padding:16px!important}
-.journal-card .note{min-height:88px;margin-bottom:10px}
-.journal-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.journal-label{display:block;color:#9a8495;font-size:10px;font-weight:800;letter-spacing:.5px;margin-bottom:6px}
-.journal-mood,.journal-photo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.journal-mood .journal-label,.journal-photo .journal-label{margin:0}
-.mood-options{display:flex;gap:5px}
-.mood-chip{width:31px;height:31px;padding:0;border:1px solid #f0e5ec;border-radius:10px;background:#fffafc;font-size:17px;cursor:pointer;transition:.16s}
-.mood-chip.selected{background:#f5e1ed;border-color:#d9b6ce;box-shadow:0 0 0 2px #f4e5ef}
-.journal-photo-btn{border:1px solid #eadce8;border-radius:10px;background:#f8eff5;color:#80647b;padding:7px 10px;font-size:11px;font-weight:750;cursor:pointer}
-.journal-thumb-wrap{position:relative;display:inline-flex;vertical-align:middle}
-.journal-thumb{width:42px;height:42px;object-fit:cover;border-radius:10px;border:1px solid #f0e3eb}
-.journal-photo-remove{position:absolute;right:-5px;top:-6px;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:#80647b;color:#fff;font-size:12px;line-height:17px;cursor:pointer}
-.journal-archive{margin-top:13px;border-top:1px solid #f1e7ed;padding-top:10px}
-.journal-archive summary{cursor:pointer;list-style:none;color:#80647b;font-size:12px;font-weight:800;display:flex;justify-content:space-between;gap:10px}
-.journal-archive summary::-webkit-details-marker{display:none}
-.journal-archive summary span{font-size:10px;color:#ac98a8;font-weight:600}
-.journal-archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px;margin-top:12px;max-height:430px;overflow:auto;padding:2px}
-.journal-memory{min-width:0;background:#fffaf9;border:1px solid #f0e6eb;border-radius:13px;padding:9px}
-.journal-memory-photo{width:100%;height:100px;object-fit:cover;border-radius:9px;margin-bottom:7px}
-.journal-memory-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#80647b;font-size:10px;font-weight:800}
-.journal-memory p{font-size:11px;line-height:1.5;color:#756776;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 1px}
-.journal-memory .journal-empty-note,.journal-empty{color:#b09eac;font-style:italic}
-.journal-empty{padding:16px;text-align:center;font-size:11px}
-@media(max-width:520px){.journal-tools{align-items:flex-start;flex-direction:column}.journal-archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-.journey-tracker{margin:14px 0 18px;overflow:hidden}.journey-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.journey-head h3{margin:4px 0 2px;font-size:17px}.journey-score-legend{display:flex;flex-direction:column;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap;padding-top:5px}.journey-score-legend span{display:flex;align-items:center;gap:6px}.journey-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#e9e3eb;border:1px solid #d9cfdd}.journey-dot.earned{background:#a9cdb2;border-color:#8fb99a}.journey-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.journey-month{background:linear-gradient(145deg,#fffafd,#fffdf8);border:1px solid #f0e5ee;border-radius:15px;padding:10px;min-width:0}.journey-month-title{font-size:12px;font-weight:800;color:#806780;margin-bottom:8px;display:flex;justify-content:space-between;gap:5px}.journey-month-title small{font-size:9px;color:#ac9aaa;font-weight:600}.journey-weekdays,.journey-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.journey-weekdays{margin-bottom:4px}.journey-weekdays span{text-align:center;font-size:8px;color:#ae9eae}.journey-day{border:0;border-radius:7px;min-width:0;aspect-ratio:1/1;padding:0;background:#f7f3f7;color:#887b89;font-size:9px;position:relative;cursor:pointer}.journey-day.empty{visibility:hidden}.journey-day.earned{background:#dceee0;color:#426b4c;font-weight:800}.journey-day.selected{outline:2px solid #c18eb4;outline-offset:1px}.journey-day.today:after{content:'';position:absolute;inset:2px;border:1px solid #c18eb4;border-radius:5px;pointer-events:none}.journey-day.future{background:#fbf9fb;color:#b9afb9}.journey-detail{margin-top:14px;padding:13px;border-radius:14px;background:#fbf7fb;border:1px solid #f0e6ef;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:14px;align-items:center}.journey-detail-content{min-width:0}.journey-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.journey-detail-title{font-size:12px;font-weight:800;color:#765f77}.journey-score{font-size:17px;font-weight:850;color:#88658c;font-variant-numeric:tabular-nums}.journey-detail-meta{font-size:10px;color:#9b8c9b;margin-bottom:10px}.journey-flex-list{display:flex;flex-wrap:wrap;gap:7px}.journey-flex-option{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #eadfea;background:#fff;border-radius:10px;font-size:10px;color:#776878}.journey-flex-option input{accent-color:#b78cb0}.journey-star-award{text-align:center;min-width:0;padding:8px 2px}.journey-star-heading{font-size:11px;font-weight:850;color:#9272a2}.journey-star-count{font-size:21px;font-weight:900;color:#84659a;line-height:1.2}.journey-star-jars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:end;margin-top:7px}.journey-star-vessel{min-width:0}.journey-star-vessel-label{font-size:9px;color:#a494a3;margin-bottom:2px}.journey-jar-art{position:relative;width:100%;max-width:126px;height:154px;margin:auto}.journey-jar-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2;pointer-events:none}.journey-jar-fill{position:absolute;left:15%;right:15%;top:30%;bottom:9%;overflow:hidden;clip-path:polygon(9% 0,91% 0,100% 12%,96% 82%,84% 98%,16% 98%,4% 82%,0 12%);z-index:1}.journey-star-piece{position:absolute;width:var(--s);height:var(--s);left:var(--x);bottom:var(--y);transform:translate(-50%,50%) rotate(var(--r));filter:drop-shadow(0 0 2px rgba(255,210,91,.8));opacity:.96}.journey-star-piece svg{position:static;width:100%;height:100%;overflow:visible}.journey-jar-glass{fill:rgba(255,255,255,.12);stroke:#706b67;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.journey-jar-highlight{fill:none;stroke:rgba(255,255,255,.82);stroke-width:1.4;stroke-linecap:round}.journey-star-caption{font-size:9px;color:#a494a3;margin-top:5px}.journey-star-vessel-count{font-size:9px;color:#9e8d9f}.journey-star-vessel.is-full .journey-jar-art{filter:drop-shadow(0 0 5px rgba(255,198,66,.72)) drop-shadow(0 0 11px rgba(255,211,105,.62)) drop-shadow(0 0 19px rgba(255,225,155,.42));transform:scale(1.025);transform-origin:bottom center}.journey-star-vessel.is-full .journey-jar-glass{stroke:#c99b50;stroke-width:3.2;filter:none}.journey-star-vessel.is-full .journey-jar-highlight{stroke:rgba(255,255,255,.92);stroke-width:1.6}.journey-star-vessel.is-full .journey-star-piece{filter:drop-shadow(0 0 1px rgba(196,139,36,.55));opacity:1}.journey-star-vessel.is-full .journey-star-vessel-label,.journey-star-vessel.is-full .journey-star-vessel-count{font-weight:900;color:#a87522}.journey-foot{font-size:9px;color:#a494a3;line-height:1.6;margin-top:10px}@media(max-width:700px){.journey-months{grid-template-columns:repeat(2,minmax(0,1fr))}.journey-detail{grid-template-columns:minmax(0,1fr) 135px;gap:7px}}@media(max-width:420px){.journey-months{gap:7px}.journey-month{padding:7px}.journey-day{font-size:8px}.journey-month-title{font-size:11px}.journey-detail{grid-template-columns:minmax(0,1fr) 145px;padding:9px;gap:4px}.journey-jar-art{height:126px}.journey-star-jars{gap:3px}}
-
-/* Finance page */
-.finance-page{padding:22px;background:linear-gradient(145deg,#fffafd,#fbf9ff)}
-.finance-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
-.finance-head h2{margin:4px 0;font-size:23px;color:#62566c}.finance-head p{margin:4px 0}
-.finance-month{padding:9px 13px;border-radius:13px;background:#fff;border:1px solid #eee4ef;color:#927a92;font-size:12px;font-weight:750}
-.finance-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.finance-stat{padding:14px;border:1px solid #eee7f0;border-radius:16px;background:#fff;min-width:0}
-.finance-stat span{display:block;color:#9a8b9b;font-size:11px;font-weight:700}.finance-stat strong{display:block;margin-top:8px;font-size:clamp(15px,2vw,21px);color:#67586f;overflow-wrap:anywhere}.finance-stat small{display:block;margin-top:4px;color:#aa9eaa;font-size:10px}
-.finance-columns,.finance-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:13px}
-.finance-panel{min-width:0;padding:16px;border:1px solid #eee7f0;border-radius:18px;background:rgba(255,255,255,.9)}
-.finance-panel h3{margin:0 0 13px;font-size:14px;color:#78647a}
-.finance-form{display:grid;gap:10px}.finance-form label{display:grid;gap:5px;color:#8f8091;font-size:11px;font-weight:700}
-.finance-form .field{width:100%;min-width:0}.finance-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.finance-type-row{display:flex;gap:16px;padding:8px 10px;background:#faf6fb;border-radius:12px;color:#77677a;font-size:12px}.finance-type-row label{display:flex;align-items:center;gap:6px}
-.finance-type-row input{accent-color:#c78cac}.finance-form .btn{width:100%;margin-top:2px}
-.finance-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.finance-panel-head span{font-size:10px;color:#a89aa8}
-.finance-list{display:grid;gap:8px}.finance-empty{padding:15px;text-align:center;border-radius:13px;background:#fcf9fc;color:#a394a4;font-size:12px}
-.finance-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #f0eaf1;border-radius:13px;background:#fff}
-.finance-row-main{min-width:0}.finance-row-main strong{display:block;font-size:12px;color:#756477;overflow-wrap:anywhere}.finance-row-main small{display:block;margin-top:3px;color:#a294a3;font-size:10px}
-.finance-row-side{text-align:right;flex:0 0 auto}.finance-row-side strong{display:block;font-size:12px;color:#74647a}.finance-row-side small{display:block;color:#a597a6;font-size:10px}
-.finance-row-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;margin-top:5px}
-.finance-mini-btn{border:1px solid #eee4ef;border-radius:8px;padding:5px 7px;background:#fff8fc;color:#8c7188;font-size:10px;cursor:pointer}
-.finance-mini-btn.danger{color:#b67d88}.finance-note{margin-top:14px;padding:10px 12px;border-radius:12px;background:#fff9ef;color:#9b8a78;font-size:10px;line-height:1.6}
-@media(max-width:850px){.finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.finance-columns,.finance-lower{grid-template-columns:1fr}.finance-page{padding:14px}.finance-head{display:block}.finance-month{display:inline-block;margin-top:8px}}
-
-.finance-month-control{display:grid;gap:5px;min-width:170px}.finance-month-control>label{font-size:10px;color:#9a8b9b;font-weight:700}
-.finance-opening{padding:13px 15px;margin-bottom:14px;border:1px solid #eee4ef;border-radius:15px;background:#fff}
-.finance-opening>label{display:block;color:#86748a;font-size:11px;font-weight:750;margin-bottom:7px}
-.finance-opening-row{display:flex;gap:8px;align-items:center}.finance-opening-row .field{max-width:260px}
-.finance-opening>small{display:block;margin-top:7px;color:#a597a6;font-size:10px;line-height:1.6}
-.finance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:980px){.finance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){.finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-opening-row{align-items:stretch;flex-direction:column}.finance-opening-row .field{max-width:none}.finance-month-control{margin-top:10px}}
-
-.post-tracker-section{display:block;align-items:stretch;width:100%;background:linear-gradient(145deg,#fffafd,#f5f2ff 58%,#f2faff);border:1px solid #eee5f2;border-radius:24px;padding:24px;margin:18px 0;box-shadow:0 8px 24px #b9a6c215}
-.post-tracker-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}.post-tracker-kicker{font-size:10px;letter-spacing:1.8px;color:#b08eae;font-weight:800}.post-tracker-head h2{margin:5px 0;color:#685a75;font-size:23px}.post-tracker-head p{margin:0;color:#9b8da2;font-size:12px}
-.post-tracker-summary{display:flex;gap:9px;flex-wrap:wrap}.post-tracker-stat{padding:9px 13px;border:1px solid #eee5f1;background:#ffffffb8;border-radius:14px;color:#8f7d96;font-size:11px}.post-tracker-stat strong{color:#796382;font-size:16px;margin-right:4px}
-.post-tracker-add,.post-tracker-post-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:18px 0 20px}.post-tracker-add input,.post-tracker-post-add input{min-width:0;border:1px solid #e9dfed;background:#fff;border-radius:12px;padding:11px 13px;color:#665a70;outline:none}.post-tracker-add input:focus,.post-tracker-post-add input:focus{border-color:#c9b3d2;box-shadow:0 0 0 3px #f4edf7}.post-tracker-btn{border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(120deg,#f3d9e7,#e4def8);color:#75627d;font-weight:750;cursor:pointer}
-.post-tracker-project{display:block;width:100%;background:#ffffffd9;border:1px solid #eee6f0;border-radius:20px;padding:22px;margin:18px 0 24px;box-shadow:0 5px 16px #b9a6c20d;clear:both}.post-tracker-project-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}.post-tracker-project-title-row h3{flex:1;min-width:0}.post-tracker-delete-project{flex:0 0 auto;font-size:15px;line-height:1;padding:5px 9px}.post-tracker-project-head{display:block;width:100%;padding:2px 2px 16px;border-bottom:1px solid #f0eaf2}.post-tracker-project-head h3{display:block;width:100%;margin:0 0 12px;color:#74617d;font-size:19px;overflow-wrap:anywhere}.post-tracker-project-head>div{display:flex;align-items:center;gap:10px;justify-content:flex-start}.post-tracker-project-meta{color:#ad9eae;font-size:11px;white-space:nowrap}.post-tracker-table{display:table;width:100%;min-height:170px;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:12px 0 0;clear:both}.post-tracker-table th:first-child,.post-tracker-table td:first-child{width:48%}.post-tracker-table th:nth-child(2),.post-tracker-table td:nth-child(2){width:14%;text-align:center}.post-tracker-table th:nth-child(3),.post-tracker-table td:nth-child(3){width:28%}.post-tracker-table th:last-child,.post-tracker-table td:last-child{width:10%;text-align:center}.post-tracker-table th{text-align:left;color:#ad9bad;font-size:10px;font-weight:700;padding:8px;border-bottom:1px solid #f0eaf1}.post-tracker-table td{padding:10px 8px;border-bottom:1px solid #f4eff4;color:#786b80}.post-tracker-table tr:last-child td{border-bottom:0}.post-tracker-check{width:17px;height:17px;accent-color:#9bbfae;vertical-align:middle;cursor:pointer}.post-tracker-done .post-tracker-post-name{text-decoration:line-through;color:#b2a8b5}.post-tracker-date{color:#86a999;font-size:11px;white-space:nowrap}.post-tracker-empty{text-align:center;color:#b2a4b4;padding:20px 8px;font-size:12px}.post-tracker-delete{border:0;background:#fff1f4;color:#bd899c;border-radius:9px;padding:6px 9px;cursor:pointer;font-size:10px}.post-tracker-foot{font-size:10px;color:#aa9cac;margin-top:12px;line-height:1.8}
-@media(max-width:560px){.post-tracker-section{padding:17px 12px}.post-tracker-table th,.post-tracker-table td{padding:8px 5px;font-size:10px}.post-tracker-date{font-size:9px}.post-tracker-project{padding:12px}}
-/* Compact post-title entry and balanced table columns */
-.post-tracker-post-add{display:grid!important;width:220px!important;max-width:220px!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center}.post-tracker-post-add input{width:100%!important;max-width:125px!important;box-sizing:border-box}
-.post-tracker-table th:first-child,.post-tracker-table td:first-child{width:36%}
-.post-tracker-table th:nth-child(2),.post-tracker-table td:nth-child(2){width:16%}
-.post-tracker-table th:nth-child(3),.post-tracker-table td:nth-child(3){width:38%}
-.post-tracker-table th:last-child,.post-tracker-table td:last-child{width:10%}
-@media(max-width:560px){.post-tracker-post-add{width:100%;grid-template-columns:minmax(0,1fr) auto}.post-tracker-post-add input{max-width:100%}}
 </style><script id="cozy-cloud-state-sync">
 (()=> {
  "use strict";
@@ -1167,6 +868,43 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 <section class="card little-notes-card">
  <textarea class="field" id="littleNotesPad" rows="5" maxlength="12000" placeholder="Leave yourself a little note… ideas, reminders, things to try, anything ♡" style="min-height:130px;resize:vertical"></textarea>
  <div class="hint" id="littleNotesStatus" aria-live="polite">Autosaves in this browser as you type. Included in your dashboard backup.</div>
+</section>
+
+<div class="section" id="cozyThemeHeading"><h3>🎨 Dashboard Themes</h3><small>Give your little world a seasonal mood</small></div>
+<section class="card" id="cozyThemeStudio" style="padding:18px;margin-bottom:18px">
+ <div class="kicker">✿ THEME STUDIO</div>
+ <h3 style="margin:5px 0 7px">Choose your atmosphere</h3>
+ <p class="sub" style="margin:0 0 13px">Your choice is saved on this device. It changes the dashboard’s colors and decorative atmosphere only — your goals, XP, layout, and records stay safe.</p>
+ <label for="cozyThemeSelect" class="sub" style="display:block;margin-bottom:6px">Dashboard theme</label>
+ <select id="cozyThemeSelect" class="field" style="width:100%;padding:11px;border-radius:12px">
+  <option value="original">Pastel Mix · Original</option>
+  <optgroup label="Winter & Christmas">
+   <option value="christmas-snow">Christmas · Falling snow</option><option value="winter-snow">Winter · Falling snow</option><option value="winter-calm">Winter · No snowfall</option>
+  </optgroup>
+  <optgroup label="Nowruz & Spring">
+   <option value="nowruz-bloom">Nowruz · Falling tiny flowers</option><option value="spring-bloom">Spring · Falling tiny flowers</option><option value="spring-calm">Spring · No falling decorations</option>
+  </optgroup>
+  <optgroup label="Summer">
+   <option value="summer-sun">Summer · Falling tiny suns</option><option value="summer-calm">Summer · No falling decorations</option>
+  </optgroup>
+  <optgroup label="Halloween">
+   <option value="halloween-candy">Halloween · Pumpkins & bats</option><option value="halloween-spooky">Halloween · No falling decorations</option>
+  </optgroup>
+  <optgroup label="Autumn">
+   <option value="autumn-rain">Autumn · Falling rain</option><option value="autumn-calm">Autumn · No falling rain</option>
+  </optgroup>
+  <optgroup label="Winter Valentine">
+   <option value="valentine-snow">Winter Valentine · Snow & tiny hearts</option><option value="valentine-calm">Winter Valentine · No falling decorations</option>
+  </optgroup>
+  <optgroup label="Night">
+   <option value="night-stars">Night · Twinkling stars</option><option value="night-calm">Night · No stars</option>
+  </optgroup>
+ </select>
+ <div id="cozyThemePreview" style="display:flex;align-items:center;gap:7px;margin-top:12px;padding:11px;border:1px solid var(--season-line);border-radius:12px;background:var(--season-soft)">
+  <span style="display:flex;gap:4px"><i style="width:15px;height:15px;border-radius:50%;background:var(--season-accent)"></i><i style="width:15px;height:15px;border-radius:50%;background:var(--season-bg);border:1px solid var(--season-line)"></i><i style="width:15px;height:15px;border-radius:50%;background:var(--season-card);border:1px solid var(--season-line)"></i></span>
+  <span id="cozyThemePreviewText" class="sub">Pastel Mix · Original</span>
+ </div>
+ <div id="cozyThemeStatus" class="hint" role="status" style="margin-top:9px">Your current theme is saved automatically.</div>
 </section>
 <div class="section"><h3>☁️ Cloud Data</h3><small>Your dashboard is connected to its own secure cloud database</small></div>
 <section class="card">
@@ -2165,6 +1903,8 @@ function buildCozySideNav(){
  const findSection=(id)=>[...main.children].find(el=>el.classList.contains('section')&&new RegExp(id,'i').test(el.textContent||''));
  const findCardAfter=section=>section?.nextElementSibling;
  const dataSection=findSection('Your Data'),cloudSection=findSection('Cloud Data'),migrationCard=main.querySelector('#migrationBackupCard');
+ const themeHeading=main.querySelector('#cozyThemeHeading'),themeStudio=main.querySelector('#cozyThemeStudio');
+ [themeHeading,themeStudio].forEach(el=>{if(el){el.dataset.dashboardPages='settings';el.dataset.dashboardPage='settings';}});
  if(dataSection){dataSection.dataset.dashboardPages='settings';dataSection.dataset.dashboardPage='settings';}
  if(cloudSection){cloudSection.dataset.dashboardPages='settings';cloudSection.dataset.dashboardPage='settings';}
  if(migrationCard){migrationCard.dataset.dashboardPages='settings';migrationCard.dataset.dashboardPage='settings';}
@@ -3162,6 +2902,64 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
 buildCozySideNav();
 })();
 </script>
+
+<script id="cozy-theme-studio">
+(()=> {
+ const KEY='cozy-dashboard-seasonal-theme-v1';
+ const select=document.getElementById('cozyThemeSelect');
+ const preview=document.getElementById('cozyThemePreviewText');
+ const status=document.getElementById('cozyThemeStatus');
+ if(!select)return;
+ const themes={
+  original:{label:'Pastel Mix · Original',particles:[]},
+  'christmas-snow':{label:'Christmas · Falling snow',particles:['❄','❅','❆']},
+  'winter-snow':{label:'Winter · Falling snow',particles:['❄','❅','❆']},
+  'winter-calm':{label:'Winter · No snowfall',particles:[]},
+  'nowruz-bloom':{label:'Nowruz · Falling tiny flowers',particles:['🌸','🌼','✿','❀']},
+  'spring-bloom':{label:'Spring · Falling tiny flowers',particles:['🌸','🌼','✿','❀']},
+  'spring-calm':{label:'Spring · No falling decorations',particles:[]},
+  'summer-sun':{label:'Summer · Falling tiny suns',particles:['☀','🌞','✺']},
+  'summer-calm':{label:'Summer · No falling decorations',particles:[]},
+  'halloween-candy':{label:'Halloween · Pumpkins & bats',particles:['🎃','🦇','·']},
+  'halloween-spooky':{label:'Halloween · No falling decorations',particles:[]},
+  'autumn-rain':{label:'Autumn · Falling rain',particles:['╱','╲','💧']},
+  'autumn-calm':{label:'Autumn · No falling rain',particles:[]},
+  'valentine-snow':{label:'Winter Valentine · Snow & tiny hearts',particles:['❄','♡','♥']},
+  'valentine-calm':{label:'Winter Valentine · No falling decorations',particles:[]},
+  'night-stars':{label:'Night · Twinkling stars',particles:['✦','✧','⋆','·']},
+  'night-calm':{label:'Night · No stars',particles:[]}
+ };
+ let layer=document.getElementById('cozyThemeParticles');
+ if(!layer){layer=document.createElement('div');layer.id='cozyThemeParticles';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
+ function drawParticles(id){
+  const list=themes[id]?.particles||[];layer.innerHTML='';
+  if(!list.length){layer.hidden=true;return;}
+  layer.hidden=false;
+  const count=id==='autumn-rain'?38:id==='night-stars'?34:25;
+  for(let i=0;i<count;i++){
+   const p=document.createElement('span');p.className='cozy-theme-particle';p.textContent=list[i%list.length];
+   p.style.setProperty('--x',(Math.random()*100)+'vw');p.style.setProperty('--y',(Math.random()*100)+'vh');
+   p.style.setProperty('--size',(id==='night-stars'?8+Math.random()*10:9+Math.random()*11)+'px');
+   p.style.setProperty('--duration',(id==='night-stars'?2.5+Math.random()*4:9+Math.random()*12)+'s');
+   p.style.setProperty('--delay',(-Math.random()*18)+'s');p.style.setProperty('--drift',(-45+Math.random()*90)+'px');
+   p.style.setProperty('--opacity',(.35+Math.random()*.55).toFixed(2));layer.appendChild(p);
+  }
+ }
+ function apply(id,announce){
+  if(!themes[id])id='original';
+  if(id==='original')document.documentElement.removeAttribute('data-cozy-theme');
+  else document.documentElement.setAttribute('data-cozy-theme',id);
+  select.value=id;if(preview)preview.textContent=themes[id].label;
+  drawParticles(id);
+  try{localStorage.setItem(KEY,id)}catch(_){}
+  if(announce&&status)status.textContent='Saved ✓ '+themes[id].label;
+ }
+ let initial='original';try{initial=localStorage.getItem(KEY)||'original'}catch(_){}
+ apply(initial,false);
+ select.addEventListener('change',()=>apply(select.value,true));
+})();
+</script>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
