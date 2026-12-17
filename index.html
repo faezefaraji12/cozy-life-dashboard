@@ -1009,6 +1009,15 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 .finance-mini-btn.danger{color:#b67d88}.finance-note{margin-top:14px;padding:10px 12px;border-radius:12px;background:#fff9ef;color:#9b8a78;font-size:10px;line-height:1.6}
 @media(max-width:850px){.finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.finance-columns,.finance-lower{grid-template-columns:1fr}.finance-page{padding:14px}.finance-head{display:block}.finance-month{display:inline-block;margin-top:8px}}
+
+.finance-month-control{display:grid;gap:5px;min-width:170px}.finance-month-control>label{font-size:10px;color:#9a8b9b;font-weight:700}
+.finance-opening{padding:13px 15px;margin-bottom:14px;border:1px solid #eee4ef;border-radius:15px;background:#fff}
+.finance-opening>label{display:block;color:#86748a;font-size:11px;font-weight:750;margin-bottom:7px}
+.finance-opening-row{display:flex;gap:8px;align-items:center}.finance-opening-row .field{max-width:260px}
+.finance-opening>small{display:block;margin-top:7px;color:#a597a6;font-size:10px;line-height:1.6}
+.finance-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:980px){.finance-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-opening-row{align-items:stretch;flex-direction:column}.finance-opening-row .field{max-width:none}.finance-month-control{margin-top:10px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -1080,7 +1089,8 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 
 <div class="section"><h3>💰 Finance</h3><small>Your income, spending, balance & payment plans</small></div>
 <section class="card finance-page" id="financePage" data-dashboard-pages="finance" data-dashboard-page="finance">
- <div class="finance-head"><div><div class="kicker">♡ MY MONEY SPACE</div><h2>Financial overview</h2><p class="sub">A clear little picture of where your money goes.</p></div><div class="finance-month" id="financeMonthLabel"></div></div>
+ <div class="finance-head"><div><div class="kicker">♡ MY MONEY SPACE</div><h2>Financial overview</h2><p class="sub">A clear little picture of where your money goes.</p></div><div class="finance-month-control"><label for="financeMonthPicker">ماه موردنظر</label><input id="financeMonthPicker" type="month" class="field"><div class="finance-month" id="financeMonthLabel"></div></div></div>
+ <div class="finance-opening"><label for="financeOpeningBalance">موجودی اولیه در شروع ثبت حساب‌ها (تومان)</label><div class="finance-opening-row"><input class="field" id="financeOpeningBalance" type="number" min="0" step="1" placeholder="مثلاً 10000000"><button class="btn alt" id="financeSaveOpening" type="button">ذخیره موجودی اولیه</button></div><small>این مبلغ فقط یک‌بار به‌عنوان موجودی شروع ثبت می‌شود؛ مانده ماه‌های بعد خودکار از ماه قبل محاسبه خواهد شد.</small></div>
  <div class="finance-stats" id="financeStats"></div>
  <div class="finance-columns">
   <div class="finance-panel"><h3>＋ Add a transaction</h3><form id="financeTransactionForm" class="finance-form">
@@ -2404,21 +2414,31 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  const escHtml=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const money=n=>Math.round(Number(n)||0).toLocaleString('en-US')+' تومان';
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
- let state={transactions:[],debts:[]};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={transactions:Array.isArray(saved.transactions)?saved.transactions:[],debts:Array.isArray(saved.debts)?saved.debts:[]}}catch(_){}
+ const thisMonth=()=>today().slice(0,7);
+ let state={transactions:[],debts:[],openingBalance:0,baseMonth:thisMonth()};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved,transactions:Array.isArray(saved.transactions)?saved.transactions:[],debts:Array.isArray(saved.debts)?saved.debts:[]};if(!state.baseMonth)state.baseMonth=thisMonth();if(!Number.isFinite(Number(state.openingBalance)))state.openingBalance=0}catch(_){}
+ let selectedMonth=thisMonth();
+ const monthNet=key=>state.transactions.filter(x=>(x.date||'').slice(0,7)===key).reduce((s,x)=>s+(x.type==='income'?Number(x.amount)||0:-(Number(x.amount)||0)),0);
+ const openingFor=key=>{let total=Number(state.openingBalance)||0;state.transactions.forEach(x=>{const m=(x.date||'').slice(0,7);if(m>=state.baseMonth&&m<key)total+=(x.type==='income'?1:-1)*(Number(x.amount)||0)});return total};
  const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
- const monthKey=today().slice(0,7);
  function render(){
-  const rows=state.transactions.filter(x=>(x.date||'').slice(0,7)===monthKey),income=rows.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0),expense=rows.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0),net=income-expense;
+  const rows=state.transactions.filter(x=>(x.date||'').slice(0,7)===selectedMonth).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const income=rows.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+  const expense=rows.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+  const opening=openingFor(selectedMonth),closing=opening+income-expense;
   const owe=state.debts.filter(x=>x.direction==='owe').reduce((s,x)=>s+Math.max(0,x.total-x.paid),0);
-  $('financeMonthLabel').textContent=new Intl.DateTimeFormat('fa-IR',{month:'long',year:'numeric'}).format(new Date());
-  $('financeStats').innerHTML=[['Income this month',money(income),'Received / recorded'],['Expenses this month',money(expense),'Spent / recorded'],['Remaining this month',money(net),net>=0?'Income minus expenses':'Expenses exceed income'],['Outstanding debt',money(owe),'Money you still owe']].map(([a,b,d])=>'<div class="finance-stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+d+'</small></div>').join('');
-  $('financeTransactionCount').textContent=state.transactions.length+' records';
-  const sorted=[...state.transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  $('financeTransactions').innerHTML=sorted.length?sorted.map(x=>'<div class="finance-row"><div class="finance-row-main"><strong>'+escHtml(x.title)+'</strong><small>'+escHtml(x.category)+' · '+escHtml(x.date)+'</small></div><div class="finance-row-side"><strong style="color:'+(x.type==='income'?'#6c9b7b':'#bd8292')+'">'+(x.type==='income'?'+':'−')+money(x.amount)+'</strong><div class="finance-row-actions"><button class="finance-mini-btn danger" data-finance-delete-transaction="'+x.id+'">Delete</button></div></div></div>').join(''):'<div class="finance-empty">No transactions yet. Add your first income or expense above ♡</div>';
+  $('financeMonthPicker').value=selectedMonth;
+  const monthDate=new Date(selectedMonth+'-15T12:00:00');
+  $('financeMonthLabel').textContent=new Intl.DateTimeFormat('fa-IR',{month:'long',year:'numeric'}).format(monthDate);
+  $('financeOpeningBalance').value=Number(state.openingBalance)||0;
+  $('financeStats').innerHTML=[['Opening balance',money(opening),'Carried from the previous month'],['Income this month',money(income),'Added to your balance'],['Expenses this month',money(expense),'Automatically deducted'],['Closing balance',money(closing),'Transferred to next month'],['Outstanding debt',money(owe),'Remaining amount you owe']].map(([a,b,d])=>'<div class="finance-stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+d+'</small></div>').join('');
+  $('financeTransactionCount').textContent=rows.length+' this month';
+  $('financeTransactions').innerHTML=rows.length?rows.map(x=>'<div class="finance-row"><div class="finance-row-main"><strong>'+escHtml(x.title)+'</strong><small>'+escHtml(x.category)+' · '+escHtml(x.date)+'</small></div><div class="finance-row-side"><strong style="color:'+(x.type==='income'?'#6c9b7b':'#bd8292')+'">'+(x.type==='income'?'+':'−')+money(x.amount)+'</strong><div class="finance-row-actions"><button class="finance-mini-btn danger" data-finance-delete-transaction="'+x.id+'">Delete</button></div></div></div>').join(''):'<div class="finance-empty">No transactions recorded for this month yet ♡</div>';
   $('financeDebtCount').textContent=state.debts.length+' plans';
   $('financeDebts').innerHTML=state.debts.length?state.debts.map(x=>{const left=Math.max(0,x.total-x.paid),done=left===0;return '<div class="finance-row"><div class="finance-row-main"><strong>'+escHtml(x.title)+'</strong><small>'+(x.direction==='owe'?'You owe':'Owed to you')+' · Next: '+escHtml(x.due||'—')+'</small><small>'+money(x.paid)+' paid of '+money(x.total)+'</small></div><div class="finance-row-side"><strong>'+money(left)+'</strong><small>'+(done?'Completed':'Remaining')+'</small><div class="finance-row-actions">'+(!done?'<button class="finance-mini-btn" data-finance-pay="'+x.id+'">Pay installment · '+money(Math.min(x.installment,left))+'</button>':'')+'<button class="finance-mini-btn danger" data-finance-delete-debt="'+x.id+'">Delete</button></div></div></div>'}).join(''):'<div class="finance-empty">No debts or installments added yet ♡</div>';
  }
+ $('financeMonthPicker').addEventListener('change',e=>{if(/^\d{4}-\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;render()}});
+ $('financeSaveOpening').addEventListener('click',()=>{const v=Number($('financeOpeningBalance').value);if(!Number.isFinite(v)||v<0)return;state.openingBalance=v;state.baseMonth=thisMonth();persist()});
  $('financeDate').value=today();$('financeDebtDue').value=today();
  $('financeTransactionForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('financeAmount').value);if(!Number.isFinite(amount)||amount<=0)return;const type=document.querySelector('input[name="financeType"]:checked')?.value||'income';state.transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:$('financeTitle').value.trim(),amount,type,category:$('financeCategory').value,date:$('financeDate').value||today()});e.target.reset();$('financeDate').value=today();persist()});
  $('financeDebtForm').addEventListener('submit',e=>{e.preventDefault();const total=Number($('financeDebtTotal').value),installment=Number($('financeDebtInstallment').value);if(total<=0||installment<=0)return;state.debts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:$('financeDebtTitle').value.trim(),direction:$('financeDebtDirection').value,total,paid:0,installment,due:$('financeDebtDue').value||today()});e.target.reset();$('financeDebtDue').value=today();persist()});
@@ -2428,8 +2448,7 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   const pay=e.target.closest('[data-finance-pay]');if(pay){const d=state.debts.find(x=>x.id===pay.dataset.financePay);if(!d)return;const amount=Math.min(d.installment,d.total-d.paid);if(amount<=0)return;d.paid+=amount;state.transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:(d.direction==='owe'?'Installment paid: ':'Installment received: ')+d.title,amount,type:d.direction==='owe'?'expense':'income',category:'Other',date:today()});if(d.paid<d.total){const due=new Date((d.due||today())+'T12:00:00');due.setMonth(due.getMonth()+1);d.due=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0')}persist()}
  });
  render();
-})();
-</script>
+})();</script>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
