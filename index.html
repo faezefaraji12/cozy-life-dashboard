@@ -1073,6 +1073,11 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 </section>
 <div class="section"><h3>🖼️ My Cozy Gallery</h3><small>Add as many personal photos as you like</small></div>
 <section class="card"><div class="gallery" id="gallery"></div><div class="empty" id="galleryEmpty">Your gallery is waiting for its first little memory. ♡</div><div class="actions"><button class="btn" id="addPhotoCard">＋ Add a photo card</button></div></section>
+<div class="section"><h3>📝 Little Notes</h3><small>A tiny space for ideas, reminders, and random thoughts</small></div>
+<section class="card little-notes-card">
+ <textarea class="field" id="littleNotesPad" rows="5" maxlength="12000" placeholder="Leave yourself a little note… ideas, reminders, things to try, anything ♡" style="min-height:130px;resize:vertical"></textarea>
+ <div class="hint" id="littleNotesStatus" aria-live="polite">Autosaves in this browser as you type. Included in your dashboard backup.</div>
+</section>
 <div class="section"><h3>🔗 Notion Connection</h3><small>Connect this dashboard to your Cozy Life OS</small></div>
 <section class="card">
 <div class="kicker">CLOUDFLARE WORKER · NOTION API</div>
@@ -1320,7 +1325,7 @@ let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data-v2'))}catch(e)
 let notionLifetimeXP=null;
 let notionLocalXPBaseline=null;
 if(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}
-data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.moods=data.moods||{};data.notePhotos=data.notePhotos||{};data.photos=data.photos||{};data.gallery=data.gallery||[];
+data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.moods=data.moods||{};data.notePhotos=data.notePhotos||{};data.photos=data.photos||{};data.gallery=data.gallery||[];data.littleNotes=typeof data.littleNotes==='string'?data.littleNotes:'';
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[],questItems:[]};let entry=data.days[k];if(!entry||typeof entry!=='object')entry=data.days[k]={};entry.habits=entry.habits&&typeof entry.habits==='object'?entry.habits:{};entry.quests=Array.isArray(entry.quests)?entry.quests:[];if(!Array.isArray(entry.questItems)){entry.questItems=(k===todayKey()?(data.quests||[]):[]).map(q=>typeof q==='string'?{name:q,cat:'Life'}:{name:q.name,cat:q.cat||'Life'}).filter(q=>q.name);entry.quests=entry.questItems.map((_,i)=>!!entry.quests[i]);}habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});return entry}
 function dayXP(entry){return habitNames.filter(name=>entry.habits?.[name]===true).length+(entry.quests||[]).filter(Boolean).length}
 function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
@@ -1606,6 +1611,14 @@ async function syncCurrentTasksToNotion(){
   await syncTaskToNotion(task,!!d.quests[i]);
  }
 }
+const littleNotesPad=document.getElementById('littleNotesPad');
+const littleNotesStatus=document.getElementById('littleNotesStatus');
+littleNotesPad.value=data.littleNotes||'';
+littleNotesPad.addEventListener('input',()=>{
+ data.littleNotes=littleNotesPad.value;
+ try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));littleNotesStatus.textContent='♡ Saved automatically';}
+ catch(_){littleNotesStatus.textContent='Storage is full. Export a backup and remove a few photos to free space.';}
+});
 function renderGallery(){let g=document.getElementById('gallery');g.innerHTML=data.gallery.map((x,i)=>'<article class="gallery-card" draggable="true" data-gallery-index="'+i+'"><img src="'+x.src+'" alt="'+esc(x.caption||'Personal photo')+'"><p>'+esc(x.caption||'A little memory ♡')+'</p><div class="actions"><button class="mini" data-edit-gallery="'+i+'">Edit caption</button><button class="mini" data-delete-gallery="'+i+'">Delete</button></div></article>').join('');document.getElementById('galleryEmpty').style.display=data.gallery.length?'none':'block'}
 function readPhoto(file,done){if(!file||!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{let max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);done(c.toDataURL('image/jpeg',.78))};img.src=reader.result};reader.readAsDataURL(file)}
 function choosePhoto(cb){let input=document.createElement('input');input.type='file';input.accept='image/*';input.onchange=()=>readPhoto(input.files[0],cb);input.click()}
