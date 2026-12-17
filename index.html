@@ -1608,29 +1608,33 @@ async function renderEarnedBadgesTop(badges){
 function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
  const categoryXP=data?.data?.categoryXP||[];
+ const goals=data?.data?.goals||[];
  const today=todayKey();
  const changed={unlocked:0,relocked:0};
  return badges.reduce((chain,badge)=>chain.then(()=>{
   const props=badge.properties||{};
-  const category=recordProp(badge,'Category')||'Other';
+  const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
   const threshold=Number(recordProp(badge,'XP Threshold'));
-  const categoryRecord=categoryXP.find(row=>String(recordProp(row,'Category')||'').trim().toLowerCase()===category.trim().toLowerCase());
-  const earned=Number(recordProp(categoryRecord,'Lifetime XP'))||0;
+  const categoryRecord=categoryXP.find(row=>String(recordProp(row,'Category')||'').trim().toLowerCase()===category);
+  const recordedXP=Number(recordProp(categoryRecord,'Lifetime XP'))||0;
+  const completedGoalXP=goals.reduce((sum,goal)=>{
+   const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
+   return sum+(goalCategory===category&&recordProp(goal,'Done')===true?goalReward(recordProp(goal,'Category')||'Other'):0);
+  },0);
+  const earned=Math.max(recordedXP,completedGoalXP);
   const formulaReady=props['Ready to Unlock']?.formula?.boolean===true;
-  const ready=formulaReady||(Number.isFinite(threshold)&&threshold>0&&earned>=threshold);
   const unlocked=props.Unlocked?.checkbox===true;
-  // Use the category's actual lifetime XP as a fallback if the stored formula is stale.
+  // Never relock a previously earned badge because a formula or category total is stale.
+  const ready=unlocked||formulaReady||(Number.isFinite(threshold)&&threshold>0&&earned>=threshold);
   if(ready===unlocked)return;
-  const properties=ready
-   ? {Unlocked:{checkbox:true},'Date Unlocked':{date:{start:today}}}
-   : {Unlocked:{checkbox:false},'Date Unlocked':{date:null}};
+  const properties={Unlocked:{checkbox:true},'Date Unlocked':{date:{start:today}}};
   return fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})})
    .then(response=>response.json().then(result=>{
     if(!response.ok||!result.ok)throw new Error(result.error||'Could not sync achievement state');
     badge.properties=badge.properties||{};
-    badge.properties.Unlocked={type:'checkbox',checkbox:ready};
-    badge.properties['Date Unlocked']={type:'date',date:ready?{start:today,end:null,time_zone:null}:null};
-    changed[ready?'unlocked':'relocked']++;
+    badge.properties.Unlocked={type:'checkbox',checkbox:true};
+    badge.properties['Date Unlocked']={type:'date',date:{start:today,end:null,time_zone:null}};
+    changed.unlocked++;
    }));
  }),Promise.resolve()).then(()=>changed);
 }
