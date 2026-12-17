@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cozy Life · Cloud Setup</title>
+<style>
+:root{color-scheme:light;--ink:#51495b;--muted:#8d8495;--line:#eee5ef;--pink:#e9bfd3;--lav:#d9c9ee;--mint:#cce7dc;--paper:#fffdfd;--gold:#e8c98c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 15%,#f8e9f0,transparent 34%),radial-gradient(circle at 85% 85%,#e8e4f6,transparent 36%),#f8f6f8;color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.card{width:min(100%,520px);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:26px;padding:clamp(22px,5vw,38px);box-shadow:0 20px 70px #65506b12}
+.mark{font-size:30px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a38da8;font-weight:800;margin:8px 0}
+h1{font-size:25px;line-height:1.2;margin:5px 0 8px}p{color:var(--muted);margin:8px 0 20px}
+label{display:block;font-size:12px;font-weight:750;margin:15px 0 6px}
+input[type=password],input[type=file]{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px;color:var(--ink);font:inherit}
+button{border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;color:#59475f;background:linear-gradient(110deg,#f3d9e6,#e2d9f3);cursor:pointer;width:100%;margin-top:16px}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#f4f0f5}.status{margin-top:16px;padding:12px 14px;border-radius:13px;background:#f8f4f8;color:#6d6171;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:12px;background:#f7f5fa;border-radius:13px;padding:12px;margin-top:16px;color:#81788a}
+.hidden{display:none!important}.steps{display:flex;gap:7px;margin:18px 0}.dot{height:5px;flex:1;border-radius:8px;background:#eee7ef}.dot.active{background:#d7b4d2}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="mark">🌷 ☁️</div>
+  <div class="eyebrow">THE COZY LIFE OS</div>
+  <h1>Keep your life dashboard in sync</h1>
+  <p>This private setup connects your dashboard to its own cloud database. Your password is handled here and is never sent to ChatGPT.</p>
+  <div class="steps"><span class="dot active" id="step1"></span><span class="dot" id="step2"></span><span class="dot" id="step3"></span></div>
+
+  <section id="authSection">
+    <div id="setupFields" class="hidden">
+      <h2 style="font-size:17px;margin:0">Create your private password</h2>
+      <p>Use at least 12 characters. Save it somewhere safe; it cannot be recovered from this dashboard.</p>
+      <label for="newPassword">New password</label>
+      <input id="newPassword" type="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters">
+      <label for="confirmPassword">Confirm password</label>
+      <input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Type it again">
+      <button id="setupButton">Create password</button>
+    </div>
+    <div id="loginFields" class="hidden">
+      <h2 style="font-size:17px;margin:0">Welcome back</h2>
+      <p>Enter your dashboard password to continue.</p>
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your private password">
+      <button id="loginButton">Log in</button>
+    </div>
+  </section>
+
+  <section id="importSection" class="hidden">
+    <h2 style="font-size:17px;margin:0">Import your full backup</h2>
+    <p>Choose the <b>cozy-life-full-migration-backup.json</b> file you created from your old dashboard. It contains your local data and Notion records.</p>
+    <label for="backupFile">Migration backup</label>
+    <input id="backupFile" type="file" accept=".json,application/json">
+    <button id="importButton">Import my dashboard data</button>
+    <div class="note">Import is one-time and will not overwrite an existing migration. Keep your original JSON file as a separate backup.</div>
+  </section>
+
+  <section id="doneSection" class="hidden">
+    <h2 style="font-size:17px;margin:0">Your cloud data is ready ✨</h2>
+    <p id="doneText">Your backup has been imported successfully.</p>
+    <button id="openDashboard">Open Cozy Life dashboard</button>
+  </section>
+
+  <div id="status" class="status" role="status">Checking cloud service…</div>
+  <div class="note">Use the same password on your laptop and phone. Do not share your backup file; it may contain private notes, photos, and financial information.</div>
+</main>
+<script>
+(function(){
+"use strict";
+const API="https://cozy-life-notion-api.faeze-faraji79-f51.workers.dev";
+const SESSION_KEY="cozy-cloud-session";
+const $=id=>document.getElementById(id);
+const status=$("status");
+let session=localStorage.getItem(SESSION_KEY)||"";
+function headers(json){const h={};if(json)h["Content-Type"]="application/json";if(session)h.Authorization="Bearer "+session;return h}
+async function call(path,options){
+ const r=await fetch(API+path,{...options,headers:{...headers(!!options?.body),...(options?.headers||{})}});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok||!data.ok)throw new Error(data.error||data.message||("HTTP "+r.status));
+ return data;
+}
+function show(section){["authSection","importSection","doneSection"].forEach(id=>$(id).classList.toggle("hidden",id!==section));}
+function step(n){["step1","step2","step3"].forEach((id,i)=>$(id).classList.toggle("active",i<n))}
+function showDone(message){show("doneSection");step(3);$("doneText").textContent=message;status.textContent="✓ Secure cloud setup complete."}
+async function afterAuth(){
+ try{
+  await call("/api/bootstrap",{method:"GET"});
+  showDone("Your cloud database already contains the imported dashboard data. You can open the dashboard.");
+ }catch(e){
+  if(/No Notion migration snapshot|404/.test(e.message)){show("importSection");step(2);status.textContent="✓ Signed in. Now import your migration backup.";return}
+  throw e;
+ }
+}
+async function init(){
+ try{
+  const s=await fetch(API+"/api/status").then(r=>r.json());
+  if(session){
+   try{await call("/api/state",{method:"GET"});await afterAuth();return}
+   catch(e){session="";localStorage.removeItem(SESSION_KEY)}
+  }
+  if(s.setupRequired){show("authSection");$("setupFields").classList.remove("hidden");step(1);status.textContent="Create the password for your private dashboard."}
+  else{show("authSection");$("loginFields").classList.remove("hidden");step(1);status.textContent="Your cloud database is ready. Log in to continue."}
+ }catch(e){status.textContent="Could not reach the cloud service: "+e.message+". The Worker and D1 binding must be deployed first."}
+}
+$("setupButton").onclick=async()=>{
+ const p=$("newPassword").value,c=$("confirmPassword").value;
+ if(p.length<12){status.textContent="Use at least 12 characters.";return}
+ if(p!==c){status.textContent="The passwords do not match.";return}
+ $("setupButton").disabled=true;status.textContent="Creating secure password…";
+ try{const x=await call("/api/setup",{method:"POST",body:JSON.stringify({password:p})});session=x.token;localStorage.setItem(SESSION_KEY,session);await afterAuth()}
+ catch(e){status.textContent=e.message}
+ finally{$("setupButton").disabled=false}
+};
+$("loginButton").onclick=async()=>{
+ const p=$("loginPassword").value;if(!p){status.textContent="Enter your password.";return}
+ $("loginButton").disabled=true;status.textContent="Signing in…";
+ try{const x=await call("/api/login",{method:"POST",body:JSON.stringify({password:p})});session=x.token;localStorage.setItem(SESSION_KEY,session);await afterAuth()}
+ catch(e){status.textContent=e.message}
+ finally{$("loginButton").disabled=false}
+};
+$("importButton").onclick=async()=>{
+ const file=$("backupFile").files[0];if(!file){status.textContent="Choose your migration JSON file first.";return}
+ $("importButton").disabled=true;status.textContent="Reading and importing your backup…";
+ try{
+  const backup=JSON.parse(await file.text());
+  if(backup.format!=="cozy-life-full-migration-backup")throw new Error("This file is not a Cozy Life full migration backup.");
+  const result=await call("/api/import",{method:"POST",body:JSON.stringify(backup)});
+  showDone("Imported "+result.localKeys+" local data/settings items and "+result.collections+" Notion collections. Your original data was preserved in the cloud database.");
+ }catch(e){status.textContent="Import failed: "+e.message}
+ finally{$("importButton").disabled=false}
+};
+$("openDashboard").onclick=()=>location.href="./";
+init();
+})();
+</script>
+</body>
+</html>
