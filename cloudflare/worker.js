@@ -9,7 +9,7 @@ function response(data, status, origin) {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
       "Access-Control-Allow-Origin": origin || "https://faezefaraji12.github.io",
-      "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+      "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type,Authorization"
     }
   });
@@ -122,7 +122,7 @@ export default {
     const corsOrigin = allowed ? origin : "https://faezefaraji12.github.io";
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: {
-        "Access-Control-Allow-Origin": corsOrigin, "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+        "Access-Control-Allow-Origin": corsOrigin, "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Max-Age": "86400"
       }});
     }
