@@ -59,12 +59,18 @@ async function authorized(request, db) {
   return !!row;
 }
 async function loadSnapshot(db) {
-  const row = await db.prepare("SELECT value FROM app_state WHERE key='notion_snapshot'").first();
-  if (!row) return null;
+  let row = await db.prepare("SELECT value FROM app_state WHERE key='dashboard_records'").first();
+  if (!row) {
+    row = await db.prepare("SELECT value FROM app_state WHERE key='notion_snapshot'").first();
+    if (!row) return null;
+    // One-way, non-destructive migration: keep the original snapshot untouched.
+    await db.prepare("INSERT OR IGNORE INTO app_state(key,value,updated_at) VALUES('dashboard_records',?,?)")
+      .bind(row.value, Date.now()).run();
+  }
   try { return JSON.parse(row.value); } catch (_) { return null; }
 }
 async function saveSnapshot(db, snapshot) {
-  await db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES('notion_snapshot',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
+  await db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES('dashboard_records',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
     .bind(JSON.stringify(snapshot), Date.now()).run();
 }
 function textTitle(value) {
@@ -210,6 +216,31 @@ export default {
         batch.push(db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES('migration_imported',?,?)").bind(JSON.stringify({ importedAt: new Date().toISOString(), localKeys: entries.length }),Date.now()));
         await db.batch(batch);
         return response({ ok: true, localKeys: entries.length, collections: Object.keys(body.notion.data).length }, 200, corsOrigin);
+      }
+      if (path === "/api/dashboard-data" && request.method === "GET") {
+        const snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ ok: false, error: "Dashboard records are not available yet." }, 404, corsOrigin);
+        return response({ ok: true, fetchedAt: new Date().toISOString(), data: snapshot.data }, 200, corsOrigin);
+      }
+      if (path === "/api/dashboard-records" && request.method === "POST") {
+        const body = await readJson(request), snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ ok:false, error:"Dashboard records are missing." },404,corsOrigin);
+        if (body.collection !== "goals" || !body.properties) return response({ ok:false, error:"Unsupported dashboard collection." },400,corsOrigin);
+        const rows = snapshot.data.goals = Array.isArray(snapshot.data.goals) ? snapshot.data.goals : [];
+        const page = basePage(rows[0] && rows[0].parent, body.properties);
+        rows.push(page);
+        await saveSnapshot(db, snapshot);
+        return response({ ok:true, page },200,corsOrigin);
+      }
+      if (path === "/api/dashboard-records" && request.method === "PATCH") {
+        const body = await readJson(request), snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ ok:false, error:"Dashboard records are missing." },404,corsOrigin);
+        const found = findCollection(snapshot.data, String(body.pageId || ""));
+        if (!found) return response({ ok:false, error:"Record not found." },404,corsOrigin);
+        found.page.properties = { ...(found.page.properties || {}), ...(body.properties || {}) };
+        found.page.last_edited_time = new Date().toISOString();
+        await saveSnapshot(db, snapshot);
+        return response({ ok:true, page:found.page },200,corsOrigin);
       }
       if (path === "/api/bootstrap" && request.method === "GET") {
         const snapshot = await loadSnapshot(db);
