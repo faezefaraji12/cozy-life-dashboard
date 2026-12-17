@@ -1,5 +1,5 @@
 const SESSION_DAYS = 30;
-const PBKDF2_ITERATIONS = 310000;
+const PBKDF2_ITERATIONS = 100000;
 const ALLOWED_ORIGINS = new Set(["https://faezefaraji12.github.io"]);
 
 function response(data, status, origin) {
