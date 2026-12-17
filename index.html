@@ -1701,7 +1701,7 @@ function buildCozySideNav(){
   }
   if(el.id==='cozy-tools')current='cozy-tools';
   if(el.id==='my-calendar-page')current='my-calendar';
-  let pages=el.id==='mycalOverviewEvents'?['overview']:[current];
+  let pages=(el.id==='mycalOverviewEvents'||el.id==='sixMonthJourney')?['overview']:[current];
   if(el.matches('.top,#earnedBadgesTop,.hero,.grid'))pages=['shared'];
   else if(el.classList.contains('columns'))pages=['habit-garden'];
   else if(el.querySelector('#quests'))pages=['daily-quests'];
