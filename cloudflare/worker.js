@@ -166,17 +166,34 @@ export default {
         for (const row of rows.results || []) items[row.key] = { value: row.value, updatedAt: row.updated_at };
         return response({ ok: true, items }, 200, corsOrigin);
       }
-      if (path === "/api/state" && (request.method === "PUT" || request.method === "DELETE")) {
-        const body = request.method === "PUT" ? await readJson(request) : {};
-        const key = String(body.key || url.searchParams.get("key") || "");
-        if (!key.startsWith("cozy-") || key === "cozy-notion-connection" || key === "cozy-cloud-session") return response({ ok: false, error: "Invalid state key." }, 400, corsOrigin);
-        if (request.method === "DELETE" || body.value === null) {
+      if (path === "/api/state" && request.method === "PUT") {
+        const body = await readJson(request);
+        const validKey = key => typeof key === "string" && key.startsWith("cozy-") && key !== "cozy-notion-connection" && key !== "cozy-cloud-session";
+        if (body.items && typeof body.items === "object" && !Array.isArray(body.items)) {
+          const entries = Object.entries(body.items).filter(([key,value]) => validKey(key) && typeof value === "string");
+          if (!entries.length) return response({ ok: false, error: "No valid dashboard state items were provided." }, 400, corsOrigin);
+          const totalBytes = entries.reduce((sum,[key,value]) => sum + key.length + value.length, 0);
+          if (totalBytes > 5 * 1024 * 1024) return response({ ok: false, error: "Dashboard state batch is too large (5 MB maximum)." }, 413, corsOrigin);
+          const now = Date.now();
+          await db.batch(entries.map(([key,value]) => db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(key,value,now)));
+          return response({ ok: true, saved: entries.length }, 200, corsOrigin);
+        }
+        const key = String(body.key || "");
+        if (!validKey(key)) return response({ ok: false, error: "Invalid state key." }, 400, corsOrigin);
+        if (body.value === null) {
           await db.prepare("DELETE FROM app_state WHERE key=?").bind(key).run();
         } else {
           if (typeof body.value !== "string") return response({ ok: false, error: "State value must be a string." }, 400, corsOrigin);
+          if (body.value.length > 4 * 1024 * 1024) return response({ ok: false, error: "Dashboard state item is too large (4 MB maximum)." }, 413, corsOrigin);
           await db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
             .bind(key, body.value, Date.now()).run();
         }
+        return response({ ok: true }, 200, corsOrigin);
+      }
+      if (path === "/api/state" && request.method === "DELETE") {
+        const key = String(url.searchParams.get("key") || "");
+        if (!key.startsWith("cozy-") || key === "cozy-notion-connection" || key === "cozy-cloud-session") return response({ ok: false, error: "Invalid state key." }, 400, corsOrigin);
+        await db.prepare("DELETE FROM app_state WHERE key=?").bind(key).run();
         return response({ ok: true }, 200, corsOrigin);
       }
       if (path === "/api/import" && request.method === "POST") {
