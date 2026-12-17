@@ -1179,8 +1179,32 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 <div id="cloudStatus" class="hint" role="status">Your cloud session loads automatically when you sign in.</div><div id="cloudCounts" class="hint"></div>
 <div id="cloudOverview" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
 </section>
-<div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
-<section class="card"><div class="actions"><button class="btn" id="export">Export backup</button><label class="btn alt" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden><button class="btn soft" id="clearPhotos">Remove all photos</button></div><div class="hint">Export includes your habits, quests, notes, progress history, and photos. Large photo collections create larger backup files.</div></section>
+<div class="section"><h3>⚙️ Your Data</h3><small>One safe place for your dashboard backups and personal data</small></div>
+<section class="card" id="yourDataCenter" style="padding:18px">
+ <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+  <div><div class="kicker">♡ YOUR DATA CENTER</div><h3 style="margin:5px 0">Keep your little world safe</h3><div class="sub">Review, protect, and restore the information saved in this browser.</div></div>
+  <div style="font-size:11px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:20px">LOCAL BACKUP</div>
+ </div>
+ <div id="dataOverview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:16px 0">
+  <div class="card" style="padding:10px"><div class="kicker">TRACKED DAYS</div><strong id="dataDaysCount" style="font-size:20px">—</strong></div>
+  <div class="card" style="padding:10px"><div class="kicker">QUESTS</div><strong id="dataQuestsCount" style="font-size:20px">—</strong></div>
+  <div class="card" style="padding:10px"><div class="kicker">PHOTOS</div><strong id="dataPhotosCount" style="font-size:20px">—</strong></div>
+  <div class="card" style="padding:10px"><div class="kicker">NOTES</div><strong id="dataNotesCount" style="font-size:20px">—</strong></div>
+ </div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+  <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
+   <div style="font-size:19px">📦</div><strong>Export backup</strong><p class="sub" style="margin:5px 0 11px">Download a copy of your habits, quests, notes, progress history, and saved photos.</p><button class="btn" id="export" type="button">↓ Export backup</button>
+  </div>
+  <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
+   <div style="font-size:19px">♻️</div><strong>Restore backup</strong><p class="sub" style="margin:5px 0 11px">Check a backup file before replacing the current browser data.</p><label class="btn alt" for="importFile" style="display:inline-block;cursor:pointer">↑ Choose backup</label><input id="importFile" type="file" accept="application/json" hidden>
+  </div>
+  <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
+   <div style="font-size:19px">🧹</div><strong>Remove all photos</strong><p class="sub" style="margin:5px 0 11px">Free browser storage while keeping your habits, goals, notes, and progress.</p><button class="btn soft" id="clearPhotos" type="button">Remove photos</button>
+  </div>
+ </div>
+ <div class="hint" id="dataBackupStatus" role="status" aria-live="polite" style="margin-top:13px">No backup has been exported from this browser yet.</div>
+ <div class="hint" style="margin-top:7px">Important: this file contains browser-saved dashboard data. Cloud-synced goals and records are stored separately in your private Cloudflare database and are not included in this export.</div>
+</section>
 
 <div class="section"><h3>💰 Finance</h3><small>Your income, spending, balance & payment plans</small></div>
 <section class="card finance-page" id="financePage" data-dashboard-pages="finance" data-dashboard-page="finance">
@@ -1879,9 +1903,51 @@ document.getElementById('addJournalPhoto').addEventListener('click',()=>choosePh
 document.getElementById('journalPhotoPreview').addEventListener('click',e=>{if(e.target.id!=='removeJournalPhoto')return;delete data.notePhotos[todayKey()];try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalPhoto();renderJournalArchive()}catch(_){}});
 
 document.getElementById('addPhotoCard').onclick=()=>choosePhoto(src=>{let caption=prompt('Add a caption for this photo:','A little memory ♡');data.gallery.push({src,caption:caption||''});save()});
-document.getElementById('clearPhotos').onclick=()=>{if(confirm('Remove all photos from this browser?')){data.photos={};data.gallery=[];save()}};
-document.getElementById('export').onclick=()=>{let a=document.createElement('a'),b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='cozy-life-backup.json';a.click();URL.revokeObjectURL(a.href)};
-document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.quests)throw 0;data={...seed,...x};save()}catch(_){alert('That backup file is not valid.')}};r.readAsText(f)};
+const dataBackupStatus=document.getElementById('dataBackupStatus');
+function updateDataOverview(){
+ const photoCount=Object.keys(data.photos||{}).filter(k=>!!data.photos[k]).length+(data.gallery||[]).length+Object.keys(data.notePhotos||{}).filter(k=>!!data.notePhotos[k]).length;
+ const noteCount=Object.keys(data.notes||{}).filter(k=>String(data.notes[k]||'').trim()).length+((data.littleNotes||'').trim()?1:0);
+ document.getElementById('dataDaysCount').textContent=Object.keys(data.days||{}).length;
+ document.getElementById('dataQuestsCount').textContent=(data.quests||[]).length;
+ document.getElementById('dataPhotosCount').textContent=photoCount;
+ document.getElementById('dataNotesCount').textContent=noteCount;
+ const last=localStorage.getItem('cozy-life-last-export');
+ if(last)dataBackupStatus.textContent='Last browser backup exported: '+new Date(last).toLocaleString();
+}
+updateDataOverview();
+document.getElementById('clearPhotos').onclick=()=>{
+ const count=Object.keys(data.photos||{}).filter(k=>!!data.photos[k]).length+(data.gallery||[]).length+Object.keys(data.notePhotos||{}).filter(k=>!!data.notePhotos[k]).length;
+ if(!count){dataBackupStatus.textContent='There are no saved photos to remove.';return}
+ if(confirm('Remove all '+count+' saved photos from this browser? Your habits, quests, notes, XP, and progress will stay.')){
+  data.photos={};data.gallery=[];data.notePhotos={};save();updateDataOverview();dataBackupStatus.textContent='✓ All saved photos were removed. Your other dashboard data was kept.';
+ }
+};
+document.getElementById('export').onclick=()=>{
+ try{
+  const payload=JSON.stringify(data,null,2),blob=new Blob([payload],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='cozy-life-backup-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const stamp=new Date().toISOString();localStorage.setItem('cozy-life-last-export',stamp);
+  dataBackupStatus.textContent='✓ Backup prepared · '+(blob.size/1024/1024).toFixed(2)+' MB · '+new Date(stamp).toLocaleString();
+ }catch(error){dataBackupStatus.textContent='Could not create the backup: '+error.message}
+};
+document.getElementById('importFile').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result);
+   if(!x||typeof x!=='object'||!x.days||typeof x.days!=='object'||!Array.isArray(x.quests))throw new Error('This file does not look like a Cozy Life browser backup.');
+   const incomingPhotos=Object.keys(x.photos||{}).filter(k=>!!x.photos[k]).length+(Array.isArray(x.gallery)?x.gallery.length:0)+Object.keys(x.notePhotos||{}).filter(k=>!!x.notePhotos[k]).length;
+   const incomingDays=Object.keys(x.days).length,incomingNotes=Object.keys(x.notes||{}).length;
+   const preview='Backup preview\\n• '+incomingDays+' tracked days\\n• '+x.quests.length+' quests\\n• '+incomingPhotos+' photos\\n• '+incomingNotes+' dated notes\\n\\nImporting will replace this browser’s current dashboard data. Export your current data first if you may need it. Continue?';
+   if(!confirm(preview)){dataBackupStatus.textContent='Import cancelled. Your current data was not changed.';return}
+   data={...seed,...x};save();updateDataOverview();dataBackupStatus.textContent='✓ Backup imported. Your dashboard data has been restored.';
+  }catch(error){dataBackupStatus.textContent='Import failed: '+error.message;alert('That backup file could not be imported. Your current data has not been replaced.')}
+  finally{e.target.value=''}
+ };
+ reader.onerror=()=>{dataBackupStatus.textContent='Could not read that file.';e.target.value=''};
+ reader.readAsText(f);
+};
 
 
 document.getElementById('addGoal').onclick=async()=>{
