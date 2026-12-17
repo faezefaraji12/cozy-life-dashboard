@@ -1131,11 +1131,11 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 
 <section class="card" id="goalsPanel">
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-  <div><div class="kicker">🌱 GOAL XP EARNED</div><div class="metric" id="goalXPEarned">0 XP</div><div class="sub" id="goalXPSub">Connect to Notion to load your goals</div></div>
+  <div><div class="kicker">🌱 GOAL XP EARNED</div><div class="metric" id="goalXPEarned">0 XP</div><div class="sub" id="goalXPSub">Sign in to load your goals</div></div>
   <div style="text-align:right"><div class="kicker">🌷 COMPLETED GOALS</div><div class="metric" id="goalDoneCount">0/0</div><div class="sub">little milestones count</div></div>
  </div>
  <div class="bar"><span id="goalProgressBar" style="width:0%"></span></div>
- <div id="goalsList" style="margin-top:12px"><div class="empty">Connect to Notion to load Goals & Projects.</div></div>
+ <div id="goalsList" style="margin-top:12px"><div class="empty">Your goals will appear here after cloud sign-in.</div></div>
  <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
   <div class="kicker">＋ ADD A NEW GOAL</div>
   <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:9px">
@@ -1436,8 +1436,8 @@ const habitNames=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutr
 const todayKey=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const seed={days:{},quests:[{name:'Plan tomorrow',cat:'Life',done:false},{name:'Read for 20 minutes',cat:'Selfcare',done:false},{name:'Practice Python',cat:'Work',done:false}],notes:{},moods:{},notePhotos:{},photos:{},gallery:[]};
 let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data-v2'))}catch(e){data=null}
-let notionLifetimeXP=null;
-let notionLocalXPBaseline=null;
+let cloudLifetimeXP=null;
+let cloudLocalXPBaseline=null;
 if(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}
 data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.moods=data.moods||{};data.notePhotos=data.notePhotos||{};data.photos=data.photos||{};data.gallery=data.gallery||[];data.littleNotes=typeof data.littleNotes==='string'?data.littleNotes:'';
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[],questItems:[]};let entry=data.days[k];if(!entry||typeof entry!=='object')entry=data.days[k]={};entry.habits=entry.habits&&typeof entry.habits==='object'?entry.habits:{};entry.quests=Array.isArray(entry.quests)?entry.quests:[];if(!Array.isArray(entry.questItems)){entry.questItems=(k===todayKey()?(data.quests||[]):[]).map(q=>typeof q==='string'?{name:q,cat:'Life'}:{name:q.name,cat:q.cat||'Life'}).filter(q=>q.name);entry.quests=entry.questItems.map((_,i)=>!!entry.quests[i]);}habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});return entry}
@@ -1448,7 +1448,7 @@ function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0)}
 function last7(){let out=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out.push({key:k,label:d.toLocaleDateString(undefined,{weekday:'short'}),xp:data.days[k]?dayXP(data.days[k]):0})}return out}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function photoSlot(id){let p=data.photos[id],el=document.getElementById(id+'Photo');if(!el)return;let fallback={hero:'🌷 Add a photo that inspires you',habit:'🪴 Add a photo to your Habit Garden',chart:'🖼️ Add a photo beside your progress chart',quest:'🌼 Add a photo for today\'s quests'}[id];el.innerHTML=(p?'<img src="'+p+'" alt="Your '+id+' photo">':'<div class="photo-placeholder">'+fallback+'</div>')+'<div class="photo-actions">'+(p?'<button class="mini" data-photo="'+id+'">Change</button><button class="mini" data-remove-photo="'+id+'">Remove</button>':'<button class="mini" data-photo="'+id+'">＋ Add photo</button>')+'</div>'}
-function notionProp(page,name){
+function recordProp(page,name){
  const p=page&&page.properties&&page.properties[name];if(!p)return null;
  if(p.type==='title'||p.title)return (p.title||[]).map(x=>x.plain_text||x.text?.content||'').join('');
  if(p.type==='rich_text'||p.rich_text)return (p.rich_text||[]).map(x=>x.plain_text||x.text?.content||'').join('');
@@ -1470,7 +1470,7 @@ const GOAL_CATEGORY_XP={'Reading':10,'Python':15,'Ukulele':10,'Body Measurements
 function goalReward(category){return Object.prototype.hasOwnProperty.call(GOAL_CATEGORY_XP,category)?GOAL_CATEGORY_XP[category]:0;}
 async function syncGoalCategoryRewards(goals,base,token){
  for(const goal of (goals||[])){
-  const category=notionProp(goal,'Category')||'Other',expected=goalReward(category),stored=Number(notionProp(goal,'Completion XP'))||0;
+  const category=recordProp(goal,'Category')||'Other',expected=goalReward(category),stored=Number(recordProp(goal,'Completion XP'))||0;
   if(stored===expected)continue;
   const response=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:goal.id,properties:{'Completion XP':{type:'number',number:expected}}})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||'Could not update category XP');
@@ -1478,18 +1478,18 @@ async function syncGoalCategoryRewards(goals,base,token){
  }
 }
 function renderGoals(goals){
- const rows=(goals||[]).filter(p=>notionProp(p,'Archived')!==true),done=rows.filter(p=>notionProp(p,'Done')===true),earned=rows.reduce((n,p)=>n+(notionProp(p,'Done')===true?goalReward(notionProp(p,'Category')||'Other'):0),0),possible=rows.reduce((n,p)=>n+goalReward(notionProp(p,'Category')||'Other'),0);
+ const rows=(goals||[]).filter(p=>recordProp(p,'Archived')!==true),done=rows.filter(p=>recordProp(p,'Done')===true),earned=rows.reduce((n,p)=>n+(recordProp(p,'Done')===true?goalReward(recordProp(p,'Category')||'Other'):0),0),possible=rows.reduce((n,p)=>n+goalReward(recordProp(p,'Category')||'Other'),0);
  const xp=document.getElementById('goalXPEarned'),sub=document.getElementById('goalXPSub'),count=document.getElementById('goalDoneCount'),bar=document.getElementById('goalProgressBar'),list=document.getElementById('goalsList');
  if(!xp||!list)return;
  xp.textContent=earned+' XP';sub.textContent=possible+' XP available across '+rows.length+' goals';count.textContent=done.length+'/'+rows.length;bar.style.width=(rows.length?Math.round(done.length/rows.length*100):0)+'%';
  list.innerHTML=rows.length?rows.map(p=>{
-  const title=notionProp(p,'Goal')||'Untitled goal',category=notionProp(p,'Category')||'Other',reward=goalReward(category),isDone=notionProp(p,'Done')===true,current=Number(notionProp(p,'Current'))||0,target=Number(notionProp(p,'Target'))||0;
+  const title=recordProp(p,'Goal')||'Untitled goal',category=recordProp(p,'Category')||'Other',reward=goalReward(category),isDone=recordProp(p,'Done')===true,current=Number(recordProp(p,'Current'))||0,target=Number(recordProp(p,'Target'))||0;
   const progress=target>0?Math.min(100,Math.round(current/target*100)):0;
   return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-goal-done="'+esc(p.id)+'" '+(isDone?'checked':'')+' aria-label="Mark '+esc(title)+' complete" style="width:18px;height:18px;accent-color:#c58bb2;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:650;'+(isDone?'text-decoration:line-through;opacity:.65':'')+'">'+esc(title)+'</div><div class="sub">'+esc(category)+(target>0?' · '+current+'/'+target+' ('+progress+'%)':'')+'</div></div><span class="tag">'+(isDone?'✓ +'+reward+' XP':reward+' XP')+'</span><button type="button" class="mini" data-goal-delete="'+esc(p.id)+'" aria-label="Remove '+esc(title)+'" title="Remove goal">✕</button></div>';
  }).join(''):'<div class="empty">No goals yet. Add your first little milestone above. ♡</div>';
 }
-function renderNotionLive(result){
- const live=document.getElementById('notionLive');live.innerHTML=notionLiveSummary(result);live.style.display='block';
+function renderCloudOverview(result){
+ const live=document.getElementById('notionLive');live.innerHTML=cloudOverviewSummary(result);live.style.display='block';
  const reportSelect=document.getElementById('monthlyReportSelect');
  if(reportSelect)reportSelect.onchange=()=>{
   const box=document.getElementById('monthlyReportSelect'),report=box?.closest('#notionLive');
@@ -1499,7 +1499,7 @@ function renderNotionLive(result){
   }
  };
 }
-async function reloadNotionPanels(){
+async function reloadCloudPanels(){
  const token=localStorage.getItem('cozy-cloud-session');
  const base=CLOUD_API;
  if(!token)throw new Error('Cloud session not found. Please sign in again.');
@@ -1507,30 +1507,30 @@ async function reloadNotionPanels(){
  if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
  await syncGoalCategoryRewards(result.data?.goals||[],base,token);
   const badgeChanges=await unlockEligibleAchievements(result,base,token);
- renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);applyCloudTasks(result.data?.tasks||[]);renderNotionLive(result);render();
+ renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);applyCloudTasks(result.data?.tasks||[]);renderCloudOverview(result);render();
  if(badgeChanges.unlocked||badgeChanges.relocked)notionStatus.textContent='✨ Badge status synced · '+badgeChanges.unlocked+' unlocked · '+badgeChanges.relocked+' relocked.';
  return result;
 }
 
 function monthlyReportHtml(monthly,selectedId){
- const records=(monthly||[]).filter(p=>String(notionProp(p,'Month')||'').trim()).sort((a,b)=>String(notionProp(a,'Start')||'').localeCompare(String(notionProp(b,'Start')||'')));
+ const records=(monthly||[]).filter(p=>String(recordProp(p,'Month')||'').trim()).sort((a,b)=>String(recordProp(a,'Start')||'').localeCompare(String(recordProp(b,'Start')||'')));
  if(!records.length)return '<div class="empty">No monthly report records yet.</div>';
  const selected=records.find(p=>p.id===selectedId)||records[records.length-1];
  const index=records.findIndex(p=>p.id===selected.id),previous=index>0?records[index-1]:null;
- const numeric=(p,n)=>{const v=notionProp(p,n);return v===null||v===undefined||v===''?null:Number(v)};
+ const numeric=(p,n)=>{const v=recordProp(p,n);return v===null||v===undefined||v===''?null:Number(v)};
  const pct=(v)=>v===null?'—':Math.max(0,Math.min(100,Math.round(v)))+'%';
  const ratio=(v)=>{const m=String(v??'').match(/(\d+)\s*\/\s*(\d+)/);if(!m)return null;return {done:Number(m[1]),total:Number(m[2]),pct:Number(m[2])?Math.round(Number(m[1])/Number(m[2])*100):0}};
- const startValue=notionProp(selected,'Start'),monthDate=startValue?new Date(startValue+'T12:00:00'):null,monthParts=monthDate&&!Number.isNaN(monthDate.getTime())?journeyParts(monthDate):null;
+ const startValue=recordProp(selected,'Start'),monthDate=startValue?new Date(startValue+'T12:00:00'):null,monthParts=monthDate&&!Number.isNaN(monthDate.getTime())?journeyParts(monthDate):null;
  let monthDays=0,graceCount=0;
  if(monthParts){const first=journeyMonthStart(monthParts.y,monthParts.m),next=monthParts.m===12?journeyMonthStart(monthParts.y+1,1):journeyMonthStart(monthParts.y,monthParts.m+1);monthDays=Math.round((next-first)/86400000);graceCount=Object.keys(journeyGraceDays()).filter(key=>{const d=new Date(key+'T12:00:00');if(Number.isNaN(d.getTime()))return false;const p=journeyParts(d);return p.y===monthParts.y&&p.m===monthParts.m}).length}
  const cats=[['🌿 Life','Life Score'],['💗 Health','Health Score'],['💼 Work','Work Score'],['🧴 Self-care','Selfcare Score']];
- const categoryCards=cats.map(([label,prop])=>{const r=ratio(notionProp(selected,prop));return '<div class="report-item"><div class="report-small">'+label+'</div><strong>'+(r?r.done+' / '+r.total:'—')+'</strong>'+(r?'<div class="report-track"><span style="width:'+r.pct+'%"></span></div><div class="report-small">'+r.pct+'% completed</div>':'<div class="report-small">No tasks recorded</div>')+'</div>'}).join('');
+ const categoryCards=cats.map(([label,prop])=>{const r=ratio(recordProp(selected,prop));return '<div class="report-item"><div class="report-small">'+label+'</div><strong>'+(r?r.done+' / '+r.total:'—')+'</strong>'+(r?'<div class="report-track"><span style="width:'+r.pct+'%"></span></div><div class="report-small">'+r.pct+'% completed</div>':'<div class="report-small">No tasks recorded</div>')+'</div>'}).join('');
  const habits=[['Skincare','Skincare'],['Reading','Reading'],['Mindful scrolling','Mindful Scrolling'],['Sleep','Sleep'],['Nutrition','Nutrition'],['Movement','Movement'],['Tidy Space','Tidy Space'],['Brush Teeth','Brush Teeth'],['Vitamins','Vitamins'],['1500 Calories','1500 Calories'],['Python','Python'],['Ukulele','Ukulele']];
  const habitRows=habits.map(([label,key])=>{const target=numeric(selected,'Target · '+key),logged=numeric(selected,'Logged · '+key)??0,value=numeric(selected,'Score · '+key);if(!target)return '';const dailyTarget=monthDays>0&&target>=monthDays,adjustedTarget=dailyTarget?Math.max(0,target-graceCount):target,v=adjustedTarget===0?(logged>0?100:0):Math.min(100,logged/adjustedTarget*100),shown=dailyTarget&&graceCount?v:value??0;return '<div class="report-item"><div class="report-small">'+label+(dailyTarget&&graceCount?' · Grace-adjusted':'')+'</div><strong>'+pct(shown)+'</strong><div class="report-track"><span style="width:'+Math.max(0,Math.min(100,shown))+'%"></span></div><div class="report-small">'+logged+' / '+adjustedTarget+' days'+(dailyTarget&&graceCount?' (was '+target+')':'')+'</div></div>'}).join('');
  const score=numeric(selected,'Overall Score'),prevScore=previous?numeric(previous,'Overall Score'):null,delta=score!==null&&prevScore!==null?score-prevScore:null;
  const xpNames=['Task XP','Goal XP','Habit XP','Total XP'];
  const xpCards=xpNames.map(n=>'<div class="report-item"><div class="report-small">'+n+'</div><strong>'+(numeric(selected,n)??0)+' XP</strong></div>').join('');
- const options=records.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===selected.id?'selected':'')+'>'+esc(notionProp(p,'Month'))+'</option>').join('');
+ const options=records.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===selected.id?'selected':'')+'>'+esc(recordProp(p,'Month'))+'</option>').join('');
  return '<div class="report-head"><div><div class="kicker">🌷 MONTHLY REPORT CARD</div><div class="report-small">Numbers are read from your saved cloud dashboard data.</div></div><select class="field" id="monthlyReportSelect">'+options+'</select></div>'+
  (graceCount?'<div class="report-small" style="margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff7fa">♡ '+graceCount+' Grace Day(s): excluded from daily habit targets below. Weekly/flexible targets and Notion overall/category scores remain unchanged.</div>':'')+
  '<div class="report-grid"><div class="report-item"><div class="report-small">Overall score</div><strong style="font-size:25px">'+pct(score)+'</strong><div class="report-small">'+(delta===null?(previous?'Comparison unavailable':'No previous month yet'):(delta>0?'▲ +':delta<0?'▼ ':'→ ')+Math.abs(delta)+' points vs previous month')+'</div></div><div class="report-item"><div class="report-small">Total XP</div><strong style="font-size:25px">'+(numeric(selected,'Total XP')??0)+' XP</strong><div class="report-small">Earned this month</div></div></div>'+
@@ -1542,7 +1542,7 @@ const badgeCategoryOrder=['Reading','Python','Ukulele','Body Measurements','Mile
 function groupedBadges(badges){
  const groups=new Map();
  (badges||[]).forEach(p=>{
-  const category=notionProp(p,'Category')||'Other';
+  const category=recordProp(p,'Category')||'Other';
   if(!groups.has(category))groups.set(category,[]);
   groups.get(category).push(p);
  });
@@ -1550,10 +1550,10 @@ function groupedBadges(badges){
   const ai=badgeCategoryOrder.indexOf(a[0]),bi=badgeCategoryOrder.indexOf(b[0]);
   return (ai<0?999:ai)-(bi<0?999:bi)||a[0].localeCompare(b[0]);
  }).map(([category,items])=>({category,items:items.sort((a,b)=>{
-  const av=notionProp(a,'XP Threshold'),bv=notionProp(b,'XP Threshold');
+  const av=recordProp(a,'XP Threshold'),bv=recordProp(b,'XP Threshold');
   const an=av===null||av===undefined?Number.POSITIVE_INFINITY:Number(av);
   const bn=bv===null||bv===undefined?Number.POSITIVE_INFINITY:Number(bv);
-  return an-bn||String(notionProp(a,'Achievement')||'').localeCompare(String(notionProp(b,'Achievement')||''));
+  return an-bn||String(recordProp(a,'Achievement')||'').localeCompare(String(recordProp(b,'Achievement')||''));
  })}));
 }
 const BADGE_IMAGE_KEY='cozy-badge-image-overrides-v1';
@@ -1576,13 +1576,13 @@ async function saveBadgeImageOverride(badgeId,dataUrl){
  }else throw new Error('Cloud session not found. Please sign in again.');
 }
 async function renderEarnedBadgesTop(badges){
- const unlocked=(badges||[]).filter(p=>notionProp(p,'Unlocked')===true);
+ const unlocked=(badges||[]).filter(p=>recordProp(p,'Unlocked')===true);
  const host=document.getElementById('earnedBadgesTop');if(!host)return;
  if(!unlocked.length){host.style.display='none';host.innerHTML='';return;}
  const overrides=await loadBadgeImageOverrides();
  const rows=groupedBadges(unlocked).map(group=>
   '<div style="margin:8px 0 12px"><div class="kicker" style="margin:0 2px 5px">'+esc(group.category)+'</div><div style="display:flex;align-items:flex-start;gap:14px;overflow-x:auto;padding:4px 2px 8px">'+group.items.map(p=>{
-   const name=notionProp(p,'Achievement')||'Achievement',emoji=notionProp(p,'Badge Emoji')||'🏅',threshold=notionProp(p,'XP Threshold');
+   const name=recordProp(p,'Achievement')||'Achievement',emoji=recordProp(p,'Badge Emoji')||'🏅',threshold=recordProp(p,'XP Threshold');
    const files=p.properties?.['Badge Image']?.files||[],original=files[0]?.file?.url||files[0]?.external?.url||'',image=overrides[p.id]||original;
    return '<div data-ve-surface-key="badge-'+esc(p.id)+'" data-badge-image-id="'+esc(p.id)+'" title="Select badge in Dashboard Editor" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 88px;text-align:center">'+(image?'<img src="'+esc(image)+'" alt="" style="width:78px;height:78px;object-fit:contain;flex-shrink:0;border-radius:12px">':'<div style="width:78px;height:78px;display:grid;place-items:center;font-size:48px">'+esc(emoji)+'</div>')+'<div style="font-size:10px;line-height:1.3;font-weight:650;max-width:88px;overflow-wrap:anywhere">'+esc(name)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:9px;color:var(--muted)">'+esc(threshold)+' XP</div>':'')+' </div>';
   }).join('')+'</div></div>'
@@ -1598,7 +1598,7 @@ async function renderEarnedBadgesTop(badges){
     const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read image'));reader.readAsDataURL(file)});
     const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('Invalid image'));el.src=dataUrl});
     const scale=Math.min(1,512/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    await saveBadgeImageOverride(badgeId,canvas.toDataURL('image/jpeg',.82));await reloadNotionPanels();
+    await saveBadgeImageOverride(badgeId,canvas.toDataURL('image/jpeg',.82));await reloadCloudPanels();
    }catch(error){alert('Could not save badge image: '+error.message)}
    picker.value='';
   });
@@ -1628,21 +1628,21 @@ function unlockEligibleAchievements(data,base,password){
    }));
  }),Promise.resolve()).then(()=>changed);
 }
-function notionLiveSummary(payload){
+function cloudOverviewSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
- const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
- const overallCategory=categories.find(p=>notionProp(p,'Category')==='Overall XP');
-  const cloudCategoryXP=Number(notionProp(overallCategory,'Lifetime XP'))||categories.filter(p=>!['Overall XP','Finance'].includes(String(notionProp(p,'Category')||'').trim())).reduce((sum,p)=>sum+(Number(notionProp(p,'Lifetime XP'))||0),0);
-  notionLocalXPBaseline=totalXP();
-  notionLifetimeXP=cloudCategoryXP>0?cloudCategoryXP:notionLocalXPBaseline;
- const unlocked=badges.filter(p=>notionProp(p,'Unlocked')===true).length;
+ const current=[...monthly].sort((a,b)=>String(recordProp(b,'Start')||'').localeCompare(String(recordProp(a,'Start')||'')))[0];
+ const overallCategory=categories.find(p=>recordProp(p,'Category')==='Overall XP');
+  const cloudCategoryXP=Number(recordProp(overallCategory,'Lifetime XP'))||categories.filter(p=>!['Overall XP','Finance'].includes(String(recordProp(p,'Category')||'').trim())).reduce((sum,p)=>sum+(Number(recordProp(p,'Lifetime XP'))||0),0);
+  cloudLocalXPBaseline=totalXP();
+  cloudLifetimeXP=cloudCategoryXP>0?cloudCategoryXP:cloudLocalXPBaseline;
+ const unlocked=badges.filter(p=>recordProp(p,'Unlocked')===true).length;
  const badgeCard=(p,isUnlocked)=>{
-  const name=notionProp(p,'Achievement')||'Untitled achievement';
-  const emoji=notionProp(p,'Badge Emoji')||'🏅';
-  const category=notionProp(p,'Category')||'Other';
-  const condition=notionProp(p,'Condition')||'Milestone achievement';
-  const threshold=notionProp(p,'XP Threshold');
-  const date=notionProp(p,'Date Unlocked');
+  const name=recordProp(p,'Achievement')||'Untitled achievement';
+  const emoji=recordProp(p,'Badge Emoji')||'🏅';
+  const category=recordProp(p,'Category')||'Other';
+  const condition=recordProp(p,'Condition')||'Milestone achievement';
+  const threshold=recordProp(p,'XP Threshold');
+  const date=recordProp(p,'Date Unlocked');
   const files=p.properties?.['Badge Image']?.files||[];
   const original=files[0]?.file?.url||files[0]?.external?.url||'';
   const image=readBadgeImageOverrides()[p.id]||original;
@@ -1656,42 +1656,42 @@ function notionLiveSummary(payload){
  
   '</div>';
  };
- const unlockedBadges=badges.filter(p=>notionProp(p,'Unlocked')===true);
- const lockedBadges=badges.filter(p=>notionProp(p,'Unlocked')!==true);
+ const unlockedBadges=badges.filter(p=>recordProp(p,'Unlocked')===true);
+ const lockedBadges=badges.filter(p=>recordProp(p,'Unlocked')!==true);
  const lockedRows=groupedBadges(lockedBadges).map(group=>'<div style="margin:12px 0 16px"><div class="kicker" style="margin:0 2px 6px">'+esc(group.category)+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px 5px">'+group.items.map(p=>badgeCard(p,false)).join('')+'</div></div>').join('');
  const badgeSection='<section style="margin:18px 0"><div class="kicker">🏅 ACHIEVEMENT COLLECTION · '+unlockedBadges.length+'/'+badges.length+'</div><div style="font-size:12px;color:var(--muted);margin:4px 0 10px">Your collected badges appear at the top of the dashboard.</div><div class="kicker" style="margin:10px 0 7px">🔒 STILL GROWING · '+lockedBadges.length+'</div>'+(lockedBadges.length?lockedRows:'<div class="empty">All badges unlocked!</div>')+'</section>';
- const score=current?notionProp(current,'Overall Score'):null;
- const earned=current?notionProp(current,'Total XP'):null;
- const latest=[...habits].sort((a,b)=>String(notionProp(b,'Day')||'').localeCompare(String(notionProp(a,'Day')||'')))[0];
- const categoriesHtml=categories.filter(p=>!['Overall XP','Finance'].includes(String(notionProp(p,'Category')||'').trim())).map(p=>{
-  const name=notionProp(p,'Category')||'Category',xp=Number(notionProp(p,'Lifetime XP'))||0;
+ const score=current?recordProp(current,'Overall Score'):null;
+ const earned=current?recordProp(current,'Total XP'):null;
+ const latest=[...habits].sort((a,b)=>String(recordProp(b,'Day')||'').localeCompare(String(recordProp(a,'Day')||'')))[0];
+ const categoriesHtml=categories.filter(p=>!['Overall XP','Finance'].includes(String(recordProp(p,'Category')||'').trim())).map(p=>{
+  const name=recordProp(p,'Category')||'Category',xp=Number(recordProp(p,'Lifetime XP'))||0;
   return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span>'+esc(name)+'</span><strong>'+xp+' XP</strong></div>';
  }).join('');
- const levelRows=[...levels].sort((a,b)=>(Number(notionProp(a,'Minimum XP'))||0)-(Number(notionProp(b,'Minimum XP'))||0));
- const currentLevelRow=[...levelRows].reverse().find(p=>(Number(notionProp(p,'Minimum XP'))||0)<=notionTotalXP);
- const currentLevel=currentLevelRow?notionProp(currentLevelRow,'Level'):'—';
- const next=levelRows.find(p=>(Number(notionProp(p,'Minimum XP'))||0)>notionTotalXP);
+ const levelRows=[...levels].sort((a,b)=>(Number(recordProp(a,'Minimum XP'))||0)-(Number(recordProp(b,'Minimum XP'))||0));
+ const currentLevelRow=[...levelRows].reverse().find(p=>(Number(recordProp(p,'Minimum XP'))||0)<=notionTotalXP);
+ const currentLevel=currentLevelRow?recordProp(currentLevelRow,'Level'):'—';
+ const next=levelRows.find(p=>(Number(recordProp(p,'Minimum XP'))||0)>notionTotalXP);
  const raw=(page,name)=>page?.properties?.[name]||null;
  const relationIds=(page,name)=>(raw(page,name)?.relation||[]).map(x=>x.id);
  const auditFields=['Task XP','Goal XP','Habit XP','Manual · Reading','Reading Goals Earned XP','Reading Daily XP','Reading XP Earned','Total XP'];
  const monthlyRelations=current?relationIds(current,'Daily Check-Ins'):[];
  const dailyRelations=latest?relationIds(latest,'Month Link'):[];
- const auditMonthly=(current?'<div style="font-size:11px;color:#918aa0;margin:5px 0">Record ID: '+esc(current.id)+' · linked check-ins: '+monthlyRelations.length+'</div>'+auditFields.map(name=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:12px"><span>'+esc(name)+'</span><strong>'+esc(notionProp(current,name)??'—')+'</strong></div>').join(''):'No monthly row');
- const auditDaily=latest?'<div style="font-size:12px;padding:5px 0">Day: <strong>'+esc(notionProp(latest,'Day')||'—')+'</strong> · Reading: <strong>'+esc(notionProp(latest,'📖 Reading'))+'</strong> · XP formula: <strong>'+esc(notionProp(latest,'XP')??'—')+'</strong></div><div style="font-size:11px;color:#918aa0">Month Link IDs: '+(dailyRelations.join(', ')||'NONE')+' · Matches current month: '+(current&&dailyRelations.includes(current.id)?'YES':'NO')+'</div><div style="font-size:11px;color:#918aa0">Current month Daily Check-Ins relation contains latest row: '+(current&&monthlyRelations.includes(latest.id)?'YES':'NO')+'</div>':'No daily row';
- const auditCats=categories.map(p=>'<div style="padding:5px 0;border-bottom:1px solid var(--line);font-size:12px"><div style="display:flex;justify-content:space-between;gap:12px"><strong>'+esc(notionProp(p,'Category'))+'</strong><span>Lifetime '+esc(notionProp(p,'Lifetime XP')??'—')+' XP</span></div><div style="color:#918aa0;font-size:11px">Record '+esc(p.id)+' · Total XP '+esc(notionProp(p,'Total XP')??'—')+' · Reading Habit XP '+esc(notionProp(p,'Reading Habit XP')??'—')+' · Overall Month XP '+esc(notionProp(p,'Overall Month XP')??'—')+'</div></div>').join('');
+ const auditMonthly=(current?'<div style="font-size:11px;color:#918aa0;margin:5px 0">Record ID: '+esc(current.id)+' · linked check-ins: '+monthlyRelations.length+'</div>'+auditFields.map(name=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:12px"><span>'+esc(name)+'</span><strong>'+esc(recordProp(current,name)??'—')+'</strong></div>').join(''):'No monthly row');
+ const auditDaily=latest?'<div style="font-size:12px;padding:5px 0">Day: <strong>'+esc(recordProp(latest,'Day')||'—')+'</strong> · Reading: <strong>'+esc(recordProp(latest,'📖 Reading'))+'</strong> · XP formula: <strong>'+esc(recordProp(latest,'XP')??'—')+'</strong></div><div style="font-size:11px;color:#918aa0">Month Link IDs: '+(dailyRelations.join(', ')||'NONE')+' · Matches current month: '+(current&&dailyRelations.includes(current.id)?'YES':'NO')+'</div><div style="font-size:11px;color:#918aa0">Current month Daily Check-Ins relation contains latest row: '+(current&&monthlyRelations.includes(latest.id)?'YES':'NO')+'</div>':'No daily row';
+ const auditCats=categories.map(p=>'<div style="padding:5px 0;border-bottom:1px solid var(--line);font-size:12px"><div style="display:flex;justify-content:space-between;gap:12px"><strong>'+esc(recordProp(p,'Category'))+'</strong><span>Lifetime '+esc(recordProp(p,'Lifetime XP')??'—')+' XP</span></div><div style="color:#918aa0;font-size:11px">Record '+esc(p.id)+' · Total XP '+esc(recordProp(p,'Total XP')??'—')+' · Reading Habit XP '+esc(recordProp(p,'Reading Habit XP')??'—')+' · Overall Month XP '+esc(recordProp(p,'Overall Month XP')??'—')+'</div></div>').join('');
  const dailyNames=['🎸 Ukulele','🐍 Python','💊 Vitamins','📖 Reading','📵 Mindful Scrolling','🛏️ Sleep','🥗 Nutrition','🥣 1500 Calories','🧘 Movement','🧴 Skincare','🧺 Tidy Space','🪥 Brush Teeth'];
- const daily=latest?dailyNames.filter(n=>notionProp(latest,n)===true).length:0;
- const dateText=latest?(notionProp(latest,'Date')||notionProp(latest,'Day')||'Latest check-in'):'No check-ins';
- return '<div class="kicker">LIVE DATA FROM NOTION · READ ONLY</div>'+
+ const daily=latest?dailyNames.filter(n=>recordProp(latest,n)===true).length:0;
+ const dateText=latest?(recordProp(latest,'Date')||recordProp(latest,'Day')||'Latest check-in'):'No check-ins';
+ return '<div class="kicker">CLOUD DATA · READ ONLY</div>'+
  '<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0">'+
- '<div class="card"><div class="kicker">✨ LIFETIME XP</div><div class="metric">'+notionTotalXP+'</div><div class="sub">Sum of Notion category XP</div></div>'+
+ '<div class="card"><div class="kicker">✨ LIFETIME XP</div><div class="metric">'+notionTotalXP+'</div><div class="sub">Total XP across your categories</div></div>'+
  '<div class="card"><div class="kicker">🏅 EARNED BADGES</div><div class="metric">'+unlocked+'/'+badges.length+'</div><div class="sub">Unlocked badges</div></div>'+
- '<div class="card"><div class="kicker">🌙 CURRENT MONTH XP</div><div class="metric">'+(earned??'—')+'</div><div class="sub">'+esc(current?notionProp(current,'Month')||'Latest month':'No monthly record')+'</div></div>'+
- '<div class="card"><div class="kicker">📊 MONTHLY SCORE</div><div class="metric">'+(score===null||score===undefined?'—':score+(Number(score)<=1?'':'%'))+'</div><div class="sub">Notion formula result</div></div></div>'+
- '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0"><span>🌱 Level: <strong>'+esc(currentLevel??'—')+'</strong></span><span>Next level: <strong>'+esc(next?notionProp(next,'Level'):'Max level / not set')+'</strong></span></div>'+
+ '<div class="card"><div class="kicker">🌙 CURRENT MONTH XP</div><div class="metric">'+(earned??'—')+'</div><div class="sub">'+esc(current?recordProp(current,'Month')||'Latest month':'No monthly record')+'</div></div>'+
+ '<div class="card"><div class="kicker">📊 MONTHLY SCORE</div><div class="metric">'+(score===null||score===undefined?'—':score+(Number(score)<=1?'':'%'))+'</div><div class="sub">Monthly score</div></div></div>'+
+ '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0"><span>🌱 Level: <strong>'+esc(currentLevel??'—')+'</strong></span><span>Next level: <strong>'+esc(next?recordProp(next,'Level'):'Max level / not set')+'</strong></span></div>'+
  badgeSection+monthlyReportHtml(monthly)+ '<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>'+categoriesHtml+
- '<details style="margin-top:14px;padding:10px 12px;background:#fff9fc;border:1px solid var(--line);border-radius:12px"><summary style="cursor:pointer;font-size:12px;color:#8e789b">🔎 XP diagnostic · inspect Notion calculations</summary><div style="margin-top:10px"><strong style="font-size:12px">Current monthly record</strong>'+auditMonthly+'<div style="height:1px;background:var(--line);margin:8px 0"></div><strong style="font-size:12px">Latest daily check-in</strong>'+auditDaily+'<div style="height:1px;background:var(--line);margin:8px 0"></div><strong style="font-size:12px">Category calculations</strong>'+auditCats+'</div></details>'+
- '<div class="hint">Latest daily check-in: '+esc(dateText)+' · '+daily+'/12 habits checked. Data is read from Notion; this panel does not change your records.</div>';
+ '<details style="margin-top:14px;padding:10px 12px;background:#fff9fc;border:1px solid var(--line);border-radius:12px"><summary style="cursor:pointer;font-size:12px;color:#8e789b">🔎 XP diagnostic · inspect cloud calculations</summary><div style="margin-top:10px"><strong style="font-size:12px">Current monthly record</strong>'+auditMonthly+'<div style="height:1px;background:var(--line);margin:8px 0"></div><strong style="font-size:12px">Latest daily check-in</strong>'+auditDaily+'<div style="height:1px;background:var(--line);margin:8px 0"></div><strong style="font-size:12px">Category calculations</strong>'+auditCats+'</div></details>'+
+ '<div class="hint">Latest daily check-in: '+esc(dateText)+' · '+daily+'/12 habits checked. Data is read from your cloud database; this panel does not change your records.</div>';
 }
 
 const journeyFixedHabits=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutrition','Movement','Tidy space','Brush teeth','1500 Calories'];
@@ -1712,7 +1712,7 @@ function renderSixMonthTracker(){
 }
 
 function render(){
-let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=notionLifetimeXP===null?totalXP():notionLifetimeXP+(totalXP()-(notionLocalXPBaseline??totalXP())),thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
+let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=cloudLifetimeXP===null?totalXP():cloudLifetimeXP+(totalXP()-(cloudLocalXPBaseline??totalXP())),thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
 document.getElementById('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
 document.getElementById('totalXP').textContent=xp;document.getElementById('habitCount').textContent=t.h+'/'+all;document.getElementById('progress').textContent=p+'%';document.getElementById('questCount').textContent=t.q;
 document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
@@ -1762,9 +1762,9 @@ function applyCloudTasks(pages){
  // Cloudflare D1 is the source of truth for today's task list; remove stale local rows first.
  d.questItems=[];d.quests=[];
  (pages||[]).forEach(page=>{
-  const task=notionProp(page,'Task'),date=notionProp(page,'Date');
+  const task=recordProp(page,'Task'),date=recordProp(page,'Date');
   if(!task||String(date||'').slice(0,10)!==today)return;
-  const done=notionProp(page,'Done')===true,category=notionProp(page,'Category')||'Life';
+  const done=recordProp(page,'Done')===true,category=recordProp(page,'Category')||'Life';
   let index=d.questItems.findIndex(q=>q.name===task);
   if(index<0){d.questItems.push({name:task,cat:category});index=d.questItems.length-1;}
   else d.questItems[index]={...d.questItems[index],cat:category};
@@ -1772,7 +1772,7 @@ function applyCloudTasks(pages){
  });
  try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}
 }
-async function syncCurrentTasksToNotion(){
+async function syncCurrentTasksToCloud(){
  const d=day();
  for(let i=0;i<data.quests.length;i++){
   const task=data.quests[i];
@@ -1800,7 +1800,7 @@ document.addEventListener('change',async e=>{
   let i=+e.target.dataset.quest;d.quests[i]=e.target.checked;save();
   try{
    let task=d.questItems[i],result=await syncTaskToCloud(task,d.quests[i]);
-   if(!result.skipped){await reloadNotionPanels();notionStatus.textContent='✓ Task saved · XP and badges refreshed.'}
+   if(!result.skipped){await reloadCloudPanels();notionStatus.textContent='✓ Task saved · XP and badges refreshed.'}
   }catch(error){notionStatus.textContent='Task sync failed: '+error.message}
  }
  if(e.target.dataset.questCategory!==undefined){
@@ -1818,7 +1818,7 @@ document.getElementById('resetDay').onclick=async()=>{
  try{
   const result=await resetTodayInCloud(todayKey());
   let d=day();Object.keys(d.habits).forEach(k=>d.habits[k]=false);d.quests=[];d.questItems=[];save();
-  if(!result.skipped){await reloadNotionPanels();notionStatus.textContent='✓ Today reset · cloud tasks cleared.'}
+  if(!result.skipped){await reloadCloudPanels();notionStatus.textContent='✓ Today reset · cloud tasks cleared.'}
   else notionStatus.textContent='✓ Today reset in this browser.';
  }catch(error){notionStatus.textContent='Reset failed: '+error.message}
  finally{button.disabled=false}
@@ -1893,7 +1893,7 @@ if(goalsListEl)goalsListEl.addEventListener('click',async e=>{
  try{
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'DELETE',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:id})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
-  await reloadNotionPanels();notionStatus.textContent='Goal removed from your list.';
+  await reloadCloudPanels();notionStatus.textContent='Goal removed from your list.';
  }catch(error){button.disabled=false;notionStatus.textContent='Could not remove goal: '+error.message}
 },true);
 document.addEventListener('change',async e=>{
@@ -1907,7 +1907,7 @@ document.addEventListener('change',async e=>{
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
   notionStatus.textContent=done?'✓ Goal saved · refreshing XP and badges…':'Goal reopened · refreshing XP…';
-  reloadNotionPanels().then(()=>{notionStatus.textContent=done?'🌷 Goal completed · XP and eligible badges refreshed.':'Goal reopened · XP updated.'}).catch(()=>{notionStatus.textContent='Goal saved. XP summary will refresh on reload.'});
+  reloadCloudPanels().then(()=>{notionStatus.textContent=done?'🌷 Goal completed · XP and eligible badges refreshed.':'Goal reopened · XP updated.'}).catch(()=>{notionStatus.textContent='Goal saved. XP summary will refresh on reload.'});
  }catch(error){checkbox.checked=!done;notionStatus.textContent='Goal update failed: '+error.message}
 });
 
@@ -1916,14 +1916,14 @@ const workerUrlInput=document.getElementById('workerUrl');
 const appPasswordInput=document.getElementById('appPassword');
 const notionStatus=document.getElementById('notionStatus');
 const notionCounts=document.getElementById('notionCounts');
-// Prefer the new cloud session and its migrated Notion snapshot for badges and monthly report cards.
+// Load badges and monthly report cards from your cloud database.
 const CLOUD_API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
 try{
  const cloudSession=localStorage.getItem('cozy-cloud-session');
  if(cloudSession){
   workerUrlInput.value=CLOUD_API;
   notionStatus.textContent='Loading your saved badges and monthly report cards…';
-  reloadNotionPanels().then(()=>{notionStatus.textContent='✓ Cloud data connected · badges and monthly report cards loaded.';}).catch(error=>{notionStatus.textContent='Cloud data could not be loaded: '+error.message;});
+  reloadCloudPanels().then(()=>{notionStatus.textContent='✓ Cloud data connected · badges and monthly report cards loaded.';}).catch(error=>{notionStatus.textContent='Cloud data could not be loaded: '+error.message;});
  }else{
   const saved=JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}');
   if(saved.url)workerUrlInput.value=saved.url;
@@ -1943,7 +1943,7 @@ document.getElementById('connectNotion').onclick=async()=>{
   notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' records').join(' · ')+(badgeChanges.unlocked||badgeChanges.relocked?' · Badges synced: '+badgeChanges.unlocked+' unlocked, '+badgeChanges.relocked+' relocked':'');
   applyCloudTasks(result.data?.tasks||[]);
   await renderEarnedBadgesTop(result.data?.achievements||[]);
-  renderNotionLive(result);renderGoals(result.data?.goals||[]);render();
+  renderCloudOverview(result);renderGoals(result.data?.goals||[]);render();
   notionStatus.textContent='✓ Cloud data refreshed · today’s tasks loaded.';
  }catch(error){notionStatus.textContent='Cloud refresh failed: '+error.message}
 };
@@ -1973,12 +1973,12 @@ document.getElementById('saveHabits').onclick=async()=>{
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
   notionStatus.textContent='✓ Today’s habits saved to cloud. Refreshing XP and badges…';
-  try{await reloadNotionPanels();notionStatus.textContent='✓ Today’s habits saved · XP and badges refreshed.'}
+  try{await reloadCloudPanels();notionStatus.textContent='✓ Today’s habits saved · XP and badges refreshed.'}
   catch(refreshError){notionStatus.textContent='✓ Habits saved, but dashboard refresh failed: '+refreshError.message}
  }catch(error){notionStatus.textContent='Save failed: '+error.message}
  finally{button.disabled=false;button.textContent='Save today’s habits'}
 };
-document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionStatus.textContent='Old connection settings cleared. Your Cloudflare session remains active.'};
+document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionStatus.textContent='Old connection settings cleared. Your cloud session remains active.'};
 const layoutStorageKey='cozy-dashboard-card-layout-v1';
 restoreCardLayout();
 function restoreCardLayout(){
@@ -2575,7 +2575,7 @@ $('veStickerInput').addEventListener('change',e=>{
   if(key){delete state.styles[key];['background','background-image','background-size','color','border-radius','font-size','text-align'].forEach(prop=>selected.style.removeProperty(prop));selected.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>['color','font-size'].forEach(prop=>node.style.removeProperty(prop)));save();selectElement(selected)}
  });
  $('veResetAll').addEventListener('click',()=>{
-  if(!confirm('Reset all visual changes, edited text, and layout? Your habits and Notion data will not be deleted.'))return;
+  if(!confirm('Reset all visual changes, edited text, and layout? Your habits and cloud data will not be deleted.'))return;
   localStorage.removeItem(KEY);location.reload();
  });
  bg.addEventListener('input',()=>{
