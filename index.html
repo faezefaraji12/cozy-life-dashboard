@@ -2632,7 +2632,8 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
    const cover=youtubeThumb(entry.link1||'');
    return '<article class="workout-day-card"><div class="workout-day-cover">'+(cover?'<img src="'+cover+'" alt="Day '+day+' workout video thumbnail" loading="lazy">':'<div class="workout-day-cover-placeholder"><span>♡</span><small>WORKOUT</small></div>')+'</div><div class="workout-day-number"><span>DAY</span><strong>'+day+'</strong></div><div class="workout-day-links">'+[1,2].map(n=>{
     const value=entry['link'+n]||'',ok=validUrl(value);
-    return '<div class="workout-day-link-row"><input type="url" inputmode="url" aria-label="Month '+activeMonth+', day '+day+' link '+n+'" placeholder="Optional link '+n+'" data-day="'+day+'" data-link="'+n+'" value="'+esc(value)+'"><a class="workout-open-link" '+(ok?'href="'+esc(value)+'" target="_blank" rel="noopener noreferrer"':'hidden')+' aria-label="Open day '+day+' link '+n+'">↗</a></div>';
+    const done=entry['done'+n]===true;
+    return '<div class="workout-day-link-row'+(done?' is-done':'')+'"><input type="url" inputmode="url" aria-label="Month '+activeMonth+', day '+day+' link '+n+'" placeholder="Optional link '+n+'" data-day="'+day+'" data-link="'+n+'" value="'+esc(value)+'"><a class="workout-open-link" '+(ok?'href="'+esc(value)+'" target="_blank" rel="noopener noreferrer"':'hidden')+' aria-label="Open day '+day+' link '+n+'">↗</a><label class="workout-link-check" title="Mark as completed"><input type="checkbox" data-day="'+day+'" data-done="'+n+'" '+(done?'checked':'')+' aria-label="Mark day '+day+' link '+n+' as completed"><span>✓</span></label></div>';
    }).join('')+'</div></article>';
   }).join('');
  }
@@ -2642,11 +2643,12 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  });
  function save(){localStorage.setItem(KEY,JSON.stringify({months,activeMonth}))}
  grid.addEventListener('change',e=>{
-  const input=e.target.closest('input[data-day][data-link]');if(!input)return;
-  const day=input.dataset.day,n=input.dataset.link;
+  const input=e.target.closest('input[data-day][data-link],input[data-day][data-done]');if(!input)return;
+  const day=input.dataset.day,n=input.dataset.link||input.dataset.done;
   if(!months[activeMonth][day])months[activeMonth][day]={};
-  months[activeMonth][day]['link'+n]=input.value.trim();
-  if(!months[activeMonth][day].link1&&!months[activeMonth][day].link2)delete months[activeMonth][day];
+  if(input.hasAttribute('data-link'))months[activeMonth][day]['link'+n]=input.value.trim();
+  else months[activeMonth][day]['done'+n]=input.checked;
+  if(!months[activeMonth][day].link1&&!months[activeMonth][day].link2&&!months[activeMonth][day].done1&&!months[activeMonth][day].done2)delete months[activeMonth][day];
   save();render();
  });
  grid.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-day][data-link]')){e.preventDefault();e.target.blur()}});
@@ -2662,6 +2664,15 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
 .workout-day-number{padding:0 8px}
 .workout-day-links{padding:0 9px}
 @media(max-width:560px){.workout-day-cover{height:72px}}
+</style><style id="workout-link-completion-styles">
+.workout-day-link-row{gap:5px}
+.workout-link-check{flex:0 0 25px;width:25px;height:25px;display:grid;place-items:center;position:relative;cursor:pointer}
+.workout-link-check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.workout-link-check span{width:20px;height:20px;border:1.5px solid #d9c9dc;border-radius:7px;background:#fff;color:transparent;display:grid;place-items:center;font-size:13px;font-weight:900;transition:all .16s}
+.workout-link-check input:checked+span{background:#b9d8cb;border-color:#a6cbbb;color:#fff;box-shadow:0 2px 6px rgba(111,157,137,.2)}
+.workout-link-check input:focus-visible+span{outline:2px solid #9c7ca4;outline-offset:2px}
+.workout-day-link-row.is-done input[data-link]{text-decoration:line-through;opacity:.62;background:#f4faf6}
+.workout-day-link-row.is-done .workout-open-link{background:#e2f1e8}
 </style></body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
