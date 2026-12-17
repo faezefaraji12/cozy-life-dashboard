@@ -1138,12 +1138,12 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  <div id="goalsList" style="margin-top:12px"><div class="empty">Connect to Notion to load Goals & Projects.</div></div>
  <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
   <div class="kicker">＋ ADD A NEW GOAL</div>
-  <div style="display:grid;grid-template-columns:1.5fr 1fr .7fr;gap:8px;margin-top:9px">
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:9px">
    <input class="field" id="newGoalName" maxlength="100" placeholder="Goal or project name">
    <select class="field" id="newGoalCategory"><option>Reading</option><option>Python</option><option>Ukulele</option><option>Body Measurements</option><option>Finance</option><option>Other</option></select>
    <input class="field" id="newGoalXP" type="number" min="0" max="500" value="10" aria-label="Completion XP">
   </div>
-  <div class="actions"><button class="btn" id="addGoal">＋ Add goal</button><span class="hint">XP is awarded once when you tick Done.</span></div>
+  <div class="actions"><button class="btn" id="addGoal">＋ Add goal</button><span class="hint">XP is assigned automatically by category and awarded once when you tick Done.</span></div>
  </div>
 </section>
 
@@ -1467,13 +1467,24 @@ function notionProp(page,name){
  return null;
 }
  
+const GOAL_CATEGORY_XP={'Reading':10,'Python':15,'Ukulele':10,'Body Measurements':20,'Finance':0,'Other':0};
+function goalReward(category){return Object.prototype.hasOwnProperty.call(GOAL_CATEGORY_XP,category)?GOAL_CATEGORY_XP[category]:0;}
+async function syncGoalCategoryRewards(goals,base,token){
+ for(const goal of (goals||[])){
+  const category=notionProp(goal,'Category')||'Other',expected=goalReward(category),stored=Number(notionProp(goal,'Completion XP'))||0;
+  if(stored===expected)continue;
+  const response=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:goal.id,properties:{'Completion XP':{type:'number',number:expected}}})});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||'Could not update category XP');
+  goal.properties=goal.properties||{};goal.properties['Completion XP']={type:'number',number:expected};
+ }
+}
 function renderGoals(goals){
- const rows=(goals||[]).filter(p=>notionProp(p,'Archived')!==true),done=rows.filter(p=>notionProp(p,'Done')===true),earned=rows.reduce((n,p)=>n+(Number(notionProp(p,'Earned XP'))||0),0),possible=rows.reduce((n,p)=>n+(Number(notionProp(p,'Completion XP'))||0),0);
+ const rows=(goals||[]).filter(p=>notionProp(p,'Archived')!==true),done=rows.filter(p=>notionProp(p,'Done')===true),earned=rows.reduce((n,p)=>n+(notionProp(p,'Done')===true?goalReward(notionProp(p,'Category')||'Other'):0),0),possible=rows.reduce((n,p)=>n+goalReward(notionProp(p,'Category')||'Other'),0);
  const xp=document.getElementById('goalXPEarned'),sub=document.getElementById('goalXPSub'),count=document.getElementById('goalDoneCount'),bar=document.getElementById('goalProgressBar'),list=document.getElementById('goalsList');
  if(!xp||!list)return;
  xp.textContent=earned+' XP';sub.textContent=possible+' XP available across '+rows.length+' goals';count.textContent=done.length+'/'+rows.length;bar.style.width=(rows.length?Math.round(done.length/rows.length*100):0)+'%';
  list.innerHTML=rows.length?rows.map(p=>{
-  const title=notionProp(p,'Goal')||'Untitled goal',category=notionProp(p,'Category')||'Other',reward=Number(notionProp(p,'Completion XP'))||0,isDone=notionProp(p,'Done')===true,current=Number(notionProp(p,'Current'))||0,target=Number(notionProp(p,'Target'))||0;
+  const title=notionProp(p,'Goal')||'Untitled goal',category=notionProp(p,'Category')||'Other',reward=goalReward(category),isDone=notionProp(p,'Done')===true,current=Number(notionProp(p,'Current'))||0,target=Number(notionProp(p,'Target'))||0;
   const progress=target>0?Math.min(100,Math.round(current/target*100)):0;
   return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-goal-done="'+esc(p.id)+'" '+(isDone?'checked':'')+' aria-label="Mark '+esc(title)+' complete" style="width:18px;height:18px;accent-color:#c58bb2;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:650;'+(isDone?'text-decoration:line-through;opacity:.65':'')+'">'+esc(title)+'</div><div class="sub">'+esc(category)+(target>0?' · '+current+'/'+target+' ('+progress+'%)':'')+'</div></div><span class="tag">'+(isDone?'✓ +'+reward+' XP':reward+' XP')+'</span><button type="button" class="mini" data-goal-delete="'+esc(p.id)+'" aria-label="Remove '+esc(title)+'" title="Remove goal">✕</button></div>';
  }).join(''):'<div class="empty">No goals yet. Add your first little milestone above. ♡</div>';
@@ -1495,7 +1506,7 @@ async function reloadNotionPanels(){
  if(!token)throw new Error('Cloud session not found. Please sign in again.');
  const response=await fetch(base+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}}),result=await response.json();
  if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
- const badgeChanges=await unlockEligibleAchievements(result,base,token);
+ await syncGoalCategoryRewards(result.data?.goals||[],base,token);\n const badgeChanges=await unlockEligibleAchievements(result,base,token);
  renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);applyCloudTasks(result.data?.tasks||[]);renderNotionLive(result);render();
  if(badgeChanges.unlocked||badgeChanges.relocked)notionStatus.textContent='✨ Badge status synced · '+badgeChanges.unlocked+' unlocked · '+badgeChanges.relocked+' relocked.';
  return result;
@@ -1849,7 +1860,7 @@ document.getElementById('export').onclick=()=>{let a=document.createElement('a')
 document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.quests)throw 0;data={...seed,...x};save()}catch(_){alert('That backup file is not valid.')}};r.readAsText(f)};
 
 document.getElementById('addGoal').onclick=async()=>{
- const name=document.getElementById('newGoalName').value.trim(),category=document.getElementById('newGoalCategory').value,xp=Number(document.getElementById('newGoalXP').value);
+ const name=document.getElementById('newGoalName').value.trim(),category=document.getElementById('newGoalCategory').value,xp=goalReward(category);
  if(!name){alert('Write a goal name first.');return}
  if(!Number.isFinite(xp)||xp<0||xp>500){alert('XP must be between 0 and 500.');return}
  const token=localStorage.getItem('cozy-cloud-session');
