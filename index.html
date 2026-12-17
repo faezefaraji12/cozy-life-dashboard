@@ -1137,7 +1137,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  <div class="bar"><span id="goalProgressBar" style="width:0%"></span></div>
  <div id="goalsList" style="margin-top:12px"><div class="empty">Your goals will appear here after cloud sign-in.</div></div>
  <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="kicker">＋ ADD A NEW GOAL</div><button class="btn alt" id="clearAllGoals" type="button">Clear all goals</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="kicker">＋ ADD A NEW GOAL</div></div>
   <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:9px">
    <input class="field" id="newGoalName" maxlength="100" placeholder="Goal or project name">
    <select class="field" id="newGoalCategory"><option>Reading</option><option>Python</option><option>Ukulele</option><option>Body Measurements</option><option>Finance</option><option>Other</option></select>
@@ -1876,29 +1876,7 @@ document.getElementById('clearPhotos').onclick=()=>{if(confirm('Remove all photo
 document.getElementById('export').onclick=()=>{let a=document.createElement('a'),b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='cozy-life-backup.json';a.click();URL.revokeObjectURL(a.href)};
 document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.quests)throw 0;data={...seed,...x};save()}catch(_){alert('That backup file is not valid.')}};r.readAsText(f)};
 
-document.getElementById('clearAllGoals').onclick=async()=>{
- const token=localStorage.getItem('cozy-cloud-session');
- if(!token){cloudStatus.textContent='Please sign in to your cloud dashboard first.';return}
- if(!confirm('Delete every saved goal? This removes goal entries only. XP rules, badge logic, badges, and all other dashboard data will stay unchanged.'))return;
- const button=document.getElementById('clearAllGoals');
- button.disabled=true;button.textContent='Clearing…';cloudStatus.textContent='Removing saved goals…';
- try{
-  const response=await fetch(CLOUD_API+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}});
-  const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.error||('HTTP '+response.status));
-  const goals=Array.isArray(result.data?.goals)?result.data.goals:[];
-  let removed=0;
-  for(const goal of goals){
-   const del=await fetch(CLOUD_API+'/api/dashboard-records',{method:'DELETE',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:goal.id})});
-   const outcome=await del.json();
-   if(!del.ok||!outcome.ok)throw new Error(outcome.error||('Could not remove goal '+(removed+1)));
-   removed++;
-  }
-  await reloadCloudPanels();
-  cloudStatus.textContent='✓ Cleared '+removed+' saved goals. Goal rules and badges were kept.';
- }catch(error){cloudStatus.textContent='Could not clear all goals: '+error.message}
- finally{button.disabled=false;button.textContent='Clear all goals'}
-};
+
 document.getElementById('addGoal').onclick=async()=>{
  const name=document.getElementById('newGoalName').value.trim(),category=document.getElementById('newGoalCategory').value,xp=goalReward(category);
  if(!name){alert('Write a goal name first.');return}
