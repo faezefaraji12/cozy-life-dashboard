@@ -1109,13 +1109,19 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 </section>
 
 <div id="mycalOverviewEvents" class="mycal-overview-events" data-dashboard-pages="overview" data-dashboard-page="overview" style="display:none"></div>
-<div id="earnedBadgesTop" style="display:none"></div>
+
 <section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">🌷 Add a photo that inspires you</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="kicker">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong><div><span id="xpText">0 XP</span> <span class="sub">to next bloom</span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="streak" id="streak" aria-label="Recent activity"></div><div class="sub">Your last 7 days of consistency</div></div></section>
 <section class="grid">
 <div class="card"><div class="kicker">✨ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">all-time little wins</div></div>
 <div class="card"><div class="kicker">🌱 HABITS TODAY</div><div class="metric" id="habitCount">0/12</div><div class="sub">today's tiny promises</div></div>
 <div class="card"><div class="kicker">🎀 DAILY PROGRESS</div><div class="metric" id="progress">0%</div><div class="sub">one step at a time</div></div>
 <div class="card"><div class="kicker">🌈 QUESTS DONE</div><div class="metric" id="questCount">0</div><div class="sub">tasks checked off today</div></div>
+</section>
+<div id="earnedBadgesTop" style="display:none"></div>
+<section class="card journey-tracker" id="sixMonthJourney" data-dashboard-pages="overview" data-dashboard-page="overview">
+ <div class="journey-head"><div><div class="kicker">🌷 MY 6-MONTH JOURNEY</div><h3>Six months of showing up</h3><div class="sub">Dey → Khordad · Persian calendar</div></div><div class="journey-score-legend"><span><i class="journey-dot earned"></i> 70+ day</span><span><i class="journey-dot"></i> Under 70</span></div></div>
+ <div id="journeyMonths" class="journey-months"></div><div id="journeyDayDetail" class="journey-detail"></div>
+ <div class="journey-foot">Daily score uses only the 9 fixed habits, planned flexible habits, and that day’s Daily Tasks. Goals & Projects XP is excluded.</div>
 </section>
 
 
@@ -1125,11 +1131,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 
 <section class="card"><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section>
 
-<section class="card journey-tracker" id="sixMonthJourney" data-dashboard-pages="overview" data-dashboard-page="overview">
- <div class="journey-head"><div><div class="kicker">🌷 MY 6-MONTH JOURNEY</div><h3>Six months of showing up</h3><div class="sub">Dey → Khordad · Persian calendar</div></div><div class="journey-score-legend"><span><i class="journey-dot earned"></i> 70+ day</span><span><i class="journey-dot"></i> Under 70</span></div></div>
- <div id="journeyMonths" class="journey-months"></div><div id="journeyDayDetail" class="journey-detail"></div>
- <div class="journey-foot">Daily score uses only the 9 fixed habits, planned flexible habits, and that day’s Daily Tasks. Goals & Projects XP is excluded.</div>
-</section>
+
 
 <section class="card" id="goalsPanel">
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
