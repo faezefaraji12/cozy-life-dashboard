@@ -1507,7 +1507,7 @@ async function reloadCloudPanels(){
  if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
  await syncGoalCategoryRewards(result.data?.goals||[],base,token);
   const badgeChanges=await unlockEligibleAchievements(result,base,token);
- renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);applyCloudTasks(result.data?.tasks||[]);renderCloudOverview(result);render();
+ await renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);applyCloudTasks(result.data?.tasks||[]);renderCloudOverview(result);render();
  if(badgeChanges.unlocked||badgeChanges.relocked)cloudStatus.textContent='✨ Badge status synced · '+badgeChanges.unlocked+' unlocked · '+badgeChanges.relocked+' relocked.';
  return result;
 }
@@ -1605,38 +1605,32 @@ async function renderEarnedBadgesTop(badges){
   window.cozyOpenBadgeImageEditor=badgeId=>{picker.dataset.badgeId=badgeId;picker.value='';picker.click()};
  }
 }
-function unlockEligibleAchievements(data,base,password){
+async function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
- const categoryXP=data?.data?.categoryXP||[];
  const goals=data?.data?.goals||[];
  const today=todayKey();
  const changed={unlocked:0,relocked:0};
- return badges.reduce((chain,badge)=>chain.then(()=>{
-  const props=badge.properties||{};
+ for(const badge of badges){
   const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
   const threshold=Number(recordProp(badge,'XP Threshold'));
-  const categoryRecord=categoryXP.find(row=>String(recordProp(row,'Category')||'').trim().toLowerCase()===category);
-  const recordedXP=Number(recordProp(categoryRecord,'Lifetime XP'))||0;
-  const completedGoalXP=goals.reduce((sum,goal)=>{
+  const earned=goals.reduce((sum,goal)=>{
    const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
    return sum+(goalCategory===category&&recordProp(goal,'Done')===true?goalReward(recordProp(goal,'Category')||'Other'):0);
   },0);
-  const earned=Math.max(recordedXP,completedGoalXP);
-  const formulaReady=props['Ready to Unlock']?.formula?.boolean===true;
-  const unlocked=props.Unlocked?.checkbox===true;
-  // Never relock a previously earned badge because a formula or category total is stale.
-  const ready=unlocked||formulaReady||(Number.isFinite(threshold)&&threshold>0&&earned>=threshold);
-  if(ready===unlocked)return;
-  const properties={Unlocked:{checkbox:true},'Date Unlocked':{date:{start:today}}};
-  return fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})})
-   .then(response=>response.json().then(result=>{
-    if(!response.ok||!result.ok)throw new Error(result.error||'Could not sync achievement state');
-    badge.properties=badge.properties||{};
-    badge.properties.Unlocked={type:'checkbox',checkbox:true};
-    badge.properties['Date Unlocked']={type:'date',date:{start:today,end:null,time_zone:null}};
-    changed.unlocked++;
-   }));
- }),Promise.resolve()).then(()=>changed);
+  const unlocked=badge.properties?.Unlocked?.checkbox===true;
+  // Badge state is derived only from currently completed goals in the same category.
+  const ready=Number.isFinite(threshold)&&threshold>0&&earned>=threshold;
+  if(ready===unlocked)continue;
+  const properties={Unlocked:{checkbox:ready},'Date Unlocked':{date:ready?{start:today}:null}};
+  const response=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||result.message||'Could not sync achievement state');
+  badge.properties=badge.properties||{};
+  badge.properties.Unlocked={type:'checkbox',checkbox:ready};
+  badge.properties['Date Unlocked']={type:'date',date:ready?{start:today,end:null,time_zone:null}:null};
+  if(ready)changed.unlocked++;else changed.relocked++;
+ }
+ return changed;
 }
 function cloudOverviewSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
