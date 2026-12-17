@@ -983,6 +983,32 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 @media(max-width:520px){.journal-tools{align-items:flex-start;flex-direction:column}.journal-archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .journey-tracker{margin:14px 0 18px;overflow:hidden}.journey-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.journey-head h3{margin:4px 0 2px;font-size:17px}.journey-score-legend{display:flex;flex-direction:column;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap;padding-top:5px}.journey-score-legend span{display:flex;align-items:center;gap:6px}.journey-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#e9e3eb;border:1px solid #d9cfdd}.journey-dot.earned{background:#a9cdb2;border-color:#8fb99a}.journey-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.journey-month{background:linear-gradient(145deg,#fffafd,#fffdf8);border:1px solid #f0e5ee;border-radius:15px;padding:10px;min-width:0}.journey-month-title{font-size:12px;font-weight:800;color:#806780;margin-bottom:8px;display:flex;justify-content:space-between;gap:5px}.journey-month-title small{font-size:9px;color:#ac9aaa;font-weight:600}.journey-weekdays,.journey-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.journey-weekdays{margin-bottom:4px}.journey-weekdays span{text-align:center;font-size:8px;color:#ae9eae}.journey-day{border:0;border-radius:7px;min-width:0;aspect-ratio:1/1;padding:0;background:#f7f3f7;color:#887b89;font-size:9px;position:relative;cursor:pointer}.journey-day.empty{visibility:hidden}.journey-day.earned{background:#dceee0;color:#426b4c;font-weight:800}.journey-day.selected{outline:2px solid #c18eb4;outline-offset:1px}.journey-day.today:after{content:'';position:absolute;inset:2px;border:1px solid #c18eb4;border-radius:5px;pointer-events:none}.journey-day.future{background:#fbf9fb;color:#b9afb9}.journey-detail{margin-top:14px;padding:13px;border-radius:14px;background:#fbf7fb;border:1px solid #f0e6ef}.journey-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.journey-detail-title{font-size:12px;font-weight:800;color:#765f77}.journey-score{font-size:17px;font-weight:850;color:#88658c;font-variant-numeric:tabular-nums}.journey-detail-meta{font-size:10px;color:#9b8c9b;margin-bottom:10px}.journey-flex-list{display:flex;flex-wrap:wrap;gap:7px}.journey-flex-option{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #eadfea;background:#fff;border-radius:10px;font-size:10px;color:#776878}.journey-flex-option input{accent-color:#b78cb0}.journey-foot{font-size:9px;color:#a494a3;line-height:1.6;margin-top:10px}@media(max-width:700px){.journey-months{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.journey-months{gap:7px}.journey-month{padding:7px}.journey-day{font-size:8px}.journey-month-title{font-size:11px}}
+
+/* Finance page */
+.finance-page{padding:22px;background:linear-gradient(145deg,#fffafd,#fbf9ff)}
+.finance-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.finance-head h2{margin:4px 0;font-size:23px;color:#62566c}.finance-head p{margin:4px 0}
+.finance-month{padding:9px 13px;border-radius:13px;background:#fff;border:1px solid #eee4ef;color:#927a92;font-size:12px;font-weight:750}
+.finance-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.finance-stat{padding:14px;border:1px solid #eee7f0;border-radius:16px;background:#fff;min-width:0}
+.finance-stat span{display:block;color:#9a8b9b;font-size:11px;font-weight:700}.finance-stat strong{display:block;margin-top:8px;font-size:clamp(15px,2vw,21px);color:#67586f;overflow-wrap:anywhere}.finance-stat small{display:block;margin-top:4px;color:#aa9eaa;font-size:10px}
+.finance-columns,.finance-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:13px}
+.finance-panel{min-width:0;padding:16px;border:1px solid #eee7f0;border-radius:18px;background:rgba(255,255,255,.9)}
+.finance-panel h3{margin:0 0 13px;font-size:14px;color:#78647a}
+.finance-form{display:grid;gap:10px}.finance-form label{display:grid;gap:5px;color:#8f8091;font-size:11px;font-weight:700}
+.finance-form .field{width:100%;min-width:0}.finance-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.finance-type-row{display:flex;gap:16px;padding:8px 10px;background:#faf6fb;border-radius:12px;color:#77677a;font-size:12px}.finance-type-row label{display:flex;align-items:center;gap:6px}
+.finance-type-row input{accent-color:#c78cac}.finance-form .btn{width:100%;margin-top:2px}
+.finance-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.finance-panel-head span{font-size:10px;color:#a89aa8}
+.finance-list{display:grid;gap:8px}.finance-empty{padding:15px;text-align:center;border-radius:13px;background:#fcf9fc;color:#a394a4;font-size:12px}
+.finance-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #f0eaf1;border-radius:13px;background:#fff}
+.finance-row-main{min-width:0}.finance-row-main strong{display:block;font-size:12px;color:#756477;overflow-wrap:anywhere}.finance-row-main small{display:block;margin-top:3px;color:#a294a3;font-size:10px}
+.finance-row-side{text-align:right;flex:0 0 auto}.finance-row-side strong{display:block;font-size:12px;color:#74647a}.finance-row-side small{display:block;color:#a597a6;font-size:10px}
+.finance-row-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;margin-top:5px}
+.finance-mini-btn{border:1px solid #eee4ef;border-radius:8px;padding:5px 7px;background:#fff8fc;color:#8c7188;font-size:10px;cursor:pointer}
+.finance-mini-btn.danger{color:#b67d88}.finance-note{margin-top:14px;padding:10px 12px;border-radius:12px;background:#fff9ef;color:#9b8a78;font-size:10px;line-height:1.6}
+@media(max-width:850px){.finance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.finance-columns,.finance-lower{grid-template-columns:1fr}.finance-page{padding:14px}.finance-head{display:block}.finance-month{display:inline-block;margin-top:8px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -1051,6 +1077,30 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 </section>
 <div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
 <section class="card"><div class="actions"><button class="btn" id="export">Export backup</button><label class="btn alt" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden><button class="btn soft" id="clearPhotos">Remove all photos</button></div><div class="hint">Export includes your habits, quests, notes, progress history, and photos. Large photo collections create larger backup files.</div></section>
+
+<div class="section"><h3>💰 Finance</h3><small>Your income, spending, balance & payment plans</small></div>
+<section class="card finance-page" id="financePage" data-dashboard-pages="finance" data-dashboard-page="finance">
+ <div class="finance-head"><div><div class="kicker">♡ MY MONEY SPACE</div><h2>Financial overview</h2><p class="sub">A clear little picture of where your money goes.</p></div><div class="finance-month" id="financeMonthLabel"></div></div>
+ <div class="finance-stats" id="financeStats"></div>
+ <div class="finance-columns">
+  <div class="finance-panel"><h3>＋ Add a transaction</h3><form id="financeTransactionForm" class="finance-form">
+   <div class="finance-type-row"><label><input type="radio" name="financeType" value="income" checked> Income</label><label><input type="radio" name="financeType" value="expense"> Expense</label></div>
+   <label>Title<input class="field" id="financeTitle" required maxlength="90" placeholder="e.g. Content writing project"></label>
+   <div class="finance-form-grid"><label>Amount (Toman)<input class="field" id="financeAmount" type="number" min="1" step="1" required placeholder="0"></label><label>Date<input class="field" id="financeDate" type="date" required></label></div>
+   <label>Category<select class="field" id="financeCategory"><option>Salary</option><option>Freelance</option><option>Client Project</option><option>Food</option><option>Home</option><option>Health</option><option>Shopping</option><option>Transport</option><option>Education</option><option>Entertainment</option><option>Bills</option><option>Other</option></select></label>
+   <button class="btn" type="submit">＋ Save transaction</button></form>
+  </div>
+  <div class="finance-panel"><h3>♡ Add a debt or installment</h3><form id="financeDebtForm" class="finance-form">
+   <label>Debt / plan name<input class="field" id="financeDebtTitle" required maxlength="90" placeholder="e.g. Laptop installment"></label>
+   <div class="finance-form-grid"><label>Type<select class="field" id="financeDebtDirection"><option value="owe">I owe</option><option value="owed">Owed to me</option></select></label><label>Total amount<input class="field" id="financeDebtTotal" type="number" min="1" step="1" required placeholder="0"></label></div>
+   <div class="finance-form-grid"><label>Each installment<input class="field" id="financeDebtInstallment" type="number" min="1" step="1" required placeholder="0"></label><label>Next due date<input class="field" id="financeDebtDue" type="date" required></label></div>
+   <button class="btn alt" type="submit">＋ Add debt / installment</button></form>
+  </div>
+ </div>
+ <div class="finance-lower"><div class="finance-panel"><div class="finance-panel-head"><h3>↗ Transactions</h3><span id="financeTransactionCount"></span></div><div id="financeTransactions" class="finance-list"></div></div>
+  <div class="finance-panel"><div class="finance-panel-head"><h3>♡ Debts & installments</h3><span id="financeDebtCount"></span></div><div id="financeDebts" class="finance-list"></div></div></div>
+ <div class="finance-note">Saved in this browser on this device. These entries are separate from the existing Notion Finance Ledger and are not synced to Notion yet.</div>
+</section>
 <div class="foot">Saved in this browser on this device. Use Export / Import to move your data between devices. This dashboard is not automatically synced with Notion.</div>
 
 <section id="cozy-tools" class="cozy-tools" aria-label="Focus timer and Gregorian calendar">
@@ -1683,14 +1733,15 @@ function buildCozySideNav(){
   {icon:'🧣',label:'Daily Quests',target:'daily-quests'},
   {icon:'🎁',label:'Goals & Projects',target:'goals-projects'},
   {icon:'📝',label:'Mood Journal',target:'little-notes'},
-  {icon:'📅',label:'My Calendar',target:'my-calendar'}
+  {icon:'📅',label:'My Calendar',target:'my-calendar'},
+  {icon:'💰',label:'Finance',target:'finance'}
  ];
  const main=document.querySelector('.wrap');if(!main)return;
  const header=main.querySelector('.top');if(header)header.id='overview';
  const titleTargets=[
   [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
   [/goals & projects/i,'goals-projects'],[/daily mood journal|mood journal/i,'little-notes'],
-  [/my cozy gallery/i,'cozy-gallery'],[/notion connection/i,'notion-connection'],
+  [/my cozy gallery/i,'cozy-gallery'],[/finance/i,'finance'],[/notion connection/i,'notion-connection'],
   [/your data/i,'your-data']
  ];
  let current='habit-garden';
@@ -2345,7 +2396,41 @@ $('mycalDate').onchange=()=>{if(!$('mycalDate').value)return;selected=$('mycalDa
 $('mycalColors').querySelectorAll('button').forEach(b=>b.onclick=()=>setColor(b.dataset.color));
 $('mycalSave').onclick=()=>{const title=$('mycalTitle').value.trim(),date=$('mycalDate').value;if(!title){$('mycalTitle').focus();$('mycalHint').textContent='Please enter an event name.';return}if(!date)return;const item={id:editing||('event-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),title,date,time:$('mycalTime').value,note:$('mycalNote').value.trim(),color};if(editing)events=events.map(e=>e.id===editing?item:e);else events.push(item);selected=date;const p=parts(parseKey(date));jy=p.y;jm=p.m;persist();resetForm();drawMonth();drawDay();$('mycalHint').textContent='Saved ♡ ایونتت به تقویم اضافه شد.'};
 $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
-</script></body></html>
+</script>
+<script>
+(()=>{
+ const KEY='cozy-finance-tracker-v1';
+ const $=id=>document.getElementById(id);
+ const escHtml=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const money=n=>Math.round(Number(n)||0).toLocaleString('en-US')+' تومان';
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ let state={transactions:[],debts:[]};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={transactions:Array.isArray(saved.transactions)?saved.transactions:[],debts:Array.isArray(saved.debts)?saved.debts:[]}}catch(_){}
+ const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
+ const monthKey=today().slice(0,7);
+ function render(){
+  const rows=state.transactions.filter(x=>(x.date||'').slice(0,7)===monthKey),income=rows.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0),expense=rows.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0),net=income-expense;
+  const owe=state.debts.filter(x=>x.direction==='owe').reduce((s,x)=>s+Math.max(0,x.total-x.paid),0);
+  $('financeMonthLabel').textContent=new Intl.DateTimeFormat('fa-IR',{month:'long',year:'numeric'}).format(new Date());
+  $('financeStats').innerHTML=[['Income this month',money(income),'Received / recorded'],['Expenses this month',money(expense),'Spent / recorded'],['Remaining this month',money(net),net>=0?'Income minus expenses':'Expenses exceed income'],['Outstanding debt',money(owe),'Money you still owe']].map(([a,b,d])=>'<div class="finance-stat"><span>'+a+'</span><strong>'+b+'</strong><small>'+d+'</small></div>').join('');
+  $('financeTransactionCount').textContent=state.transactions.length+' records';
+  const sorted=[...state.transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('financeTransactions').innerHTML=sorted.length?sorted.map(x=>'<div class="finance-row"><div class="finance-row-main"><strong>'+escHtml(x.title)+'</strong><small>'+escHtml(x.category)+' · '+escHtml(x.date)+'</small></div><div class="finance-row-side"><strong style="color:'+(x.type==='income'?'#6c9b7b':'#bd8292')+'">'+(x.type==='income'?'+':'−')+money(x.amount)+'</strong><div class="finance-row-actions"><button class="finance-mini-btn danger" data-finance-delete-transaction="'+x.id+'">Delete</button></div></div></div>').join(''):'<div class="finance-empty">No transactions yet. Add your first income or expense above ♡</div>';
+  $('financeDebtCount').textContent=state.debts.length+' plans';
+  $('financeDebts').innerHTML=state.debts.length?state.debts.map(x=>{const left=Math.max(0,x.total-x.paid),done=left===0;return '<div class="finance-row"><div class="finance-row-main"><strong>'+escHtml(x.title)+'</strong><small>'+(x.direction==='owe'?'You owe':'Owed to you')+' · Next: '+escHtml(x.due||'—')+'</small><small>'+money(x.paid)+' paid of '+money(x.total)+'</small></div><div class="finance-row-side"><strong>'+money(left)+'</strong><small>'+(done?'Completed':'Remaining')+'</small><div class="finance-row-actions">'+(!done?'<button class="finance-mini-btn" data-finance-pay="'+x.id+'">Pay installment · '+money(Math.min(x.installment,left))+'</button>':'')+'<button class="finance-mini-btn danger" data-finance-delete-debt="'+x.id+'">Delete</button></div></div></div>'}).join(''):'<div class="finance-empty">No debts or installments added yet ♡</div>';
+ }
+ $('financeDate').value=today();$('financeDebtDue').value=today();
+ $('financeTransactionForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('financeAmount').value);if(!Number.isFinite(amount)||amount<=0)return;const type=document.querySelector('input[name="financeType"]:checked')?.value||'income';state.transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:$('financeTitle').value.trim(),amount,type,category:$('financeCategory').value,date:$('financeDate').value||today()});e.target.reset();$('financeDate').value=today();persist()});
+ $('financeDebtForm').addEventListener('submit',e=>{e.preventDefault();const total=Number($('financeDebtTotal').value),installment=Number($('financeDebtInstallment').value);if(total<=0||installment<=0)return;state.debts.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:$('financeDebtTitle').value.trim(),direction:$('financeDebtDirection').value,total,paid:0,installment,due:$('financeDebtDue').value||today()});e.target.reset();$('financeDebtDue').value=today();persist()});
+ document.addEventListener('click',e=>{
+  const tx=e.target.closest('[data-finance-delete-transaction]');if(tx){state.transactions=state.transactions.filter(x=>x.id!==tx.dataset.financeDeleteTransaction);persist();return}
+  const del=e.target.closest('[data-finance-delete-debt]');if(del){state.debts=state.debts.filter(x=>x.id!==del.dataset.financeDeleteDebt);persist();return}
+  const pay=e.target.closest('[data-finance-pay]');if(pay){const d=state.debts.find(x=>x.id===pay.dataset.financePay);if(!d)return;const amount=Math.min(d.installment,d.total-d.paid);if(amount<=0)return;d.paid+=amount;state.transactions.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:(d.direction==='owe'?'Installment paid: ':'Installment received: ')+d.title,amount,type:d.direction==='owe'?'expense':'income',category:'Other',date:today()});if(d.paid<d.total){const due=new Date((d.due||today())+'T12:00:00');due.setMonth(due.getMonth()+1);d.due=due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0')}persist()}
+ });
+ render();
+})();
+</script>
+</body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
 .mycal-main,.mycal-side{padding:25px}
