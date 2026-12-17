@@ -103,7 +103,7 @@ async function init(){
 }
 $("setupButton").onclick=async()=>{
  const p=$("newPassword").value,c=$("confirmPassword").value;
- if(!/^\\d{8}$/.test(p)){status.textContent="Enter exactly 8 digits.";return}
+ if(!/^\d{8}$/.test(p)){status.textContent="Enter exactly 8 digits.";return}
  if(p!==c){status.textContent="The passwords do not match.";return}
  $("setupButton").disabled=true;status.textContent="Creating secure password…";
  try{const x=await call("/api/setup",{method:"POST",body:JSON.stringify({password:p})});session=x.token;localStorage.setItem(SESSION_KEY,session);await afterAuth()}
