@@ -1104,7 +1104,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
 <section class="card" id="migrationBackupCard" style="margin:14px 0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
- <div><div class="kicker">☁️ DATA SAFETY</div><strong style="font-size:14px">Prepare your migration backup</strong><div class="sub" id="migrationBackupStatus" style="margin-top:4px">Create a protected copy of this browser’s dashboard data and connected Notion records before migration.</div></div>
+ <div><div class="kicker">☁️ DATA SAFETY</div><strong style="font-size:14px">Prepare your migration backup</strong><div class="sub" id="migrationBackupStatus" style="margin-top:4px">Create a protected copy of this browser’s dashboard data and Cloudflare records.</div></div>
  <button class="btn" type="button" id="createMigrationBackup">Create full backup</button>
 </section>
 
@@ -1607,8 +1607,7 @@ function unlockEligibleAchievements(data,base,password){
   const properties=ready
    ? {Unlocked:{checkbox:true},'Date Unlocked':{date:{start:today}}}
    : {Unlocked:{checkbox:false},'Date Unlocked':{date:null}};
-  const recordsEndpoint=localStorage.getItem('cozy-cloud-session')?'/api/dashboard-records':'/api/pages';
-  return fetch(base+recordsEndpoint,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})})
+  return fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})})
    .then(response=>response.json().then(result=>{
     if(!response.ok||!result.ok)throw new Error(result.error||'Could not sync achievement state');
     badge.properties=badge.properties||{};
@@ -1853,21 +1852,19 @@ document.getElementById('addGoal').onclick=async()=>{
  const name=document.getElementById('newGoalName').value.trim(),category=document.getElementById('newGoalCategory').value,xp=Number(document.getElementById('newGoalXP').value);
  if(!name){alert('Write a goal name first.');return}
  if(!Number.isFinite(xp)||xp<0||xp>500){alert('XP must be between 0 and 500.');return}
- const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
- if(!saved.url||!saved.password){notionStatus.textContent='Connect to Notion before adding a goal.';return}
+ const token=localStorage.getItem('cozy-cloud-session');
+ if(!token){notionStatus.textContent='Sign in to your cloud dashboard first.';return}
  const button=document.getElementById('addGoal');button.disabled=true;button.textContent='Saving…';
  try{
   const snapshot=await reloadNotionPanels(),categoryRow=(snapshot.data?.categoryXP||[]).find(p=>notionProp(p,'Category')===category);
   const properties={Goal:{title:[{text:{content:name}}]},Category:{select:{name:category}},'Completion XP':{number:xp},Done:{checkbox:false},Status:{status:{name:'Planned'}},Current:{number:0},Target:{number:1}};
   if(categoryRow)properties['XP Category']={relation:[{id:categoryRow.id}]};
-  const recordsEndpoint=localStorage.getItem('cozy-cloud-session')?'/api/dashboard-records':'/api/pages';
-  const createBody=localStorage.getItem('cozy-cloud-session')?{collection:'goals',properties}:{sourceKey:'goals',properties};
-  const response=await fetch(saved.url+recordsEndpoint,{method:'POST',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify(createBody)});
+  const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({collection:'goals',properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
   const monthKey=todayKey().slice(0,7),monthRow=(snapshot.data?.monthly||[]).find(p=>String(notionProp(p,'Start')||'').slice(0,7)===monthKey);
   if(monthRow&&result.page?.id){
    const linked=monthRow.properties?.['Goal Rewards']?.relation||[],ids=new Set(linked.map(x=>x.id));ids.add(result.page.id);
-   const linkResponse=await fetch(saved.url+recordsEndpoint,{method:'PATCH',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({pageId:monthRow.id,properties:{'Goal Rewards':{relation:[...ids].map(id=>({id}))}}})});
+   const linkResponse=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:monthRow.id,properties:{'Goal Rewards':{relation:[...ids].map(id=>({id}))}}})});
    const linkResult=await linkResponse.json();if(!linkResponse.ok||!linkResult.ok)throw new Error('Goal saved, but monthly XP relation update failed: '+(linkResult.error||linkResult.message||linkResponse.status));
   }
   document.getElementById('newGoalName').value='';await reloadNotionPanels();notionStatus.textContent='✓ New goal saved to your cloud dashboard and linked to this month.';
@@ -1876,13 +1873,12 @@ document.getElementById('addGoal').onclick=async()=>{
 };
 document.addEventListener('change',async e=>{
  if(e.target.dataset.goalDone===undefined)return;
- const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
- if(!saved.url||!saved.password){e.target.checked=!e.target.checked;notionStatus.textContent='Connect to Notion first.';return}
+ const token=localStorage.getItem('cozy-cloud-session');
+ if(!token){e.target.checked=!e.target.checked;notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
  const checkbox=e.target;checkbox.disabled=true;
  try{
   const done=checkbox.checked,properties={Done:{checkbox:done},Status:{status:{name:done?'Completed':'Planned'}}};
-  const recordsEndpoint=localStorage.getItem('cozy-cloud-session')?'/api/dashboard-records':'/api/pages';
-  const response=await fetch(saved.url+recordsEndpoint,{method:'PATCH',headers:{'Authorization':'Bearer '+saved.password,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
+  const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
   notionStatus.textContent=done?'✓ Goal completed. Updating XP and badges…':'Goal reopened. XP recalculated.';
   await reloadNotionPanels();
@@ -1891,7 +1887,7 @@ document.addEventListener('change',async e=>{
  finally{checkbox.disabled=false}
 });
 
-// Notion connection test: read-only. Credentials stay in this browser's local storage.
+// Cloudflare connection: your session stays in this browser's local storage.
 const workerUrlInput=document.getElementById('workerUrl');
 const appPasswordInput=document.getElementById('appPassword');
 const notionStatus=document.getElementById('notionStatus');
@@ -1902,7 +1898,6 @@ try{
  const cloudSession=localStorage.getItem('cozy-cloud-session');
  if(cloudSession){
   workerUrlInput.value=CLOUD_API;
-  localStorage.setItem('cozy-notion-connection',JSON.stringify({url:CLOUD_API,password:cloudSession}));
   notionStatus.textContent='Loading your saved badges and monthly report cards…';
   reloadNotionPanels().then(()=>{notionStatus.textContent='✓ Cloud data connected · badges and monthly report cards loaded.';}).catch(error=>{notionStatus.textContent='Cloud data could not be loaded: '+error.message;});
  }else{
@@ -2923,24 +2918,23 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  if(!button||!status)return;
  button.addEventListener('click',async()=>{
   button.disabled=true;const old=button.textContent;button.textContent='Preparing…';
-  status.textContent='Collecting local dashboard data and connected Notion records…';
+  status.textContent='Collecting local dashboard data and Cloudflare records…';
   try{
-   const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
-   if(!saved.url||!saved.password)throw new Error('Notion is not connected in this browser. Reconnect it before creating the migration backup.');
-   const base=String(saved.url).replace(/\/$/,'');
-   const response=await fetch(base+'/api/bootstrap',{headers:{'Authorization':'Bearer '+saved.password}});
+   const token=localStorage.getItem('cozy-cloud-session');
+   if(!token)throw new Error('Sign in to your cloud dashboard before creating a full backup.');
+   const response=await fetch('https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}});
    const remote=await response.json();
-   if(!response.ok||!remote.ok)throw new Error(remote.message||remote.error||('Notion backup failed (HTTP '+response.status+').'));
+   if(!response.ok||!remote.ok)throw new Error(remote.message||remote.error||('Cloud backup failed (HTTP '+response.status+').'));
    const local={};
    for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
-    if(key&&key.startsWith('cozy-')&&key!=='cozy-notion-connection')local[key]=localStorage.getItem(key);
+    if(key&&key.startsWith('cozy-')&&key!=='cozy-notion-connection'&&key!=='cozy-cloud-session')local[key]=localStorage.getItem(key);
    }
-   const payload={format:'cozy-life-full-migration-backup',version:1,createdAt:new Date().toISOString(),localStorage:local,notion:remote};
+   const payload={format:'cozy-life-full-migration-backup',version:2,createdAt:new Date().toISOString(),localStorage:local,cloud:remote};
    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
    const url=URL.createObjectURL(blob),a=document.createElement('a');
    a.href=url;a.download='cozy-life-full-migration-backup.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-   status.textContent='✓ Full backup created: '+Object.keys(local).length+' local data/settings items plus connected Notion records. Your Notion password was not included.';
+   status.textContent='✓ Full backup created: '+Object.keys(local).length+' local data/settings items plus Cloudflare dashboard records. Your cloud password was not included.';
   }catch(error){status.textContent='Backup not completed: '+error.message;}
   finally{button.disabled=false;button.textContent=old;}
  });
