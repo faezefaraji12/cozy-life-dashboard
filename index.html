@@ -2607,6 +2607,18 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   }
  }catch(_){}
  const validUrl=value=>{try{const u=new URL(value);return u.protocol==='http:'||u.protocol==='https:'}catch(_){return false}};
+ const youtubeThumb=value=>{
+  if(!validUrl(value))return '';
+  try{
+   const u=new URL(value);let id='';const parts=u.pathname.split('/').filter(Boolean);
+   if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=parts[0]||'';
+   else if(u.hostname.indexOf('youtube.com')!==-1){
+    id=u.searchParams.get('v')||'';
+    if(!id&&(parts[0]==='shorts'||parts[0]==='embed'||parts[0]==='live'))id=parts[1]||'';
+   }
+   return /^[A-Za-z0-9_-]{11}$/.test(id)?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':'';
+  }catch(_){return ''}
+ };
  const grid=$('workoutDaysGrid'),tabs=$('workoutMonthTabs');if(!grid||!tabs)return;
  function render(){
   tabs.querySelectorAll('[data-workout-month]').forEach(btn=>{
@@ -2617,7 +2629,8 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   const links=months[activeMonth]||{};
   grid.innerHTML=Array.from({length:30},(_,i)=>{
    const day=i+1,entry=links[day]||{};
-   return '<article class="workout-day-card"><div class="workout-day-number"><span>DAY</span><strong>'+day+'</strong></div><div class="workout-day-links">'+[1,2].map(n=>{
+   const cover=youtubeThumb(entry.link1||'');
+   return '<article class="workout-day-card"><div class="workout-day-cover">'+(cover?'<img src="'+cover+'" alt="Day '+day+' workout video thumbnail" loading="lazy">':'<div class="workout-day-cover-placeholder"><span>♡</span><small>WORKOUT</small></div>')+'</div><div class="workout-day-number"><span>DAY</span><strong>'+day+'</strong></div><div class="workout-day-links">'+[1,2].map(n=>{
     const value=entry['link'+n]||'',ok=validUrl(value);
     return '<div class="workout-day-link-row"><input type="url" inputmode="url" aria-label="Month '+activeMonth+', day '+day+' link '+n+'" placeholder="Optional link '+n+'" data-day="'+day+'" data-link="'+n+'" value="'+esc(value)+'"><a class="workout-open-link" '+(ok?'href="'+esc(value)+'" target="_blank" rel="noopener noreferrer"':'hidden')+' aria-label="Open day '+day+' link '+n+'">↗</a></div>';
    }).join('')+'</div></article>';
@@ -2639,7 +2652,17 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  grid.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-day][data-link]')){e.preventDefault();e.target.blur()}});
  render();
 })();</script>
-</body></html>
+<style id="workout-cover-thumbnail-styles">
+.workout-day-card{overflow:hidden;padding:0 0 11px;gap:9px}
+.workout-day-cover{height:92px;width:100%;overflow:hidden;background:linear-gradient(135deg,#f8eaf2,#eeeafa 55%,#e8f4ef);position:relative}
+.workout-day-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.workout-day-cover-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#b49ab8}
+.workout-day-cover-placeholder span{font-size:23px;line-height:1}
+.workout-day-cover-placeholder small{font-size:8px;font-weight:850;letter-spacing:.16em}
+.workout-day-number{padding:0 8px}
+.workout-day-links{padding:0 9px}
+@media(max-width:560px){.workout-day-cover{height:72px}}
+</style></body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
 .mycal-main,.mycal-side{padding:25px}
