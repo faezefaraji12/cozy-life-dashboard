@@ -29,11 +29,11 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#f4f0f5}.status{ma
   <section id="authSection">
     <div id="setupFields" class="hidden">
       <h2 style="font-size:17px;margin:0">Create your private password</h2>
-      <p>Use at least 12 characters. Save it somewhere safe; it cannot be recovered from this dashboard.</p>
+      <p>Use exactly 8 digits. Save it somewhere safe; it cannot be recovered from this dashboard.</p>
       <label for="newPassword">New password</label>
-      <input id="newPassword" type="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters">
+      <input id="newPassword" type="password" minlength="8" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="new-password" placeholder="8 digits">
       <label for="confirmPassword">Confirm password</label>
-      <input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" placeholder="Type it again">
+      <input id="confirmPassword" type="password" minlength="8" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="new-password" placeholder="Enter 8 digits again">
       <button id="setupButton">Create password</button>
     </div>
     <div id="loginFields" class="hidden">
@@ -103,7 +103,7 @@ async function init(){
 }
 $("setupButton").onclick=async()=>{
  const p=$("newPassword").value,c=$("confirmPassword").value;
- if(p.length<12){status.textContent="Use at least 12 characters.";return}
+ if(!/^\\d{8}$/.test(p)){status.textContent="Enter exactly 8 digits.";return}
  if(p!==c){status.textContent="The passwords do not match.";return}
  $("setupButton").disabled=true;status.textContent="Creating secure password…";
  try{const x=await call("/api/setup",{method:"POST",body:JSON.stringify({password:p})});session=x.token;localStorage.setItem(SESSION_KEY,session);await afterAuth()}
