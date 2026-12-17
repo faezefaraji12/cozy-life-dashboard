@@ -2730,7 +2730,7 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
    const selected=btn.dataset.workoutMonth===activeMonth;
    btn.classList.toggle('active',selected);btn.setAttribute('aria-selected',selected?'true':'false');
   });
-  $('workoutMonthCaption').textContent=['','دی','بهمن','اسفند'][Number(activeMonth)]+' · برنامه ۳۰ روزه تو';
+  $('workoutMonthCaption').textContent=['','دی','بهمن','اسفند'][Number(activeMonth)]+' · برنامه '+(activeMonth==='3'?'۲۹':'۳۰')+' روزه تو';
   const links=months[activeMonth]||{};
   grid.innerHTML=Array.from({length:activeMonth==='3'?29:30},(_,i)=>{
    const day=i+1,entry=links[day]||{},start=monthStartDate(9+Number(activeMonth)),dayDate=new Date(start);dayDate.setDate(start.getDate()+day-1);const weekday=weekdayFormat.format(dayDate);
