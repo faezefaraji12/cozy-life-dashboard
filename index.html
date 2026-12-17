@@ -1857,7 +1857,7 @@ document.getElementById('addGoal').onclick=async()=>{
  const button=document.getElementById('addGoal');button.disabled=true;button.textContent='Saving…';
  try{
   const snapshot=await reloadNotionPanels(),categoryRow=(snapshot.data?.categoryXP||[]).find(p=>notionProp(p,'Category')===category);
-  const properties={Goal:{title:[{text:{content:name}}]},Category:{select:{name:category}},'Completion XP':{number:xp},Done:{checkbox:false},Status:{status:{name:'Planned'}},Current:{number:0},Target:{number:1}};
+  const properties={Goal:{type:'title',title:[{type:'text',text:{content:name}}]},Category:{type:'select',select:{name:category}},'Completion XP':{type:'number',number:xp},Done:{type:'checkbox',checkbox:false},Status:{type:'status',status:{name:'Planned'}},Current:{type:'number',number:0},Target:{type:'number',number:1},Archived:{type:'checkbox',checkbox:false}};
   if(categoryRow)properties['XP Category']={relation:[{id:categoryRow.id}]};
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({collection:'goals',properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
@@ -1883,7 +1883,7 @@ if(goalsListEl)goalsListEl.addEventListener('click',async e=>{
  if(!token){notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
  button.disabled=true;
  try{
-  const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:id,properties:{Archived:{type:'checkbox',checkbox:true}}})});
+  const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'DELETE',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:id})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
   await reloadNotionPanels();notionStatus.textContent='Goal removed from your list.';
  }catch(error){button.disabled=false;notionStatus.textContent='Could not remove goal: '+error.message}
