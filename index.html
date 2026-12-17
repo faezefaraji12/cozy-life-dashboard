@@ -1171,9 +1171,9 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 <input class="field" id="workerUrl" value="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev" spellcheck="false" hidden>
 <label class="sub" for="appPassword" style="display:block;margin-top:10px" hidden>Cloud password</label>
 <input class="field" id="appPassword" type="password" placeholder="Cloud password" autocomplete="off" hidden>
-<div class="actions"><button class="btn" id="connectNotion">↻ Refresh cloud data</button><button class="btn alt" id="saveHabits">Save today’s habits to cloud</button><button class="btn soft" id="forgetNotion">Clear old connection settings</button></div>
-<div id="notionStatus" class="hint" role="status">Your cloud session loads automatically when you sign in.</div><div id="notionCounts" class="hint"></div>
-<div id="notionLive" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
+<div class="actions"><button class="btn" id="refreshCloudData">↻ Refresh cloud data</button><button class="btn alt" id="saveHabits">Save today’s habits to cloud</button><button class="btn soft" id="clearLegacySettings">Clear old connection settings</button></div>
+<div id="cloudStatus" class="hint" role="status">Your cloud session loads automatically when you sign in.</div><div id="cloudCounts" class="hint"></div>
+<div id="cloudOverview" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
 </section>
 <div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
 <section class="card"><div class="actions"><button class="btn" id="export">Export backup</button><label class="btn alt" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden><button class="btn soft" id="clearPhotos">Remove all photos</button></div><div class="hint">Export includes your habits, quests, notes, progress history, and photos. Large photo collections create larger backup files.</div></section>
@@ -1489,10 +1489,10 @@ function renderGoals(goals){
  }).join(''):'<div class="empty">No goals yet. Add your first little milestone above. ♡</div>';
 }
 function renderCloudOverview(result){
- const live=document.getElementById('notionLive');live.innerHTML=cloudOverviewSummary(result);live.style.display='block';
+ const live=document.getElementById('cloudOverview');live.innerHTML=cloudOverviewSummary(result);live.style.display='block';
  const reportSelect=document.getElementById('monthlyReportSelect');
  if(reportSelect)reportSelect.onchange=()=>{
-  const box=document.getElementById('monthlyReportSelect'),report=box?.closest('#notionLive');
+  const box=document.getElementById('monthlyReportSelect'),report=box?.closest('#cloudOverview');
   if(report){const currentId=box.value,start=report.innerHTML.indexOf('<div class="report-head">'),end=report.innerHTML.indexOf('<div class="kicker" style="margin-top:14px">XP BY CATEGORY</div>');
    if(start>=0&&end>start)report.innerHTML=report.innerHTML.slice(0,start)+monthlyReportHtml(result.data?.monthly||[],currentId)+report.innerHTML.slice(end);
    const next=document.getElementById('monthlyReportSelect');if(next)next.onchange=reportSelect.onchange;
@@ -1508,7 +1508,7 @@ async function reloadCloudPanels(){
  await syncGoalCategoryRewards(result.data?.goals||[],base,token);
   const badgeChanges=await unlockEligibleAchievements(result,base,token);
  renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);applyCloudTasks(result.data?.tasks||[]);renderCloudOverview(result);render();
- if(badgeChanges.unlocked||badgeChanges.relocked)notionStatus.textContent='✨ Badge status synced · '+badgeChanges.unlocked+' unlocked · '+badgeChanges.relocked+' relocked.';
+ if(badgeChanges.unlocked||badgeChanges.relocked)cloudStatus.textContent='✨ Badge status synced · '+badgeChanges.unlocked+' unlocked · '+badgeChanges.relocked+' relocked.';
  return result;
 }
 
@@ -1800,27 +1800,27 @@ document.addEventListener('change',async e=>{
   let i=+e.target.dataset.quest;d.quests[i]=e.target.checked;save();
   try{
    let task=d.questItems[i],result=await syncTaskToCloud(task,d.quests[i]);
-   if(!result.skipped){await reloadCloudPanels();notionStatus.textContent='✓ Task saved · XP and badges refreshed.'}
-  }catch(error){notionStatus.textContent='Task sync failed: '+error.message}
+   if(!result.skipped){await reloadCloudPanels();cloudStatus.textContent='✓ Task saved · XP and badges refreshed.'}
+  }catch(error){cloudStatus.textContent='Task sync failed: '+error.message}
  }
  if(e.target.dataset.questCategory!==undefined){
   let i=+e.target.dataset.questCategory,task=d.questItems[i];
-  if(task){task.cat=e.target.value;save();try{let result=await syncTaskToCloud(task,!!d.quests[i]);if(!result.skipped)notionStatus.textContent='✓ Category updated · '+task.name}catch(error){notionStatus.textContent='Category sync failed: '+error.message}}
+  if(task){task.cat=e.target.value;save();try{let result=await syncTaskToCloud(task,!!d.quests[i]);if(!result.skipped)cloudStatus.textContent='✓ Category updated · '+task.name}catch(error){cloudStatus.textContent='Category sync failed: '+error.message}}
  }
 });
 document.addEventListener('click',e=>{
  const journeyButton=e.target.closest('[data-journey-date]');if(journeyButton){journeySelectedKey=journeyButton.dataset.journeyDate;renderSixMonthTracker();return}if(e.target.closest('#journeyGraceToggle')){const days=journeyGraceDays();if(days[journeySelectedKey])delete days[journeySelectedKey];else days[journeySelectedKey]=true;localStorage.setItem(journeyGraceKey,JSON.stringify(days));renderSixMonthTracker();if(window.renderWorkoutOverviewReminders)window.renderWorkoutOverviewReminders();return}
  let b=e.target.closest('button');if(!b)return;if(b.dataset.photo)choosePhoto(src=>{data.photos[b.dataset.photo]=src;save()});if(b.dataset.removePhoto){delete data.photos[b.dataset.removePhoto];save()}if(b.dataset.deleteGallery!==undefined){data.gallery.splice(+b.dataset.deleteGallery,1);save()}if(b.dataset.editGallery!==undefined){let x=data.gallery[+b.dataset.editGallery],v=prompt('Write a short caption:',x.caption||'');if(v!==null){x.caption=v;save()}}});
-document.getElementById('addQuest').onclick=async()=>{let n=prompt('What is one task for today?');if(!n||!n.trim())return;let choice=prompt('Choose category:\\n1 = Life\\n2 = Health\\n3 = Work\\n4 = Selfcare','1');if(choice===null)return;let cats={1:'Life',2:'Health',3:'Work',4:'Selfcare'},category=cats[choice.trim()];if(!category){alert('Please choose 1, 2, 3, or 4.');return;}let d=day();if(d.questItems.some(q=>String(q?.name||'').trim().toLowerCase()===n.trim().toLowerCase())){alert('A task with this name already exists today.');return;}let task={name:n.trim(),cat:category};d.questItems.push(task);d.quests.push(false);save();try{let result=await syncTaskToCloud(task,false);if(!result.skipped)notionStatus.textContent='✓ New task saved to cloud.'}catch(error){notionStatus.textContent='Task sync failed: '+error.message}};
+document.getElementById('addQuest').onclick=async()=>{let n=prompt('What is one task for today?');if(!n||!n.trim())return;let choice=prompt('Choose category:\\n1 = Life\\n2 = Health\\n3 = Work\\n4 = Selfcare','1');if(choice===null)return;let cats={1:'Life',2:'Health',3:'Work',4:'Selfcare'},category=cats[choice.trim()];if(!category){alert('Please choose 1, 2, 3, or 4.');return;}let d=day();if(d.questItems.some(q=>String(q?.name||'').trim().toLowerCase()===n.trim().toLowerCase())){alert('A task with this name already exists today.');return;}let task={name:n.trim(),cat:category};d.questItems.push(task);d.quests.push(false);save();try{let result=await syncTaskToCloud(task,false);if(!result.skipped)cloudStatus.textContent='✓ New task saved to cloud.'}catch(error){cloudStatus.textContent='Task sync failed: '+error.message}};
 document.getElementById('resetDay').onclick=async()=>{
  if(!confirm("Reset today's habit check-ins and remove today's tasks from your cloud dashboard?"))return;
  const button=document.getElementById('resetDay');button.disabled=true;
  try{
   const result=await resetTodayInCloud(todayKey());
   let d=day();Object.keys(d.habits).forEach(k=>d.habits[k]=false);d.quests=[];d.questItems=[];save();
-  if(!result.skipped){await reloadCloudPanels();notionStatus.textContent='✓ Today reset · cloud tasks cleared.'}
-  else notionStatus.textContent='✓ Today reset in this browser.';
- }catch(error){notionStatus.textContent='Reset failed: '+error.message}
+  if(!result.skipped){await reloadCloudPanels();cloudStatus.textContent='✓ Today reset · cloud tasks cleared.'}
+  else cloudStatus.textContent='✓ Today reset in this browser.';
+ }catch(error){cloudStatus.textContent='Reset failed: '+error.message}
  finally{button.disabled=false}
 };
 document.getElementById('notes').oninput=e=>{data.notes[todayKey()]=e.target.value;try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalArchive()}catch(_){alert('Your browser storage is full. Export a backup before adding more photos.')}};
@@ -1864,8 +1864,8 @@ document.getElementById('addGoal').onclick=async()=>{
  if(!name){alert('Write a goal name first.');return}
  if(!Number.isFinite(xp)||xp<0||xp>500){alert('XP must be between 0 and 500.');return}
  const token=localStorage.getItem('cozy-cloud-session');
- if(!token){notionStatus.textContent='Sign in to your cloud dashboard first.';return}
- const button=document.getElementById('addGoal');button.disabled=true;button.textContent='Saving…';notionStatus.textContent='Saving your new goal…';
+ if(!token){cloudStatus.textContent='Sign in to your cloud dashboard first.';return}
+ const button=document.getElementById('addGoal');button.disabled=true;button.textContent='Saving…';cloudStatus.textContent='Saving your new goal…';
  try{
   const properties={Goal:{type:'title',title:[{type:'text',text:{content:name}}]},Category:{type:'select',select:{name:category}},'Completion XP':{type:'number',number:xp},Done:{type:'checkbox',checkbox:false},Status:{type:'status',status:{name:'Planned'}},Current:{type:'number',number:0},Target:{type:'number',number:1},Archived:{type:'checkbox',checkbox:false}};
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({collection:'goals',properties})});
@@ -1875,8 +1875,8 @@ document.getElementById('addGoal').onclick=async()=>{
   const latest=await refresh.json();
   if(!refresh.ok||!latest.ok)throw new Error('Goal was saved, but the list could not refresh. Reload the page to see it.');
   renderGoals(latest.data?.goals||[]);
-  notionStatus.textContent='✓ Goal saved to your cloud dashboard.';
- }catch(error){notionStatus.textContent='Could not add goal: '+error.message}
+  cloudStatus.textContent='✓ Goal saved to your cloud dashboard.';
+ }catch(error){cloudStatus.textContent='Could not add goal: '+error.message}
  finally{button.disabled=false;button.textContent='＋ Add goal'}
 };
 const goalsListEl=document.getElementById('goalsList');
@@ -1888,69 +1888,69 @@ if(goalsListEl)goalsListEl.addEventListener('click',async e=>{
  if(!id)return;
  if(!confirm('Remove this goal from your list?'))return;
  const token=localStorage.getItem('cozy-cloud-session');
- if(!token){notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
+ if(!token){cloudStatus.textContent='Please sign in to your cloud dashboard first.';return}
  button.disabled=true;
  try{
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'DELETE',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:id})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
-  await reloadCloudPanels();notionStatus.textContent='Goal removed from your list.';
- }catch(error){button.disabled=false;notionStatus.textContent='Could not remove goal: '+error.message}
+  await reloadCloudPanels();cloudStatus.textContent='Goal removed from your list.';
+ }catch(error){button.disabled=false;cloudStatus.textContent='Could not remove goal: '+error.message}
 },true);
 document.addEventListener('change',async e=>{
  if(e.target.dataset.goalDone===undefined)return;
  const token=localStorage.getItem('cozy-cloud-session');
- if(!token){e.target.checked=!e.target.checked;notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
+ if(!token){e.target.checked=!e.target.checked;cloudStatus.textContent='Please sign in to your cloud dashboard first.';return}
  const checkbox=e.target,done=checkbox.checked;
- notionStatus.textContent=done?'Saving goal…':'Saving change…';
+ cloudStatus.textContent=done?'Saving goal…':'Saving change…';
  const properties={Done:{type:'checkbox',checkbox:done},Status:{type:'status',status:{name:done?'Completed':'Planned'}}};
  try{
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
-  notionStatus.textContent=done?'✓ Goal saved · refreshing XP and badges…':'Goal reopened · refreshing XP…';
-  reloadCloudPanels().then(()=>{notionStatus.textContent=done?'🌷 Goal completed · XP and eligible badges refreshed.':'Goal reopened · XP updated.'}).catch(()=>{notionStatus.textContent='Goal saved. XP summary will refresh on reload.'});
- }catch(error){checkbox.checked=!done;notionStatus.textContent='Goal update failed: '+error.message}
+  cloudStatus.textContent=done?'✓ Goal saved · refreshing XP and badges…':'Goal reopened · refreshing XP…';
+  reloadCloudPanels().then(()=>{cloudStatus.textContent=done?'🌷 Goal completed · XP and eligible badges refreshed.':'Goal reopened · XP updated.'}).catch(()=>{cloudStatus.textContent='Goal saved. XP summary will refresh on reload.'});
+ }catch(error){checkbox.checked=!done;cloudStatus.textContent='Goal update failed: '+error.message}
 });
 
 // Cloudflare connection: your session stays in this browser's local storage.
 const workerUrlInput=document.getElementById('workerUrl');
 const appPasswordInput=document.getElementById('appPassword');
-const notionStatus=document.getElementById('notionStatus');
-const notionCounts=document.getElementById('notionCounts');
+const cloudStatus=document.getElementById('cloudStatus');
+const cloudCounts=document.getElementById('cloudCounts');
 // Load badges and monthly report cards from your cloud database.
 const CLOUD_API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
 try{
  const cloudSession=localStorage.getItem('cozy-cloud-session');
  if(cloudSession){
   workerUrlInput.value=CLOUD_API;
-  notionStatus.textContent='Loading your saved badges and monthly report cards…';
-  reloadCloudPanels().then(()=>{notionStatus.textContent='✓ Cloud data connected · badges and monthly report cards loaded.';}).catch(error=>{notionStatus.textContent='Cloud data could not be loaded: '+error.message;});
+  cloudStatus.textContent='Loading your saved badges and monthly report cards…';
+  reloadCloudPanels().then(()=>{cloudStatus.textContent='✓ Cloud data connected · badges and monthly report cards loaded.';}).catch(error=>{cloudStatus.textContent='Cloud data could not be loaded: '+error.message;});
  }else{
   const saved=JSON.parse(localStorage.getItem('cozy-cloud-data')||'{}');
   if(saved.url)workerUrlInput.value=saved.url;
   if(saved.password)appPasswordInput.value=saved.password;
  }
 }catch(_){}
-document.getElementById('connectNotion').onclick=async()=>{
+document.getElementById('refreshCloudData').onclick=async()=>{
  const token=localStorage.getItem('cozy-cloud-session');
- if(!token){notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
- notionStatus.textContent='Loading your cloud dashboard data…';notionCounts.textContent='';
+ if(!token){cloudStatus.textContent='Please sign in to your cloud dashboard first.';return}
+ cloudStatus.textContent='Loading your cloud dashboard data…';cloudCounts.textContent='';
  try{
   const response=await fetch(CLOUD_API+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
   const badgeChanges=await unlockEligibleAchievements(result,CLOUD_API,token);
   renderEarnedBadgesTop(result.data?.achievements||[]);
   const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category',goals:'Goals & Projects'};
-  notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' records').join(' · ')+(badgeChanges.unlocked||badgeChanges.relocked?' · Badges synced: '+badgeChanges.unlocked+' unlocked, '+badgeChanges.relocked+' relocked':'');
+  cloudCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' records').join(' · ')+(badgeChanges.unlocked||badgeChanges.relocked?' · Badges synced: '+badgeChanges.unlocked+' unlocked, '+badgeChanges.relocked+' relocked':'');
   applyCloudTasks(result.data?.tasks||[]);
   await renderEarnedBadgesTop(result.data?.achievements||[]);
   renderCloudOverview(result);renderGoals(result.data?.goals||[]);render();
-  notionStatus.textContent='✓ Cloud data refreshed · today’s tasks loaded.';
- }catch(error){notionStatus.textContent='Cloud refresh failed: '+error.message}
+  cloudStatus.textContent='✓ Cloud data refreshed · today’s tasks loaded.';
+ }catch(error){cloudStatus.textContent='Cloud refresh failed: '+error.message}
 };
 document.getElementById('saveHabits').onclick=async()=>{
  const password=localStorage.getItem('cozy-cloud-session');
  const base=CLOUD_API;
- if(!password){notionStatus.textContent='Sign in to your cloud dashboard first.';return}
+ if(!password){cloudStatus.textContent='Sign in to your cloud dashboard first.';return}
  const local=day().habits||{};
  const habits={
   '🎸 Ukulele':!!local['Ukulele'],
@@ -1967,18 +1967,18 @@ document.getElementById('saveHabits').onclick=async()=>{
   '🪥 Brush Teeth':!!local['Brush teeth']
  };
  const button=document.getElementById('saveHabits');
- button.disabled=true;button.textContent='Saving…';notionStatus.textContent='Saving today’s check-in to cloud…';
+ button.disabled=true;button.textContent='Saving…';cloudStatus.textContent='Saving today’s check-in to cloud…';
  try{
   const response=await fetch(base+'/api/daily-checkin',{method:'POST',headers:{'Authorization':'Bearer '+password,'Content-Type':'application/json'},body:JSON.stringify({day:todayKey(),habits})});
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
-  notionStatus.textContent='✓ Today’s habits saved to cloud. Refreshing XP and badges…';
-  try{await reloadCloudPanels();notionStatus.textContent='✓ Today’s habits saved · XP and badges refreshed.'}
-  catch(refreshError){notionStatus.textContent='✓ Habits saved, but dashboard refresh failed: '+refreshError.message}
- }catch(error){notionStatus.textContent='Save failed: '+error.message}
+  cloudStatus.textContent='✓ Today’s habits saved to cloud. Refreshing XP and badges…';
+  try{await reloadCloudPanels();cloudStatus.textContent='✓ Today’s habits saved · XP and badges refreshed.'}
+  catch(refreshError){cloudStatus.textContent='✓ Habits saved, but dashboard refresh failed: '+refreshError.message}
+ }catch(error){cloudStatus.textContent='Save failed: '+error.message}
  finally{button.disabled=false;button.textContent='Save today’s habits'}
 };
-document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-cloud-data');appPasswordInput.value='';notionStatus.textContent='Old connection settings cleared. Your cloud session remains active.'};
+document.getElementById('clearLegacySettings').onclick=()=>{localStorage.removeItem('cozy-cloud-data');appPasswordInput.value='';cloudStatus.textContent='Old connection settings cleared. Your cloud session remains active.'};
 const layoutStorageKey='cozy-dashboard-card-layout-v1';
 restoreCardLayout();
 function restoreCardLayout(){
