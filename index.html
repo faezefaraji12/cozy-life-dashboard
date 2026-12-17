@@ -1062,11 +1062,12 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
    const cloud=result.items||{},localOnly={};let changed=false;
    for(const [key,item] of Object.entries(cloud)){
     if(!isStateKey(key)||typeof item?.value!=="string")continue;
-    if(localStorage.getItem(key)!==item.value){nativeSet.call(localStorage,key,item.value);changed=true}
+    if(localStorage.getItem(key)===null){nativeSet.call(localStorage,key,item.value);changed=true}
    }
    for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);if(!isStateKey(key)||Object.prototype.hasOwnProperty.call(cloud,key))continue;
-    const value=localStorage.getItem(key);if(typeof value==="string")localOnly[key]=value;
+    const key=localStorage.key(i);if(!isStateKey(key))continue;
+    const value=localStorage.getItem(key);
+    if(typeof value==="string"&&(!Object.prototype.hasOwnProperty.call(cloud,key)||cloud[key]?.value!==value))localOnly[key]=value;
    }
    const missing=Object.keys(localOnly);
    for(let i=0;i<missing.length;i+=20){
