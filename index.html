@@ -1468,14 +1468,14 @@ function notionProp(page,name){
 }
  
 function renderGoals(goals){
- const rows=goals||[],done=rows.filter(p=>notionProp(p,'Done')===true),earned=rows.reduce((n,p)=>n+(Number(notionProp(p,'Earned XP'))||0),0),possible=rows.reduce((n,p)=>n+(Number(notionProp(p,'Completion XP'))||0),0);
+ const rows=(goals||[]).filter(p=>notionProp(p,'Archived')!==true),done=rows.filter(p=>notionProp(p,'Done')===true),earned=rows.reduce((n,p)=>n+(Number(notionProp(p,'Earned XP'))||0),0),possible=rows.reduce((n,p)=>n+(Number(notionProp(p,'Completion XP'))||0),0);
  const xp=document.getElementById('goalXPEarned'),sub=document.getElementById('goalXPSub'),count=document.getElementById('goalDoneCount'),bar=document.getElementById('goalProgressBar'),list=document.getElementById('goalsList');
  if(!xp||!list)return;
  xp.textContent=earned+' XP';sub.textContent=possible+' XP available across '+rows.length+' goals';count.textContent=done.length+'/'+rows.length;bar.style.width=(rows.length?Math.round(done.length/rows.length*100):0)+'%';
  list.innerHTML=rows.length?rows.map(p=>{
   const title=notionProp(p,'Goal')||'Untitled goal',category=notionProp(p,'Category')||'Other',reward=Number(notionProp(p,'Completion XP'))||0,isDone=notionProp(p,'Done')===true,current=Number(notionProp(p,'Current'))||0,target=Number(notionProp(p,'Target'))||0;
   const progress=target>0?Math.min(100,Math.round(current/target*100)):0;
-  return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-goal-done="'+esc(p.id)+'" '+(isDone?'checked':'')+' aria-label="Mark '+esc(title)+' complete" style="width:18px;height:18px;accent-color:#c58bb2;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:650;'+(isDone?'text-decoration:line-through;opacity:.65':'')+'">'+esc(title)+'</div><div class="sub">'+esc(category)+(target>0?' · '+current+'/'+target+' ('+progress+'%)':'')+'</div></div><span class="tag">'+(isDone?'✓ +'+reward+' XP':reward+' XP')+'</span></div>';
+  return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-goal-done="'+esc(p.id)+'" '+(isDone?'checked':'')+' aria-label="Mark '+esc(title)+' complete" style="width:18px;height:18px;accent-color:#c58bb2;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:650;'+(isDone?'text-decoration:line-through;opacity:.65':'')+'">'+esc(title)+'</div><div class="sub">'+esc(category)+(target>0?' · '+current+'/'+target+' ('+progress+'%)':'')+'</div></div><span class="tag">'+(isDone?'✓ +'+reward+' XP':reward+' XP')+'</span><button type="button" class="mini" data-goal-delete="'+esc(p.id)+'" aria-label="Remove '+esc(title)+'" title="Remove goal">✕</button></div>';
  }).join(''):'<div class="empty">No goals yet. Add your first little milestone above. ♡</div>';
 }
 function renderNotionLive(result){
@@ -1621,7 +1621,7 @@ function notionLiveSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
  const current=[...monthly].sort((a,b)=>String(notionProp(b,'Start')||'').localeCompare(String(notionProp(a,'Start')||'')))[0];
  const overallCategory=categories.find(p=>notionProp(p,'Category')==='Overall XP');
-  const notionTotalXP=Number(notionProp(overallCategory,'Lifetime XP'))||0;
+  const notionTotalXP=Number(notionProp(overallCategory,'Lifetime XP'))||categories.filter(p=>!['Overall XP','Finance'].includes(String(notionProp(p,'Category')||'').trim())).reduce((sum,p)=>sum+(Number(notionProp(p,'Lifetime XP'))||0),0);
   notionLifetimeXP=notionTotalXP;
   notionLocalXPBaseline=totalXP();
  const unlocked=badges.filter(p=>notionProp(p,'Unlocked')===true).length;
@@ -1652,7 +1652,7 @@ function notionLiveSummary(payload){
  const score=current?notionProp(current,'Overall Score'):null;
  const earned=current?notionProp(current,'Total XP'):null;
  const latest=[...habits].sort((a,b)=>String(notionProp(b,'Day')||'').localeCompare(String(notionProp(a,'Day')||'')))[0];
- const categoriesHtml=categories.map(p=>{
+ const categoriesHtml=categories.filter(p=>!['Overall XP','Finance'].includes(String(notionProp(p,'Category')||'').trim())).map(p=>{
   const name=notionProp(p,'Category')||'Category',xp=Number(notionProp(p,'Lifetime XP'))||0;
   return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span>'+esc(name)+'</span><strong>'+xp+' XP</strong></div>';
  }).join('');
@@ -1871,6 +1871,20 @@ document.getElementById('addGoal').onclick=async()=>{
  }catch(error){notionStatus.textContent='Could not add goal: '+error.message}
  finally{button.disabled=false;button.textContent='＋ Add goal'}
 };
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-goal-delete]');
+ if(!button)return;
+ const id=button.dataset.goalDelete;
+ if(!confirm('Remove this goal from your list?'))return;
+ const token=localStorage.getItem('cozy-cloud-session');
+ if(!token){notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
+ button.disabled=true;
+ try{
+  const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:id,properties:{Archived:{checkbox:true}}})});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
+  await reloadNotionPanels();notionStatus.textContent='Goal removed from your list.';
+ }catch(error){button.disabled=false;notionStatus.textContent='Could not remove goal: '+error.message}
+});
 document.addEventListener('change',async e=>{
  if(e.target.dataset.goalDone===undefined)return;
  const token=localStorage.getItem('cozy-cloud-session');
