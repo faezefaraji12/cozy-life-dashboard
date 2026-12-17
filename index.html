@@ -1607,13 +1607,19 @@ async function renderEarnedBadgesTop(badges){
 }
 function unlockEligibleAchievements(data,base,password){
  const badges=data?.data?.achievements||[];
+ const categoryXP=data?.data?.categoryXP||[];
  const today=todayKey();
  const changed={unlocked:0,relocked:0};
  return badges.reduce((chain,badge)=>chain.then(()=>{
   const props=badge.properties||{};
-  const ready=props['Ready to Unlock']?.formula?.boolean===true;
+  const category=recordProp(badge,'Category')||'Other';
+  const threshold=Number(recordProp(badge,'XP Threshold'));
+  const categoryRecord=categoryXP.find(row=>String(recordProp(row,'Category')||'').trim().toLowerCase()===category.trim().toLowerCase());
+  const earned=Number(recordProp(categoryRecord,'Lifetime XP'))||0;
+  const formulaReady=props['Ready to Unlock']?.formula?.boolean===true;
+  const ready=formulaReady||(Number.isFinite(threshold)&&threshold>0&&earned>=threshold);
   const unlocked=props.Unlocked?.checkbox===true;
-  // Badge state follows current XP eligibility in both directions.
+  // Use the category's actual lifetime XP as a fallback if the stored formula is stale.
   if(ready===unlocked)return;
   const properties=ready
    ? {Unlocked:{checkbox:true},'Date Unlocked':{date:{start:today}}}
