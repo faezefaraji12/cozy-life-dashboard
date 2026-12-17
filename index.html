@@ -1165,15 +1165,15 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
  <textarea class="field" id="littleNotesPad" rows="5" maxlength="12000" placeholder="Leave yourself a little note… ideas, reminders, things to try, anything ♡" style="min-height:130px;resize:vertical"></textarea>
  <div class="hint" id="littleNotesStatus" aria-live="polite">Autosaves in this browser as you type. Included in your dashboard backup.</div>
 </section>
-<div class="section"><h3>🔗 Notion Connection</h3><small>Connect this dashboard to your Cozy Life OS</small></div>
+<div class="section"><h3>☁️ Cloud Data</h3><small>Your dashboard is connected to its own secure cloud database</small></div>
 <section class="card">
-<div class="kicker">CLOUDFLARE WORKER · NOTION API</div>
-<label class="sub" for="workerUrl">Worker URL</label>
-<input class="field" id="workerUrl" value="https://cozy-life-notion-api.faeze-faraji79-f51.workers.dev" spellcheck="false">
-<label class="sub" for="appPassword" style="display:block;margin-top:10px">App password (APP_PASSWORD from Cloudflare)</label>
-<input class="field" id="appPassword" type="password" placeholder="Paste your APP_PASSWORD here" autocomplete="off">
-<div class="actions"><button class="btn" id="connectNotion">Test connection & load Notion data</button><button class="btn alt" id="saveHabits">Save today’s habits to Notion</button><button class="btn soft" id="forgetNotion">Forget saved connection</button></div>
-<div id="notionStatus" class="hint" role="status">Not connected yet. Connecting loads Notion data and automatically unlocks eligible achievements.</div><div id="notionCounts" class="hint"></div>
+<div class="kicker">CLOUDFLARE · PRIVATE DASHBOARD STORAGE</div>
+<label class="sub" for="workerUrl" hidden>Worker URL</label>
+<input class="field" id="workerUrl" value="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev" spellcheck="false" hidden>
+<label class="sub" for="appPassword" style="display:block;margin-top:10px" hidden>Cloud password</label>
+<input class="field" id="appPassword" type="password" placeholder="Cloud password" autocomplete="off" hidden>
+<div class="actions"><button class="btn" id="connectNotion">↻ Refresh cloud data</button><button class="btn alt" id="saveHabits">Save today’s habits to cloud</button><button class="btn soft" id="forgetNotion">Clear old connection settings</button></div>
+<div id="notionStatus" class="hint" role="status">Your cloud session loads automatically when you sign in.</div><div id="notionCounts" class="hint"></div>
 <div id="notionLive" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
 </section>
 <div class="section"><h3>⚙️ Your Data</h3><small>Backup and restore your dashboard</small></div>
@@ -1490,13 +1490,10 @@ function renderNotionLive(result){
  };
 }
 async function reloadNotionPanels(){
- const cloudSession=localStorage.getItem('cozy-cloud-session');
- const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
- const base=cloudSession?CLOUD_API:saved.url;
- const token=cloudSession||saved.password;
- if(!base||!token)throw new Error('Cloud session not found. Please sign in again.');
- const endpoint=cloudSession?'/api/dashboard-data':'/api/bootstrap';
- const response=await fetch(base+endpoint,{headers:{'Authorization':'Bearer '+token}}),result=await response.json();
+ const token=localStorage.getItem('cozy-cloud-session');
+ const base=CLOUD_API;
+ if(!token)throw new Error('Cloud session not found. Please sign in again.');
+ const response=await fetch(base+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}}),result=await response.json();
  if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
  const badgeChanges=await unlockEligibleAchievements(result,base,token);
  renderEarnedBadgesTop(result.data?.achievements||[]);renderGoals(result.data?.goals||[]);applyCloudTasks(result.data?.tasks||[]);renderNotionLive(result);render();
@@ -1720,10 +1717,9 @@ renderSixMonthTracker();
 }
 function drawChart(vals){let max=Math.max(20,...vals.map(x=>x.xp)),pts=vals.map((v,i)=>(20+i*63)+','+(145-v.xp/max*115)).join(' ');document.getElementById('chart').innerHTML='<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#efbfd4"/><stop offset="1" stop-color="#a9d8e9"/></linearGradient></defs><path d="M20 145 L'+pts.split(' ').slice(1).join(' L')+' L398 145 Z" fill="#eadff4" opacity=".65"/><polyline points="'+pts+'" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+vals.map((v,i)=>'<circle cx="'+(20+i*63)+'" cy="'+(145-v.xp/max*115)+'" r="5" fill="#b69bcf"/>').join('')+'<g fill="#a59cad" font-size="10">'+vals.map((v,i)=>'<text x="'+(20+i*63)+'" y="168" text-anchor="middle">'+v.label+'</text>').join('')+'</g>'}
 async function syncTaskToCloud(task,done,dayKey=todayKey()){
- const cloudSession=localStorage.getItem('cozy-cloud-session');
- const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
- const base=cloudSession?CLOUD_API:saved.url,token=cloudSession||saved.password;
- if(!base||!token)return {skipped:true};
+ const token=localStorage.getItem('cozy-cloud-session');
+ const base=CLOUD_API;
+ if(!token)throw new Error('Your cloud session has expired. Please sign in again.');
  const taskName=typeof task==='string'?task.trim():String(task?.name||'').trim();
  if(!taskName)throw new Error('Task name is missing in this browser. Please remove the empty task and add it again.');
  const category=['Life','Health','Work','Selfcare'].includes(task?.cat)?task.cat:'Life';
@@ -1739,11 +1735,9 @@ async function syncTaskToCloud(task,done,dayKey=todayKey()){
  return result;
 }
 async function resetTodayInCloud(dayKey=todayKey()){
- const cloudSession=localStorage.getItem('cozy-cloud-session');
- const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
- const base=(cloudSession?CLOUD_API:saved.url||'').replace(/\/$/,'');
- const token=cloudSession||saved.password;
- if(!base||!token)return {skipped:true};
+ const token=localStorage.getItem('cozy-cloud-session');
+ const base=CLOUD_API;
+ if(!token)throw new Error('Your cloud session has expired. Please sign in again.');
  const response=await fetch(base+'/api/reset-day',{
   method:'POST',
   headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
@@ -1755,7 +1749,7 @@ async function resetTodayInCloud(dayKey=todayKey()){
 }
 function applyCloudTasks(pages){
  const today=todayKey(),d=day();
- // Notion is the source of truth for today's task list; remove stale local rows first.
+ // Cloudflare D1 is the source of truth for today's task list; remove stale local rows first.
  d.questItems=[];d.quests=[];
  (pages||[]).forEach(page=>{
   const task=notionProp(page,'Task'),date=notionProp(page,'Date');
@@ -1918,30 +1912,26 @@ try{
  }
 }catch(_){}
 document.getElementById('connectNotion').onclick=async()=>{
- const base=workerUrlInput.value.trim().replace(/\/$/,'');const password=appPasswordInput.value;
- if(!base||!password){notionStatus.textContent='Enter the Worker URL and APP_PASSWORD first.';return}
- notionStatus.textContent='Connecting…';notionCounts.textContent='';
+ const token=localStorage.getItem('cozy-cloud-session');
+ if(!token){notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
+ notionStatus.textContent='Loading your cloud dashboard data…';notionCounts.textContent='';
  try{
-  const response=await fetch(base+'/api/bootstrap',{headers:{'Authorization':'Bearer '+password}});
+  const response=await fetch(CLOUD_API+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||result.error||('HTTP '+response.status));
-  const badgeChanges=await unlockEligibleAchievements(result,base,password);
+  const badgeChanges=await unlockEligibleAchievements(result,CLOUD_API,token);
   renderEarnedBadgesTop(result.data?.achievements||[]);
-  localStorage.setItem('cozy-notion-connection',JSON.stringify({url:base,password}));
-  const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance Ledger',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category',goals:'Goals & Projects'};
-  notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' rows').join(' · ')+(badgeChanges.unlocked||badgeChanges.relocked?' · Badges synced: '+badgeChanges.unlocked+' unlocked, '+badgeChanges.relocked+' relocked':'');
-  notionStatus.textContent='✓ Connected to Notion · '+new Date(result.fetchedAt||Date.now()).toLocaleString();
+  const names={habits:'Habits',tasks:'Daily Tasks',monthly:'Monthly Reviews',finance:'Finance',body:'Body Measurements',achievements:'Achievements',levels:'Levels & Rewards',categoryXP:'XP by Category',goals:'Goals & Projects'};
+  notionCounts.textContent=Object.entries(result.data||{}).map(([k,v])=>(names[k]||k)+': '+(Array.isArray(v)?v.length:0)+' records').join(' · ')+(badgeChanges.unlocked||badgeChanges.relocked?' · Badges synced: '+badgeChanges.unlocked+' unlocked, '+badgeChanges.relocked+' relocked':'');
   applyCloudTasks(result.data?.tasks||[]);
   await renderEarnedBadgesTop(result.data?.achievements||[]);
   renderNotionLive(result);renderGoals(result.data?.goals||[]);render();
-  notionStatus.textContent='✓ Connected · today’s Daily Tasks loaded from Notion.';
- }catch(error){notionStatus.textContent='Connection failed: '+error.message}
+  notionStatus.textContent='✓ Cloud data refreshed · today’s tasks loaded.';
+ }catch(error){notionStatus.textContent='Cloud refresh failed: '+error.message}
 };
 document.getElementById('saveHabits').onclick=async()=>{
- const cloudSession=localStorage.getItem('cozy-cloud-session');
- const saved=(()=>{try{return JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}')}catch(_){return {}}})();
- const base=(cloudSession?CLOUD_API:saved.url||workerUrlInput.value).trim().replace(/\/$/,'');
- const password=cloudSession||saved.password||appPasswordInput.value;
- if(!base||!password){notionStatus.textContent='Sign in to your cloud dashboard first.';return}
+ const password=localStorage.getItem('cozy-cloud-session');
+ const base=CLOUD_API;
+ if(!password){notionStatus.textContent='Sign in to your cloud dashboard first.';return}
  const local=day().habits||{};
  const habits={
   '🎸 Ukulele':!!local['Ukulele'],
@@ -1969,7 +1959,7 @@ document.getElementById('saveHabits').onclick=async()=>{
  }catch(error){notionStatus.textContent='Save failed: '+error.message}
  finally{button.disabled=false;button.textContent='Save today’s habits'}
 };
-document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');notionLifetimeXP=null;notionLocalXPBaseline=null;appPasswordInput.value='';notionCounts.textContent='';document.getElementById('notionLive').style.display='none';document.getElementById('notionLive').innerHTML='';render();notionStatus.textContent='Saved connection removed from this browser.'};
+document.getElementById('forgetNotion').onclick=()=>{localStorage.removeItem('cozy-notion-connection');appPasswordInput.value='';notionStatus.textContent='Old connection settings cleared. Your Cloudflare session remains active.'};
 const layoutStorageKey='cozy-dashboard-card-layout-v1';
 restoreCardLayout();
 function restoreCardLayout(){
