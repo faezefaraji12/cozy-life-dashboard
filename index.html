@@ -1605,32 +1605,45 @@ async function renderEarnedBadgesTop(badges){
   window.cozyOpenBadgeImageEditor=badgeId=>{picker.dataset.badgeId=badgeId;picker.value='';picker.click()};
  }
 }
+let badgeSyncQueue=Promise.resolve();
 async function unlockEligibleAchievements(data,base,password){
- const badges=data?.data?.achievements||[];
- const goals=data?.data?.goals||[];
- const today=todayKey();
- const changed={unlocked:0,relocked:0};
- for(const badge of badges){
-  const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
-  const threshold=Number(recordProp(badge,'XP Threshold'));
-  const earned=goals.reduce((sum,goal)=>{
-   const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
-   return sum+(goalCategory===category&&recordProp(goal,'Done')===true?goalReward(recordProp(goal,'Category')||'Other'):0);
-  },0);
-  const unlocked=badge.properties?.Unlocked?.checkbox===true;
-  // Badge state is derived only from currently completed goals in the same category.
-  const ready=Number.isFinite(threshold)&&threshold>0&&earned>=threshold;
-  if(ready===unlocked)continue;
-  const properties={Unlocked:{checkbox:ready},'Date Unlocked':{date:ready?{start:today}:null}};
-  const response=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})});
-  const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.error||result.message||'Could not sync achievement state');
-  badge.properties=badge.properties||{};
-  badge.properties.Unlocked={type:'checkbox',checkbox:ready};
-  badge.properties['Date Unlocked']={type:'date',date:ready?{start:today,end:null,time_zone:null}:null};
-  if(ready)changed.unlocked++;else changed.relocked++;
- }
- return changed;
+ const run=async()=>{
+  // Always calculate from the newest cloud snapshot, not an older page load.
+  const latestResponse=await fetch(base+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+password}});
+  const latest=await latestResponse.json();
+  if(!latestResponse.ok||!latest.ok)throw new Error(latest.error||latest.message||'Could not refresh badge data');
+  const badges=latest.data?.achievements||[];
+  const goals=latest.data?.goals||[];
+  const today=todayKey();
+  const changed={unlocked:0,relocked:0};
+  for(const badge of badges){
+   const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
+   const threshold=Number(recordProp(badge,'XP Threshold'));
+   const earned=goals.reduce((sum,goal)=>{
+    const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
+    return sum+(goalCategory===category&&recordProp(goal,'Done')===true?goalReward(recordProp(goal,'Category')||'Other'):0);
+   },0);
+   const unlocked=recordProp(badge,'Unlocked')===true;
+   const ready=Number.isFinite(threshold)&&threshold>0&&earned>=threshold;
+   if(ready===unlocked)continue;
+   const properties={Unlocked:{checkbox:ready},'Date Unlocked':{date:ready?{start:today}:null}};
+   const response=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})});
+   const result=await response.json();
+   if(!response.ok||!result.ok)throw new Error(result.error||result.message||'Could not sync achievement state');
+   badge.properties=badge.properties||{};
+   badge.properties.Unlocked={type:'checkbox',checkbox:ready};
+   badge.properties['Date Unlocked']={type:'date',date:ready?{start:today,end:null,time_zone:null}:null};
+   if(ready)changed.unlocked++;else changed.relocked++;
+  }
+  if(data&&data.data){
+   data.data.achievements=badges;
+   data.data.goals=goals;
+  }
+  return changed;
+ };
+ const pending=badgeSyncQueue.then(run,run);
+ badgeSyncQueue=pending.then(()=>undefined,()=>undefined);
+ return pending;
 }
 function cloudOverviewSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
