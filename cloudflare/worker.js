@@ -1,0 +1,263 @@
+const SESSION_DAYS = 30;
+const PBKDF2_ITERATIONS = 310000;
+const ALLOWED_ORIGINS = new Set(["https://faezefaraji12.github.io"]);
+
+function response(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status: status || 200,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": origin || "https://faezefaraji12.github.io",
+      "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type,Authorization"
+    }
+  });
+}
+function b64(bytes) {
+  let s = "";
+  for (const x of new Uint8Array(bytes)) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function fromB64(s) {
+  const x = s.replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(x + "=".repeat((4 - x.length % 4) % 4));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+async function digest(text) {
+  return b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+async function passwordHash(password, salt, iterations) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromB64(salt), iterations, hash: "SHA-256" }, key, 256);
+  return b64(bits);
+}
+function equal(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function token() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return b64(bytes);
+}
+async function getAuth(db) {
+  return db.prepare("SELECT salt,password_hash,iterations FROM auth WHERE id=1").first();
+}
+async function createSession(db) {
+  const raw = token(), hash = await digest(raw), expires = Math.floor(Date.now() / 1000) + SESSION_DAYS * 86400;
+  await db.prepare("INSERT INTO sessions(token_hash,expires_at) VALUES(?,?)").bind(hash, expires).run();
+  return { token: raw, expiresAt: expires };
+}
+async function authorized(request, db) {
+  const header = request.headers.get("Authorization") || "";
+  const raw = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!raw) return false;
+  const hash = await digest(raw), now = Math.floor(Date.now() / 1000);
+  const row = await db.prepare("SELECT token_hash FROM sessions WHERE token_hash=? AND expires_at>?").bind(hash, now).first();
+  return !!row;
+}
+async function loadSnapshot(db) {
+  const row = await db.prepare("SELECT value FROM app_state WHERE key='notion_snapshot'").first();
+  if (!row) return null;
+  try { return JSON.parse(row.value); } catch (_) { return null; }
+}
+async function saveSnapshot(db, snapshot) {
+  await db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES('notion_snapshot',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
+    .bind(JSON.stringify(snapshot), Date.now()).run();
+}
+function textTitle(value) {
+  return [{ type: "text", text: { content: String(value || "") }, plain_text: String(value || ""), href: null }];
+}
+function propText(page, name) {
+  const p = page && page.properties && page.properties[name];
+  if (!p) return "";
+  const t = p.type;
+  if (t === "title" || t === "rich_text") return (p[t] || []).map(x => x.plain_text || x.text && x.text.content || "").join("");
+  if (t === "date") return p.date && p.date.start || "";
+  if (t === "checkbox") return !!p.checkbox;
+  if (t === "select") return p.select && p.select.name || "";
+  return "";
+}
+function basePage(parent, properties) {
+  return {
+    object: "page", id: crypto.randomUUID(), created_time: new Date().toISOString(),
+    last_edited_time: new Date().toISOString(), created_by: { object: "user", id: "local-user" },
+    last_edited_by: { object: "user", id: "local-user" }, cover: null, icon: null,
+    parent: parent || { type: "workspace", workspace: true }, in_trash: false,
+    is_archived: false, is_locked: false, properties: properties || {}, url: "", public_url: null
+  };
+}
+async function readJson(request) {
+  try { return await request.json(); } catch (_) { return {}; }
+}
+function findCollection(data, pageId) {
+  for (const key of Object.keys(data || {})) {
+    if (Array.isArray(data[key])) {
+      const index = data[key].findIndex(p => p && p.id === pageId);
+      if (index >= 0) return { key, index, page: data[key][index] };
+    }
+  }
+  return null;
+}
+async function recordAttempt(db, ip) {
+  const now = Date.now(), cutoff = now - 15 * 60 * 1000;
+  await db.prepare("DELETE FROM login_attempts WHERE attempted_at<?").bind(cutoff).run();
+  const row = await db.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE ip=? AND attempted_at>?").bind(ip, cutoff).first();
+  if ((row && row.n || 0) >= 10) return false;
+  await db.prepare("INSERT INTO login_attempts(ip,attempted_at) VALUES(?,?)").bind(ip, now).run();
+  return true;
+}
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const allowed = ALLOWED_ORIGINS.has(origin);
+    const corsOrigin = allowed ? origin : "https://faezefaraji12.github.io";
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: {
+        "Access-Control-Allow-Origin": corsOrigin, "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Max-Age": "86400"
+      }});
+    }
+    if (origin && !allowed) return response({ ok: false, error: "Origin not allowed." }, 403, corsOrigin);
+    if (!env.DB) return response({ ok: false, error: "D1 database binding DB is missing." }, 500, corsOrigin);
+    const db = env.DB, url = new URL(request.url), path = url.pathname;
+    try {
+      if (path === "/api/status" && request.method === "GET") {
+        return response({ ok: true, setupRequired: !(await getAuth(db)) }, 200, corsOrigin);
+      }
+      if (path === "/api/setup" && request.method === "POST") {
+        if (await getAuth(db)) return response({ ok: false, error: "Password setup has already been completed." }, 409, corsOrigin);
+        const body = await readJson(request), password = String(body.password || "");
+        if (password.length < 12) return response({ ok: false, error: "Choose a password with at least 12 characters." }, 400, corsOrigin);
+        const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+        const hash = await passwordHash(password, salt, PBKDF2_ITERATIONS);
+        await db.prepare("INSERT OR IGNORE INTO auth(id,salt,password_hash,iterations,created_at) VALUES(1,?,?,?,?)")
+          .bind(salt, hash, PBKDF2_ITERATIONS, Date.now()).run();
+        const auth = await getAuth(db);
+        if (!auth) return response({ ok: false, error: "Could not initialize password." }, 500, corsOrigin);
+        const check = await passwordHash(password, auth.salt, auth.iterations);
+        if (!equal(check, auth.password_hash)) return response({ ok: false, error: "Password setup was completed by another request. Please log in." }, 409, corsOrigin);
+        const session = await createSession(db);
+        return response({ ok: true, token: session.token, expiresAt: session.expiresAt }, 200, corsOrigin);
+      }
+      if (path === "/api/login" && request.method === "POST") {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        if (!(await recordAttempt(db, ip))) return response({ ok: false, error: "Too many attempts. Wait 15 minutes and try again." }, 429, corsOrigin);
+        const body = await readJson(request), password = String(body.password || ""), auth = await getAuth(db);
+        if (!auth) return response({ ok: false, error: "Set up your password first." }, 400, corsOrigin);
+        const check = await passwordHash(password, auth.salt, auth.iterations);
+        if (!equal(check, auth.password_hash)) return response({ ok: false, error: "Incorrect password." }, 401, corsOrigin);
+        const session = await createSession(db);
+        await db.prepare("DELETE FROM login_attempts WHERE ip=?").bind(ip).run();
+        return response({ ok: true, token: session.token, expiresAt: session.expiresAt }, 200, corsOrigin);
+      }
+      if (path === "/api/logout" && request.method === "POST") {
+        const raw = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/, "");
+        if (raw) await db.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(raw)).run();
+        return response({ ok: true }, 200, corsOrigin);
+      }
+      if (!(await authorized(request, db))) return response({ ok: false, error: "Authentication required." }, 401, corsOrigin);
+
+      if (path === "/api/state" && request.method === "GET") {
+        const rows = await db.prepare("SELECT key,value,updated_at FROM app_state WHERE key LIKE 'cozy-%' ORDER BY key").all();
+        const items = {};
+        for (const row of rows.results || []) items[row.key] = { value: row.value, updatedAt: row.updated_at };
+        return response({ ok: true, items }, 200, corsOrigin);
+      }
+      if (path === "/api/state" && (request.method === "PUT" || request.method === "DELETE")) {
+        const body = request.method === "PUT" ? await readJson(request) : {};
+        const key = String(body.key || url.searchParams.get("key") || "");
+        if (!key.startsWith("cozy-") || key === "cozy-notion-connection" || key === "cozy-cloud-session") return response({ ok: false, error: "Invalid state key." }, 400, corsOrigin);
+        if (request.method === "DELETE" || body.value === null) {
+          await db.prepare("DELETE FROM app_state WHERE key=?").bind(key).run();
+        } else {
+          if (typeof body.value !== "string") return response({ ok: false, error: "State value must be a string." }, 400, corsOrigin);
+          await db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
+            .bind(key, body.value, Date.now()).run();
+        }
+        return response({ ok: true }, 200, corsOrigin);
+      }
+      if (path === "/api/import" && request.method === "POST") {
+        const exists = await db.prepare("SELECT value FROM app_state WHERE key='migration_imported'").first();
+        if (exists) return response({ ok: false, error: "A migration backup has already been imported. Refusing to overwrite it." }, 409, corsOrigin);
+        const body = await readJson(request);
+        if (body.format !== "cozy-life-full-migration-backup" || !body.localStorage || !body.notion || !body.notion.data) {
+          return response({ ok: false, error: "This is not a valid Cozy Life full migration backup." }, 400, corsOrigin);
+        }
+        const entries = Object.entries(body.localStorage).filter(([k,v]) => k.startsWith("cozy-") && k !== "cozy-notion-connection" && k !== "cozy-cloud-session" && typeof v === "string");
+        if (!entries.length) return response({ ok: false, error: "No local dashboard data was found in the backup." }, 400, corsOrigin);
+        const batch = entries.map(([k,v]) => db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES(?,?,?)").bind(k,v,Date.now()));
+        batch.push(db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES('notion_snapshot',?,?)").bind(JSON.stringify(body.notion),Date.now()));
+        batch.push(db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES('migration_imported',?,?)").bind(JSON.stringify({ importedAt: new Date().toISOString(), localKeys: entries.length }),Date.now()));
+        await db.batch(batch);
+        return response({ ok: true, localKeys: entries.length, collections: Object.keys(body.notion.data).length }, 200, corsOrigin);
+      }
+      if (path === "/api/bootstrap" && request.method === "GET") {
+        const snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ ok: false, error: "No Notion migration snapshot has been imported." }, 404, corsOrigin);
+        return response({ ok: true, fetchedAt: new Date().toISOString(), data: snapshot.data }, 200, corsOrigin);
+      }
+      if (path === "/api/daily-task" && request.method === "POST") {
+        const body = await readJson(request), snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ ok: false, error: "Migration snapshot is missing." }, 404, corsOrigin);
+        const data = snapshot.data, day = String(body.day || ""), task = String(body.task || "").trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !task) return response({ ok: false, error: "A valid day and task are required." }, 400, corsOrigin);
+        data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+        let page = data.tasks.find(p => propText(p,"Task") === task && propText(p,"Date") === day);
+        const props = { Task: { type:"title", title:textTitle(task) }, Date:{type:"date",date:{start:day,end:null,time_zone:null}}, Done:{type:"checkbox",checkbox:!!body.done}, Category:{type:"select",select:{name:["Life","Health","Work","Selfcare"].includes(body.category)?body.category:"Life"}}, "Base XP":{type:"number",number:1} };
+        if (page) { page.properties = { ...(page.properties||{}), ...props }; page.last_edited_time = new Date().toISOString(); }
+        else { page = basePage(data.tasks[0] && data.tasks[0].parent, props); data.tasks.push(page); }
+        await saveSnapshot(db, snapshot);
+        return response({ ok:true, action:"saved", page }, 200, corsOrigin);
+      }
+      if (path === "/api/reset-day" && request.method === "POST") {
+        const body = await readJson(request), snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ ok:false, error:"Migration snapshot is missing." },404,corsOrigin);
+        const day = String(body.day || "");
+        snapshot.data.tasks = (snapshot.data.tasks || []).filter(p => propText(p,"Date") !== day);
+        snapshot.data.habits = (snapshot.data.habits || []).filter(p => propText(p,"Day") !== day);
+        await saveSnapshot(db,snapshot);
+        return response({ ok:true },200,corsOrigin);
+      }
+      if (path === "/api/daily-checkin" && request.method === "POST") {
+        const body = await readJson(request), snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ ok:false,error:"Migration snapshot is missing." },404,corsOrigin);
+        const day = String(body.day || "");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return response({ok:false,error:"A valid day is required."},400,corsOrigin);
+        const data = snapshot.data, rows = data.habits = Array.isArray(data.habits)?data.habits:[];
+        const page = rows.find(p => propText(p,"Day") === day);
+        const habits = body.habits || {};
+        const props = { Day:{type:"title",title:textTitle(day)} };
+        for (const [name,value] of Object.entries(habits)) props[name] = {type:"checkbox",checkbox:!!value};
+        if (page) { page.properties = { ...(page.properties||{}), ...props }; page.last_edited_time = new Date().toISOString(); }
+        else rows.push(basePage(rows[0] && rows[0].parent,props));
+        await saveSnapshot(db,snapshot);
+        return response({ok:true,action:page?"updated":"created"},200,corsOrigin);
+      }
+      if (path === "/api/pages" && request.method === "POST") {
+        const body = await readJson(request), snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ok:false,error:"Migration snapshot is missing."},404,corsOrigin);
+        if (body.sourceKey !== "goals" || !body.properties) return response({ok:false,error:"Unsupported page collection."},400,corsOrigin);
+        const rows = snapshot.data.goals = Array.isArray(snapshot.data.goals)?snapshot.data.goals:[];
+        const page = basePage(rows[0] && rows[0].parent,body.properties);
+        rows.push(page); await saveSnapshot(db,snapshot);
+        return response({ok:true,page},200,corsOrigin);
+      }
+      if (path === "/api/pages" && request.method === "PATCH") {
+        const body = await readJson(request), snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ok:false,error:"Migration snapshot is missing."},404,corsOrigin);
+        const found = findCollection(snapshot.data,String(body.pageId || ""));
+        if (!found) return response({ok:false,error:"Record not found."},404,corsOrigin);
+        found.page.properties = { ...(found.page.properties||{}), ...(body.properties||{}) };
+        found.page.last_edited_time = new Date().toISOString();
+        await saveSnapshot(db,snapshot);
+        return response({ok:true,page:found.page},200,corsOrigin);
+      }
+      return response({ ok:false, error:"Not found." },404,corsOrigin);
+    } catch (error) {
+      return response({ ok:false, error: error && error.message || "Internal error." },500,corsOrigin);
+    }
+  }
+};
