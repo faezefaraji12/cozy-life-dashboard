@@ -232,6 +232,17 @@ export default {
         await saveSnapshot(db, snapshot);
         return response({ ok:true, page },200,corsOrigin);
       }
+      if (path === "/api/dashboard-records" && request.method === "DELETE") {
+        const body = await readJson(request), snapshot = await loadSnapshot(db);
+        if (!snapshot || !snapshot.data) return response({ ok:false, error:"Dashboard records are missing." },404,corsOrigin);
+        const pageId = String(body.pageId || "");
+        if (!pageId) return response({ ok:false, error:"Record ID is required." },400,corsOrigin);
+        const found = findCollection(snapshot.data, pageId);
+        if (!found || found.key !== "goals") return response({ ok:false, error:"Goal not found." },404,corsOrigin);
+        snapshot.data.goals.splice(found.index, 1);
+        await saveSnapshot(db, snapshot);
+        return response({ ok:true, deleted:true, pageId },200,corsOrigin);
+      }
       if (path === "/api/dashboard-records" && request.method === "PATCH") {
         const body = await readJson(request), snapshot = await loadSnapshot(db);
         if (!snapshot || !snapshot.data) return response({ ok:false, error:"Dashboard records are missing." },404,corsOrigin);
