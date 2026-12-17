@@ -699,11 +699,12 @@ html[data-cozy-theme="christmas-snow"]{--season-bg:#edf4f1;--season-card:#fffefa
 html[data-cozy-theme="nowruz-bloom"],html[data-cozy-theme="spring-bloom"],html[data-cozy-theme="spring-calm"]{--season-bg:#fff5f7;--season-card:#fffdfb;--season-ink:#66516a;--season-muted:#a18ca2;--season-line:#f0dfe9;--season-accent:#d78eae;--season-soft:#f8e4ed;--season-shadow:0 12px 30px rgba(175,115,155,.11)}
 html[data-cozy-theme="nowruz-bloom"]{--season-bg:#fdf4f0;--season-accent:#e39a83;--season-soft:#f8e7d8}
 html[data-cozy-theme="summer-sun"],html[data-cozy-theme="summer-calm"]{--season-bg:#fff8e9;--season-card:#fffefa;--season-ink:#69583e;--season-muted:#a38d6c;--season-line:#f0e3c9;--season-accent:#e3b45e;--season-soft:#faedce;--season-shadow:0 12px 30px rgba(170,135,75,.11)}
+html[data-cozy-theme="birthday-candy"],html[data-cozy-theme="birthday-calm"]{--season-bg:#fff2f7;--season-card:#fffdfd;--season-ink:#66516e;--season-muted:#a18ca7;--season-line:#f1dce9;--season-accent:#e88bb4;--season-soft:#fbe2ee;--season-shadow:0 12px 30px rgba(190,110,155,.13)}
 html[data-cozy-theme="halloween-candy"],html[data-cozy-theme="halloween-spooky"]{--season-bg:#29243a;--season-card:#393047;--season-ink:#f7eaf6;--season-muted:#c6b4cf;--season-line:#55445e;--season-accent:#f19a56;--season-soft:#51405b;--season-shadow:0 12px 32px rgba(10,6,20,.25)}
 html[data-cozy-theme="autumn-rain"],html[data-cozy-theme="autumn-calm"]{--season-bg:#f4eadf;--season-card:#fffaf3;--season-ink:#685344;--season-muted:#9c806b;--season-line:#e8d7c6;--season-accent:#bd8060;--season-soft:#f0dfcf;--season-shadow:0 12px 30px rgba(120,85,55,.12)}
 html[data-cozy-theme="night-stars"],html[data-cozy-theme="night-calm"]{--season-bg:#171d35;--season-card:#242c49;--season-ink:#edf0ff;--season-muted:#aeb8d8;--season-line:#394365;--season-accent:#c6b5ff;--season-soft:#303958;--season-shadow:0 14px 34px rgba(5,8,24,.32)}
 html[data-cozy-theme="winter-calm"],html[data-cozy-theme="spring-calm"],html[data-cozy-theme="summer-calm"],html[data-cozy-theme="autumn-calm"],html[data-cozy-theme="valentine-calm"],html[data-cozy-theme="night-calm"]{}
-html[data-cozy-theme="christmas-snow"],html[data-cozy-theme="winter-snow"],html[data-cozy-theme="winter-calm"],html[data-cozy-theme="nowruz-bloom"],html[data-cozy-theme="spring-bloom"],html[data-cozy-theme="spring-calm"],html[data-cozy-theme="summer-sun"],html[data-cozy-theme="summer-calm"],html[data-cozy-theme="halloween-candy"],html[data-cozy-theme="halloween-spooky"],html[data-cozy-theme="autumn-rain"],html[data-cozy-theme="autumn-calm"],html[data-cozy-theme="valentine-snow"],html[data-cozy-theme="valentine-calm"],html[data-cozy-theme="night-stars"],html[data-cozy-theme="night-calm"]{color-scheme:light}
+html[data-cozy-theme="christmas-snow"],html[data-cozy-theme="winter-snow"],html[data-cozy-theme="winter-calm"],html[data-cozy-theme="nowruz-bloom"],html[data-cozy-theme="spring-bloom"],html[data-cozy-theme="spring-calm"],html[data-cozy-theme="summer-sun"],html[data-cozy-theme="summer-calm"],html[data-cozy-theme="birthday-candy"],html[data-cozy-theme="birthday-calm"],html[data-cozy-theme="halloween-candy"],html[data-cozy-theme="halloween-spooky"],html[data-cozy-theme="autumn-rain"],html[data-cozy-theme="autumn-calm"],html[data-cozy-theme="valentine-snow"],html[data-cozy-theme="valentine-calm"],html[data-cozy-theme="night-stars"],html[data-cozy-theme="night-calm"]{color-scheme:light}
 html[data-cozy-theme^="night-"]{color-scheme:dark}
 html[data-cozy-theme="halloween-candy"],html[data-cozy-theme="halloween-spooky"]{color-scheme:dark}
 body{background:var(--season-bg)!important;color:var(--season-ink)!important}
@@ -727,7 +728,7 @@ body:before,body:after{content:none!important;display:none!important}
 .focus-center{background:radial-gradient(circle at 35% 25%,var(--season-card),var(--season-soft))!important}
 .focus-clock{color:var(--season-ink)!important}
 #cozyThemeParticles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:75;contain:strict}
-.cozy-theme-particle{position:absolute;top:-9vh;left:var(--x);font-size:var(--size);opacity:var(--opacity);line-height:1;will-change:transform;animation:cozyThemeFall var(--duration) linear var(--delay) infinite}
+.cozy-theme-particle{position:absolute;top:-9vh;left:var(--x);font-size:var(--size);opacity:var(--opacity);line-height:1;will-change:transform;animation:cozyThemeFall var(--duration) linear var(--delay) infinite}.cozy-theme-particle.is-heart{color:#e32645;text-shadow:0 1px 3px rgba(190,20,50,.18)}
 html[data-cozy-theme="night-stars"] .cozy-theme-particle{animation-name:cozyThemeTwinkle;top:var(--y)}
 @keyframes cozyThemeFall{0%{transform:translate3d(0,-8vh,0) rotate(0)}100%{transform:translate3d(var(--drift),115vh,0) rotate(300deg)}}
 @keyframes cozyThemeTwinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.2)}}
@@ -885,7 +886,7 @@ html[data-cozy-theme="night-stars"] .cozy-theme-particle{animation-name:cozyThem
    <option value="nowruz-bloom">Nowruz · Falling tiny flowers</option><option value="spring-bloom">Spring · Falling tiny flowers</option><option value="spring-calm">Spring · No falling decorations</option>
   </optgroup>
   <optgroup label="Summer">
-   <option value="summer-sun">Summer · Falling tiny suns</option><option value="summer-calm">Summer · No falling decorations</option>
+   <option value="summer-sun">Summer · Falling tiny suns</option><option value="summer-calm">Summer · No falling decorations</option><option value="birthday-candy">Birthday · Party confetti</option><option value="birthday-calm">Birthday · No falling decorations</option>
   </optgroup>
   <optgroup label="Halloween">
    <option value="halloween-candy">Halloween · Pumpkins & bats</option><option value="halloween-spooky">Halloween · No falling decorations</option>
@@ -2920,11 +2921,13 @@ buildCozySideNav();
   'spring-calm':{label:'Spring · No falling decorations',particles:[]},
   'summer-sun':{label:'Summer · Falling tiny suns',particles:['☀','🌞','✺']},
   'summer-calm':{label:'Summer · No falling decorations',particles:[]},
+  'birthday-candy':{label:'Birthday · Party confetti',particles:['🎉','🎊','🎈','✨','✦','·']},
+  'birthday-calm':{label:'Birthday · No falling decorations',particles:[]},
   'halloween-candy':{label:'Halloween · Pumpkins & bats',particles:['🎃','🦇','·']},
   'halloween-spooky':{label:'Halloween · No falling decorations',particles:[]},
-  'autumn-rain':{label:'Autumn · Falling rain',particles:['╱','╲','💧']},
-  'autumn-calm':{label:'Autumn · No falling rain',particles:[]},
-  'valentine-snow':{label:'Winter Valentine · Snow & tiny hearts',particles:['❄','♡','♥']},
+  'autumn-rain':{label:'Autumn · Falling leaves',particles:['🍂','🍁','🍃']},
+  'autumn-calm':{label:'Autumn · No falling leaves',particles:[]},
+  'valentine-snow':{label:'Winter Valentine · Snow & red hearts',particles:['❄','❤️','♥']},
   'valentine-calm':{label:'Winter Valentine · No falling decorations',particles:[]},
   'night-stars':{label:'Night · Twinkling stars',particles:['✦','✧','⋆','·']},
   'night-calm':{label:'Night · No stars',particles:[]}
@@ -2935,9 +2938,9 @@ buildCozySideNav();
   const list=themes[id]?.particles||[];layer.innerHTML='';
   if(!list.length){layer.hidden=true;return;}
   layer.hidden=false;
-  const count=id==='autumn-rain'?38:id==='night-stars'?34:25;
+  const count=id==='autumn-rain'?28:id==='birthday-candy'?32:id==='night-stars'?34:25;
   for(let i=0;i<count;i++){
-   const p=document.createElement('span');p.className='cozy-theme-particle';p.textContent=list[i%list.length];
+   const p=document.createElement('span');p.className='cozy-theme-particle';p.textContent=list[i%list.length];if(id==='valentine-snow'&&(p.textContent==='❤️'||p.textContent==='♥'))p.classList.add('is-heart');
    p.style.setProperty('--x',(Math.random()*100)+'vw');p.style.setProperty('--y',(Math.random()*100)+'vh');
    p.style.setProperty('--size',(id==='night-stars'?8+Math.random()*10:9+Math.random()*11)+'px');
    p.style.setProperty('--duration',(id==='night-stars'?2.5+Math.random()*4:9+Math.random()*12)+'s');
