@@ -1160,19 +1160,10 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
    <p class="hint">This is an illustrative graphic, not an exact prediction of body shape or body-fat percentage.</p>
   </div>
  </div>
- <section class="workout-planner-section" aria-label="Monthly workout planner">
- <div class="workout-planner-heading"><div><div class="kicker">MOVE WITH INTENTION</div><h3>🗓️ برنامه‌ریزی ماهانه ورزشی</h3><p>برنامه‌ی تمرین‌ها و ویدئوهای موردعلاقه‌ات را یک‌جا نگه دار.</p></div><label class="workout-month-label">ماه برنامه<input id="workoutPlanMonth" class="field" type="month"></label></div>
- <div class="workout-planner-grid">
-  <div class="workout-planner-panel"><div class="workout-panel-title"><span>♡ برنامه‌ی تمرین‌ها</span><small id="workoutPlanCount">0 sessions</small></div>
-   <form id="workoutPlanForm" class="workout-plan-form"><label>تاریخ تمرین<input id="workoutPlanDate" class="field" type="date" required></label><label>نوع تمرین<input id="workoutPlanType" class="field" type="text" placeholder="مثلاً تمرین پایین‌تنه، پیاده‌روی..." required></label><label>مدت زمان<input id="workoutPlanDuration" class="field" type="text" placeholder="مثلاً ۳۰ دقیقه"></label><label>یادداشت<textarea id="workoutPlanNote" class="field" rows="2" placeholder="یادداشت کوتاه (اختیاری)"></textarea></label><button class="btn alt" type="submit">＋ افزودن به برنامه</button></form>
-   <div id="workoutPlanList" class="workout-plan-list"></div>
-  </div>
-  <div class="workout-planner-panel"><div class="workout-panel-title"><span>▶ ویدئوهای تمرینی من</span><small id="workoutVideoCount">0 videos</small></div>
-   <form id="workoutVideoForm" class="workout-video-form"><label>عنوان ویدئو<input id="workoutVideoTitle" class="field" type="text" placeholder="مثلاً Full Body Workout" required></label><label>لینک YouTube<input id="workoutVideoUrl" class="field" type="url" placeholder="https://youtu.be/..." required></label><button class="btn alt" type="submit">＋ افزودن ویدئو</button></form>
-   <div id="workoutVideoList" class="workout-video-list"></div>
-  </div>
- </div>
- <div class="workout-planner-foot">برنامه‌ها و لینک‌ها در همین مرورگر ذخیره می‌شوند و با Notion همگام نیستند.</div>
+ <section class="workout-planner-section" aria-label="Monthly workout links">
+ <div class="workout-planner-heading"><div><div class="kicker">MOVE WITH INTENTION</div><h3>🗓️ برنامه‌ریزی ماهانه ورزشی</h3><p>برای هر روز، حداکثر دو لینک تمرینی دلخواهت را اضافه کن.</p></div><div class="workout-planner-note">30 DAYS · REUSABLE EVERY MONTH</div></div>
+ <div class="workout-days-grid" id="workoutDaysGrid"></div>
+ <div class="workout-planner-foot">لینک‌ها اختیاری‌اند و در همین مرورگر ذخیره می‌شوند. ابتدای هر ماه می‌توانی لینک‌های ۳۰ روز را جایگزین کنی.</div>
 </section>
 <section class="body-progress-section" aria-label="Body progress chart">
   <div class="body-progress-heading"><div><div class="kicker">YOUR MONTHLY PROGRESS</div><h3>📈 Progress over time</h3><p>See how each measurement changes from month to month.</p></div><div class="body-progress-count" id="bodyProgressCount">0 records</div></div>
@@ -2596,32 +2587,34 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
 
 <script>
 (function(){
- const KEY='cozy-monthly-workout-planner-v1';
+ const KEY='cozy-monthly-workout-days-v1';
  const $=id=>document.getElementById(id);
- const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- let state={plans:[],videos:[]};try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};if(!Array.isArray(state.plans))state.plans=[];if(!Array.isArray(state.videos))state.videos=[]}catch(_){}
- const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
- const videoId=url=>{try{const u=new URL(url);let id=u.hostname.includes('youtu.be')?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v');if(!id){const m=u.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{11})/);id=m?.[1]}return id&&/^[\w-]{11}$/.test(id)?id:null}catch(_){return null}};
- const month=$('workoutPlanMonth'),date=$('workoutPlanDate');
- if(!month||!date)return;
- month.value=today().slice(0,7);date.value=today();
+ let links={};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(saved&&typeof saved==='object')links=saved}catch(_){}
+ const validUrl=value=>{try{const u=new URL(value);return u.protocol==='http:'||u.protocol==='https:'}catch(_){return false}};
+ const grid=$('workoutDaysGrid');if(!grid)return;
  function render(){
-  const m=month.value,plans=state.plans.filter(p=>p.date.slice(0,7)===m).sort((a,b)=>a.date.localeCompare(b.date));
-  $('workoutPlanCount').textContent=plans.filter(p=>p.done).length+'/'+plans.length+' done';
-  $('workoutPlanList').innerHTML=plans.length?plans.map(p=>'<div class="workout-plan-item '+(p.done?'done':'')+'"><input type="checkbox" data-plan-done="'+esc(p.id)+'" '+(p.done?'checked':'')+' aria-label="Mark workout complete"><div class="workout-plan-copy"><strong>'+esc(p.type)+'</strong><span>'+esc(p.date)+(p.duration?' · '+esc(p.duration):'')+'</span>'+(p.note?'<small>'+esc(p.note)+'</small>':'')+'</div><button class="workout-item-delete" type="button" data-plan-delete="'+esc(p.id)+'" aria-label="Delete workout">×</button></div>').join(''):'<div class="workout-plan-empty">هنوز تمرینی برای این ماه ثبت نکردی ♡</div>';
-  $('workoutVideoCount').textContent=state.videos.length+' videos';
-  $('workoutVideoList').innerHTML=state.videos.length?state.videos.map(v=>'<div class="workout-video-card"><a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer"><img class="workout-video-thumb" src="https://img.youtube.com/vi/'+v.videoId+'/hqdefault.jpg" alt="'+esc(v.title)+' thumbnail" loading="lazy"></a><div class="workout-video-info"><a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">'+esc(v.title)+'</a><button class="workout-item-delete" type="button" data-video-delete="'+esc(v.id)+'" aria-label="Delete video">×</button></div></div>').join(''):'<div class="workout-video-empty">لینک ویدئوهای تمرینی‌ات را اضافه کن تا تصویر هر ویدئو اینجا نمایش داده شود.</div>';
+  grid.innerHTML=Array.from({length:30},(_,i)=>{
+   const day=i+1,entry=links[day]||{};
+   return '<article class="workout-day-card"><div class="workout-day-number"><span>DAY</span><strong>'+day+'</strong></div><div class="workout-day-links">'+[1,2].map(n=>{
+    const value=entry['link'+n]||'',ok=validUrl(value);
+    return '<div class="workout-day-link-row"><input type="url" inputmode="url" aria-label="Day '+day+' link '+n+'" placeholder="Optional link '+n+'" data-day="'+day+'" data-link="'+n+'" value="'+esc(value)+'"><a class="workout-open-link '+(ok?'visible':'')+'" '+(ok?'href="'+esc(value)+'" target="_blank" rel="noopener noreferrer"':'hidden')+' aria-label="Open day '+day+' link '+n+'">↗</a></div>';
+   }).join('')+'</div></article>';
+  }).join('');
  }
- month.addEventListener('change',render);
- $('workoutPlanForm').addEventListener('submit',e=>{e.preventDefault();const p={id:Date.now().toString(36),date:date.value,type:$('workoutPlanType').value.trim(),duration:$('workoutPlanDuration').value.trim(),note:$('workoutPlanNote').value.trim(),done:false};if(!p.date||!p.type)return;state.plans.push(p);save();$('workoutPlanType').value='';$('workoutPlanDuration').value='';$('workoutPlanNote').value='';month.value=p.date.slice(0,7);render()});
- $('workoutVideoForm').addEventListener('submit',e=>{e.preventDefault();const url=$('workoutVideoUrl').value.trim(),id=videoId(url);if(!id){alert('لطفاً لینک مستقیم یک ویدئوی YouTube وارد کن.');return}state.videos.push({id:Date.now().toString(36),title:$('workoutVideoTitle').value.trim(),url,videoId:id});save();$('workoutVideoTitle').value='';$('workoutVideoUrl').value='';render()});
- $('workoutPlanList').addEventListener('change',e=>{const id=e.target.dataset.planDone;if(!id)return;const p=state.plans.find(x=>x.id===id);if(p){p.done=e.target.checked;save();render()}});
- $('workoutPlanList').addEventListener('click',e=>{const id=e.target.closest('[data-plan-delete]')?.dataset.planDelete;if(id){state.plans=state.plans.filter(p=>p.id!==id);save();render()}});
- $('workoutVideoList').addEventListener('click',e=>{const id=e.target.closest('[data-video-delete]')?.dataset.videoDelete;if(id){state.videos=state.videos.filter(v=>v.id!==id);save();render()}});
+ grid.addEventListener('change',e=>{
+  const input=e.target.closest('input[data-day][data-link]');if(!input)return;
+  const day=input.dataset.day,n=input.dataset.link;
+  if(!links[day])links[day]={};
+  links[day]['link'+n]=input.value.trim();
+  if(!links[day].link1&&!links[day].link2)delete links[day];
+  localStorage.setItem(KEY,JSON.stringify(links));
+  render();
+ });
+ grid.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-day][data-link]')){e.preventDefault();e.target.blur()}});
  render();
-})();
-</script>
+})();</script>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
@@ -2657,4 +2650,18 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
 .mycal-overview-item strong{font-size:12px}.mycal-overview-item small{font-size:10px;color:#a18d9d}
 .mycal-overview-item .mycal-overview-note{font-size:10px;color:#907e8d;overflow-wrap:anywhere}
 @media(max-width:520px){.mycal-overview-events{padding:11px}.mycal-overview-item{min-width:100%}}
+</style>
+<style id="workout-days-board-styles">
+/* Fixed 30-day workout link board */
+.workout-planner-section{margin:20px 0;padding:24px 26px;border:1px solid #eee1eb;border-radius:24px;background:linear-gradient(145deg,#fffafd,#fbf8ff 58%,#f3faf8);box-shadow:0 8px 26px rgba(124,91,119,.07);box-sizing:border-box}
+.workout-planner-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+.workout-planner-heading h3{margin:5px 0;color:#70576f;font-size:20px}.workout-planner-heading p{margin:0;color:#a08e9f;font-size:12px}
+.workout-planner-note{padding:9px 13px;border-radius:30px;background:#f4edf7;color:#9b829d;font-size:10px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.workout-days-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.workout-day-card{min-width:0;padding:12px 10px 11px;border:1px solid #eee3f0;border-radius:17px;background:linear-gradient(155deg,#fff 0%,#fffafd 58%,#f8f5fc 100%);box-shadow:0 4px 12px rgba(133,105,137,.055);display:grid;gap:10px;transition:transform .18s,box-shadow .18s}
+.workout-day-card:hover{transform:translateY(-2px);box-shadow:0 7px 17px rgba(133,105,137,.11)}
+.workout-day-number{display:flex;align-items:baseline;justify-content:center;gap:6px;color:#a58da8}.workout-day-number span{font-size:9px;font-weight:850;letter-spacing:.12em}.workout-day-number strong{font-size:23px;line-height:1;color:#806984}
+.workout-day-links{display:grid;gap:6px}.workout-day-link-row{display:flex;align-items:center;gap:4px;min-width:0}.workout-day-link-row input{width:100%;min-width:0;height:30px;padding:5px 7px;border:1px solid #eee5ef;border-radius:9px;background:#fff;color:#806984;font-size:9px;outline:none;box-sizing:border-box}.workout-day-link-row input:focus{border-color:#c9afd0;box-shadow:0 0 0 2px #f2eaf5}.workout-day-link-row input::placeholder{color:#c0afc0}.workout-open-link{flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#eaf5f1;color:#6b9b8e;text-decoration:none;font-size:13px}.workout-open-link[hidden]{display:none}.workout-planner-foot{margin-top:14px;text-align:right;color:#a18d9f;font-size:10px;line-height:1.8}
+@media(max-width:850px){.workout-days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.workout-planner-section{padding:18px 13px}.workout-planner-heading{align-items:flex-start;flex-direction:column}.workout-days-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.workout-day-card{padding:10px 7px}.workout-day-link-row input{font-size:8px}}
 </style>
