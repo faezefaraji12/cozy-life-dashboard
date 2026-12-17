@@ -1469,7 +1469,7 @@ function choosePhoto(cb){let input=document.createElement('input');input.type='f
 document.addEventListener('change',async e=>{
  if(e.target.dataset.flexPlan){const key=e.target.dataset.date,name=e.target.dataset.flexPlan;if(!data.days[key])data.days[key]={habits:{},quests:[],questItems:[]};const entry=data.days[key];entry.flexPlanned=Array.isArray(entry.flexPlanned)?entry.flexPlanned:[];if(e.target.checked&&!entry.flexPlanned.includes(name))entry.flexPlanned.push(name);if(!e.target.checked)entry.flexPlanned=entry.flexPlanned.filter(x=>x!==name);try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderSixMonthTracker()}catch(_){alert('Could not save this day.')}return}
  let d=day();
- if(e.target.dataset.habit){d.habits[e.target.dataset.habit]=e.target.checked;save()}
+ if(e.target.dataset.habit){const name=e.target.dataset.habit;d.habits[name]=e.target.checked;if(journeyFlexibleHabits.includes(name)&&e.target.checked){d.flexPlanned=Array.isArray(d.flexPlanned)?d.flexPlanned:[];if(!d.flexPlanned.includes(name))d.flexPlanned.push(name)}save()}
  if(e.target.dataset.quest!==undefined){
   let i=+e.target.dataset.quest;d.quests[i]=e.target.checked;save();
   try{
