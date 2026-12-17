@@ -1784,7 +1784,21 @@ const workerUrlInput=document.getElementById('workerUrl');
 const appPasswordInput=document.getElementById('appPassword');
 const notionStatus=document.getElementById('notionStatus');
 const notionCounts=document.getElementById('notionCounts');
-try{const saved=JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}');if(saved.url)workerUrlInput.value=saved.url;if(saved.password)appPasswordInput.value=saved.password}catch(_){}
+// Prefer the new cloud session and its migrated Notion snapshot for badges and monthly report cards.
+const CLOUD_API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
+try{
+ const cloudSession=localStorage.getItem('cozy-cloud-session');
+ if(cloudSession){
+  workerUrlInput.value=CLOUD_API;
+  localStorage.setItem('cozy-notion-connection',JSON.stringify({url:CLOUD_API,password:cloudSession}));
+  notionStatus.textContent='Loading your saved badges and monthly report cards…';
+  reloadNotionPanels().then(()=>{notionStatus.textContent='✓ Cloud data connected · badges and monthly report cards loaded.';}).catch(error=>{notionStatus.textContent='Cloud data could not be loaded: '+error.message;});
+ }else{
+  const saved=JSON.parse(localStorage.getItem('cozy-notion-connection')||'{}');
+  if(saved.url)workerUrlInput.value=saved.url;
+  if(saved.password)appPasswordInput.value=saved.password;
+ }
+}catch(_){}
 document.getElementById('connectNotion').onclick=async()=>{
  const base=workerUrlInput.value.trim().replace(/\/$/,'');const password=appPasswordInput.value;
  if(!base||!password){notionStatus.textContent='Enter the Worker URL and APP_PASSWORD first.';return}
