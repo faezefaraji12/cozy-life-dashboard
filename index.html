@@ -2468,6 +2468,12 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   }
  });
  restoreOrder();
+ /* Keep the Overview introduction, stats, badges and six-month journey in the intended order,
+    even when an older Visual Editor layout has a previously saved section order. */
+ const overviewAnchor=wrap.querySelector('.columns');
+ const overviewIntro=['.hero','.grid','#earnedBadgesTop','#sixMonthJourney']
+  .map(selector=>wrap.querySelector(selector)).filter(Boolean);
+ if(overviewAnchor)overviewIntro.forEach(el=>wrap.insertBefore(el,overviewAnchor));
  ensureResizeHandles();
  function blockBelongsToPage(block,page){
   if(block.dataset.veCustomId)return block.dataset.veCustomPage===page;
