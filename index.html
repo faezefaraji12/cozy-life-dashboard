@@ -1891,7 +1891,7 @@ document.addEventListener('change',async e=>{
  if(!token){e.target.checked=!e.target.checked;notionStatus.textContent='Please sign in to your cloud dashboard first.';return}
  const checkbox=e.target;checkbox.disabled=true;
  try{
-  const done=checkbox.checked,properties={Done:{checkbox:done},Status:{status:{name:done?'Completed':'Planned'}}};
+  const done=checkbox.checked,properties={Done:{type:'checkbox',checkbox:done},Status:{type:'status',status:{name:done?'Completed':'Planned'}}};
   const response=await fetch(CLOUD_API+'/api/dashboard-records',{method:'PATCH',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({pageId:checkbox.dataset.goalDone,properties})});
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
   notionStatus.textContent=done?'✓ Goal completed. Updating XP and badges…':'Goal reopened. XP recalculated.';
