@@ -1120,8 +1120,8 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
     <label >Weight (kg)<input class="field" id="bmWeight" type="number" min="1" max="300" step="0.1" placeholder="64.5"></label>
     <label >Chest (cm)<input class="field" id="bmChest" type="number" min="1" max="250" step="0.1" placeholder="cm"></label>
     <label >Waist (cm)<input class="field" id="bmWaist" type="number" min="1" max="250" step="0.1" placeholder="cm"></label>
-    <label >Butt (cm)<input class="field" id="bmButt" type="number" min="1" max="250" step="0.1" placeholder="cm"></label>
     <label >Hips (cm)<input class="field" id="bmHips" type="number" min="1" max="250" step="0.1" placeholder="cm"></label>
+    <label >Butt (cm)<input class="field" id="bmButt" type="number" min="1" max="250" step="0.1" placeholder="cm"></label>
     <label >Thigh (one leg, cm)<input class="field" id="bmThigh" type="number" min="1" max="150" step="0.1" placeholder="cm"></label>
     <label >Upper arm (cm)<input class="field" id="bmArm" type="number" min="1" max="100" step="0.1" placeholder="cm"></label>
    </div>
@@ -2512,14 +2512,14 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  const $=id=>document.getElementById(id);
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  let records=[];try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(x))records=x}catch(_){}
- const fields=[['weight','bmWeight','Weight','kg'],['chest','bmChest','Chest','cm'],['waist','bmWaist','Waist','cm'],['butt','bmButt','Butt','cm'],['hips','bmHips','Hips','cm'],['thigh','bmThigh','Thigh','cm'],['arm','bmArm','Upper arm','cm']];
+ const fields=[['weight','bmWeight','Weight','kg'],['chest','bmChest','Chest','cm'],['waist','bmWaist','Waist','cm'],['hips','bmHips','Hips','cm'],['butt','bmButt','Butt','cm'],['thigh','bmThigh','Thigh','cm'],['arm','bmArm','Upper arm','cm']];
  const save=()=>localStorage.setItem(KEY,JSON.stringify(records));
  const fmt=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:1});
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  function drawFigure(r){
-  const base={chest:88,waist:74,butt:100,hips:98,thigh:56,arm:28};
+  const base={chest:88,waist:74,hips:100,thigh:56,arm:28};
   const ratio=(key,min,max)=>Math.max(min,Math.min(max,(Number(r?.[key])||base[key])/base[key]));
-  const chest=ratio('chest',.78,1.3),waist=ratio('waist',.72,1.38),abd=ratio('butt',.78,1.32),hips=ratio('hips',.78,1.32),thigh=ratio('thigh',.78,1.32),arm=ratio('arm',.78,1.3);
+  const chest=ratio('chest',.78,1.3),waist=ratio('waist',.72,1.38),abd=ratio('hips',.78,1.32),hips=abd,thigh=ratio('thigh',.78,1.32),arm=ratio('arm',.78,1.3);
   const path=(id,d)=>{const el=$(id);if(el)el.setAttribute('d',d)};
   path('bodyTorso','M '+(160-34*chest)+' 108 Q '+(160-49*chest)+' 112 '+(160-41*chest)+' 155 L '+(160-32*abd)+' 205 Q '+(160-28*waist)+' 230 '+(160-37*waist)+' 260 L '+(160-35*hips)+' 294 L '+(160+35*hips)+' 294 L '+(160+37*waist)+' 260 Q '+(160+28*waist)+' 230 '+(160+32*abd)+' 205 L '+(160+41*chest)+' 155 Q '+(160+49*chest)+' 112 '+(160+34*chest)+' 108 Q '+(160+18*chest)+' 102 171 105 L 149 105Z');
   path('bodyBra','M '+(160-32*chest)+' 119 Q '+(160-17*chest)+' 111 160 121 Q '+(160+17*chest)+' 111 '+(160+32*chest)+' 119 L '+(160+38*chest)+' 169 Q 160 184 '+(160-38*chest)+' 169Z');
