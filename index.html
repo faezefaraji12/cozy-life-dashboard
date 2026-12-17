@@ -1032,7 +1032,79 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 .post-tracker-table th:nth-child(3),.post-tracker-table td:nth-child(3){width:38%}
 .post-tracker-table th:last-child,.post-tracker-table td:last-child{width:10%}
 @media(max-width:560px){.post-tracker-post-add{width:100%;grid-template-columns:minmax(0,1fr) auto}.post-tracker-post-add input{max-width:100%}}
-</style></head>
+</style><script id="cozy-cloud-state-sync">
+(()=> {
+ "use strict";
+ const API="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev";
+ const SESSION_KEY="cozy-cloud-session";
+ const EXCLUDED=new Set([SESSION_KEY,"cozy-notion-connection"]);
+ const nativeSet=Storage.prototype.setItem;
+ const nativeRemove=Storage.prototype.removeItem;
+ const getSession=()=>{try{return localStorage.getItem(SESSION_KEY)||""}catch(_){return ""}};
+ const isStateKey=k=>typeof k==="string"&&k.startsWith("cozy-")&&!EXCLUDED.has(k);
+ const send=async(token,key,value)=> {
+  const response=await fetch(API+"/api/state",{method:"PUT",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({key,value})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
+ };
+ const remove=async(token,key)=> {
+  const response=await fetch(API+"/api/state?key="+encodeURIComponent(key),{method:"DELETE",headers:{"Authorization":"Bearer "+token}});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
+ };
+ window.cozyCloudSync={ready:false,pending:0,lastError:"",flush:async()=>{}};
+ async function start(){
+  const token=getSession();if(!token)return;
+  try{
+   const response=await fetch(API+"/api/state",{headers:{"Authorization":"Bearer "+token}});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
+   const cloud=result.items||{},localOnly={};let changed=false;
+   for(const [key,item] of Object.entries(cloud)){
+    if(!isStateKey(key)||typeof item?.value!=="string")continue;
+    if(localStorage.getItem(key)!==item.value){nativeSet.call(localStorage,key,item.value);changed=true}
+   }
+   for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);if(!isStateKey(key)||Object.prototype.hasOwnProperty.call(cloud,key))continue;
+    const value=localStorage.getItem(key);if(typeof value==="string")localOnly[key]=value;
+   }
+   const missing=Object.keys(localOnly);
+   for(let i=0;i<missing.length;i+=20){
+    const batch=Object.fromEntries(missing.slice(i,i+20).map(k=>[k,localOnly[k]]));
+    const saved=await fetch(API+"/api/state",{method:"PUT",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({items:batch})});
+    const payload=await saved.json().catch(()=>({}));
+    if(!saved.ok||!payload.ok)throw new Error(payload.error||("HTTP "+saved.status));
+   }
+   const pending=new Map();let timer=null,chain=Promise.resolve();
+   const flush=()=> {
+    if(timer){clearTimeout(timer);timer=null}
+    const batch=[...pending.entries()];pending.clear();
+    if(!batch.length)return chain;
+    window.cozyCloudSync.pending=pending.size+batch.length;
+    chain=chain.then(async()=>{
+     for(const [key,value] of batch){if(value===null)await remove(token,key);else await send(token,key,value)}
+    }).then(()=>{window.cozyCloudSync.lastError="";})
+      .catch(error=>{window.cozyCloudSync.lastError=error.message;batch.forEach(([k,v])=>{if(!pending.has(k))pending.set(k,v)});});
+    return chain;
+   };
+   const schedule=()=>{if(timer)clearTimeout(timer);timer=setTimeout(flush,450)};
+   Storage.prototype.setItem=function(key,value){
+    nativeSet.call(this,key,value);
+    if(this===localStorage&&window.cozyCloudSync.ready&&isStateKey(String(key))){pending.set(String(key),String(value));schedule()}
+   };
+   Storage.prototype.removeItem=function(key){
+    nativeRemove.call(this,key);
+    if(this===localStorage&&window.cozyCloudSync.ready&&isStateKey(String(key))){pending.set(String(key),null);schedule()}
+   };
+   window.cozyCloudSync.flush=flush;
+   window.cozyCloudSync.ready=true;
+   if(changed)location.reload();
+  }catch(error){window.cozyCloudSync.lastError=error.message;window.cozyCloudSync.ready=false;console.warn("Cozy cloud sync could not start:",error)}
+ }
+ start();
+})();
+</script>
+</head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
 <section class="card" id="migrationBackupCard" style="margin:14px 0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
