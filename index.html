@@ -1070,12 +1070,7 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
     if(typeof value==="string"&&(!Object.prototype.hasOwnProperty.call(cloud,key)||cloud[key]?.value!==value))localOnly[key]=value;
    }
    const missing=Object.keys(localOnly);
-   for(let i=0;i<missing.length;i+=20){
-    const batch=Object.fromEntries(missing.slice(i,i+20).map(k=>[k,localOnly[k]]));
-    const saved=await fetch(API+"/api/state",{method:"PUT",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({items:batch})});
-    const payload=await saved.json().catch(()=>({}));
-    if(!saved.ok||!payload.ok)throw new Error(payload.error||("HTTP "+saved.status));
-   }
+   for(const key of missing)await send(token,key,localOnly[key]);
    const pending=new Map();let timer=null,chain=Promise.resolve();
    const flush=()=> {
     if(timer){clearTimeout(timer);timer=null}
