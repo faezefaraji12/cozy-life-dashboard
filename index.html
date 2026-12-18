@@ -1088,14 +1088,15 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
    try{nativeSet.call(localStorage,BACKUP_KEY,JSON.stringify(backup))}
    catch(_){throw new Error("There is not enough free browser storage to protect this phone's existing data. Nothing was replaced; free some storage and try again.")}
   }
+  let changed=0;
   for(const [key,item] of Object.entries(cloud)){
-   if(isStateKey(key)&&typeof item?.value==="string"&&localStorage.getItem(key)!==item.value)nativeSet.call(localStorage,key,item.value);
+   if(isStateKey(key)&&typeof item?.value==="string"&&localStorage.getItem(key)!==item.value){nativeSet.call(localStorage,key,item.value);changed++}
   }
   for(const [key,value] of Object.entries(localOnly))await send(token,key,value);
   window.cozyCloudSync.ready=true;
   window.cozyCloudSync.lastError="";
   installHooks();
-  return {downloaded:Object.keys(cloud).filter(k=>isStateKey(k)).length,uploaded:Object.keys(localOnly).length,protected:Object.keys(conflicts).length};
+  return {downloaded:changed,changed,uploaded:Object.keys(localOnly).length,protected:Object.keys(conflicts).length};
  }
  async function login(password){
   const response=await fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:String(password||"")})});
@@ -1110,7 +1111,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   const token=getSession();if(!token)return;
   try{
    const summary=await syncWithToken(token);
-   if(summary.protected||summary.downloaded)location.reload();
+   if(summary.changed)location.reload();
   }catch(error){window.cozyCloudSync.lastError=error.message;window.cozyCloudSync.ready=false;console.warn("Cozy cloud sync could not start:",error)}
  }
  start();
