@@ -1660,10 +1660,10 @@ html[data-cozy-theme^="halloween-"] .hero p{
  </div>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
-   <div style="font-size:19px">📦</div><strong>Export backup</strong><p class="sub" style="margin:5px 0 11px">Download a copy of your habits, quests, notes, progress history, and saved photos.</p><button class="btn" id="export" type="button">↓ Export backup</button>
+   <div style="font-size:19px">📦</div><strong>Export backup</strong><p class="sub" style="margin:5px 0 11px">Download all local dashboard data, including habits, photos, finance, health, calendar, themes, and editor settings. Cloud account records stay separate.</p><button class="btn" id="export" type="button">↓ Export full backup</button>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
-   <div style="font-size:19px">♻️</div><strong>Restore backup</strong><p class="sub" style="margin:5px 0 11px">Check a backup file before replacing the current browser data.</p><label class="btn alt" for="importFile" style="display:inline-block;cursor:pointer">↑ Choose backup</label><input id="importFile" type="file" accept="application/json" hidden>
+   <div style="font-size:19px">♻️</div><strong>Restore backup</strong><p class="sub" style="margin:5px 0 11px">Preview a full backup before restoring all local dashboard sections.</p><label class="btn alt" for="importFile" style="display:inline-block;cursor:pointer">↑ Choose backup</label><input id="importFile" type="file" accept="application/json" hidden>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
    <div style="font-size:19px">🧹</div><strong>Remove all photos</strong><p class="sub" style="margin:5px 0 11px">Free browser storage while keeping your habits, goals, notes, and progress.</p><button class="btn soft" id="clearPhotos" type="button">Remove photos</button>
@@ -2458,27 +2458,73 @@ document.getElementById('clearPhotos').onclick=()=>{
   data.photos={};data.gallery=[];data.notePhotos={};save();updateDataOverview();dataBackupStatus.textContent='✓ All saved photos were removed. Your other dashboard data was kept.';
  }
 };
+const FULL_BACKUP_FORMAT='cozy-life-full-backup';
+const BACKUP_EXCLUDED_KEYS=new Set(['cozy-cloud-session','cozy-cloud-data']);
+function collectLocalBackup(){
+ const storage={};
+ for(let i=0;i<localStorage.length;i++){
+  const key=localStorage.key(i);
+  if(!key||!key.startsWith('cozy-')||BACKUP_EXCLUDED_KEYS.has(key))continue;
+  const value=localStorage.getItem(key);
+  if(value!==null)storage[key]=value;
+ }
+ if(!storage['cozy-life-data-v2'])storage['cozy-life-data-v2']=JSON.stringify(data);
+ return {format:FULL_BACKUP_FORMAT,version:1,createdAt:new Date().toISOString(),storage};
+}
 document.getElementById('export').onclick=()=>{
  try{
-  const payload=JSON.stringify(data,null,2),blob=new Blob([payload],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='cozy-life-backup-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const backup=collectLocalBackup(),payload=JSON.stringify(backup),blob=new Blob([payload],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='cozy-life-full-backup-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   const stamp=new Date().toISOString();localStorage.setItem('cozy-life-last-export',stamp);
-  dataBackupStatus.textContent='✓ Backup prepared · '+(blob.size/1024/1024).toFixed(2)+' MB · '+new Date(stamp).toLocaleString();
- }catch(error){dataBackupStatus.textContent='Could not create the backup: '+error.message}
+  const keyCount=Object.keys(backup.storage).length;
+  dataBackupStatus.textContent='✓ Full local backup prepared · '+keyCount+' data sections · '+(blob.size/1024/1024).toFixed(2)+' MB · '+new Date(stamp).toLocaleString()+'. Cloud account records and sign-in session are kept separate.';
+ }catch(error){dataBackupStatus.textContent='Could not create the full backup: '+error.message}
 };
 document.getElementById('importFile').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
  const reader=new FileReader();
  reader.onload=()=>{
+  let original={};
   try{
    const x=JSON.parse(reader.result);
-   if(!x||typeof x!=='object'||!x.days||typeof x.days!=='object'||!Array.isArray(x.quests))throw new Error('This file does not look like a Cozy Life browser backup.');
-   const incomingPhotos=Object.keys(x.photos||{}).filter(k=>!!x.photos[k]).length+(Array.isArray(x.gallery)?x.gallery.length:0)+Object.keys(x.notePhotos||{}).filter(k=>!!x.notePhotos[k]).length;
-   const incomingDays=Object.keys(x.days).length,incomingNotes=Object.keys(x.notes||{}).length;
-   const preview='Backup preview\\n• '+incomingDays+' tracked days\\n• '+x.quests.length+' quests\\n• '+incomingPhotos+' photos\\n• '+incomingNotes+' dated notes\\n\\nImporting will replace this browser’s current dashboard data. Export your current data first if you may need it. Continue?';
-   if(!confirm(preview)){dataBackupStatus.textContent='Import cancelled. Your current data was not changed.';return}
-   data={...seed,...x};save();updateDataOverview();dataBackupStatus.textContent='✓ Backup imported. Your dashboard data has been restored.';
-  }catch(error){dataBackupStatus.textContent='Import failed: '+error.message;alert('That backup file could not be imported. Your current data has not been replaced.')}
+   const isFull=x&&x.format===FULL_BACKUP_FORMAT&&x.version===1&&x.storage&&typeof x.storage==='object'&&!Array.isArray(x.storage);
+   const isLegacy=x&&typeof x==='object'&&x.days&&typeof x.days==='object'&&Array.isArray(x.quests);
+   if(!isFull&&!isLegacy)throw new Error('This file is not a supported Cozy Life backup.');
+   if(isFull){
+    const entries=Object.entries(x.storage);
+    if(!entries.length||!x.storage['cozy-life-data-v2'])throw new Error('The full backup is missing the main dashboard data.');
+    for(const [key,value] of entries){
+     if(!key.startsWith('cozy-')||BACKUP_EXCLUDED_KEYS.has(key)||typeof value!=='string')throw new Error('The backup contains an invalid storage entry.');
+    }
+    const size=entries.reduce((n,[k,v])=>n+k.length+v.length,0);
+    if(size>40*1024*1024)throw new Error('This backup is larger than the supported 40 MB restore limit.');
+    const currentCount=Object.keys(x.storage).length;
+    const preview='Full dashboard backup preview\\n• '+currentCount+' local data sections\\n• '+(f.size/1024/1024).toFixed(2)+' MB\\n• Includes habits, photos, finance, health planner, calendar, themes, editor settings, and other local sections\\n• Cloud goals/records and sign-in session stay untouched\\n\\nRestore will replace this browser’s local dashboard data. A temporary copy of the current data will be kept in memory during the operation. Continue?';
+    if(!confirm(preview)){dataBackupStatus.textContent='Restore cancelled. Your current data was not changed.';return}
+    const keysToReplace=[];
+    for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('cozy-')&&!BACKUP_EXCLUDED_KEYS.has(key))keysToReplace.push(key)}
+    keysToReplace.forEach(key=>{original[key]=localStorage.getItem(key)});
+    try{
+     keysToReplace.forEach(key=>localStorage.removeItem(key));
+     entries.forEach(([key,value])=>localStorage.setItem(key,value));
+    }catch(writeError){
+     try{
+      for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith('cozy-')&&!BACKUP_EXCLUDED_KEYS.has(key))localStorage.removeItem(key)}
+      Object.entries(original).forEach(([key,value])=>{if(value!==null)localStorage.setItem(key,value)});
+     }catch(rollbackError){console.error('Backup restore rollback could not fully complete',rollbackError)}
+     throw new Error('Restore could not fit in this browser’s storage. The previous data was restored where possible. '+writeError.message);
+    }
+    data=JSON.parse(localStorage.getItem('cozy-life-data-v2'));
+    dataBackupStatus.textContent='✓ Full local dashboard backup restored · '+entries.length+' sections. Cloud account records and sign-in session were left untouched. Reloading…';
+    setTimeout(()=>location.reload(),350);
+   }else{
+    const incomingPhotos=Object.keys(x.photos||{}).filter(k=>!!x.photos[k]).length+(Array.isArray(x.gallery)?x.gallery.length:0)+Object.keys(x.notePhotos||{}).filter(k=>!!x.notePhotos[k]).length;
+    const incomingDays=Object.keys(x.days).length,incomingNotes=Object.keys(x.notes||{}).length;
+    const preview='Legacy backup preview\\n• '+incomingDays+' tracked days\\n• '+x.quests.length+' quests\\n• '+incomingPhotos+' photos\\n• '+incomingNotes+' dated notes\\n\\nThis older format restores only the main habit dashboard data. Other sections will remain unchanged. Continue?';
+    if(!confirm(preview)){dataBackupStatus.textContent='Import cancelled. Your current data was not changed.';return}
+    data={...seed,...x};save();updateDataOverview();dataBackupStatus.textContent='✓ Legacy backup imported. Other dashboard sections were kept unchanged.';
+   }
+  }catch(error){dataBackupStatus.textContent='Restore failed: '+error.message;alert('That backup could not be restored. '+error.message)}
   finally{e.target.value=''}
  };
  reader.onerror=()=>{dataBackupStatus.textContent='Could not read that file.';e.target.value=''};
