@@ -1026,7 +1026,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
  const API="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev";
  const SESSION_KEY="cozy-cloud-session";
  const BACKUP_KEY="device-local-backup-before-cloud-v1";
- const EXCLUDED=new Set([SESSION_KEY,"cozy-cloud-data"]);
+ const EXCLUDED=new Set([SESSION_KEY,"cozy-cloud-data","cozy-notion-connection"]);
  const nativeSet=Storage.prototype.setItem;
  const nativeRemove=Storage.prototype.removeItem;
  const getSession=()=>{try{return localStorage.getItem(SESSION_KEY)||""}catch(_){return ""}};
