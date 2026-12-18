@@ -2657,16 +2657,13 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    block.hidden=block.dataset.veCustomPage!==page;
   });
   const hidden=state.hiddenSections[page]||{};
-  /* Post Tracker must remain available: its entry forms are essential controls, not removable content. */
+  /* Keep each movable section on its assigned dashboard page after Visual Editor wraps it. */
   wrap.querySelectorAll(':scope > [data-ve-movable="true"]').forEach(block=>{
-   if(block.dataset.veCustomId)return;
-   const isPostTracker=block.querySelector('#postTrackerPage');
-   if(isPostTracker){
-    block.hidden=false;
-    if(hidden[block.dataset.veBlockKey]){delete hidden[block.dataset.veBlockKey];save();}
-    return;
-   }
-   if(block.dataset.veBlockKey)block.hidden=!!hidden[block.dataset.veBlockKey];
+   if(block.dataset.veCustomId){block.hidden=block.dataset.veCustomPage!==page;return;}
+   const isPostTracker=!!block.querySelector('#postTrackerPage');
+   const belongs=blockBelongsToPage(block,page);
+   block.hidden=!belongs||(!isPostTracker&&!!hidden[block.dataset.veBlockKey]);
+   if(isPostTracker&&hidden[block.dataset.veBlockKey]){delete hidden[block.dataset.veBlockKey];save();}
   });
   renderSectionManager();
  }
