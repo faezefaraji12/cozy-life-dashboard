@@ -1330,6 +1330,83 @@ html[data-cozy-theme^="halloween-"] .report-item .report-track span{
 }
 </style>
 
+
+<style id="dark-theme-visual-editor-harmony">
+html[data-cozy-theme^="night-"]{
+ --ve-bg:#202943;--ve-panel:#293451;--ve-soft:#333f60;--ve-line:#4a587b;
+ --ve-text:#f0efff;--ve-muted:#bdc6e4;--ve-accent:#c6b5ff;--ve-accent-soft:#454365;
+ --ve-danger-bg:#493747;--ve-danger-line:#785365;--ve-danger-text:#ffd5df;
+}
+html[data-cozy-theme^="halloween-"]{
+ --ve-bg:#29243a;--ve-panel:#393047;--ve-soft:#51405b;--ve-line:#66516d;
+ --ve-text:#fff1e6;--ve-muted:#d2bfd1;--ve-accent:#f3a05c;--ve-accent-soft:#5b453f;
+ --ve-danger-bg:#503642;--ve-danger-line:#80515a;--ve-danger-text:#ffd9d1;
+}
+html[data-cozy-theme^="night-"] #cozyVisualEditorPanel,
+html[data-cozy-theme^="halloween-"] #cozyVisualEditorPanel{
+ background:linear-gradient(155deg,var(--ve-bg),var(--ve-panel))!important;
+ border:1px solid var(--ve-line)!important;color:var(--ve-text)!important;
+ box-shadow:0 18px 55px rgba(5,8,24,.42)!important;
+}
+html[data-cozy-theme^="night-"] #cozyVisualEditorPanel *,
+html[data-cozy-theme^="halloween-"] #cozyVisualEditorPanel *{color:inherit}
+html[data-cozy-theme^="night-"] .ve-panel-head strong,
+html[data-cozy-theme^="halloween-"] .ve-panel-head strong{color:var(--ve-text)!important}
+html[data-cozy-theme^="night-"] .ve-help,
+html[data-cozy-theme^="night-"] .ve-mode-tip,
+html[data-cozy-theme^="night-"] .ve-control label,
+html[data-cozy-theme^="halloween-"] .ve-help,
+html[data-cozy-theme^="halloween-"] .ve-mode-tip,
+html[data-cozy-theme^="halloween-"] .ve-control label{color:var(--ve-muted)!important}
+html[data-cozy-theme^="night-"] .ve-panel-close,
+html[data-cozy-theme^="halloween-"] .ve-panel-close{background:var(--ve-soft)!important;border:1px solid var(--ve-line)!important;color:var(--ve-text)!important}
+html[data-cozy-theme^="night-"] .ve-mode,
+html[data-cozy-theme^="night-"] .ve-selected-name,
+html[data-cozy-theme^="night-"] .ve-submenu,
+html[data-cozy-theme^="halloween-"] .ve-mode,
+html[data-cozy-theme^="halloween-"] .ve-selected-name,
+html[data-cozy-theme^="halloween-"] .ve-submenu{
+ background:var(--ve-soft)!important;border:1px solid var(--ve-line)!important;color:var(--ve-text)!important;
+}
+html[data-cozy-theme^="night-"] .ve-mode.active,
+html[data-cozy-theme^="halloween-"] .ve-mode.active{
+ background:var(--ve-accent-soft)!important;border-color:var(--ve-accent)!important;color:var(--ve-text)!important;
+ box-shadow:inset 0 0 0 1px var(--ve-accent)!important;
+}
+html[data-cozy-theme^="night-"] .ve-submenu p,
+html[data-cozy-theme^="halloween-"] .ve-submenu p{color:var(--ve-muted)!important}
+html[data-cozy-theme^="night-"] .ve-control input,
+html[data-cozy-theme^="night-"] .ve-control select,
+html[data-cozy-theme^="night-"] .ve-control textarea,
+html[data-cozy-theme^="halloween-"] .ve-control input,
+html[data-cozy-theme^="halloween-"] .ve-control select,
+html[data-cozy-theme^="halloween-"] .ve-control textarea{
+ background:var(--ve-bg)!important;color:var(--ve-text)!important;border:1px solid var(--ve-line)!important;
+}
+html[data-cozy-theme^="night-"] .ve-control input[type=range]{accent-color:var(--ve-accent)}
+html[data-cozy-theme^="halloween-"] .ve-control input[type=range]{accent-color:var(--ve-accent)}
+html[data-cozy-theme^="night-"] .ve-image-row button,
+html[data-cozy-theme^="night-"] .ve-panel-actions button,
+html[data-cozy-theme^="halloween-"] .ve-image-row button,
+html[data-cozy-theme^="halloween-"] .ve-panel-actions button{
+ background:var(--ve-soft)!important;border:1px solid var(--ve-line)!important;color:var(--ve-text)!important;
+}
+html[data-cozy-theme^="night-"] .ve-panel-actions .ve-danger,
+html[data-cozy-theme^="halloween-"] .ve-panel-actions .ve-danger{
+ background:var(--ve-danger-bg)!important;border-color:var(--ve-danger-line)!important;color:var(--ve-danger-text)!important;
+}
+html[data-cozy-theme^="night-"] .ve-panel-actions .ve-done,
+html[data-cozy-theme^="halloween-"] .ve-panel-actions .ve-done{
+ background:var(--ve-accent-soft)!important;border-color:var(--ve-accent)!important;color:var(--ve-text)!important;
+}
+html[data-cozy-theme^="night-"] #cozyVisualEditToggle,
+html[data-cozy-theme^="halloween-"] #cozyVisualEditToggle{
+ background:linear-gradient(135deg,var(--ve-panel),var(--ve-soft))!important;
+ color:var(--ve-text)!important;border:1px solid var(--ve-line)!important;
+ box-shadow:0 8px 26px rgba(5,8,24,.3)!important;
+}
+</style>
+
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
