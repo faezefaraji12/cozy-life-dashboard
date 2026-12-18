@@ -1106,6 +1106,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
 <div class="card"><div class="kicker">🌈 QUESTS DONE</div><div class="metric" id="questCount">0</div><div class="sub">tasks checked off today</div></div>
 </section>
 <div id="earnedBadgesTop" style="display:none"></div>
+<section class="card" id="overviewMonthlyReport" data-dashboard-pages="overview" data-dashboard-page="overview" style="margin:14px 0;padding:18px"><div id="overviewMonthlyReportContent"><div class="empty">Loading your monthly report…</div></div></section>
 <section class="card journey-tracker" id="sixMonthJourney" data-dashboard-pages="overview" data-dashboard-page="overview">
  <div class="journey-head"><div><div class="kicker">🌷 MY 6-MONTH JOURNEY</div><h3>Six months of showing up</h3><div class="sub">Dey → Khordad · Persian calendar</div></div><div class="journey-score-legend"><span><i class="journey-dot earned"></i> 70+ day</span><span><i class="journey-dot"></i> Under 70</span></div></div>
  <div id="journeyMonths" class="journey-months"></div><div id="journeyDayDetail" class="journey-detail"></div>
@@ -1547,6 +1548,17 @@ function renderGoals(goals){
 }
 function renderCloudOverview(result){
  const live=document.getElementById('cloudOverview');live.innerHTML=cloudOverviewSummary(result);live.style.display='block';
+ const overviewReport=document.getElementById('overviewMonthlyReportContent');
+ if(overviewReport){
+  overviewReport.innerHTML=monthlyReportHtml(result.data?.monthly||[]).replaceAll('monthlyReportSelect','overviewMonthlyReportSelect');
+  const select=overviewReport.querySelector('#overviewMonthlyReportSelect');
+  if(select)select.onchange=()=>{
+   const selectedId=select.value;
+   overviewReport.innerHTML=monthlyReportHtml(result.data?.monthly||[],selectedId).replaceAll('monthlyReportSelect','overviewMonthlyReportSelect');
+   const next=overviewReport.querySelector('#overviewMonthlyReportSelect');
+   if(next)next.onchange=select.onchange;
+  };
+ }
  const reportSelect=document.getElementById('monthlyReportSelect');
  if(reportSelect)reportSelect.onchange=()=>{
   const box=document.getElementById('monthlyReportSelect'),report=box?.closest('#cloudOverview');
