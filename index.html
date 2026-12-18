@@ -2738,7 +2738,15 @@ $('veStickerInput').addEventListener('change',e=>{
  document.addEventListener('pointerup',()=>{if(stickerDrag){save();stickerDrag=null;}});
 
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
- $('veDone').addEventListener('click',()=>{editOn=false;updateModeUI()});
+ $('veDone').addEventListener('click',()=>{
+  /* Confirm the current, fully edited layout as the user's personal reset baseline. */
+  try{
+   save();
+   localStorage.setItem('cozy-dashboard-visual-editor-default-v1',JSON.stringify(state));
+   const status=$('veModeTip');if(status)status.textContent='Your default dashboard layout is saved ✓ Reset will return to this version.';
+  }catch(error){alert('Could not save your default layout in this browser.');return;}
+  editOn=false;updateModeUI();
+ });
  const stickerMenu=$('veStickerMenu'),sectionMenu=$('veSectionMenu');
  function closeEditorMenus(){stickerMenu.hidden=true;sectionMenu.hidden=true;}
  document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>{
@@ -2765,8 +2773,15 @@ $('veStickerInput').addEventListener('change',e=>{
   if(key){delete state.styles[key];['background','background-image','background-size','color','border-radius','font-size','text-align'].forEach(prop=>selected.style.removeProperty(prop));selected.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>['color','font-size'].forEach(prop=>node.style.removeProperty(prop)));save();selectElement(selected)}
  });
  $('veResetAll').addEventListener('click',()=>{
-  if(!confirm('Reset all visual changes, edited text, and layout? Your habits and cloud data will not be deleted.'))return;
-  localStorage.removeItem(KEY);location.reload();
+  let savedDefault=null;
+  try{savedDefault=JSON.parse(localStorage.getItem('cozy-dashboard-visual-editor-default-v1')||'null')}catch(_){}
+  if(!confirm(savedDefault
+   ?'Restore your confirmed default dashboard layout? Changes made after the last Done will be reset. Your habits, goals, XP, badges, photos, and cloud data will not be deleted.'
+   :'No confirmed default layout has been saved yet. Reset to the original dashboard layout? Your habits and cloud data will not be deleted.'))return;
+  if(savedDefault&&typeof savedDefault==='object'){
+   try{localStorage.setItem(KEY,JSON.stringify(savedDefault))}catch(error){alert('Could not restore your saved default layout.');return;}
+  }else localStorage.removeItem(KEY);
+  location.reload();
  });
  bg.addEventListener('input',()=>{
   const st=selectedStyle();if(!st)return;st.bg=bg.value;st.pattern=pattern.value;delete st.image;applyBackground(selected,st);save();
