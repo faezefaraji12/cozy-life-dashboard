@@ -3440,12 +3440,83 @@ buildCozySideNav();
    p.style.setProperty('--opacity',(.35+Math.random()*.55).toFixed(2));layer.appendChild(p);
   }
  }
+ const seasonalEmojiSets={
+  christmas:['🎄','🔔','🔴','🍬','⭐','🍪','❄️','🦌'],
+  winter:['❄️','☃️','🧊','☕','🧣','🧤'],
+  valentine:['❄️','☃️','❤️','🍫','💋','💄','🎁','🧸'],
+  nowruz:['🌱','🐟','🪙','🍎','🧄','🌾','🥣'],
+  spring:['🌷','🌸','🌼','🌺','🐦','☁️','🌈'],
+  summer:['🍉','🍒','🍓','☁️','☀️','🌈'],
+  birthday:['🎊','🎉','🎁','🎈','🪅','✨'],
+  autumn:['🍂','🍁','🍃','🌧️','☁️','☕'],
+  halloween:['🎃','🕯️','🦇','👻','🧙'],
+  night:['🌙','⭐','✨','🌌','☄️']
+ };
+ const seasonalSource=['🌷','🌸','🌼','🌺','✿','❀','🌱','🎄','🔔','🍬','🍪','❄','❅','❆','☃','🧊','☕','🧣','🧤','❤️','❤','♥','🍫','💋','💄','🎁','🧸','🐟','🪙','🍎','🧄','🌾','🥣','🐦','☁','🌈','🍉','🍒','🍓','☀','🌞','🎊','🎉','🎈','🪅','✨','🎃','🕯','🦇','👻','🧙','🍂','🍁','🍃','🌧','🌙','⭐','✦','✧','⋆','☄'];
+ const seasonalOriginals=new WeakMap();
+ const seasonalRegex=new RegExp(seasonalSource.sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gu');
+ let seasonalApplying=false;
+ function seasonalGroup(id){
+  if(id.startsWith('christmas'))return 'christmas';
+  if(id.startsWith('winter'))return 'winter';
+  if(id.startsWith('valentine'))return 'valentine';
+  if(id.startsWith('nowruz'))return 'nowruz';
+  if(id.startsWith('spring'))return 'spring';
+  if(id.startsWith('summer'))return 'summer';
+  if(id.startsWith('birthday'))return 'birthday';
+  if(id.startsWith('autumn'))return 'autumn';
+  if(id.startsWith('halloween'))return 'halloween';
+  if(id.startsWith('night'))return 'night';
+  return '';
+ }
+ function paintSeasonalText(node,icons,counter){
+  if(!node||node.nodeType!==3)return;
+  const original=seasonalOriginals.has(node)?seasonalOriginals.get(node):node.nodeValue;
+  if(!seasonalOriginals.has(node))seasonalOriginals.set(node,original);
+  if(!icons){if(node.nodeValue!==original)node.nodeValue=original;return;}
+  let local=counter.value;
+  const next=original.replace(seasonalRegex,()=>icons[(local++)%icons.length]);
+  counter.value=local;
+  if(node.nodeValue!==next)node.nodeValue=next;
+ }
+ function seasonalExcluded(node){
+  const p=node.parentElement;
+  return !p||!!p.closest('script,style,textarea,input,select,option,[contenteditable="true"],#cozyThemeStudio,.mycal-colors,[data-no-seasonal-emoji]');
+ }
+ function applySeasonalEmojis(id){
+  const group=seasonalGroup(id),icons=seasonalEmojiSets[group]||null,counter={value:0};
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;seasonalApplying=true;
+  while((node=walker.nextNode()))if(!seasonalExcluded(node))paintSeasonalText(node,icons,counter);
+  seasonalApplying=false;
+ }
+ function watchSeasonalEmojis(){
+  if(!window.MutationObserver||window.cozySeasonalEmojiObserver)return;
+  window.cozySeasonalEmojiObserver=new MutationObserver(records=>{
+   if(seasonalApplying)return;
+   const id=document.documentElement.getAttribute('data-cozy-theme')||'original';
+   const group=seasonalGroup(id),icons=seasonalEmojiSets[group]||null,counter={value:0};
+   seasonalApplying=true;
+   for(const record of records){
+    if(record.type==='characterData'){if(!seasonalExcluded(record.target))paintSeasonalText(record.target,icons,counter);}
+    for(const added of record.addedNodes||[]){
+     if(added.nodeType===3){if(!seasonalExcluded(added))paintSeasonalText(added,icons,counter);}
+     else if(added.nodeType===1&&!added.closest?.('script,style,#cozyThemeStudio,.mycal-colors,[data-no-seasonal-emoji]')){
+      const walker=document.createTreeWalker(added,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode()))if(!seasonalExcluded(n))paintSeasonalText(n,icons,counter);
+     }
+    }
+   }
+   seasonalApplying=false;
+  });
+  window.cozySeasonalEmojiObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+ }
+ watchSeasonalEmojis();
  function apply(id,announce){
   if(!themes[id])id='original';
   if(id==='original')document.documentElement.removeAttribute('data-cozy-theme');
   else document.documentElement.setAttribute('data-cozy-theme',id);
   select.value=id;if(preview)preview.textContent=themes[id].label;
-  drawParticles(id);
+  drawParticles(id);\n  applySeasonalEmojis(id);
   try{localStorage.setItem(KEY,id)}catch(_){}
   if(announce&&status)status.textContent='Saved ✓ '+themes[id].label;
  }
