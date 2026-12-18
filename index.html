@@ -3485,7 +3485,7 @@ buildCozySideNav();
  }
  function seasonalExcluded(node){
   const p=node.parentElement;
-  return !p||!!p.closest('script,style,textarea,input,select,option,[contenteditable="true"],#cozyThemeStudio,.mycal-colors,[data-no-seasonal-emoji]');
+  return !p||!!p.closest('script,style,textarea,input,select,option,[contenteditable="true"],#cozyThemeStudio,#cozyThemeParticles,.mycal-colors,[data-no-seasonal-emoji]');
  }
  function applySeasonalEmojis(id){
   const group=seasonalGroup(id),icons=seasonalEmojiSets[group]||null,counter={value:0};
