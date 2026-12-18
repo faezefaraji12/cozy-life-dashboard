@@ -3454,6 +3454,7 @@ buildCozySideNav();
  };
  const seasonalSource=['🌷','🌸','🌼','🌺','✿','❀','🌱','🎄','🔔','🍬','🍪','❄','❅','❆','☃','🧊','☕','🧣','🧤','❤️','❤','♥','🍫','💋','💄','🎁','🧸','🐟','🪙','🍎','🧄','🌾','🥣','🐦','☁','🌈','🍉','🍒','🍓','☀','🌞','🎊','🎉','🎈','🪅','✨','🎃','🕯','🦇','👻','🧙','🍂','🍁','🍃','🌧','🌙','⭐','✦','✧','⋆','☄'];
  const seasonalOriginals=new WeakMap();
+ const seasonalLastPainted=new WeakMap();
  const seasonalRegex=new RegExp(seasonalSource.sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gu');
  let seasonalApplying=false;
  function seasonalGroup(id){
@@ -3471,12 +3472,15 @@ buildCozySideNav();
  }
  function paintSeasonalText(node,icons,counter){
   if(!node||node.nodeType!==3)return;
-  const original=seasonalOriginals.has(node)?seasonalOriginals.get(node):node.nodeValue;
+  let original=seasonalOriginals.has(node)?seasonalOriginals.get(node):node.nodeValue;
+  const last=seasonalLastPainted.get(node);
+  if(last!==undefined&&node.nodeValue!==last){original=node.nodeValue;seasonalOriginals.set(node,original);}
   if(!seasonalOriginals.has(node))seasonalOriginals.set(node,original);
-  if(!icons){if(node.nodeValue!==original)node.nodeValue=original;return;}
+  if(!icons){if(node.nodeValue!==original)node.nodeValue=original;seasonalLastPainted.set(node,original);return;}
   let local=counter.value;
   const next=original.replace(seasonalRegex,()=>icons[(local++)%icons.length]);
   counter.value=local;
+  seasonalLastPainted.set(node,next);
   if(node.nodeValue!==next)node.nodeValue=next;
  }
  function seasonalExcluded(node){
@@ -3516,7 +3520,8 @@ buildCozySideNav();
   if(id==='original')document.documentElement.removeAttribute('data-cozy-theme');
   else document.documentElement.setAttribute('data-cozy-theme',id);
   select.value=id;if(preview)preview.textContent=themes[id].label;
-  drawParticles(id);\n  applySeasonalEmojis(id);
+  drawParticles(id);
+  applySeasonalEmojis(id);
   try{localStorage.setItem(KEY,id)}catch(_){}
   if(announce&&status)status.textContent='Saved ✓ '+themes[id].label;
  }
