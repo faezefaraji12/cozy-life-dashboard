@@ -3310,13 +3310,27 @@ $('veStickerInput').addEventListener('change',e=>{
  document.addEventListener('pointerup',()=>{if(stickerDrag){save();stickerDrag=null;}});
 
  $('veClose').addEventListener('click',()=>{editOn=false;updateModeUI()});
- $('veDone').addEventListener('click',()=>{
-  /* Confirm the current, fully edited layout as the user's personal reset baseline. */
+ $('veDone').addEventListener('click',async()=>{
+  /* Save both editor records, then wait for Cloud to confirm them before closing. */
+  const status=$('veModeTip');
   try{
    save();
    localStorage.setItem('cozy-dashboard-visual-editor-default-v1',JSON.stringify(state));
-   const status=$('veModeTip');if(status)status.textContent='Your default dashboard layout is saved ✓ Reset will return to this version.';
   }catch(error){alert('Could not save your default layout in this browser.');return;}
+  if(window.cozyCloudSync?.ready){
+   if(status)status.textContent='Saving your layout to Cloud…';
+   try{await window.cozyCloudSync.flush()}catch(error){}
+   if(window.cozyCloudSync.pending>0||window.cozyCloudSync.lastError){
+    if(status)status.textContent='Your layout is saved on this device, but Cloud sync has not finished. Keep this page open and try Done again when the connection is stable.';
+    alert('Your layout was saved on this device, but Cloud has not confirmed the sync yet. Do not refresh this page until Cloud sync succeeds.');
+    return;
+   }
+   if(status)status.textContent='Your default layout is saved on this device and synced to Cloud ✓';
+  }else{
+   if(status)status.textContent='Your layout is saved on this device only. Cloud is not connected, so do not refresh until it reconnects and syncs.';
+   alert('Your layout is saved on this device, but Cloud is not connected. It may not appear on your other device until Cloud sync is restored.');
+   return;
+  }
   editOn=false;updateModeUI();
  });
  const stickerMenu=$('veStickerMenu'),sectionMenu=$('veSectionMenu');
