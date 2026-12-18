@@ -1491,7 +1491,7 @@ html[data-cozy-theme^="halloween-"] .hero p{
 <div id="mycalOverviewEvents" class="mycal-overview-events" data-dashboard-pages="overview" data-dashboard-page="overview" style="display:none"></div>
 
 <section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">🌷 Add a photo that inspires you</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="kicker">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong><div><span id="xpText">0 XP</span> <span class="sub">to next bloom</span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="streak" id="streak" aria-label="Recent activity"></div><div class="sub">Your last 7 days of consistency</div></div></section>
-<section class="grid">
+<section class="grid" id="overviewStats">
 <div class="card"><div class="kicker">✨ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">all-time little wins</div></div>
 <div class="card"><div class="kicker">🌱 HABITS TODAY</div><div class="metric" id="habitCount">0/12</div><div class="sub">today's tiny promises</div></div>
 <div class="card"><div class="kicker">🎀 DAILY PROGRESS</div><div class="metric" id="progress">0%</div><div class="sub">one step at a time</div></div>
@@ -3871,25 +3871,23 @@ buildCozySideNav();
 })();
 </script>
 
-/* MOBILE OVERVIEW STATS · enforce compact two-column layout over saved editor styles */
+/* OVERVIEW HERO + SUMMARY CARDS · align with the full-width dashboard sections */
+body .wrap .hero,body .wrap #overviewStats{width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+body .wrap .hero{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)!important}
+body .wrap #overviewStats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:14px!important}
+body .wrap #overviewStats>.card{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+body .wrap #overviewStats>.card .kicker,body .wrap #overviewStats>.card .sub{white-space:normal!important;overflow-wrap:anywhere!important}
 @media(max-width:760px){
- body .wrap>section.grid{
-  display:grid!important;
-  width:100%!important;max-width:100%!important;min-width:0!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;gap:9px!important;
-  margin-left:0!important;margin-right:0!important;
- }
- body .wrap>section.grid>.card{
-  display:flex!important;flex-direction:column!important;justify-content:center!important;
-  width:100%!important;min-width:0!important;max-width:100%!important;
-  margin:0!important;padding:13px 11px!important;
-  box-sizing:border-box!important;overflow-wrap:anywhere!important;
- }
- body .wrap>section.grid>.card .kicker{font-size:10px!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
- body .wrap>section.grid>.card .metric{font-size:clamp(21px,6vw,27px)!important;line-height:1.2!important;white-space:normal!important}
- body .wrap>section.grid>.card .sub{font-size:10px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ body .wrap .hero{grid-template-columns:minmax(0,1fr)!important;gap:15px!important;padding:clamp(16px,4vw,23px)!important}
+ body .wrap .hero>div,body .wrap .hero .level{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ body .wrap #overviewStats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-top:18px!important}
+ body .wrap #overviewStats>.card{min-height:112px!important;padding:15px!important}
+ body .wrap #overviewStats>.card .kicker{font-size:10px!important;line-height:1.35!important}
+ body .wrap #overviewStats>.card .metric{font-size:clamp(22px,6vw,28px)!important;line-height:1.2!important}
+ body .wrap #overviewStats>.card .sub{font-size:10px!important;line-height:1.4!important}
 }
+@media(max-width:380px){body .wrap #overviewStats{gap:8px!important}body .wrap #overviewStats>.card{padding:12px 10px!important}}
+
 </style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
