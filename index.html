@@ -1216,6 +1216,36 @@ html[data-cozy-theme^="night-"] body .wrap>header.top .pill{
 }
 @media(max-width:760px){html[data-cozy-theme^="night-"] body .wrap>header.top{padding:16px!important}}
 </style>
+<style id="halloween-masthead-visibility">
+/* HALLOWEEN MASTHEAD · readable contrast matching the Night header treatment */
+html[data-cozy-theme^="halloween-"] body .wrap>header.top{
+ background:linear-gradient(120deg,#292238 0%,#3a2d43 55%,#473447 100%)!important;
+ border:1px solid #80617c!important;border-radius:20px!important;
+ padding:20px 22px!important;box-shadow:0 12px 30px rgba(10,6,20,.32)!important;
+}
+html[data-cozy-theme^="halloween-"] body .wrap>header.top>div:first-child{display:block!important;visibility:visible!important;opacity:1!important}
+html[data-cozy-theme^="halloween-"] body .wrap>header.top .eyebrow{
+ display:inline-block!important;padding:5px 9px!important;border-radius:8px!important;
+ color:#fff0df!important;-webkit-text-fill-color:#fff0df!important;
+ background:#59415c!important;border:1px solid #9a7290!important;
+ font-size:11px!important;letter-spacing:1.6px!important;opacity:1!important;
+}
+html[data-cozy-theme^="halloween-"] body .wrap>header.top h1{
+ display:block!important;margin:9px 0 7px!important;font-size:clamp(29px,4.2vw,43px)!important;
+ line-height:1.25!important;font-weight:800!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ text-shadow:0 2px 12px rgba(0,0,0,.4)!important;opacity:1!important;
+}
+html[data-cozy-theme^="halloween-"] body .wrap>header.top .date{
+ display:block!important;margin-top:4px!important;font-size:14px!important;font-weight:600!important;
+ color:#f2e6f4!important;-webkit-text-fill-color:#f2e6f4!important;opacity:1!important;
+}
+html[data-cozy-theme^="halloween-"] body .wrap>header.top .pill{
+ color:#fff0df!important;-webkit-text-fill-color:#fff0df!important;
+ background:#51405b!important;border:1px solid #80617c!important;opacity:1!important;
+}
+@media(max-width:760px){html[data-cozy-theme^="halloween-"] body .wrap>header.top{padding:16px!important}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -3452,7 +3482,7 @@ buildCozySideNav();
   halloween:['🎃','🕯️','🦇','👻','🧙'],
   night:['🌙','🌛','🌜','🌕','⭐','🌟','✨','💫','✦','✧','⋆','🌃','🏙️','🌌','☄️']
  };
- const seasonalSource=['🌷','🌸','🌼','🌺','✿','❀','🌱','🎄','🔔','🍬','🍪','❄','❅','❆','☃','🧊','☕','🧣','🧤','❤️','❤','♥','🍫','💋','💄','🎁','🧸','🐟','🪙','🍎','🧄','🌾','🥣','🐦','☁','🌈','🍉','🍒','🍓','☀','🌞','🎊','🎉','🎈','🪅','✨','🎃','🕯','🦇','👻','🧙','🍂','🍁','🍃','🌧','🌙','🌛','🌜','🌕','⭐','🌟','✨','💫','✦','✧','⋆','🌃','🏙','🌌','☄'];
+ const seasonalSource=['🪴','🌷','🌸','🌼','🌺','✿','❀','🌱','🎄','🔔','🍬','🍪','❄','❅','❆','☃','🧊','☕','🧣','🧤','❤️','❤','♥','🍫','💋','💄','🎁','🧸','🐟','🪙','🍎','🧄','🌾','🥣','🐦','☁','🌈','🍉','🍒','🍓','☀','🌞','🎊','🎉','🎈','🪅','✨','🎃','🕯','🦇','👻','🧙','🍂','🍁','🍃','🌧','🌙','🌛','🌜','🌕','⭐','🌟','✨','💫','✦','✧','⋆','🌃','🏙','🌌','☄'];
  const seasonalOriginals=new WeakMap();
  const seasonalLastPainted=new WeakMap();
  const seasonalRegex=new RegExp(seasonalSource.sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gu');
@@ -3501,6 +3531,18 @@ buildCozySideNav();
   select.value=id;if(preview)preview.textContent=themes[id].label;
   drawParticles(id);
   applySeasonalEmojis(id);
+  /* Theme-specific masthead symbols: keep the dashboard title intentional. */
+  const mastheadIcon={
+   'birthday-candy':'🎂','birthday-calm':'🎂',
+   'halloween-candy':'🎃','halloween-spooky':'🎃',
+   'valentine-snow':'💋','valentine-calm':'💋',
+   'night-stars':'⭐','night-calm':'⭐'
+  }[id];
+  const masthead=document.querySelector('body .wrap>header.top h1');
+  if(masthead&&mastheadIcon)masthead.textContent=mastheadIcon+' Cozy Life Dashboard';
+  const brandIcon=({ 'valentine-snow':'❤️','valentine-calm':'❤️' })[id];
+  const brand=document.querySelector('.cozy-side-brand>span');
+  if(brand&&brandIcon)brand.textContent=brandIcon;
   try{localStorage.setItem(KEY,id)}catch(_){}
   if(announce&&status)status.textContent='Saved ✓ '+themes[id].label;
  }
