@@ -3494,26 +3494,6 @@ buildCozySideNav();
   while((node=walker.nextNode()))if(!seasonalExcluded(node))paintSeasonalText(node,icons,counter);
   seasonalApplying=false;
  }
- function watchSeasonalEmojis(){
-  if(!window.MutationObserver||window.cozySeasonalEmojiObserver)return;
-  window.cozySeasonalEmojiObserver=new MutationObserver(records=>{
-   if(seasonalApplying)return;
-   const id=document.documentElement.getAttribute('data-cozy-theme')||'original';
-   const group=seasonalGroup(id),icons=seasonalEmojiSets[group]||null,counter={value:0};
-   seasonalApplying=true;
-   for(const record of records){
-    for(const added of record.addedNodes||[]){
-     if(added.nodeType===3){if(!seasonalExcluded(added))paintSeasonalText(added,icons,counter);}
-     else if(added.nodeType===1&&!added.closest?.('script,style,#cozyThemeStudio,.mycal-colors,[data-no-seasonal-emoji]')){
-      const walker=document.createTreeWalker(added,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode()))if(!seasonalExcluded(n))paintSeasonalText(n,icons,counter);
-     }
-    }
-   }
-   seasonalApplying=false;
-  });
-  window.cozySeasonalEmojiObserver.observe(document.body,{subtree:true,childList:true});
- }
- watchSeasonalEmojis();
  function apply(id,announce){
   if(!themes[id])id='original';
   if(id==='original')document.documentElement.removeAttribute('data-cozy-theme');
