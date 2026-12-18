@@ -1185,6 +1185,37 @@ html[data-cozy-theme^="night-"] body .wrap>.top .pill{
  opacity:1!important;
 }
 </style>
+<style id="night-masthead-visibility-final">
+/* NIGHT THEME · make the full masthead unmistakably readable */
+html[data-cozy-theme="night-stars"] body .wrap>header.top,
+html[data-cozy-theme="night-calm"] body .wrap>header.top{
+ background:linear-gradient(120deg,#202944 0%,#292d4b 55%,#26394d 100%)!important;
+ border:1px solid #59658d!important;border-radius:20px!important;
+ padding:20px 22px!important;box-shadow:0 12px 30px rgba(5,8,24,.3)!important;
+}
+html[data-cozy-theme^="night-"] body .wrap>header.top>div:first-child{display:block!important;visibility:visible!important;opacity:1!important;}
+html[data-cozy-theme^="night-"] body .wrap>header.top .eyebrow{
+ display:inline-block!important;padding:5px 9px!important;border-radius:8px!important;
+ color:#f0e9ff!important;-webkit-text-fill-color:#f0e9ff!important;
+ background:#3a4267!important;border:1px solid #7885b5!important;
+ font-size:11px!important;letter-spacing:1.6px!important;opacity:1!important;
+}
+html[data-cozy-theme^="night-"] body .wrap>header.top h1{
+ display:block!important;margin:9px 0 7px!important;font-size:clamp(29px,4.2vw,43px)!important;
+ line-height:1.25!important;font-weight:800!important;
+ color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+ text-shadow:0 2px 12px rgba(0,0,0,.35)!important;opacity:1!important;
+}
+html[data-cozy-theme^="night-"] body .wrap>header.top .date{
+ display:block!important;margin-top:4px!important;font-size:14px!important;font-weight:600!important;
+ color:#e1e7ff!important;-webkit-text-fill-color:#e1e7ff!important;opacity:1!important;
+}
+html[data-cozy-theme^="night-"] body .wrap>header.top .pill{
+ color:#f5efff!important;-webkit-text-fill-color:#f5efff!important;
+ background:#343d60!important;border:1px solid #7783ad!important;opacity:1!important;
+}
+@media(max-width:760px){html[data-cozy-theme^="night-"] body .wrap>header.top{padding:16px!important}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
