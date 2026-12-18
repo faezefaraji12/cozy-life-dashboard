@@ -3871,31 +3871,24 @@ buildCozySideNav();
 })();
 </script>
 
-/* MOBILE OVERVIEW STATS · keep all four summary cards inside the viewport */
+/* MOBILE OVERVIEW STATS · enforce compact two-column layout over saved editor styles */
 @media(max-width:760px){
- .wrap>section.grid{width:100%;max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .wrap>section.grid>.card{width:100%;min-width:0;max-width:100%;padding:13px 11px;overflow-wrap:anywhere}
- .wrap>section.grid>.card .kicker{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
- .wrap>section.grid>.card .metric{font-size:clamp(21px,6vw,27px);line-height:1.2}
- .wrap>section.grid>.card .sub{font-size:10px;line-height:1.4;overflow-wrap:anywhere}
-}
-<style id="cozy-mobile-hero-and-cloud">
-@media(max-width:760px){
- .wrap{width:100%;max-width:100%;box-sizing:border-box;overflow-x:clip}
- .hero{width:100%;max-width:100%;box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:18px;padding:20px 17px}
- .hero>div,.hero .level{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
- .hero h2,.hero p,.hero .kicker,.hero .sub,.hero .level strong{max-width:100%;overflow-wrap:anywhere;word-break:normal}
- .hero .level{padding-top:14px;border-top:1px solid rgba(255,255,255,.55);text-align:left}
- .hero .level strong{font-size:clamp(20px,6vw,27px);line-height:1.3}
- .hero .track{width:100%;max-width:100%}
- .hero .streak{display:flex;flex-wrap:wrap;gap:7px;max-width:100%}
- .hero .streak span{flex:0 0 22px}
- #appPassword{box-sizing:border-box;max-width:100%}
-}
-@media(max-width:380px){
- .wrap{padding-left:11px;padding-right:11px}
- .hero{padding:18px 14px;border-radius:22px}
- .hero h2{font-size:21px}
+ body .wrap>section.grid{
+  display:grid!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;gap:9px!important;
+  margin-left:0!important;margin-right:0!important;
+ }
+ body .wrap>section.grid>.card{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  margin:0!important;padding:13px 11px!important;
+  box-sizing:border-box!important;overflow-wrap:anywhere!important;
+ }
+ body .wrap>section.grid>.card .kicker{font-size:10px!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ body .wrap>section.grid>.card .metric{font-size:clamp(21px,6vw,27px)!important;line-height:1.2!important;white-space:normal!important}
+ body .wrap>section.grid>.card .sub{font-size:10px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important}
 }
 </style>
 </body></html>
