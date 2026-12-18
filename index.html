@@ -1905,6 +1905,16 @@ function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0)}
 function last7(){let out=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out.push({key:k,label:d.toLocaleDateString(undefined,{weekday:'short'}),xp:data.days[k]?dayXP(data.days[k]):0})}return out}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function photoSlot(id){let p=data.photos[id],el=document.getElementById(id+'Photo');if(!el)return;let fallback={hero:'🌷 Add a photo that inspires you',habit:'🪴 Add a photo to your Habit Garden',chart:'🖼️ Add a photo beside your progress chart',quest:'🌼 Add a photo for today\'s quests'}[id];el.innerHTML=(p?'<img src="'+p+'" alt="Your '+id+' photo">':'<div class="photo-placeholder">'+fallback+'</div>')+'<div class="photo-actions">'+(p?'<button class="mini" data-photo="'+id+'">Change</button><button class="mini" data-remove-photo="'+id+'">Remove</button>':'<button class="mini" data-photo="'+id+'">＋ Add photo</button>')+'</div>'}
+function activeHeroPhotoKey(){return 'hero-page-'+(window.cozyActivePage||'overview')}
+function renderPageHeroPhoto(){
+ const el=document.getElementById('heroPhoto');if(!el)return;
+ const page=window.cozyActivePage||'overview',key=activeHeroPhotoKey();
+ const photo=data.photos[key]||(page==='overview'?data.photos.hero:null);
+ const fallback='🌷 Add a photo that inspires you';
+ el.innerHTML=(photo?'<img src="'+photo+'" alt="Your '+esc(page)+' page photo">':'<div class="photo-placeholder">'+fallback+'</div>')+'<div class="photo-actions">'+(photo?'<button class="mini" data-photo="hero">Change</button><button class="mini" data-remove-photo="hero">Remove</button>':'<button class="mini" data-photo="hero">＋ Add photo</button>')+'</div>';
+}
+document.addEventListener('cozy-dashboard-page-change',renderPageHeroPhoto);
+
 function recordProp(page,name){
  const p=page&&page.properties&&page.properties[name];if(!p)return null;
  if(p.type==='title'||p.title)return (p.title||[]).map(x=>x.plain_text||x.text?.content||'').join('');
@@ -2307,7 +2317,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('click',e=>{
  const journeyButton=e.target.closest('[data-journey-date]');if(journeyButton){journeySelectedKey=journeyButton.dataset.journeyDate;renderSixMonthTracker();return}if(e.target.closest('#journeyGraceToggle')){const days=journeyGraceDays();if(days[journeySelectedKey])delete days[journeySelectedKey];else days[journeySelectedKey]=true;localStorage.setItem(journeyGraceKey,JSON.stringify(days));renderSixMonthTracker();if(window.renderWorkoutOverviewReminders)window.renderWorkoutOverviewReminders();return}
- let b=e.target.closest('button');if(!b)return;if(b.dataset.photo)choosePhoto(src=>{data.photos[b.dataset.photo]=src;save()});if(b.dataset.removePhoto){delete data.photos[b.dataset.removePhoto];save()}if(b.dataset.deleteGallery!==undefined){data.gallery.splice(+b.dataset.deleteGallery,1);save()}if(b.dataset.editGallery!==undefined){let x=data.gallery[+b.dataset.editGallery],v=prompt('Write a short caption:',x.caption||'');if(v!==null){x.caption=v;save()}}});
+ let b=e.target.closest('button');if(!b)return;if(b.dataset.photo)choosePhoto(src=>{if(b.dataset.photo==='hero')data.photos[activeHeroPhotoKey()]=src;else data.photos[b.dataset.photo]=src;save();if(b.dataset.photo==='hero')renderPageHeroPhoto()});if(b.dataset.removePhoto){if(b.dataset.removePhoto==='hero')delete data.photos[activeHeroPhotoKey()];else delete data.photos[b.dataset.removePhoto];save();if(b.dataset.removePhoto==='hero')renderPageHeroPhoto()}if(b.dataset.deleteGallery!==undefined){data.gallery.splice(+b.dataset.deleteGallery,1);save()}if(b.dataset.editGallery!==undefined){let x=data.gallery[+b.dataset.editGallery],v=prompt('Write a short caption:',x.caption||'');if(v!==null){x.caption=v;save()}}});
 document.getElementById('addQuest').onclick=async()=>{let n=prompt('What is one task for today?');if(!n||!n.trim())return;let choice=prompt('Choose category:\\n1 = Life\\n2 = Health\\n3 = Work\\n4 = Selfcare','1');if(choice===null)return;let cats={1:'Life',2:'Health',3:'Work',4:'Selfcare'},category=cats[choice.trim()];if(!category){alert('Please choose 1, 2, 3, or 4.');return;}let d=day();if(d.questItems.some(q=>String(q?.name||'').trim().toLowerCase()===n.trim().toLowerCase())){alert('A task with this name already exists today.');return;}let task={name:n.trim(),cat:category};d.questItems.push(task);d.quests.push(false);save();try{let result=await syncTaskToCloud(task,false);if(!result.skipped)cloudStatus.textContent='✓ New task saved to cloud.'}catch(error){cloudStatus.textContent='Task sync failed: '+error.message}};
 document.getElementById('resetDay').onclick=async()=>{
  if(!confirm("Reset today's habit check-ins and remove today's tasks from your cloud dashboard?"))return;
