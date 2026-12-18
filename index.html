@@ -2635,6 +2635,7 @@ function buildCozySideNav(){
   {icon:'🏋️',label:'Workout',target:'body-measurements'},
   {icon:'🌿',label:'Health',target:'health'},
   {icon:'📦',label:'Post Tracker',target:'post-tracker'},
+  {icon:'☁️',label:'Cloud Data',target:'cloud-data'},
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
  const main=document.querySelector('.wrap');if(!main)return;
@@ -2642,7 +2643,7 @@ function buildCozySideNav(){
  const titleTargets=[
   [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
   [/goals & projects/i,'goals-projects'],[/daily mood journal|mood journal/i,'little-notes'],[/little notes/i,'little-notes'],
-  [/my cozy gallery/i,'cozy-gallery'],[/body tracker|اندازه.?گیری بدن/i,'body-measurements'],[/finance/i,'finance'],[/cloud data/i,'settings'],
+  [/my cozy gallery/i,'cozy-gallery'],[/body tracker|اندازه.?گیری بدن/i,'body-measurements'],[/finance/i,'finance'],[/cloud data/i,'cloud-data'],
   [/your data/i,'settings'],[/health/i,'health'],[/post tracker/i,'post-tracker']
  ];
  let current='habit-garden';
@@ -2673,11 +2674,11 @@ function buildCozySideNav(){
  const themeHeading=main.querySelector('#cozyThemeHeading'),themeStudio=main.querySelector('#cozyThemeStudio');
  [themeHeading,themeStudio].forEach(el=>{if(el){el.dataset.dashboardPages='settings';el.dataset.dashboardPage='settings';}});
  if(dataSection){dataSection.dataset.dashboardPages='settings';dataSection.dataset.dashboardPage='settings';}
- if(cloudSection){cloudSection.dataset.dashboardPages='settings';cloudSection.dataset.dashboardPage='settings';}
+ if(cloudSection){cloudSection.dataset.dashboardPages='cloud-data';cloudSection.dataset.dashboardPage='cloud-data';}
  if(migrationCard){migrationCard.dataset.dashboardPages='settings';migrationCard.dataset.dashboardPage='settings';}
  if(dataSection&&cloudSection){
   const cloudCard=findCardAfter(cloudSection),foot=main.querySelector('.foot');
-  if(cloudCard){main.insertBefore(cloudSection,foot||null);main.insertBefore(cloudCard,foot||null);}
+  if(cloudCard){cloudCard.dataset.dashboardPages='cloud-data';cloudCard.dataset.dashboardPage='cloud-data';main.insertBefore(cloudSection,foot||null);main.insertBefore(cloudCard,foot||null);}
  }
  const nav=document.createElement('nav');nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
  nav.innerHTML='<div class="cozy-side-brand"><span>❄</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#ad98a8;margin-top:2px">your little corner</div></div></div><div class="cozy-side-label">Workspace</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">little steps, lovely days ♡</div>';
