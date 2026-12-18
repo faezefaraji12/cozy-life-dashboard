@@ -3870,6 +3870,15 @@ buildCozySideNav();
  render();
 })();
 </script>
+
+/* MOBILE OVERVIEW STATS · keep all four summary cards inside the viewport */
+@media(max-width:760px){
+ .wrap>section.grid{width:100%;max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .wrap>section.grid>.card{width:100%;min-width:0;max-width:100%;padding:13px 11px;overflow-wrap:anywhere}
+ .wrap>section.grid>.card .kicker{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+ .wrap>section.grid>.card .metric{font-size:clamp(21px,6vw,27px);line-height:1.2}
+ .wrap>section.grid>.card .sub{font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+}
 <style id="cozy-mobile-hero-and-cloud">
 @media(max-width:760px){
  .wrap{width:100%;max-width:100%;box-sizing:border-box;overflow-x:clip}
