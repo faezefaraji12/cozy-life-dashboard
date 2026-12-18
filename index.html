@@ -1041,18 +1041,35 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
  };
- let pending=new Map(),timer=null,chain=Promise.resolve(),hooksInstalled=false;
- window.cozyCloudSync={ready:false,pending:0,lastError:"",flush:async()=>{},login:async()=>({ok:false,error:"Cloud sign-in is unavailable."})};
+ let pending=new Map(),timer=null,retryTimer=null,retryAttempt=0,chain=Promise.resolve(),hooksInstalled=false;
+ const updatePending=()=>{window.cozyCloudSync.pending=pending.size};
+ const scheduleRetry=()=>{
+  if(retryTimer||!pending.size)return;
+  const delay=Math.min(60000,2000*Math.pow(2,Math.min(retryAttempt,5)));
+  retryAttempt++;
+  retryTimer=setTimeout(()=>{retryTimer=null;flush()},delay);
+ };
+ window.cozyCloudSync={ready:false,pending:0,lastError:"",lastSuccessAt:null,flush:async()=>{},login:async()=>({ok:false,error:"Cloud sign-in is unavailable."})};
  const flush=()=>{
   if(timer){clearTimeout(timer);timer=null}
-  const batch=[...pending.entries()];pending.clear();
+  if(retryTimer){clearTimeout(retryTimer);retryTimer=null}
+  const batch=[...pending.entries()];pending.clear();updatePending();
   if(!batch.length)return chain;
-  window.cozyCloudSync.pending=pending.size+batch.length;
   chain=chain.then(async()=>{
    const token=getSession();if(!token)throw new Error("Cloud session expired. Sign in again.");
    for(const [k,v] of batch){if(v===null)await remove(token,k);else await send(token,k,v)}
-  }).then(()=>{window.cozyCloudSync.lastError="";})
-   .catch(error=>{window.cozyCloudSync.lastError=error.message;batch.forEach(([k,v])=>{if(!pending.has(k))pending.set(k,v)});});
+  }).then(()=>{
+   retryAttempt=0;
+   window.cozyCloudSync.lastError="";
+   window.cozyCloudSync.lastSuccessAt=new Date().toISOString();
+  }).catch(error=>{
+   window.cozyCloudSync.lastError=error.message;
+   batch.forEach(([k,v])=>{if(!pending.has(k))pending.set(k,v)});
+   scheduleRetry();
+  }).finally(()=>{
+   updatePending();
+   if(pending.size&&!retryTimer)scheduleRetry();
+  });
   return chain;
  };
  const schedule=()=>{if(timer)clearTimeout(timer);timer=setTimeout(flush,450)};
@@ -1107,12 +1124,32 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   return summary;
  }
  window.cozyCloudSync.login=login;
+ let reconnecting=false;
+ async function reconnect(){
+  if(reconnecting||!getSession())return;
+  reconnecting=true;
+  try{
+   const summary=await syncWithToken(getSession());
+   if(summary.changed){location.reload();return}
+   if(pending.size)flush();
+  }catch(error){
+   window.cozyCloudSync.lastError=error.message;
+   window.cozyCloudSync.ready=false;
+   console.warn("Cozy cloud sync reconnect failed:",error);
+  }finally{reconnecting=false}
+ }
+ window.addEventListener("online",reconnect);
  async function start(){
   const token=getSession();if(!token)return;
   try{
    const summary=await syncWithToken(token);
    if(summary.changed)location.reload();
-  }catch(error){window.cozyCloudSync.lastError=error.message;window.cozyCloudSync.ready=false;console.warn("Cozy cloud sync could not start:",error)}
+  }catch(error){
+   window.cozyCloudSync.lastError=error.message;
+   window.cozyCloudSync.ready=false;
+   console.warn("Cozy cloud sync could not start:",error);
+   /* Retry initial reconciliation after connectivity returns. */
+  }
  }
  start();
 })();
