@@ -3041,6 +3041,21 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    block.hidden=!belongs||(!isPostTracker&&!!hidden[block.dataset.veBlockKey]);
    if(isPostTracker&&hidden[block.dataset.veBlockKey]){delete hidden[block.dataset.veBlockKey];save();}
   });
+  /* Restore Settings backup panels after Habit Garden's legacy hide rules. */
+  if(page==='settings'){
+   ['#yourDataCenter','#cloudOverview','#cozyThemeStudio','#cozyThemeHeading'].forEach(selector=>{
+    const el=wrap.querySelector(selector);if(!el)return;
+    const owner=el.closest('[data-ve-movable="true"]');
+    if(owner){owner.dataset.dashboardPages='settings';owner.dataset.dashboardPage='settings';owner.hidden=false;}
+    el.hidden=false;
+    if(selector==='#yourDataCenter'){
+     const heading=el.previousElementSibling;
+     if(heading?.classList.contains('section'))heading.hidden=false;
+    }
+   });
+   const dataSection=[...wrap.querySelectorAll('.section')].find(el=>/Your Data/i.test(el.textContent||''));
+   if(dataSection){dataSection.hidden=false;const owner=dataSection.closest('[data-ve-movable="true"]');if(owner){owner.dataset.dashboardPages='settings';owner.dataset.dashboardPage='settings';owner.hidden=false;}}
+  }
   renderSectionManager();
  }
  document.addEventListener('cozy-dashboard-page-change',()=>{selectedSticker=null;renderStickers();applyCustomSectionPage();});
