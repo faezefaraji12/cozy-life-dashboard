@@ -1154,6 +1154,31 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
  start();
 })();
 </script>
+<script id="cozy-full-sync-diagnostics">
+(()=> {
+ "use strict";
+ const el=document.getElementById("cozyFullSyncDiagnostics");
+ const SESSION_KEY="cozy-cloud-session";
+ if(!el)return;
+ function update(){
+  try{
+   const sync=window.cozyCloudSync;
+   const sessionPresent=!!localStorage.getItem(SESSION_KEY);
+   if(!sync){el.textContent="Full sync diagnostics: Starting… · Session: "+(sessionPresent?"present":"missing");return}
+   const parts=[
+    "Full sync: "+(sync.ready?"Connected":"Not connected"),
+    "Session: "+(sessionPresent?"present":"missing"),
+    "Pending: "+(Number(sync.pending)||0)
+   ];
+   if(sync.lastError)parts.push("Error: "+String(sync.lastError));
+   if(sync.lastSuccessAt)parts.push("Last success: "+String(sync.lastSuccessAt));
+   el.textContent=parts.join(" · ");
+  }catch(error){el.textContent="Full sync diagnostics unavailable: "+String(error?.message||error)}
+ }
+ update();
+ window.setInterval(update,1000);
+})();
+</script>
 <style id="postTrackerEntryRestore">
 /* POST TRACKER ENTRY RESTORE · keep both project and post entry forms available */
 #postTrackerPage #ptProjectForm.post-tracker-add,
@@ -1680,7 +1705,7 @@ html[data-cozy-theme^="halloween-"] .hero p{
  <div class="sub" style="margin-top:7px">Your password is used only to sign in and is not saved in this browser.</div>
 </div>
 <div class="actions"><button class="btn" id="refreshCloudData">↻ Refresh cloud data</button><button class="btn alt" id="saveHabits">Save today’s habits to cloud</button><button class="btn soft" id="clearLegacySettings">Clear old connection settings</button></div>
-<div id="cloudStatus" class="hint" role="status">Your cloud session loads automatically when you sign in.</div><div id="cloudCounts" class="hint"></div>
+<div id="cloudStatus" class="hint" role="status">Your cloud session loads automatically when you sign in.</div><div id="cloudCounts" class="hint"></div><div id="cozyFullSyncDiagnostics" class="hint" role="status" aria-live="polite" style="margin-top:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:11px;line-height:1.8;overflow-wrap:anywhere">Full sync diagnostics: Starting…</div>
 <div id="cloudOverview" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
 </section>
 <div class="section"><h3>⚙️ Your Data</h3><small>One safe place for your dashboard backups and personal data</small></div>
