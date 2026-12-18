@@ -3996,6 +3996,15 @@ buildCozySideNav();
 })();
 </script>
 
+
+<script id="cozy-offline-service-worker">
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(error => console.warn('Cozy offline setup could not start:', error));
+  });
+}
+</script>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
