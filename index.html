@@ -2188,7 +2188,7 @@ function buildCozySideNav(){
   if(el.id==='bodyTrackerPage')current='body-measurements';
   let pages=(el.id==='mycalOverviewEvents'||el.id==='sixMonthJourney')?['overview']:[current];
   if(el.matches('.top,.hero,.grid'))pages=['shared'];
-  else if(el.id==='earnedBadgesTop')pages=['overview'];
+  else if(el.id==='earnedBadgesTop'||el.id==='overviewMonthlyReport')pages=['overview'];
   else if(el.classList.contains('columns'))pages=['habit-garden'];
   else if(el.querySelector('#quests'))pages=['daily-quests'];
   else if(el.id==='goalsPanel')pages=['goals-projects'];
