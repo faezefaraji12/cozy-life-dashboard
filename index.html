@@ -3537,6 +3537,9 @@ buildCozySideNav();
   select.value=id;if(preview)preview.textContent=themes[id].label;
   drawParticles(id);
   applySeasonalEmojis(id);
+  /* Keep the Habit Garden navigation icon intentional in Nowruz themes. */
+  const habitNavIcon=document.querySelector('.cozy-side-link[data-nav-target="habit-garden"] .nav-icon');
+  if(habitNavIcon&&id.startsWith('nowruz'))habitNavIcon.textContent='🌱';
   /* Theme-specific masthead symbols: keep the dashboard title intentional. */
   const mastheadIcon={
    'birthday-candy':'🎂','birthday-calm':'🎂',
