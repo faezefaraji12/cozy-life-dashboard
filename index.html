@@ -1114,6 +1114,15 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
 }
 </style>
 <style id="hideCloudReadOnlySettingsSummary">/* Keep Cloud Data connection controls, but hide the read-only summary from Settings. The generated badge collection and monthly report are still moved to Overview. */#cloudOverview{display:none!important}</style>
+<style id="cozyHealthPlannerStyles">
+.health-planner{display:block;width:100%;margin:18px 0;padding:24px;border:1px solid #eee5f2;border-radius:24px;background:linear-gradient(145deg,#fffafd,#f7f4ff 58%,#f1faff);box-shadow:0 8px 24px #b9a6c215;color:#75677c}
+.health-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}.health-kicker{font-size:10px;letter-spacing:1.8px;color:#b08eae;font-weight:800}.health-head h2{margin:5px 0;color:#685a75;font-size:24px}.health-head p{margin:0;color:#9b8da2;font-size:12px}
+.health-panel{padding:17px;margin:15px 0;border:1px solid #eee5f1;border-radius:18px;background:#ffffffb8}.health-panel h3{margin:0 0 5px;color:#796582;font-size:16px}.health-sub{margin:0 0 14px;color:#a091a5;font-size:11px}
+.health-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:end}.health-form label{display:grid;gap:5px;color:#88788f;font-size:10px;font-weight:700}.health-form input,.health-form select,.health-day-select{min-width:0;width:100%;box-sizing:border-box;border:1px solid #eadfea;border-radius:11px;background:#fff;padding:9px;color:#6f6176;font:inherit;font-size:11px}.health-form input[type=file]{font-size:10px;padding:7px}.health-btn{border:0;border-radius:11px;padding:10px 13px;background:linear-gradient(120deg,#f3d9e7,#e4def8);color:#75627d;font-weight:750;font-size:11px;cursor:pointer}.health-btn.secondary{background:#f5eff7;border:1px solid #eadfea}.health-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}.health-product{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #eee7f1;border-radius:14px;background:#fff}.health-product img,.health-product-placeholder{width:55px;height:55px;flex:0 0 55px;object-fit:cover;border-radius:11px;background:#f7f0f5}.health-product-placeholder{display:grid;place-items:center;font-size:22px}.health-product-info{min-width:0;flex:1}.health-product-info strong{display:block;color:#76617f;font-size:12px;overflow-wrap:anywhere}.health-product-info small{display:block;margin-top:4px;color:#a293a8;font-size:10px}.health-delete{border:0;background:transparent;color:#b99aaa;font-size:17px;cursor:pointer;padding:3px}
+.health-planner-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.health-counts{display:flex;gap:7px;flex-wrap:wrap}.health-count{padding:7px 10px;border:1px solid #eee5f1;border-radius:11px;background:#fff;color:#8e7d95;font-size:10px}.health-count strong{color:#765e80}.health-calendar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.health-day{min-width:0;padding:9px;border:1px solid #eee7f1;border-radius:13px;background:#fff;min-height:110px}.health-day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;color:#806d89;font-size:11px;font-weight:800}.health-day-items{display:flex;flex-wrap:wrap;gap:4px;min-height:26px;margin-bottom:7px}.health-chip{max-width:100%;padding:4px 6px;border-radius:7px;background:#f5eaf2;color:#8b6c85;font-size:9px;overflow-wrap:anywhere}.health-chip.vitamin{background:#eaf3ef;color:#628c7c}.health-day-controls{display:grid;gap:5px}.health-day-controls button{padding:6px;font-size:9px}.health-day-select{padding:6px;font-size:9px}.health-archive-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.health-archive-row select{max-width:260px;min-width:180px;padding:9px;border:1px solid #eadfea;border-radius:10px;background:#fff;color:#75677c;font-size:11px}.health-empty{padding:14px;border:1px dashed #e7dce9;border-radius:13px;color:#a392a8;font-size:11px;text-align:center}
+@media(max-width:850px){.health-form{grid-template-columns:repeat(2,minmax(0,1fr))}.health-calendar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.health-planner{padding:14px}.health-form{grid-template-columns:1fr 1fr}.health-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}.health-day{min-height:100px}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -1432,6 +1441,44 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
  </button>
 </div>
 
+<section id="healthPlannerPage" class="section health-planner" data-dashboard-pages="health" data-dashboard-page="health">
+ <div class="health-head"><div><div class="health-kicker">YOUR PERSONAL CARE PLANNER</div><h2>♡ Health</h2><p>Plan your skincare and vitamins month by month.</p></div><div class="health-counts"><div class="health-count"><strong id="healthProductTotal">0</strong> skincare products</div><div class="health-count"><strong id="healthVitaminTotal">0</strong> vitamins</div></div></div>
+ <div class="health-panel">
+  <h3>♡ Skincare Products</h3><p class="health-sub">Add your products, photos and how many times you want to use each one per month.</p>
+  <form id="healthSkinForm" class="health-form">
+   <label>Product name<input name="name" maxlength="70" placeholder="e.g. Moisturizer" required></label>
+   <label>Brand / type<input name="detail" maxlength="70" placeholder="Brand or product type"></label>
+   <label>Times per month<input name="frequency" type="number" min="1" max="90" value="10" required></label>
+   <label>Product photo<input name="photo" type="file" accept="image/*"></label>
+   <button class="health-btn" type="submit">＋ Add skincare product</button>
+  </form>
+  <div id="healthSkinProducts" class="health-products"></div>
+ </div>
+ <div class="health-panel">
+  <h3>♡ Vitamins & Supplements</h3><p class="health-sub">Add your vitamins separately, with their own monthly frequency and photo.</p>
+  <form id="healthVitaminForm" class="health-form">
+   <label>Vitamin name<input name="name" maxlength="70" placeholder="e.g. Vitamin D" required></label>
+   <label>Brand / type<input name="detail" maxlength="70" placeholder="Brand or dosage"></label>
+   <label>Times per month<input name="frequency" type="number" min="1" max="90" value="10" required></label>
+   <label>Product photo<input name="photo" type="file" accept="image/*"></label>
+   <button class="health-btn" type="submit">＋ Add vitamin</button>
+  </form>
+  <div id="healthVitaminProducts" class="health-products"></div>
+ </div>
+ <div class="health-panel">
+  <div class="health-planner-top"><div><h3>♡ Monthly Skincare Planner</h3><p class="health-sub" id="healthMonthLabel"></p></div><div class="health-counts" id="healthSkinCounts"></div></div>
+  <div id="healthSkinCalendar" class="health-calendar"></div>
+ </div>
+ <div class="health-panel">
+  <div class="health-planner-top"><div><h3>♡ Monthly Vitamin Planner</h3><p class="health-sub">Plan your supplement days separately from skincare.</p></div><div class="health-counts" id="healthVitaminCounts"></div></div>
+  <div id="healthVitaminCalendar" class="health-calendar"></div>
+ </div>
+ <div class="health-panel">
+  <div class="health-planner-top"><div><h3>♡ Monthly Archive</h3><p class="health-sub">Previous plans stay saved when you start a new month.</p></div><button id="healthArchiveNow" class="health-btn" type="button">Archive & start a new month ↗</button></div>
+  <div class="health-archive-row"><select id="healthArchiveSelect"><option value="">Choose an archived month</option></select><button id="healthViewArchive" class="health-btn secondary" type="button">View archive</button><button id="healthReturnCurrent" class="health-btn secondary" type="button">Back to current plan</button></div>
+  <div id="healthArchivePreview" style="margin-top:12px"></div>
+ </div>
+</section>
 <section id="postTrackerPage" class="section post-tracker-section" data-dashboard-pages="post-tracker" data-dashboard-page="post-tracker">
  <div class="post-tracker-head"><div><div class="post-tracker-kicker">PROJECT CONTENT · UPLOAD LOG</div><h2>📦 Post Tracker</h2><p>Keep every project post in one place and track its upload date.</p></div><div class="post-tracker-summary"><div class="post-tracker-stat"><strong id="ptProjectCount">0</strong> projects</div><div class="post-tracker-stat"><strong id="ptUploadedCount">0</strong> uploaded</div><div class="post-tracker-stat"><strong id="ptTotalCount">0</strong> total posts</div></div></div>
  <form id="ptProjectForm" class="post-tracker-add"><input id="ptProjectTitle" maxlength="120" placeholder="Enter project title..." required><button class="post-tracker-btn" type="submit">＋ Add Project</button></form>
@@ -2200,6 +2247,7 @@ function buildCozySideNav(){
   {icon:'📅',label:'My Calendar',target:'my-calendar'},
   {icon:'💰',label:'Finance',target:'finance'},
   {icon:'🏋️',label:'Workout',target:'body-measurements'},
+  {icon:'🌿',label:'Health',target:'health'},
   {icon:'📦',label:'Post Tracker',target:'post-tracker'},
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
@@ -2209,7 +2257,7 @@ function buildCozySideNav(){
   [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
   [/goals & projects/i,'goals-projects'],[/daily mood journal|mood journal/i,'little-notes'],[/little notes/i,'little-notes'],
   [/my cozy gallery/i,'cozy-gallery'],[/body tracker|اندازه.?گیری بدن/i,'body-measurements'],[/finance/i,'finance'],[/cloud data/i,'cloud-data'],
-  [/your data/i,'your-data'],[/post tracker/i,'post-tracker']
+  [/your data/i,'your-data'],[/health/i,'health'],[/post tracker/i,'post-tracker']
  ];
  let current='habit-garden';
  [...main.children].forEach(el=>{
@@ -3314,6 +3362,37 @@ buildCozySideNav();
 })();
 </script>
 
+<script id="cozyHealthPlanner">
+(()=>{
+ "use strict";
+ const KEY="cozy-health-planner-v1", $=id=>document.getElementById(id);
+ const monthKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+ const monthLabel=key=>{const [y,m]=key.split("-").map(Number);return new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric"}).format(new Date(y,m-1,1))};
+ const blankPlan=()=>({skin:{},vitamins:{}});
+ let state;try{state=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){state=null}
+ if(!state||typeof state!=="object")state={products:[],vitamins:[],activeMonth:monthKey(),plans:{},archives:{}};
+ state.products=Array.isArray(state.products)?state.products:[];state.vitamins=Array.isArray(state.vitamins)?state.vitamins:[];state.plans=state.plans&&typeof state.plans==="object"?state.plans:{};state.archives=state.archives&&typeof state.archives==="object"?state.archives:{};
+ let viewingArchive="";
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert("Storage is full. Try using smaller product photos.");}}
+ function currentPlan(){state.plans[state.activeMonth]=state.plans[state.activeMonth]||blankPlan();return state.plans[state.activeMonth]}
+ function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ function compress(file){return new Promise((resolve,reject)=>{if(!file){resolve("");return}const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,420/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.72))};img.onerror=reject;img.src=reader.result};reader.readAsDataURL(file)})}
+ function renderProducts(type){const items=type==="skin"?state.products:state.vitamins,host=$(type==="skin"?"healthSkinProducts":"healthVitaminProducts");$(type==="skin"?"healthProductTotal":"healthVitaminTotal").textContent=items.length;host.innerHTML=items.length?items.map(p=>'<article class="health-product">'+(p.photo?'<img src="'+p.photo+'" alt="">':'<div class="health-product-placeholder">'+(type==="skin"?"🌸":"💊")+'</div>')+'<div class="health-product-info"><strong>'+safe(p.name)+'</strong><small>'+safe(p.detail||"No extra details")+' · '+p.frequency+' times / month</small></div><button class="health-delete" type="button" data-health-delete="'+type+'" data-id="'+safe(p.id)+'" title="Remove product">×</button></article>').join(""):'<div class="health-empty">Your list is empty. Add your first item above ♡</div>'}
+ function countFor(type,id){const plan=currentPlan()[type];let n=0;for(let d=1;d<=30;d++)if((plan[d]||[]).includes(id))n++;return n}
+ function renderCounts(type){const items=type==="skin"?state.products:state.vitamins,host=$(type==="skin"?"healthSkinCounts":"healthVitaminCounts");host.innerHTML=items.length?items.map(p=>'<span class="health-count">'+safe(p.name)+': <strong>'+countFor(type,p.id)+' / '+p.frequency+'</strong></span>').join(""):'<span class="health-count">Add products to see monthly counts</span>'}
+ function renderCalendar(type){const items=type==="skin"?state.products:state.vitamins,host=$(type==="skin"?"healthSkinCalendar":"healthVitaminCalendar"),plan=currentPlan()[type];host.innerHTML=Array.from({length:30},(_,i)=>{const d=i+1,ids=plan[d]||[];return '<div class="health-day"><div class="health-day-head"><span>DAY '+d+'</span><span>'+ids.length+'</span></div><div class="health-day-items">'+ids.map(id=>{const p=items.find(x=>x.id===id);return p?'<span class="health-chip '+(type==="vitamins"?"vitamin":"")+'">'+safe(p.name)+'</span>':""}).join("")+'</div><div class="health-day-controls"><select class="health-day-select" data-health-select="'+type+'" data-day="'+d+'"><option value="">Choose item…</option>'+items.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'</option>').join("")+'</select><button type="button" class="health-btn secondary" data-health-add="'+type+'" data-day="'+d+'">＋ Add to day</button></div></div>'}).join("");}
+ function renderArchiveSelect(){const select=$("healthArchiveSelect"),keys=Object.keys(state.archives).sort().reverse();select.innerHTML='<option value="">Choose an archived month</option>'+keys.map(k=>'<option value="'+safe(k)+'">'+safe(monthLabel(k))+'</option>').join("")}
+ function render(){if(!state.plans[state.activeMonth])state.plans[state.activeMonth]=blankPlan();$("healthMonthLabel").textContent=monthLabel(state.activeMonth)+" · 30-day planner";renderProducts("skin");renderProducts("vitamins");renderCalendar("skin");renderCalendar("vitamins");renderCounts("skin");renderCounts("vitamins");renderArchiveSelect();save()}
+ function addProductForm(formId,type){$(formId).addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),name=String(fd.get("name")||"").trim(),frequency=Number(fd.get("frequency"));if(!name||!Number.isInteger(frequency)||frequency<1||frequency>90)return;const button=form.querySelector('button[type="submit"]');button.disabled=true;try{const photo=await compress(form.querySelector('input[type="file"]').files[0]);const item={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,detail:String(fd.get("detail")||"").trim(),frequency,photo};(type==="skin"?state.products:state.vitamins).push(item);form.reset();form.querySelector('[name="frequency"]').value=10;save();render()}catch(_){alert("Could not load that photo. Try another image.")}finally{button.disabled=false}})}
+ function archiveCurrent(){const plan=currentPlan(),hasItems=state.products.length||state.vitamins.length||Object.values(plan.skin).some(x=>x.length)||Object.values(plan.vitamins).some(x=>x.length);if(!hasItems){alert("There is nothing in this month's plan to archive yet.");return}if(!confirm("Save "+monthLabel(state.activeMonth)+" to Archive and clear both 30-day planners? Your products and photos will stay."))return;state.archives[state.activeMonth]={month:state.activeMonth,plan:JSON.parse(JSON.stringify(plan)),products:JSON.parse(JSON.stringify(state.products)),vitamins:JSON.parse(JSON.stringify(state.vitamins)),savedAt:new Date().toISOString()};state.plans[state.activeMonth]=blankPlan();viewingArchive="";save();render();$("healthArchivePreview").innerHTML='<div class="health-empty">Your previous plan is safely archived. The current 30-day planners are now empty ♡</div>'}
+ function viewArchive(){const key=$("healthArchiveSelect").value;if(!key||!state.archives[key]){alert("Choose an archived month first.");return}const a=state.archives[key],renderType=(type,title)=>{const items=type==="skin"?a.products:a.vitamins,plan=a.plan[type]||{};return '<div style="margin:12px 0"><strong style="color:#796582;font-size:12px">'+title+'</strong><div class="health-calendar" style="margin-top:8px">'+Array.from({length:30},(_,i)=>{const d=i+1,names=(plan[d]||[]).map(id=>items.find(p=>p.id===id)?.name).filter(Boolean);return '<div class="health-day" style="min-height:55px"><div class="health-day-head">DAY '+d+'</div><div class="health-day-items">'+names.map(n=>'<span class="health-chip">'+safe(n)+'</span>').join("")+'</div></div>'}).join("")+'</div></div>'};$("healthArchivePreview").innerHTML='<div class="health-empty">Archived plan · '+safe(monthLabel(key))+'</div>'+renderType("skin","SKINCARE PLAN")+renderType("vitamins","VITAMIN PLAN");viewingArchive=key}
+ addProductForm("healthSkinForm","skin");addProductForm("healthVitaminForm","vitamins");
+ document.addEventListener("click",e=>{const add=e.target.closest("[data-health-add]");if(add){const type=add.dataset.healthAdd,day=add.dataset.day,select=document.querySelector('[data-health-select="'+type+'"][data-day="'+day+'"]'),id=select?.value;if(!id)return;const arr=currentPlan()[type][day]||(currentPlan()[type][day]=[]);if(!arr.includes(id))arr.push(id);select.value="";save();render();return}const del=e.target.closest("[data-health-delete]");if(del){const type=del.dataset.healthDelete,id=del.dataset.id;if(!confirm("Remove this item from your current product list?"))return;const list=type==="skin"?state.products:state.vitamins;const index=list.findIndex(p=>p.id===id);if(index>=0)list.splice(index,1);const plan=currentPlan()[type];Object.keys(plan).forEach(d=>plan[d]=plan[d].filter(x=>x!==id));save();render()}});
+ $("healthArchiveNow").addEventListener("click",archiveCurrent);$("healthViewArchive").addEventListener("click",viewArchive);$("healthReturnCurrent").addEventListener("click",()=>{$("healthArchivePreview").innerHTML="";viewingArchive="";$("healthArchiveSelect").value=""});
+ const now=monthKey();if(state.activeMonth!==now){const old=state.activeMonth;if(state.plans[old]&&!state.archives[old])state.archives[old]={month:old,plan:JSON.parse(JSON.stringify(state.plans[old])),products:JSON.parse(JSON.stringify(state.products)),vitamins:JSON.parse(JSON.stringify(state.vitamins)),savedAt:new Date().toISOString()};state.activeMonth=now;state.plans[now]=blankPlan()}
+ render();
+})();
+</script>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
