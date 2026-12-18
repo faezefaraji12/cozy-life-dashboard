@@ -1034,12 +1034,12 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
  const send=async(token,key,value)=> {
   const response=await fetch(API+"/api/state",{method:"PUT",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({key,value})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
+  if(!response.ok||!result.ok)throw new Error((result.error||("HTTP "+response.status))+" (key: "+String(key)+")");
  };
  const remove=async(token,key)=> {
   const response=await fetch(API+"/api/state?key="+encodeURIComponent(key),{method:"DELETE",headers:{"Authorization":"Bearer "+token}});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
+  if(!response.ok||!result.ok)throw new Error((result.error||("HTTP "+response.status))+" (key: "+String(key)+")");
  };
  let pending=new Map(),timer=null,retryTimer=null,retryAttempt=0,chain=Promise.resolve(),hooksInstalled=false;
  const updatePending=()=>{window.cozyCloudSync.pending=pending.size};
