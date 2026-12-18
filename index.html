@@ -1131,6 +1131,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
 <div class="card"><div class="kicker">🌈 QUESTS DONE</div><div class="metric" id="questCount">0</div><div class="sub">tasks checked off today</div></div>
 </section>
 <div id="earnedBadgesTop" style="display:none"></div>
+<section class="card" id="overviewAchievementCollection" data-dashboard-pages="overview" data-dashboard-page="overview" style="margin:14px 0;padding:18px"><div id="overviewAchievementCollectionContent"></div></section>
 <section class="card" id="overviewMonthlyReport" data-dashboard-pages="overview" data-dashboard-page="overview" style="margin:14px 0;padding:18px"><div id="overviewMonthlyReportContent"><div class="empty">Loading your monthly report…</div></div></section>
 <section class="card journey-tracker" id="sixMonthJourney" data-dashboard-pages="overview" data-dashboard-page="overview">
  <div class="journey-head"><div><div class="kicker">🌷 MY 6-MONTH JOURNEY</div><h3>Six months of showing up</h3><div class="sub">Dey → Khordad · Persian calendar</div></div><div class="journey-score-legend"><span><i class="journey-dot earned"></i> 70+ day</span><span><i class="journey-dot"></i> Under 70</span></div></div>
@@ -1573,6 +1574,13 @@ function renderGoals(goals){
 }
 function renderCloudOverview(result){
  const live=document.getElementById('cloudOverview');live.innerHTML=cloudOverviewSummary(result);live.style.display='block';
+ /* The complete badge collection belongs on Overview, not inside Settings > Cloud Data. */
+ const collection=document.getElementById('overviewAchievementCollectionContent');
+ if(collection){
+  const source=[...live.querySelectorAll('section')].find(el=>(el.querySelector('.kicker')?.textContent||'').includes('ACHIEVEMENT COLLECTION'));
+  collection.innerHTML=source?source.outerHTML:'<div class="empty">Achievement collection is loading…</div>';
+  if(source)source.remove();
+ }
  const overviewReport=document.getElementById('overviewMonthlyReportContent');
  if(overviewReport){
   overviewReport.innerHTML=monthlyReportHtml(result.data?.monthly||[]).replaceAll('monthlyReportSelect','overviewMonthlyReportSelect');
