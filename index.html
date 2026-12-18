@@ -3502,7 +3502,6 @@ buildCozySideNav();
    const group=seasonalGroup(id),icons=seasonalEmojiSets[group]||null,counter={value:0};
    seasonalApplying=true;
    for(const record of records){
-    if(record.type==='characterData'){if(!seasonalExcluded(record.target))paintSeasonalText(record.target,icons,counter);}
     for(const added of record.addedNodes||[]){
      if(added.nodeType===3){if(!seasonalExcluded(added))paintSeasonalText(added,icons,counter);}
      else if(added.nodeType===1&&!added.closest?.('script,style,#cozyThemeStudio,.mycal-colors,[data-no-seasonal-emoji]')){
@@ -3512,7 +3511,7 @@ buildCozySideNav();
    }
    seasonalApplying=false;
   });
-  window.cozySeasonalEmojiObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+  window.cozySeasonalEmojiObserver.observe(document.body,{subtree:true,childList:true});
  }
  watchSeasonalEmojis();
  function apply(id,announce){
