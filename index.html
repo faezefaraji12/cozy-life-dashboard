@@ -1088,6 +1088,31 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
  start();
 })();
 </script>
+<style id="postTrackerEntryRestore">
+/* POST TRACKER ENTRY RESTORE · keep both project and post entry forms available */
+#postTrackerPage #ptProjectForm.post-tracker-add,
+#postTrackerPage #ptProjectsList form.post-tracker-post-add{
+ display:grid!important;
+ visibility:visible!important;
+ opacity:1!important;
+ position:static!important;
+ width:100%!important;
+ max-width:100%!important;
+ height:auto!important;
+ min-height:0!important;
+ overflow:visible!important;
+ clip:auto!important;
+ pointer-events:auto!important;
+}
+#postTrackerPage #ptProjectForm input,
+#postTrackerPage #ptProjectForm button,
+#postTrackerPage #ptProjectsList form.post-tracker-post-add input,
+#postTrackerPage #ptProjectsList form.post-tracker-post-add button{
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
