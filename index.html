@@ -1480,6 +1480,48 @@ html[data-cozy-theme^="halloween-"] .hero p{
  color:#fff0df!important;-webkit-text-fill-color:#fff0df!important;
 }
 </style>
+<style id="cozy-mobile-overview-layout-fix">
+/* Keep Visual Editor resized Overview blocks responsive on narrow screens. */
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ body .wrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important}
+ body .wrap>.ve-movable:has(.hero),
+ body .wrap>.ve-movable:has(#overviewStats){
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin-left:0!important;margin-right:0!important;
+  box-sizing:border-box!important;overflow:visible;
+ }
+ body .wrap .hero{
+  display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  grid-template-columns:minmax(0,1fr)!important;gap:15px!important;
+  padding:clamp(16px,4vw,23px)!important;box-sizing:border-box!important;
+ }
+ body .wrap .hero>div,
+ body .wrap .hero .level{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ body .wrap .hero h2,
+ body .wrap .hero p{max-width:100%!important;overflow-wrap:anywhere!important;word-break:normal!important}
+ body .wrap .hero .photo-slot{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ body .wrap .hero .photo-actions{right:8px!important;max-width:calc(100% - 16px)!important}
+ body .wrap #overviewStats{
+  display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;
+  gap:10px!important;margin:18px 0 24px!important;box-sizing:border-box!important;
+ }
+ body .wrap #overviewStats>.card{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  min-height:112px!important;margin:0!important;padding:15px!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+ }
+ body .wrap #overviewStats>.card .kicker,
+ body .wrap #overviewStats>.card .sub{font-size:10px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ body .wrap #overviewStats>.card .metric{font-size:clamp(22px,6vw,28px)!important;line-height:1.2!important}
+}
+@media(max-width:380px){
+ body .wrap #overviewStats{gap:8px!important}
+ body .wrap #overviewStats>.card{padding:12px 10px!important}
+}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -3871,24 +3913,6 @@ buildCozySideNav();
 })();
 </script>
 
-/* OVERVIEW HERO + SUMMARY CARDS · align with the full-width dashboard sections */
-body .wrap .hero,body .wrap #overviewStats{width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
-body .wrap .hero{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)!important}
-body .wrap #overviewStats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:14px!important}
-body .wrap #overviewStats>.card{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
-body .wrap #overviewStats>.card .kicker,body .wrap #overviewStats>.card .sub{white-space:normal!important;overflow-wrap:anywhere!important}
-@media(max-width:760px){
- body .wrap .hero{grid-template-columns:minmax(0,1fr)!important;gap:15px!important;padding:clamp(16px,4vw,23px)!important}
- body .wrap .hero>div,body .wrap .hero .level{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
- body .wrap #overviewStats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-top:18px!important}
- body .wrap #overviewStats>.card{min-height:112px!important;padding:15px!important}
- body .wrap #overviewStats>.card .kicker{font-size:10px!important;line-height:1.35!important}
- body .wrap #overviewStats>.card .metric{font-size:clamp(22px,6vw,28px)!important;line-height:1.2!important}
- body .wrap #overviewStats>.card .sub{font-size:10px!important;line-height:1.4!important}
-}
-@media(max-width:380px){body .wrap #overviewStats{gap:8px!important}body .wrap #overviewStats>.card{padding:12px 10px!important}}
-
-</style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
