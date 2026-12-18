@@ -1157,26 +1157,30 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
 <script id="cozy-full-sync-diagnostics">
 (()=> {
  "use strict";
- const el=document.getElementById("cozyFullSyncDiagnostics");
  const SESSION_KEY="cozy-cloud-session";
- if(!el)return;
- function update(){
-  try{
-   const sync=window.cozyCloudSync;
-   const sessionPresent=!!localStorage.getItem(SESSION_KEY);
-   if(!sync){el.textContent="Full sync diagnostics: Starting… · Session: "+(sessionPresent?"present":"missing");return}
-   const parts=[
-    "Full sync: "+(sync.ready?"Connected":"Not connected"),
-    "Session: "+(sessionPresent?"present":"missing"),
-    "Pending: "+(Number(sync.pending)||0)
-   ];
-   if(sync.lastError)parts.push("Error: "+String(sync.lastError));
-   if(sync.lastSuccessAt)parts.push("Last success: "+String(sync.lastSuccessAt));
-   el.textContent=parts.join(" · ");
-  }catch(error){el.textContent="Full sync diagnostics unavailable: "+String(error?.message||error)}
+ function boot(){
+  const el=document.getElementById("cozyFullSyncDiagnostics");
+  if(!el)return;
+  function update(){
+   try{
+    const sync=window.cozyCloudSync;
+    const sessionPresent=!!localStorage.getItem(SESSION_KEY);
+    if(!sync){el.textContent="Full sync diagnostics: Starting… · Session: "+(sessionPresent?"present":"missing");return}
+    const parts=[
+     "Full sync: "+(sync.ready?"Connected":"Not connected"),
+     "Session: "+(sessionPresent?"present":"missing"),
+     "Pending: "+(Number(sync.pending)||0)
+    ];
+    if(sync.lastError)parts.push("Error: "+String(sync.lastError));
+    if(sync.lastSuccessAt)parts.push("Last success: "+String(sync.lastSuccessAt));
+    el.textContent=parts.join(" · ");
+   }catch(error){el.textContent="Full sync diagnostics unavailable: "+String(error?.message||error)}
+  }
+  update();
+  window.setInterval(update,1000);
  }
- update();
- window.setInterval(update,1000);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
+ else boot();
 })();
 </script>
 <style id="postTrackerEntryRestore">
