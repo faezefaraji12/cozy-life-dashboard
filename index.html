@@ -894,6 +894,95 @@ html[data-cozy-theme] .focus-clock{color:var(--season-ink)!important}
 html[data-cozy-theme] #cozyThemeParticles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:75;contain:strict}
 html[data-cozy-theme] .cozy-theme-particle{position:absolute;top:-9vh;left:var(--x);font-size:var(--size);opacity:var(--opacity);line-height:1;will-change:transform;animation:cozyThemeFall var(--duration) linear var(--delay) infinite}.cozy-theme-particle.is-heart{color:#e32645;text-shadow:0 1px 3px rgba(190,20,50,.18)}.cozy-theme-particle.is-confetti{top:-12px!important;left:var(--x);width:var(--dot-size);height:var(--dot-size);border-radius:50%;background:var(--dot-color);font-size:0;box-shadow:0 1px 2px rgba(80,50,80,.12)}
 html[data-cozy-theme="night-stars"] .cozy-theme-particle{animation-name:cozyThemeTwinkle;top:var(--y)}
+
+/* COZY THEME HARMONY · extend the active palette to every dashboard area */
+html[data-cozy-theme]{
+ --season-surface:var(--season-card);
+ --season-surface-soft:var(--season-soft);
+ --season-border:var(--season-line);
+ --season-text:var(--season-ink);
+ --season-text-muted:var(--season-muted);
+ --season-control:color-mix(in srgb,var(--season-card) 82%,var(--season-soft));
+}
+html[data-cozy-theme] .section,
+html[data-cozy-theme] .finance-panel,
+html[data-cozy-theme] .body-measure-card,
+html[data-cozy-theme] .body-visual-card,
+html[data-cozy-theme] .health-entry-card,
+html[data-cozy-theme] .health-sync-card,
+html[data-cozy-theme] .health-trend-card,
+html[data-cozy-theme] .journal-card,
+html[data-cozy-theme] .little-notes-card,
+html[data-cozy-theme] .focus-card,
+html[data-cozy-theme] .mycal-main,
+html[data-cozy-theme] .mycal-side,
+html[data-cozy-theme] .mycal-form-wrap,
+html[data-cozy-theme] .post-tracker-project,
+html[data-cozy-theme] .journey-detail,
+html[data-cozy-theme] .journey-star-jars,
+html[data-cozy-theme] .workout-planner-section,
+html[data-cozy-theme] .body-progress-section,
+html[data-cozy-theme] .health-daily-section{
+ background:var(--season-surface)!important;
+ border-color:var(--season-border)!important;
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] .mini,
+html[data-cozy-theme] .note,
+html[data-cozy-theme] .report-small,
+html[data-cozy-theme] .finance-row,
+html[data-cozy-theme] .mycal-overview-item,
+html[data-cozy-theme] .journey-month,
+html[data-cozy-theme] .journey-flex-option,
+html[data-cozy-theme] .post-tracker-stat,
+html[data-cozy-theme] .health-sync-row,
+html[data-cozy-theme] .mood-chip,
+html[data-cozy-theme] .workout-month-tab{
+ background:var(--season-surface-soft)!important;
+ border-color:var(--season-border)!important;
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] :is(.section h3,.finance-panel-head,.body-card-head,.workout-planner-heading,.body-progress-heading,.health-daily-heading,.health-trend-head,.journal-label,.journey-head,.journey-month-title,.journey-star-heading,.mycal-top,.mycal-overview-head,.post-tracker-head,.post-tracker-project-title-row){
+ color:var(--season-text)!important;
+ border-color:var(--season-border)!important;
+}
+html[data-cozy-theme] :is(.finance-note,.body-chart-note,.body-model-caption,.body-model-legend,.workout-planner-note,.workout-month-caption,.workout-planner-foot,.health-entry-note,.health-daily-insight,.journey-foot,.journey-detail-meta,.journey-star-caption,.mycal-legend,.mycal-selected-date,.mycal-event-list,.post-tracker-foot,.post-tracker-project-meta,.post-tracker-empty,.empty,.hint,.sub,.kicker,.date,.foot){
+ color:var(--season-text-muted)!important;
+}
+html[data-cozy-theme] :is(input,select,textarea,.field,.ve-control){
+ background:var(--season-control)!important;
+ color:var(--season-text)!important;
+ border-color:var(--season-border)!important;
+}
+html[data-cozy-theme] :is(input,select,textarea)::placeholder{color:var(--season-text-muted)!important;opacity:.82}
+html[data-cozy-theme] :is(button,.btn,.finance-mini-btn,.post-tracker-btn,.journal-photo-btn,.mycal-add-trigger,.workout-month-tab,.mycal-nav){
+ background:var(--season-surface-soft)!important;
+ color:var(--season-text)!important;
+ border-color:var(--season-border)!important;
+}
+html[data-cozy-theme] :is(button,.btn,.finance-mini-btn,.post-tracker-btn,.journal-photo-btn,.mycal-add-trigger,.workout-month-tab,.mycal-nav):hover{
+ filter:brightness(.97) saturate(1.08);
+}
+html[data-cozy-theme] :is(table,.post-tracker-table) th,
+html[data-cozy-theme] :is(table,.post-tracker-table) td{
+ border-color:var(--season-border)!important;
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] :is(table,.post-tracker-table) th{background:var(--season-surface-soft)!important}
+html[data-cozy-theme] hr,
+html[data-cozy-theme] .journey-months,
+html[data-cozy-theme] .finance-list,
+html[data-cozy-theme] .body-records-list,
+html[data-cozy-theme] .mycal-event-list{border-color:var(--season-border)!important}
+html[data-cozy-theme] :is(.metric,.report-item strong,.finance-row strong,.journey-score,.journey-star-count,.body-progress-count,.post-tracker-summary,.focus-caption,.calendar-foot){
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] :is(.photo-placeholder,.photo-slot,.journal-photo,.gallery-card,.report-item,.report-track,.track,.bar){
+ border-color:var(--season-border)!important;
+}
+html[data-cozy-theme] :is(.photo-placeholder,.photo-slot){background:var(--season-surface-soft)!important;color:var(--season-text-muted)!important}
+html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:var(--season-border)!important}
+
 @keyframes cozyThemeFall{0%{transform:translate3d(0,-8vh,0) rotate(0)}100%{transform:translate3d(var(--drift),115vh,0) rotate(300deg)}}
 @keyframes cozyThemeTwinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){.cozy-theme-particle{animation:none!important;display:none!important}}
