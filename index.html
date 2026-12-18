@@ -1407,6 +1407,40 @@ html[data-cozy-theme^="halloween-"] #cozyVisualEditToggle{
 }
 </style>
 
+
+<style id="dark-theme-visual-editor-text-contrast">
+html[data-cozy-theme^="night-"] .ve-text-editor,
+html[data-cozy-theme^="halloween-"] .ve-text-editor{
+ background:var(--ve-soft)!important;border:1px solid var(--ve-line)!important;
+}
+html[data-cozy-theme^="night-"] .ve-text-editor .ve-control label,
+html[data-cozy-theme^="halloween-"] .ve-text-editor .ve-control label{
+ color:var(--ve-text)!important;font-weight:800!important;
+}
+html[data-cozy-theme^="night-"] .ve-text-editor textarea,
+html[data-cozy-theme^="night-"] .ve-text-editor input,
+html[data-cozy-theme^="halloween-"] .ve-text-editor textarea,
+html[data-cozy-theme^="halloween-"] .ve-text-editor input{
+ background:var(--ve-bg)!important;color:var(--ve-text)!important;
+ border:1px solid var(--ve-line)!important;caret-color:var(--ve-accent)!important;
+}
+html[data-cozy-theme^="night-"] .ve-text-editor textarea::placeholder,
+html[data-cozy-theme^="night-"] .ve-text-editor input::placeholder,
+html[data-cozy-theme^="halloween-"] .ve-text-editor textarea::placeholder,
+html[data-cozy-theme^="halloween-"] .ve-text-editor input::placeholder{
+ color:var(--ve-muted)!important;opacity:1!important;
+}
+html[data-cozy-theme^="night-"] .ve-text-editor button,
+html[data-cozy-theme^="halloween-"] .ve-text-editor button{
+ background:var(--ve-accent-soft)!important;border:1px solid var(--ve-accent)!important;
+ color:var(--ve-text)!important;font-weight:850!important;
+}
+html[data-cozy-theme^="night-"] .ve-text-hint,
+html[data-cozy-theme^="halloween-"] .ve-text-hint{
+ color:var(--ve-muted)!important;
+}
+</style>
+
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
