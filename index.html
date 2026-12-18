@@ -1136,6 +1136,35 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
 .health-vitamin-name{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 7px;border-radius:8px;background:#eaf3ef;color:#628c7c;font-size:10px;line-height:1.35;overflow-wrap:anywhere}
 .health-vitamin-name button{flex:0 0 auto;border:0;background:transparent;color:inherit;padding:0 1px;cursor:pointer;font-size:12px;line-height:1}
 </style>
+
+<style id="night-overview-contrast-fix">
+/* NIGHT THEME · restore clear contrast on the Overview header and progress cards only */
+html[data-cozy-theme^="night-"] .top .eyebrow{
+ background:#343b60!important;border:1px solid #68729c!important;color:#e3d8ff!important;
+ box-shadow:0 3px 12px rgba(5,8,24,.22)!important;
+}
+html[data-cozy-theme^="night-"] .top h1{color:#f5f0ff!important;text-shadow:0 2px 14px rgba(190,174,255,.16)!important}
+html[data-cozy-theme^="night-"] .date{color:#c3cbe7!important}
+html[data-cozy-theme^="night-"] .hero{
+ background:linear-gradient(120deg,#303958 0%,#343653 52%,#293b52 100%)!important;
+ border:1px solid #596487!important;
+}
+html[data-cozy-theme^="night-"] .hero h2{color:#fff2fb!important}
+html[data-cozy-theme^="night-"] .hero p{color:#d7dcef!important}
+html[data-cozy-theme^="night-"] .level{
+ background:rgba(17,24,49,.62)!important;border:1px solid #647096!important;color:#f1edff!important;
+}
+html[data-cozy-theme^="night-"] .level strong{color:#fff4ff!important}
+html[data-cozy-theme^="night-"] .level :is(span,small,p,div){color:#d5d9ef!important}
+html[data-cozy-theme^="night-"] .track{background:#171f3b!important;border:1px solid #596487!important}
+html[data-cozy-theme^="night-"] .grid>.card:nth-child(4n+1){background:linear-gradient(145deg,#343047,#44364f)!important;border-color:#68516d!important}
+html[data-cozy-theme^="night-"] .grid>.card:nth-child(4n+2){background:linear-gradient(145deg,#2c3454,#394266)!important;border-color:#59658d!important}
+html[data-cozy-theme^="night-"] .grid>.card:nth-child(4n+3){background:linear-gradient(145deg,#3b344c,#51405a)!important;border-color:#705879!important}
+html[data-cozy-theme^="night-"] .grid>.card:nth-child(4n+4){background:linear-gradient(145deg,#263b4b,#304b5a)!important;border-color:#4c7180!important}
+html[data-cozy-theme^="night-"] .grid>.card .kicker{color:#e0d5f4!important}
+html[data-cozy-theme^="night-"] .grid>.card .metric{color:#fff7ff!important;text-shadow:0 1px 8px rgba(5,8,24,.22)!important}
+html[data-cozy-theme^="night-"] .grid>.card .sub{color:#d1d6ed!important}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
