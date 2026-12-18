@@ -1025,6 +1025,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
  "use strict";
  const API="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev";
  const SESSION_KEY="cozy-cloud-session";
+ const BACKUP_KEY="device-local-backup-before-cloud-v1";
  const EXCLUDED=new Set([SESSION_KEY,"cozy-cloud-data"]);
  const nativeSet=Storage.prototype.setItem;
  const nativeRemove=Storage.prototype.removeItem;
@@ -1040,49 +1041,76 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
  };
- window.cozyCloudSync={ready:false,pending:0,lastError:"",flush:async()=>{}};
+ let pending=new Map(),timer=null,chain=Promise.resolve(),hooksInstalled=false;
+ window.cozyCloudSync={ready:false,pending:0,lastError:"",flush:async()=>{},login:async()=>({ok:false,error:"Cloud sign-in is unavailable."})};
+ const flush=()=>{
+  if(timer){clearTimeout(timer);timer=null}
+  const batch=[...pending.entries()];pending.clear();
+  if(!batch.length)return chain;
+  window.cozyCloudSync.pending=pending.size+batch.length;
+  chain=chain.then(async()=>{
+   const token=getSession();if(!token)throw new Error("Cloud session expired. Sign in again.");
+   for(const [k,v] of batch){if(v===null)await remove(token,k);else await send(token,k,v)}
+  }).then(()=>{window.cozyCloudSync.lastError="";})
+   .catch(error=>{window.cozyCloudSync.lastError=error.message;batch.forEach(([k,v])=>{if(!pending.has(k))pending.set(k,v)});});
+  return chain;
+ };
+ const schedule=()=>{if(timer)clearTimeout(timer);timer=setTimeout(flush,450)};
+ function installHooks(){
+  if(hooksInstalled)return;hooksInstalled=true;
+  Storage.prototype.setItem=function(key,value){
+   nativeSet.call(this,key,value);
+   if(this===localStorage&&window.cozyCloudSync.ready&&isStateKey(String(key))){pending.set(String(key),String(value));schedule()}
+  };
+  Storage.prototype.removeItem=function(key){
+   nativeRemove.call(this,key);
+   if(this===localStorage&&window.cozyCloudSync.ready&&isStateKey(String(key))){pending.set(String(key),null);schedule()}
+  };
+  window.cozyCloudSync.flush=flush;
+ }
+ async function syncWithToken(token){
+  const response=await fetch(API+"/api/state",{headers:{"Authorization":"Bearer "+token}});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
+  const cloud=result.items||{},localOnly={},conflicts={};
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);if(!isStateKey(key))continue;
+   const value=localStorage.getItem(key);
+   if(typeof value!=="string")continue;
+   if(Object.prototype.hasOwnProperty.call(cloud,key)){
+    if(cloud[key]?.value!==value)conflicts[key]=value;
+   }else localOnly[key]=value;
+  }
+  if(Object.keys(conflicts).length){
+   let previous={};
+   try{previous=JSON.parse(localStorage.getItem(BACKUP_KEY)||"{}")}catch(_){}
+   const backup={...previous,createdAt:new Date().toISOString(),items:{...(previous.items||{}),...conflicts}};
+   try{nativeSet.call(localStorage,BACKUP_KEY,JSON.stringify(backup))}
+   catch(_){throw new Error("There is not enough free browser storage to protect this phone's existing data. Nothing was replaced; free some storage and try again.")}
+  }
+  for(const [key,item] of Object.entries(cloud)){
+   if(isStateKey(key)&&typeof item?.value==="string"&&localStorage.getItem(key)!==item.value)nativeSet.call(localStorage,key,item.value);
+  }
+  for(const [key,value] of Object.entries(localOnly))await send(token,key,value);
+  window.cozyCloudSync.ready=true;
+  window.cozyCloudSync.lastError="";
+  installHooks();
+  return {downloaded:Object.keys(cloud).filter(k=>isStateKey(k)).length,uploaded:Object.keys(localOnly).length,protected:Object.keys(conflicts).length};
+ }
+ async function login(password){
+  const response=await fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:String(password||"")})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
+  nativeSet.call(localStorage,SESSION_KEY,result.token);
+  const summary=await syncWithToken(result.token);
+  return summary;
+ }
+ window.cozyCloudSync.login=login;
  async function start(){
   const token=getSession();if(!token)return;
   try{
-   const response=await fetch(API+"/api/state",{headers:{"Authorization":"Bearer "+token}});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
-   const cloud=result.items||{},localOnly={};let changed=false;
-   for(const [key,item] of Object.entries(cloud)){
-    if(!isStateKey(key)||typeof item?.value!=="string")continue;
-    if(localStorage.getItem(key)===null){nativeSet.call(localStorage,key,item.value);changed=true}
-   }
-   for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);if(!isStateKey(key))continue;
-    const value=localStorage.getItem(key);
-    if(typeof value==="string"&&(!Object.prototype.hasOwnProperty.call(cloud,key)||cloud[key]?.value!==value))localOnly[key]=value;
-   }
-   const missing=Object.keys(localOnly);
-   for(const key of missing)await send(token,key,localOnly[key]);
-   const pending=new Map();let timer=null,chain=Promise.resolve();
-   const flush=()=> {
-    if(timer){clearTimeout(timer);timer=null}
-    const batch=[...pending.entries()];pending.clear();
-    if(!batch.length)return chain;
-    window.cozyCloudSync.pending=pending.size+batch.length;
-    chain=chain.then(async()=>{
-     for(const [key,value] of batch){if(value===null)await remove(token,key);else await send(token,key,value)}
-    }).then(()=>{window.cozyCloudSync.lastError="";})
-      .catch(error=>{window.cozyCloudSync.lastError=error.message;batch.forEach(([k,v])=>{if(!pending.has(k))pending.set(k,v)});});
-    return chain;
-   };
-   const schedule=()=>{if(timer)clearTimeout(timer);timer=setTimeout(flush,450)};
-   Storage.prototype.setItem=function(key,value){
-    nativeSet.call(this,key,value);
-    if(this===localStorage&&window.cozyCloudSync.ready&&isStateKey(String(key))){pending.set(String(key),String(value));schedule()}
-   };
-   Storage.prototype.removeItem=function(key){
-    nativeRemove.call(this,key);
-    if(this===localStorage&&window.cozyCloudSync.ready&&isStateKey(String(key))){pending.set(String(key),null);schedule()}
-   };
-   window.cozyCloudSync.flush=flush;
-   window.cozyCloudSync.ready=true;
-   if(changed)location.reload();
+   const summary=await syncWithToken(token);
+   if(summary.protected||summary.downloaded)location.reload();
   }catch(error){window.cozyCloudSync.lastError=error.message;window.cozyCloudSync.ready=false;console.warn("Cozy cloud sync could not start:",error)}
  }
  start();
@@ -1563,8 +1591,14 @@ html[data-cozy-theme^="halloween-"] .hero p{
 <div class="kicker">CLOUDFLARE · PRIVATE DASHBOARD STORAGE</div>
 <label class="sub" for="workerUrl" hidden>Worker URL</label>
 <input class="field" id="workerUrl" value="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev" spellcheck="false" hidden>
-<label class="sub" for="appPassword" style="display:block;margin-top:10px" hidden>Cloud password</label>
-<input class="field" id="appPassword" type="password" placeholder="Cloud password" autocomplete="off" hidden>
+<div style="margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--white)">
+ <label class="sub" for="appPassword" style="display:block;margin-bottom:7px">Sign in to sync this device with your other devices</label>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <input class="field" id="appPassword" type="password" inputmode="numeric" maxlength="8" placeholder="Your 8-digit cloud password" autocomplete="current-password" style="flex:1;min-width:170px">
+  <button class="btn" id="cloudSignIn" type="button">☁️ Sign in & sync</button>
+ </div>
+ <div class="sub" style="margin-top:7px">Your password is used only to sign in and is not saved in this browser.</div>
+</div>
 <div class="actions"><button class="btn" id="refreshCloudData">↻ Refresh cloud data</button><button class="btn alt" id="saveHabits">Save today’s habits to cloud</button><button class="btn soft" id="clearLegacySettings">Clear old connection settings</button></div>
 <div id="cloudStatus" class="hint" role="status">Your cloud session loads automatically when you sign in.</div><div id="cloudCounts" class="hint"></div>
 <div id="cloudOverview" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"></div>
@@ -2466,6 +2500,19 @@ const workerUrlInput=document.getElementById('workerUrl');
 const appPasswordInput=document.getElementById('appPassword');
 const cloudStatus=document.getElementById('cloudStatus');
 const cloudCounts=document.getElementById('cloudCounts');
+const cloudSignInButton=document.getElementById('cloudSignIn');
+if(cloudSignInButton)cloudSignInButton.onclick=async()=>{
+ const input=document.getElementById('appPassword'),password=input?.value||'';
+ if(!/^\\d{8}$/.test(password)){cloudStatus.textContent='Enter your 8-digit cloud password.';input?.focus();return}
+ cloudSignInButton.disabled=true;cloudSignInButton.textContent='Syncing…';cloudStatus.textContent='Connecting securely and restoring your cloud dashboard…';
+ try{
+  const result=await window.cozyCloudSync.login(password);
+  input.value='';
+  cloudStatus.textContent='✓ This device is synced · '+result.downloaded+' cloud items loaded · '+result.uploaded+' device-only items uploaded'+(result.protected?' · '+result.protected+' previous local items safely backed up':'')+'. Reloading…';
+  setTimeout(()=>location.reload(),350);
+ }catch(error){cloudStatus.textContent='Could not sync this device: '+error.message}
+ finally{cloudSignInButton.disabled=false;cloudSignInButton.textContent='☁️ Sign in & sync'}
+};
 // Load badges and monthly report cards from your cloud database.
 const CLOUD_API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
 try{
@@ -3821,6 +3868,25 @@ buildCozySideNav();
  render();
 })();
 </script>
+<style id="cozy-mobile-hero-and-cloud">
+@media(max-width:760px){
+ .wrap{width:100%;max-width:100%;box-sizing:border-box;overflow-x:clip}
+ .hero{width:100%;max-width:100%;box-sizing:border-box;grid-template-columns:minmax(0,1fr);gap:18px;padding:20px 17px}
+ .hero>div,.hero .level{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ .hero h2,.hero p,.hero .kicker,.hero .sub,.hero .level strong{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+ .hero .level{padding-top:14px;border-top:1px solid rgba(255,255,255,.55);text-align:left}
+ .hero .level strong{font-size:clamp(20px,6vw,27px);line-height:1.3}
+ .hero .track{width:100%;max-width:100%}
+ .hero .streak{display:flex;flex-wrap:wrap;gap:7px;max-width:100%}
+ .hero .streak span{flex:0 0 22px}
+ #appPassword{box-sizing:border-box;max-width:100%}
+}
+@media(max-width:380px){
+ .wrap{padding-left:11px;padding-right:11px}
+ .hero{padding:18px 14px;border-radius:22px}
+ .hero h2{font-size:21px}
+}
+</style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
