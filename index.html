@@ -2504,7 +2504,7 @@ const cloudCounts=document.getElementById('cloudCounts');
 const cloudSignInButton=document.getElementById('cloudSignIn');
 if(cloudSignInButton)cloudSignInButton.onclick=async()=>{
  const input=document.getElementById('appPassword'),password=input?.value||'';
- if(!/^\\d{8}$/.test(password)){cloudStatus.textContent='Enter your 8-digit cloud password.';input?.focus();return}
+ if(!/^\d{8}$/.test(password)){cloudStatus.textContent='Enter your 8-digit cloud password.';input?.focus();return}
  cloudSignInButton.disabled=true;cloudSignInButton.textContent='Syncing…';cloudStatus.textContent='Connecting securely and restoring your cloud dashboard…';
  try{
   const result=await window.cozyCloudSync.login(password);
