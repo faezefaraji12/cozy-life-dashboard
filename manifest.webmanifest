@@ -3,7 +3,7 @@
   "name": "The Cozy Life OS",
   "short_name": "Cozy Life",
   "description": "Your cozy personal life dashboard",
-  "start_url": "./?source=homescreen",
+  "start_url": "./?source=homescreen&icon=2",
   "scope": "./",
   "display": "standalone",
   "display_override": [
@@ -14,14 +14,8 @@
   "theme_color": "#fff7fb",
   "icons": [
     {
-      "src": "./icons/cozy-cat-icon.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/cozy-cat-icon.svg",
-      "sizes": "512x512",
+      "src": "./icons/cozy-strawberry-cat-v2.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
