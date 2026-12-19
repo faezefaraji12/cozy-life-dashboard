@@ -1863,7 +1863,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 
 
 <style id="cozy-daily-facts-style">
-.cozy-daily-fact-card{width:min(100%,760px);max-width:760px;margin:14px auto 16px;padding:0;border:0;background:transparent;box-shadow:none;box-sizing:border-box}
+.cozy-daily-fact-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:stretch;gap:14px;width:min(100%,980px);max-width:980px;margin:14px auto 16px;padding:0;border:0;background:transparent;box-shadow:none;box-sizing:border-box}.cozy-daily-fact-card>.cozy-fact-single-bg{min-width:0;height:100%}.cozy-daily-fact-card>.mycal-overview-events{display:block;min-width:0;align-self:stretch;box-sizing:border-box;padding:17px 18px;border:1px solid rgba(220,205,228,.72);border-radius:22px;background:linear-gradient(145deg,#fffafd,#f6f2fb);box-shadow:0 8px 22px rgba(151,126,164,.09)}.cozy-daily-fact-card>.mycal-overview-events:empty{display:none}.cozy-fact-banner-actions{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}.cozy-daily-fact-card:hover .cozy-fact-banner-actions,.cozy-daily-fact-card:focus-within .cozy-fact-banner-actions,.cozy-daily-fact-card.cozy-fact-actions-visible .cozy-fact-banner-actions{opacity:1;visibility:visible;pointer-events:auto}
 .cozy-fact-single-bg{position:relative;display:grid;place-items:center;min-height:250px;overflow:hidden;border:1px solid #eadfeb;border-radius:23px;background:linear-gradient(135deg,#d9c8e7,#c9d9ee 52%,#edcbd7);background-position:center;background-size:cover}
 .cozy-fact-single-shade{position:absolute;inset:0;background:linear-gradient(135deg,rgba(35,27,43,.48),rgba(35,27,43,.22) 50%,rgba(35,27,43,.48))}
 .cozy-fact-single-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:min(820px,100%);padding:56px 28px 34px;text-align:center}
@@ -1872,7 +1872,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 .cozy-fact-text{margin:0;color:#fff;font-size:clamp(18px,2.7vw,27px);line-height:1.9;font-weight:750;text-shadow:0 2px 14px rgba(20,14,25,.6);overflow-wrap:anywhere}
 .cozy-fact-date{color:#ffffffdf;font-size:11px;font-weight:650;text-shadow:0 1px 8px rgba(20,14,25,.5)}
 .cozy-fact-banner-actions{position:absolute;z-index:2;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.cozy-fact-banner-actions .mini{font-size:10px}
-@media(max-width:600px){.cozy-fact-single-bg{min-height:210px}.cozy-fact-single-content{padding:55px 17px 25px;gap:10px}.cozy-fact-text{font-size:17px}.cozy-fact-banner-actions{top:7px;right:7px;left:7px}.cozy-fact-banner-actions .mini{padding:6px 8px;font-size:9px}}
+@media(max-width:700px){.cozy-daily-fact-card{grid-template-columns:minmax(0,1fr);max-width:100%}.cozy-daily-fact-card>.mycal-overview-events{order:2}.cozy-daily-fact-card>.cozy-fact-single-bg{order:1}}\n@media(max-width:600px){.cozy-fact-single-bg{min-height:210px}.cozy-fact-single-content{padding:55px 17px 25px;gap:10px}.cozy-fact-text{font-size:17px}.cozy-fact-banner-actions{top:7px;right:7px;left:7px}.cozy-fact-banner-actions .mini{padding:6px 8px;font-size:9px}}
 </style>
 </head>
 <body><main class="wrap">
@@ -1882,9 +1882,9 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
  <button class="btn" type="button" id="createMigrationBackup">Create full backup</button>
 </section>
 
-<div id="mycalOverviewEvents" class="mycal-overview-events" data-dashboard-pages="overview" data-dashboard-page="overview" style="display:none"></div>
 <div id="dailyOccasionBanner" class="daily-occasion-banner" data-dashboard-pages="overview" data-dashboard-page="overview" hidden></div>
 <section class="cozy-daily-fact-card cozy-fact-single" id="cozyDailyFactCard" data-dashboard-pages="overview" data-dashboard-page="overview" data-ve-movable="true" data-ve-block-key="daily-fun-fact" data-ve-surface-key="daily-fun-fact-card" aria-label="Daily fun fact">
+ <div id="mycalOverviewEvents" class="mycal-overview-events" data-dashboard-pages="overview" data-dashboard-page="overview" style="display:none"></div>
  <div class="cozy-fact-single-bg" id="cozyFactBanner">
   <div class="cozy-fact-single-shade"></div>
   <div class="cozy-fact-single-content">
@@ -3755,6 +3755,9 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  if(overviewAnchor&&overviewIntro.length)overviewIntro.forEach(el=>wrap.insertBefore(el,overviewAnchor));
  const dailyFactCard=wrap.querySelector('#cozyDailyFactCard'),dashboardHeader=wrap.querySelector('header.top');
  if(dailyFactCard&&dashboardHeader)dashboardHeader.insertAdjacentElement('afterend',dailyFactCard);
+ const factCardForActions=document.getElementById('cozyDailyFactCard');
+ if(factCardForActions&&!factCardForActions.dataset.actionRevealBound){factCardForActions.dataset.actionRevealBound='1';factCardForActions.addEventListener('click',event=>{if(event.target.closest('.cozy-fact-banner-actions'))return;factCardForActions.classList.add('cozy-fact-actions-visible')});document.addEventListener('click',event=>{if(!factCardForActions.contains(event.target))factCardForActions.classList.remove('cozy-fact-actions-visible')});}
+
  ensureResizeHandles();
  function blockBelongsToPage(block,page){
   if(block.dataset.veCustomId)return block.dataset.veCustomPage===page;
