@@ -1919,7 +1919,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 </section>
 
 <section class="cozy-overview-top-row" data-dashboard-pages="overview" data-dashboard-page="overview" aria-label="Daily overview">
- <section class="cozy-todays-events" aria-label="Today’s events"><div class="cozy-todays-events-title">TODAY’S EVENTS</div><div id="mycalOverviewEvents" class="mycal-overview-events"></div><div id="dailyOccasionBanner" class="daily-occasion-banner" hidden></div></section>
+ <section class="cozy-todays-events" aria-label="Today’s events"><div class="cozy-todays-events-title">TODAY’S EVENTS</div><div id="mycalOverviewEvents" class="mycal-overview-events"></div><div id="futureMemoryTodayEvents" class="future-memory-today-events" data-dashboard-pages="overview" data-dashboard-page="overview" hidden></div><div id="dailyOccasionBanner" class="daily-occasion-banner" hidden></div></section>
  <section class="cozy-daily-fact-card cozy-fact-single" id="cozyDailyFactCard" data-ve-movable="true" data-ve-block-key="daily-fun-fact" data-ve-surface-key="daily-fun-fact-card" aria-label="Daily fun fact">
  <div class="cozy-fact-single-bg" id="cozyFactBanner">
   <div class="cozy-fact-single-shade"></div>
@@ -2018,6 +2018,21 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 </section>
 
 <section class="card journal-card">
+ <div class="future-memories-block" id="futureMemories">
+  <div class="future-memories-heading"><div><div class="kicker">✦ A LETTER TO YOUR FUTURE SELF</div><h3>🔐 Future Memories</h3><p>Write something for a future day. Your words stay locked until the date you choose.</p></div></div>
+  <form id="futureMemoryForm" class="future-memory-form">
+   <label>Memory title<input class="field" id="futureMemoryTitle" maxlength="100" required placeholder="A little surprise for future me…"></label>
+   <label>Your message<textarea class="field" id="futureMemoryBody" rows="4" maxlength="10000" required placeholder="What would you like your future self to remember?"></textarea></label>
+   <div class="future-memory-form-row">
+    <label>Unlock date<input class="field" id="futureMemoryDate" type="date" required></label>
+    <label>Photos, videos or audio <span class="sub">(saved only on this device)</span><input class="field" id="futureMemoryFiles" type="file" accept="image/*,video/*,audio/*" multiple></label>
+   </div>
+   <div class="future-memory-file-note" id="futureMemoryFileNote">Attachments are optional and stored on this device only. Text and dates are stored in your private cloud account.</div>
+   <div class="actions"><button class="btn" id="futureMemorySave" type="submit">🔒 Seal this memory</button></div>
+   <div class="hint" id="futureMemoryStatus" role="status" aria-live="polite">Sign in to Cloud Data to save a future memory.</div>
+  </form>
+  <div class="future-memory-list" id="futureMemoryList"></div>
+ </div>
  <textarea class="field note" id="notes" placeholder="What happened today? What do you want to remember?"></textarea>
  <div class="journal-tools">
   <div class="journal-mood"><span class="journal-label">Today’s mood</span><div class="mood-options" id="moodOptions">
@@ -5496,7 +5511,94 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
 })();
 </script>
 
-</body></html>
+
+<script id="cozy-future-memories-script">
+(()=> {
+ "use strict";
+ const API="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev";
+ const $=id=>document.getElementById(id);
+ const form=$("futureMemoryForm"),list=$("futureMemoryList"),status=$("futureMemoryStatus"),todayHost=$("futureMemoryTodayEvents");
+ if(!form||!list||!status)return;
+ const token=()=>{try{return localStorage.getItem("cozy-cloud-session")||""}catch(_){return ""}};
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const dateLabel=value=>new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"}).format(new Date(value+"T12:00:00Z"));
+ const request=async(method,body)=>{
+  const t=token();if(!t)throw new Error("ابتدا از بخش Cloud Data وارد حساب ابری شو.");
+  const res=await fetch(API+"/api/future-memories",{method,headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.ok)throw new Error(data.error||("HTTP "+res.status));
+  return data;
+ };
+ let dbPromise=null,objectUrls=[];
+ function mediaDb(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((resolve,reject)=>{
+   const open=indexedDB.open("cozy-future-memory-media",1);
+   open.onupgradeneeded=()=>{if(!open.result.objectStoreNames.contains("files"))open.result.createObjectStore("files",{keyPath:"id"})};
+   open.onsuccess=()=>resolve(open.result);open.onerror=()=>reject(open.error||new Error("Local attachment storage is unavailable."));
+  });return dbPromise;
+ }
+ async function saveMedia(id,files){
+  if(!files.length)return;const db=await mediaDb();
+  await new Promise((resolve,reject)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put({id,files:files.map(f=>({name:f.name,type:f.type,blob:f}))});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Could not save attachments."))});
+ }
+ async function getMedia(id){
+  const db=await mediaDb();return await new Promise((resolve,reject)=>{const tx=db.transaction("files","readonly"),req=tx.objectStore("files").get(id);req.onsuccess=()=>resolve(req.result?.files||[]);req.onerror=()=>reject(req.error)});
+ }
+ async function deleteMedia(id){try{const db=await mediaDb();await new Promise((resolve,reject)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(_){}}
+ function clearUrls(){objectUrls.forEach(url=>URL.revokeObjectURL(url));objectUrls=[]}
+ async function renderMedia(id){
+  let files=[];try{files=await getMedia(id)}catch(_){}
+  const host=list.querySelector('[data-media-for="'+id+'"]');if(!host||!files.length)return;
+  host.innerHTML=files.map(file=>{
+   const url=URL.createObjectURL(file.blob);objectUrls.push(url);
+   if(file.type.startsWith("image/"))return '<div><img src="'+url+'" alt="'+esc(file.name)+'"><div class="future-memory-media-name">'+esc(file.name)+'</div></div>';
+   if(file.type.startsWith("video/"))return '<div><video controls preload="metadata" src="'+url+'"></video><div class="future-memory-media-name">'+esc(file.name)+'</div></div>';
+   if(file.type.startsWith("audio/"))return '<div><audio controls preload="metadata" src="'+url+'"></audio><div class="future-memory-media-name">'+esc(file.name)+'</div></div>';
+   return "";
+  }).join("");
+ }
+ async function load(){
+  if(!token()){status.textContent="برای ذخیره و دیدن خاطرات، ابتدا از بخش Cloud Data وارد شو.";list.innerHTML="";if(todayHost){todayHost.hidden=true;todayHost.innerHTML=""}return}
+  status.textContent="در حال دریافت خاطرات…";
+  try{
+   const data=await request("GET"),items=data.items||[];clearUrls();
+   list.innerHTML=items.length?items.map(item=>{
+    const locked=!item.unlocked;
+    return '<article class="future-memory-card '+(locked?"is-locked":"is-open")+'"><div class="future-memory-card-head"><div class="future-memory-card-title">'+(locked?"🔒 ":"🔓 ")+esc(item.title)+'</div><span class="future-memory-lock">'+(locked?"Locked":"Unlocked")+'</span></div><div class="future-memory-date">'+(locked?"Opens on ":"Opened on ")+esc(dateLabel(item.unlockDate))+'</div>'+(locked?'<p class="future-memory-message">این خاطره تا تاریخ مشخص‌شده قفل است. ♡</p>':'<p class="future-memory-message">'+esc(item.body||"")+'</p><div class="future-memory-media" data-media-for="'+esc(item.id)+'"></div>')+'<button type="button" class="future-memory-delete" data-delete-memory="'+esc(item.id)+'">Delete memory</button></article>';
+   }).join(""):'<div class="journal-empty">هنوز خاطره‌ای برای آینده نساختی. ♡</div>';
+   status.textContent="✓ خاطراتت با حساب ابری همگام هستند. متن خاطرات قفل‌شده تا تاریخ انتشار از سرور دریافت نمی‌شود.";
+   for(const item of items)if(item.unlocked)await renderMedia(item.id);
+   if(todayHost){const today=items.filter(item=>item.unlockedToday);todayHost.innerHTML=today.map(item=>'<div>🔓 یک خاطره با عنوان <strong>«'+esc(item.title)+'»</strong> امروز باز شد. ♡</div>').join("");todayHost.hidden=!today.length}
+   scheduleUnlock();
+  }catch(error){status.textContent="خطا در دریافت خاطرات: "+error.message}
+ }
+ let unlockTimer=null;
+ function scheduleUnlock(){if(unlockTimer)clearTimeout(unlockTimer);const now=new Date(),next=new Date(now);next.setUTCHours(24,0,3,0);unlockTimer=setTimeout(load,Math.max(1000,next-now))}
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const title=$("futureMemoryTitle").value.trim(),body=$("futureMemoryBody").value.trim(),unlockDate=$("futureMemoryDate").value,files=[...($("futureMemoryFiles").files||[])];
+  if(!title||!body||!unlockDate){status.textContent="عنوان، متن و تاریخ بازشدن را کامل کن.";return}
+  if(files.length>10||files.reduce((sum,file)=>sum+file.size,0)>25*1024*1024){status.textContent="حداکثر ۱۰ فایل و مجموعاً ۲۵ مگابایت می‌توانی انتخاب کنی.";return}
+  const button=$("futureMemorySave");button.disabled=true;button.textContent="Saving…";
+  try{
+   const id=crypto.randomUUID();await request("POST",{id,title,body,unlockDate});
+   let mediaWarning="";if(files.length){try{await saveMedia(id,files)}catch(error){mediaWarning=" متن ذخیره شد، اما فایل‌های محلی ذخیره نشدند: "+error.message}}
+   form.reset();$("futureMemoryDate").min=new Date(Date.now()+86400000).toISOString().slice(0,10);
+   status.textContent="✓ خاطره ذخیره شد و تا تاریخ انتخابی قفل می‌ماند."+mediaWarning;await load();
+  }catch(error){status.textContent="ذخیره انجام نشد: "+error.message}
+  finally{button.disabled=false;button.textContent="🔒 Seal this memory"}
+ });
+ list.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-delete-memory]");if(!button)return;const id=button.dataset.deleteMemory;
+  if(!confirm("این خاطره برای همیشه حذف شود؟"))return;button.disabled=true;
+  try{await request("DELETE",{id});await deleteMedia(id);await load()}catch(error){status.textContent="حذف انجام نشد: "+error.message;button.disabled=false}
+ });
+ $("futureMemoryDate").min=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ $("futureMemoryFiles").addEventListener("change",()=>{const files=[...$("futureMemoryFiles").files];$("futureMemoryFileNote").textContent=files.length?files.length+" file(s) selected · stored on this device only.":"Attachments are optional and stored on this device only. Text and dates are stored in your private cloud account."});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});load();
+})();
+</script></body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
 .mycal-main,.mycal-side{padding:25px}
@@ -5778,4 +5880,31 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
 }
 
 
+</style>
+
+<style id="cozy-future-memories-style">
+.future-memories-block{margin:0 0 20px;padding:17px;border:1px solid #e8dbea;border-radius:20px;background:linear-gradient(145deg,#fffafd,#f8f5ff);box-shadow:0 8px 22px rgba(151,115,157,.08)}
+.future-memories-heading h3{margin:4px 0 5px;color:#705b78;font-size:19px}
+.future-memories-heading p,.future-memory-file-note{margin:0;color:#95859b;font-size:12px;line-height:1.7}
+.future-memory-form{display:grid;gap:11px;margin-top:15px}
+.future-memory-form label{display:grid;gap:6px;color:#75647c;font-size:12px;font-weight:750;min-width:0}
+.future-memory-form-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+.future-memory-form input[type=file]{font-size:11px;padding:9px;max-width:100%}
+.future-memory-file-note{padding:9px 11px;border-radius:12px;background:#f1edf7}
+.future-memory-list{display:grid;gap:10px;margin-top:15px}
+.future-memory-card{padding:13px;border:1px solid #e8dfea;border-radius:15px;background:rgba(255,255,255,.72);min-width:0}
+.future-memory-card.is-locked{background:linear-gradient(135deg,#f8f5fc,#fdf8fb);border-style:dashed}
+.future-memory-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.future-memory-card-title{font-size:14px;font-weight:850;color:#705b78;overflow-wrap:anywhere}
+.future-memory-lock{font-size:12px;color:#a18ca7;white-space:nowrap}
+.future-memory-date{font-size:11px;color:#9a8b9f;margin-top:5px}
+.future-memory-message{font-size:13px;line-height:1.85;color:#65596b;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0}
+.future-memory-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.future-memory-media img,.future-memory-media video{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:11px;background:#eee8f1}
+.future-memory-media audio{width:100%;min-width:0}
+.future-memory-media-name{font-size:10px;color:#8f8095;overflow-wrap:anywhere}
+.future-memory-today-events{margin:8px 0 10px;padding:10px 13px;border:1px solid #ead8e8;border-radius:14px;background:linear-gradient(120deg,#fff6fb,#f6f3ff);color:#795f7b;font-size:12px;line-height:1.7}
+.future-memory-today-events strong{font-weight:850}
+.future-memory-delete{border:0;background:transparent;color:#b48b9b;font-size:11px;cursor:pointer;padding:5px 0;margin-top:6px}
+@media(max-width:600px){.future-memories-block{padding:13px;border-radius:16px}.future-memory-form-row{grid-template-columns:1fr}.future-memory-card-head{align-items:flex-start}}
 </style>
