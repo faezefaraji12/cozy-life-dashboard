@@ -1861,49 +1861,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
  @media(max-width:600px){#cozyPageBackgroundLayer::before{inset:-18px;background-position:center center}#cozyPageBackgroundSettings .ve-image-row{display:grid;grid-template-columns:1fr}}
 </style>
 
-<style id="pip-pet-game-v1">
-#pipPetPage{margin:24px 0 34px;color:var(--ink,#55485d)}
-.pip-shell{overflow:hidden;border:1px solid rgba(202,177,211,.42);border-radius:27px;background:linear-gradient(145deg,#fffafd,#f8f3fc 55%,#f0f8fa);box-shadow:0 16px 42px rgba(112,91,125,.09)}
-.pip-hero{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px 22px;background:linear-gradient(110deg,#fbeaf1,#f0eafa 55%,#e8f5f7);border-bottom:1px solid #eee4f0}
-.pip-title{margin:0;font-size:23px;color:#70566e}.pip-subtitle{margin:5px 0 0;color:#9a879e;font-size:12px}
-.pip-wallet{flex:0 0 auto;padding:10px 14px;border:1px solid #fff;border-radius:16px;background:#ffffffb8;text-align:center;box-shadow:0 5px 16px #a88eaa18}.pip-wallet strong{display:block;color:#8c6ba0;font-size:21px}.pip-wallet span{font-size:10px;color:#a38fa5}
-.pip-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);gap:18px;padding:18px}
-.pip-stage-wrap{min-width:0}.pip-stage{position:relative;display:grid;place-items:center;min-height:320px;overflow:hidden;border:1px solid #e9ddeb;border-radius:24px;background:linear-gradient(180deg,#f8f2fb 0%,#fdf7f7 65%,#f4e9ef 100%);isolation:isolate}
-.pip-stage:before{content:"";position:absolute;inset:auto 8% 12px;height:24px;border-radius:50%;background:#cbb6ce40;filter:blur(8px)}
-.pip-room-window{position:absolute;top:24px;left:24px;width:62px;height:78px;border:5px solid #fff;border-radius:15px;background:linear-gradient(135deg,#d9eff5,#fff4d8);box-shadow:0 4px 14px #9b83a21a}
-.pip-room-window:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#fff}.pip-room-window:before{content:"";position:absolute;top:50%;left:0;right:0;height:3px;background:#fff}
-.pip-room-shelf{position:absolute;right:22px;bottom:62px;width:62px;height:9px;border-radius:5px;background:#cdaec2;box-shadow:0 8px 0 -2px #b58da9}
-.pip-room-shelf:after{content:"🪴";position:absolute;right:13px;bottom:8px;font-size:24px}
-.pip-room-decor{position:absolute;right:20px;top:20px;font-size:26px;filter:drop-shadow(0 3px 2px #8f789533)}
-.pip-character{position:relative;z-index:2;width:min(65%,220px);max-height:250px;filter:drop-shadow(0 9px 5px #8c719533);transition:transform .25s}
-.pip-character.bounce{animation:pipBounce .55s ease}.pip-character svg{display:block;width:100%;height:auto;overflow:visible}
-@keyframes pipBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-18px) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}}
-.pip-stage-name{position:absolute;z-index:3;bottom:13px;left:0;right:0;text-align:center;color:#8b718b;font-weight:800;font-size:13px}
-.pip-mood{margin:12px 0 0;padding:11px 14px;border-radius:15px;background:#fff9fc;color:#947e95;font-size:12px;text-align:center}
-.pip-stats{display:grid;gap:11px;align-content:start}
-.pip-stat{padding:12px 13px;border:1px solid #eee5ef;border-radius:16px;background:#ffffffb8}
-.pip-stat-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;color:#8b758e;font-size:11px;font-weight:750}
-.pip-stat-track{height:9px;overflow:hidden;border-radius:20px;background:#f0eaf2}.pip-stat-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#efbfd4,#b9a9e8,#a9d8e9);transition:width .25s}
-.pip-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:3px}
-.pip-action{min-height:48px;border:1px solid #eaddec;border-radius:15px;background:linear-gradient(135deg,#fff,#fbf3fa);color:#785f7d;font:inherit;font-size:12px;font-weight:750;cursor:pointer;transition:transform .16s,box-shadow .16s}
-.pip-action:hover{transform:translateY(-2px);box-shadow:0 6px 15px #9d7c9e18}.pip-action:disabled{opacity:.42;cursor:not-allowed;transform:none}
-.pip-tabs{display:flex;gap:7px;overflow-x:auto;padding:0 18px 14px;scrollbar-width:thin}
-.pip-tab{flex:0 0 auto;border:1px solid #e9deeb;border-radius:13px;padding:9px 13px;background:#fff;color:#927f96;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
-.pip-tab.active{background:linear-gradient(110deg,#f6dfe9,#eae4f7);border-color:#e4cfe4;color:#745a78}
-.pip-shop{margin:0 18px 18px;padding:16px;border:1px solid #eee4ef;border-radius:20px;background:#ffffffa8}
-.pip-shop-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.pip-shop-head h3{margin:0;color:#755e7c;font-size:15px}.pip-shop-head small{color:#aa96a9;font-size:10px}
-.pip-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.pip-item{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:12px 8px;border:1px solid #eee5ef;border-radius:16px;background:#fff;text-align:center}
-.pip-item-art{display:grid;place-items:center;width:54px;height:48px;border-radius:14px;background:linear-gradient(135deg,#fcf0f5,#f0edfa);font-size:27px}
-.pip-item strong{color:#806a83;font-size:11px}.pip-item small{color:#aa91a7;font-size:10px}
-.pip-item button{width:100%;padding:7px 5px;border:0;border-radius:10px;background:#f3e8f5;color:#795f80;font:inherit;font-size:10px;font-weight:800;cursor:pointer}.pip-item button:disabled{opacity:.45;cursor:not-allowed}
-.pip-colors{display:flex;justify-content:center;flex-wrap:wrap;gap:11px;padding:12px}
-.pip-color-choice{width:39px;height:39px;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #e8dce9;cursor:pointer}.pip-color-choice.selected{box-shadow:0 0 0 3px #b895c0}
-.pip-footnote{margin:0 18px 18px;color:#a894a7;font-size:10px;line-height:1.6;text-align:center}
-.pip-toast{min-height:18px;margin:0 18px 12px;color:#8e7294;font-size:11px;text-align:center}
-@media(max-width:760px){.pip-layout{grid-template-columns:1fr;padding:12px}.pip-stage{min-height:285px}.pip-hero{padding:17px}.pip-title{font-size:20px}.pip-wallet{padding:8px 11px}.pip-items{grid-template-columns:repeat(2,minmax(0,1fr))}.pip-tabs{padding-left:12px;padding-right:12px}.pip-shop{margin-left:12px;margin-right:12px}.pip-footnote{margin-left:12px;margin-right:12px}}
-@media(max-width:380px){.pip-title{font-size:18px}.pip-layout{padding:9px}.pip-stage{min-height:250px}}
-</style>
+
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PERSONAL GROWTH</div></header>
@@ -2310,33 +2268,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
  <form id="ptProjectForm" class="post-tracker-add"><input id="ptProjectTitle" maxlength="120" placeholder="Enter project title..." required><button class="post-tracker-btn" type="submit">＋ Add Project</button></form>
  <div id="ptProjectsList"></div><div class="post-tracker-foot">Upload dates are recorded automatically when you tick Uploaded. Dates are shown in the Persian calendar and saved in this browser.</div>
 </section>
-<section id="pipPetPage" data-dashboard-pages="pip-pet" data-dashboard-page="pip-pet" aria-label="Pip pet game">
- <div class="pip-shell">
-  <header class="pip-hero"><div><h2 class="pip-title">🐾 Pip’s Little Home</h2><p class="pip-subtitle">A tiny friend, a cozy room, and lots of little ways to care.</p></div><div class="pip-wallet"><strong id="pipWallet">0</strong><span>XP to spend ✦</span></div></header>
-  <div class="pip-layout">
-   <div class="pip-stage-wrap"><div class="pip-stage" id="pipStage"><div class="pip-room-window"></div><div class="pip-room-decor" id="pipRoomDecor">✨</div><div class="pip-room-shelf"></div><div class="pip-character" id="pipCharacter"></div><div class="pip-stage-name">Pip ♡</div></div><div class="pip-mood" id="pipMood">Pip is happy you’re here!</div></div>
-   <div class="pip-stats">
-    <div class="pip-stat"><div class="pip-stat-head"><span>🍓 Hunger</span><strong id="pipHungerText">100%</strong></div><div class="pip-stat-track"><span id="pipHungerBar" style="width:100%"></span></div></div>
-    <div class="pip-stat"><div class="pip-stat-head"><span>💗 Happiness</span><strong id="pipHappyText">100%</strong></div><div class="pip-stat-track"><span id="pipHappyBar" style="width:100%"></span></div></div>
-    <div class="pip-stat"><div class="pip-stat-head"><span>🫧 Cleanliness</span><strong id="pipCleanText">100%</strong></div><div class="pip-stat-track"><span id="pipCleanBar" style="width:100%"></span></div></div>
-    <div class="pip-actions">
-     <button class="pip-action" type="button" data-pip-care="feed">🍓 Feed Pip · 3 XP</button>
-     <button class="pip-action" type="button" data-pip-care="pet">💗 Give cuddles · Free</button>
-     <button class="pip-action" type="button" data-pip-care="bath">🛁 Take a bath · 4 XP</button>
-     <button class="pip-action" type="button" data-pip-care="play">🧸 Play together · 2 XP</button>
-    </div>
-   </div>
-  </div>
-  <div class="pip-tabs" role="tablist" aria-label="Pip customization">
-   <button type="button" class="pip-tab active" data-pip-tab="wardrobe">👗 Wardrobe</button>
-   <button type="button" class="pip-tab" data-pip-tab="colors">🎨 Colors</button>
-   <button type="button" class="pip-tab" data-pip-tab="room">🪴 Room decor</button>
-  </div>
-  <div class="pip-shop" id="pipShop"></div>
-  <div class="pip-toast" id="pipToast" aria-live="polite"></div>
-  <p class="pip-footnote">Your Pip progress is saved automatically and syncs through Cloud Data when this device is connected. XP spent here is deducted from your available pet-game balance, not from your lifetime XP total.</p>
- </div>
-</section>
+
 </main>
 
 <script>
@@ -3213,7 +3145,6 @@ function buildCozySideNav(){
   {icon:'🌿',label:'Health',target:'health'},
   {icon:'📦',label:'Post Tracker',target:'post-tracker'},
   
-  {icon:'🐾',label:'Pip’s Pet',target:'pip-pet'},
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
  const main=document.querySelector('.wrap');if(!main)return;
@@ -4114,80 +4045,6 @@ $('veStickerInput').addEventListener('change',e=>{
  updateModeUI();
 })();
 
-</script><script id="pip-pet-game-script-v1">
-(()=>{
- "use strict";
- const KEY='cozy-pip-pet-v1',el=id=>document.getElementById(id);
- const colors=[{id:'cream',name:'Vanilla',hex:'#f5d9bb',cost:0},{id:'pink',name:'Strawberry',hex:'#f3b8c9',cost:18},{id:'lavender',name:'Lavender',hex:'#c9b9e8',cost:24},{id:'mint',name:'Mint',hex:'#a9d9c8',cost:24},{id:'blue',name:'Cloud',hex:'#a9cce9',cost:30},{id:'peach',name:'Peach',hex:'#efb18f',cost:30}];
- const clothes=[{id:'none',name:'No outfit',art:'♡',cost:0},{id:'bow',name:'Tiny bow',art:'🎀',cost:12},{id:'scarf',name:'Cozy scarf',art:'🧣',cost:20},{id:'crown',name:'Little crown',art:'👑',cost:28},{id:'hoodie',name:'Cloud hoodie',art:'🧥',cost:34},{id:'flower',name:'Flower clip',art:'🌼',cost:18}];
- const decor=[{id:'plant',name:'Tiny plant',art:'🪴',cost:12},{id:'lamp',name:'Moon lamp',art:'🌙',cost:20},{id:'books',name:'Book stack',art:'📚',cost:18},{id:'cloud',name:'Cloud cushion',art:'☁️',cost:24},{id:'rainbow',name:'Rainbow rug',art:'🌈',cost:30},{id:'star',name:'Star garland',art:'⭐',cost:35}];
- const defaults={hunger:86,happy:90,clean:88,color:'cream',ownedClothes:['none'],clothes:'none',ownedDecor:[],decor:'',spent:0,lastTick:Date.now()};
- let state;try{state={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(_){state={...defaults}}
- state.ownedClothes=Array.isArray(state.ownedClothes)?state.ownedClothes:['none'];state.ownedDecor=Array.isArray(state.ownedDecor)?state.ownedDecor:[];
- const clamp=n=>Math.max(0,Math.min(100,Math.round(Number(n)||0)));
- const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function lifetimeXP(){
-  try{const local=typeof totalXP==='function'?totalXP():0;return typeof cloudLifetimeXP!=='undefined'&&cloudLifetimeXP!==null?Math.max(0,Number(cloudLifetimeXP||0)+(local-(typeof cloudLocalXPBaseline!=='undefined'?(cloudLocalXPBaseline??local):local))):Math.max(0,local)}catch(_){return 0}
- }
- function wallet(){return Math.max(0,Math.floor(lifetimeXP()-Math.max(0,Number(state.spent)||0)))}
- function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){toast('Could not save Pip. Please free some browser storage.')} }
- function toast(msg){const node=el('pipToast');if(node)node.textContent=msg}
- function tick(){
-  const now=Date.now(),hours=Math.max(0,Math.min(720,(now-(Number(state.lastTick)||now))/3600000));
-  if(hours>=.02){state.hunger=clamp(state.hunger-hours*1.35);state.happy=clamp(state.happy-hours*.7);state.clean=clamp(state.clean-hours*.8);state.lastTick=now;save()}
- }
- function petMood(){if(state.hunger<25)return 'Pip is getting hungry. A little snack would make their day!';if(state.clean<25)return 'Pip could use a warm, bubbly bath.';if(state.happy<25)return 'Pip misses you. A cuddle or a little playtime?';if(state.happy>75&&state.hunger>65&&state.clean>65)return 'Pip is feeling loved, cozy, and very happy!';return 'Pip is doing okay and is glad you stopped by ♡'}
- function character(){
-  const fur=(colors.find(x=>x.id===state.color)||colors[0]).hex;
-  const outfit=clothes.find(x=>x.id===state.clothes)||clothes[0];
-  const clothing=state.clothes==='scarf'?'<path d="M75 143 Q110 158 145 142 L141 164 Q108 178 79 160Z" fill="#d99ab9" stroke="#fff" stroke-width="3"/><path d="M133 154 L142 188 L124 190 L119 158Z" fill="#d99ab9"/>':state.clothes==='hoodie'?'<path d="M68 137 Q110 121 152 137 L162 196 Q110 218 58 196Z" fill="#b9a9df" stroke="#fff" stroke-width="4"/><path d="M83 139 Q110 113 137 139" fill="none" stroke="#fff" stroke-width="5"/>':state.clothes==='bow'?'<path d="M124 38 Q99 13 96 40 Q100 58 124 48 Q148 60 151 38 Q147 14 124 38Z" fill="#ee9cbd" stroke="#fff" stroke-width="3"/>':state.clothes==='crown'?'<path d="M78 40 L84 12 L105 31 L124 5 L143 31 L164 12 L169 44Z" fill="#f3ce78" stroke="#fff" stroke-width="4"/><circle cx="124" cy="27" r="5" fill="#e99cb9"/>':state.clothes==='flower'?'<g transform="translate(155 53)"><circle r="8" fill="#f4c96e"/><g fill="#f2a9c2"><circle cy="-11" r="7"/><circle cy="11" r="7"/><circle cx="-11" r="7"/><circle cx="11" r="7"/></g></g>':'';
-  return '<svg viewBox="0 0 220 230" role="img" aria-label="Pip, your little pet"><ellipse cx="110" cy="210" rx="58" ry="10" fill="#b99dbd" opacity=".22"/><path d="M67 77 Q35 28 48 19 Q82 18 94 68" fill="'+fur+'" stroke="#b48da6" stroke-opacity=".24" stroke-width="3"/><path d="M153 77 Q185 28 172 19 Q138 18 126 68" fill="'+fur+'" stroke="#b48da6" stroke-opacity=".24" stroke-width="3"/><ellipse cx="110" cy="123" rx="67" ry="76" fill="'+fur+'" stroke="#b48da6" stroke-opacity=".24" stroke-width="3"/><ellipse cx="110" cy="169" rx="45" ry="34" fill="#fff7f4" opacity=".68"/><ellipse cx="86" cy="115" rx="7" ry="10" fill="#55475d"/><ellipse cx="134" cy="115" rx="7" ry="10" fill="#55475d"/><circle cx="84" cy="111" r="2" fill="#fff"/><circle cx="132" cy="111" r="2" fill="#fff"/><ellipse cx="70" cy="139" rx="11" ry="6" fill="#ee9db5" opacity=".55"/><ellipse cx="150" cy="139" rx="11" ry="6" fill="#ee9db5" opacity=".55"/><path d="M104 137 Q110 145 116 137" fill="none" stroke="#8e657c" stroke-width="3" stroke-linecap="round"/><path d="M105 149 Q110 154 115 149" fill="none" stroke="#8e657c" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="74" cy="187" rx="19" ry="12" fill="'+fur+'"/><ellipse cx="146" cy="187" rx="19" ry="12" fill="'+fur+'"/>'+clothing+'</svg>';
- }
- function render(){
-  tick();
-  el('pipWallet').textContent=wallet().toLocaleString();
-  [['Hunger','hunger'],['Happy','happy'],['Clean','clean']].forEach(([label,key])=>{el('pip'+label+'Text').textContent=clamp(state[key])+'%';el('pip'+label+'Bar').style.width=clamp(state[key])+'%'});
-  el('pipCharacter').innerHTML=character();
-  el('pipRoomDecor').textContent=(decor.find(x=>x.id===state.decor)||{art:'✨'}).art;
-  el('pipMood').textContent=petMood();
-  document.querySelectorAll('[data-pip-care]').forEach(b=>{const cost={feed:3,pet:0,bath:4,play:2}[b.dataset.pipCare]||0;b.disabled=wallet()<cost});
-  renderShop();
- }
- let activeTab='wardrobe';
- function itemCard(item,type){
-  const owned=type==='wardrobe'?state.ownedClothes.includes(item.id):state.ownedDecor.includes(item.id);
-  const equipped=type==='wardrobe'?state.clothes===item.id:state.decor===item.id;
-  const can=wallet()>=item.cost;
-  const action=owned?'equip':'buy';
-  return '<article class="pip-item"><div class="pip-item-art">'+item.art+'</div><strong>'+esc(item.name)+'</strong><small>'+(equipped?'Currently using':owned?'In your collection':item.cost+' XP')+'</small><button type="button" data-pip-item="'+type+'" data-pip-id="'+item.id+'" '+(!owned&&!can?'disabled':'')+'>'+(equipped?'✓ Equipped':owned?'Use it':'Buy · '+item.cost+' XP')+'</button></article>';
- }
- function renderShop(){
-  const box=el('pipShop');
-  if(activeTab==='wardrobe')box.innerHTML='<div class="pip-shop-head"><h3>Little outfits for Pip</h3><small>Buy once · wear anytime</small></div><div class="pip-items">'+clothes.map(x=>itemCard(x,'wardrobe')).join('')+'</div>';
-  if(activeTab==='room')box.innerHTML='<div class="pip-shop-head"><h3>Make Pip’s room cozy</h3><small>Decorate your little home</small></div><div class="pip-items">'+decor.map(x=>itemCard(x,'room')).join('')+'</div>';
-  if(activeTab==='colors')box.innerHTML='<div class="pip-shop-head"><h3>Choose Pip’s color</h3><small>New colors become yours forever</small></div><div class="pip-colors">'+colors.map(x=>'<button type="button" class="pip-color-choice '+(state.color===x.id?'selected':'')+'" data-pip-color="'+x.id+'" title="'+x.name+' · '+(state.ownedColors?.includes(x.id)?'Owned':x.cost+' XP')+'" style="background:'+x.hex+'" '+(!(state.ownedColors||['cream']).includes(x.id)&&wallet()<x.cost?'disabled':'')+'></button>').join('')+'</div><div class="pip-items">'+colors.map(x=>'<article class="pip-item"><div class="pip-item-art" style="background:'+x.hex+'"></div><strong>'+x.name+'</strong><small>'+(state.ownedColors?.includes(x.id)||x.id==='cream'?'Owned':x.cost+' XP')+'</small><button type="button" data-pip-color="'+x.id+'" '+(!(state.ownedColors||['cream']).includes(x.id)&&wallet()<x.cost?'disabled':'')+'>'+(state.ownedColors?.includes(x.id)||x.id==='cream'?'Choose color': 'Unlock · '+x.cost+' XP')+'</button></article>').join('')+'</div>';
- }
- function spend(cost){if(wallet()<cost){toast('Not enough XP yet. Keep collecting your little wins!');return false}state.spent=(Number(state.spent)||0)+cost;return true}
- function care(action){
-  const costs={feed:3,pet:0,bath:4,play:2},cost=costs[action]??0;if(!spend(cost))return;
-  if(action==='feed'){state.hunger=clamp(state.hunger+30);toast('Yum! Pip enjoyed a tasty little snack 🍓')}
-  if(action==='pet'){state.happy=clamp(state.happy+13);toast('Pip is purring from all the cuddles 💗')}
-  if(action==='bath'){state.clean=100;state.happy=clamp(state.happy+7);toast('Fresh and fluffy! Pip smells like flowers 🫧')}
-  if(action==='play'){state.happy=clamp(state.happy+22);state.hunger=clamp(state.hunger-5);toast('Playtime was a success! Pip had so much fun 🧸')}
-  state.lastTick=Date.now();save();render();const ch=el('pipCharacter');ch.classList.remove('bounce');void ch.offsetWidth;ch.classList.add('bounce');
- }
- document.addEventListener('click',e=>{
-  const careButton=e.target.closest('[data-pip-care]');if(careButton){care(careButton.dataset.pipCare);return}
-  const tab=e.target.closest('[data-pip-tab]');if(tab){activeTab=tab.dataset.pipTab;document.querySelectorAll('[data-pip-tab]').forEach(x=>x.classList.toggle('active',x===tab));renderShop();return}
-  const item=e.target.closest('[data-pip-item]');if(item){const type=item.dataset.pipItem,id=item.dataset.pipId,list=type==='wardrobe'?clothes:decor,found=list.find(x=>x.id===id);if(!found)return;const owned=type==='wardrobe'?state.ownedClothes:state.ownedDecor;if(!owned.includes(id)){if(!spend(found.cost))return;owned.push(id);toast(found.name+' added to Pip’s collection! ✨')}else toast(found.name+' selected ♡');if(type==='wardrobe')state.clothes=id;else state.decor=id;save();render();return}
-  const colorButton=e.target.closest('[data-pip-color]');if(colorButton){const item=colors.find(x=>x.id===colorButton.dataset.pipColor);if(!item)return;state.ownedColors=Array.isArray(state.ownedColors)?state.ownedColors:['cream'];if(!state.ownedColors.includes(item.id)){if(!spend(item.cost))return;state.ownedColors.push(item.id);toast('A new color for Pip! 🎨')}state.color=item.id;save();render();return}
- });
- window.addEventListener('storage',e=>{if(e.key===KEY){try{state={...defaults,...JSON.parse(e.newValue||'{}')}}catch(_){}render()}});
- document.addEventListener('cozy-dashboard-page-change',e=>{if(e.detail?.page==='pip-pet')render()});
- const xpNode=el('totalXP');if(xpNode&&'MutationObserver'in window)new MutationObserver(render).observe(xpNode,{childList:true,characterData:true,subtree:true});
- document.querySelectorAll('[data-pip-tab]').forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const tabs=[...document.querySelectorAll('[data-pip-tab]')],i=tabs.indexOf(x),next=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];next.focus();next.click()}}));
- render();
-})();
 </script><script>
 (()=>{const $=id=>document.getElementById(id),KEY='cozy-my-calendar-events-v1',calFmt=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}),monthFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long'}),dayFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric'}),fullFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}),gregFmt=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}),pad=n=>String(n).padStart(2,'0'),keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),parseKey=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},parts=d=>{const p=Object.fromEntries(calFmt.formatToParts(d).map(x=>[x.type,x.value]));return {y:+p.year,m:+p.month,d:+p.day}},monthStart=(y,m)=>{for(let gy=y+620;gy<=y+623;gy++)for(let day=1;day<=366;day++){const d=new Date(gy,0,day),p=parts(d);if(p.y===y&&p.m===m&&p.d===1)return d}throw Error('Persian month not found')};
 let events=[];try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))events=a.filter(x=>x&&x.id&&x.date&&x.title)}catch(_){}const today=new Date(),tp=parts(today);let jy=tp.y,jm=tp.m,selected=keyOf(today),editing=null,color='#e99ab8';
@@ -4480,7 +4337,6 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   {icon:'💰',label:'Finance',target:'finance'},
   {icon:'🏋️',label:'Workout',target:'body-measurements'},
   {icon:'📦',label:'Post Tracker',target:'post-tracker'},
-  {icon:'🐾',label:'Pip’s Pet',target:'pip-pet'},
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
  const main=document.querySelector('.wrap');if(!main)return;
