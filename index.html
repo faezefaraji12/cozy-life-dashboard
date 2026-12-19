@@ -5574,7 +5574,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   }catch(error){status.textContent="خطا در دریافت خاطرات: "+error.message}
  }
  let unlockTimer=null;
- function scheduleUnlock(){if(unlockTimer)clearTimeout(unlockTimer);const now=new Date(),next=new Date(now);next.setUTCHours(24,0,3,0);unlockTimer=setTimeout(load,Math.max(1000,next-now))}
+ function scheduleUnlock(){if(unlockTimer)clearTimeout(unlockTimer);const now=new Date(),next=new Date(now);next.setHours(24,0,3,0);unlockTimer=setTimeout(load,Math.max(1000,next-now))}
  form.addEventListener("submit",async event=>{
   event.preventDefault();
   const title=$("futureMemoryTitle").value.trim(),body=$("futureMemoryBody").value.trim(),unlockDate=$("futureMemoryDate").value,files=[...($("futureMemoryFiles").files||[])];
@@ -5582,9 +5582,9 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   if(files.length>10||files.reduce((sum,file)=>sum+file.size,0)>25*1024*1024){status.textContent="حداکثر ۱۰ فایل و مجموعاً ۲۵ مگابایت می‌توانی انتخاب کنی.";return}
   const button=$("futureMemorySave");button.disabled=true;button.textContent="Saving…";
   try{
-   const id=crypto.randomUUID();await request("POST",{id,title,body,unlockDate});
+   const id=crypto.randomUUID(),timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";await request("POST",{id,title,body,unlockDate,timeZone});
    let mediaWarning="";if(files.length){try{await saveMedia(id,files)}catch(error){mediaWarning=" متن ذخیره شد، اما فایل‌های محلی ذخیره نشدند: "+error.message}}
-   form.reset();$("futureMemoryDate").min=new Date(Date.now()+86400000).toISOString().slice(0,10);
+   form.reset();$("futureMemoryDate").min=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
    status.textContent="✓ خاطره ذخیره شد و تا تاریخ انتخابی قفل می‌ماند."+mediaWarning;await load();
   }catch(error){status.textContent="ذخیره انجام نشد: "+error.message}
   finally{button.disabled=false;button.textContent="🔒 Seal this memory"}
@@ -5594,7 +5594,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   if(!confirm("این خاطره برای همیشه حذف شود؟"))return;button.disabled=true;
   try{await request("DELETE",{id});await deleteMedia(id);await load()}catch(error){status.textContent="حذف انجام نشد: "+error.message;button.disabled=false}
  });
- $("futureMemoryDate").min=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ $("futureMemoryDate").min=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
  $("futureMemoryFiles").addEventListener("change",()=>{const files=[...$("futureMemoryFiles").files];$("futureMemoryFileNote").textContent=files.length?files.length+" file(s) selected · stored on this device only.":"Attachments are optional and stored on this device only. Text and dates are stored in your private cloud account."});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});load();
 })();
