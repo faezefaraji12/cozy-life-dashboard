@@ -179,9 +179,12 @@ export default {
           } catch (_) { return new Date().toISOString().slice(0,10); }
         };
         if (path === "/api/future-memories" && request.method === "GET") {
+          const requestedZone = new URL(request.url).searchParams.get("timeZone") || "UTC";
+          try { new Intl.DateTimeFormat("en-US",{timeZone:requestedZone}).format(new Date()); } catch (_) { return response({ok:false,error:"Invalid device timezone."},400,corsOrigin); }
           const rows = await db.prepare("SELECT id,title,body,unlock_date,created_at,time_zone FROM future_memories ORDER BY unlock_date ASC,created_at DESC").all();
           const items = (rows.results || []).map(row => {
-            const today = localDate(row.time_zone || "UTC"), unlocked = row.unlock_date <= today;
+            const zone = !row.time_zone || row.time_zone === "UTC" ? requestedZone : row.time_zone;
+            const today = localDate(zone), unlocked = row.unlock_date <= today;
             return { id:row.id, title:row.title, unlockDate:row.unlock_date, createdAt:row.created_at, unlocked, unlockedToday:row.unlock_date === today, ...(unlocked ? {body:row.body} : {}) };
           });
           return response({ok:true,items},200,corsOrigin);
@@ -189,7 +192,7 @@ export default {
         if (path === "/api/future-memories" && request.method === "POST") {
           const body = await readJson(request);
           const id = String(body.id || ""), title = String(body.title || "").trim(), note = String(body.body || "").trim(), unlockDate = String(body.unlockDate || ""), timeZone = String(body.timeZone || "UTC");
-          if (!/^[a-zA-Z0-9-]{12,64}$/.test(id) || !title || title.length > 100 || !note || note.length > 10000 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(unlockDate)) return response({ok:false,error:"A valid ID, title, text, and unlock date are required."},400,corsOrigin);
+          if (!/^[a-zA-Z0-9-]{12,64}$/.test(id) || !title || title.length > 100 || !note || note.length > 10000 || !/^\d{4}-\d{2}-\d{2}$/.test(unlockDate)) return response({ok:false,error:"A valid ID, title, text, and unlock date are required."},400,corsOrigin);
           try { new Intl.DateTimeFormat("en-US",{timeZone}).format(new Date()); } catch (_) { return response({ok:false,error:"Invalid device timezone."},400,corsOrigin); }
           const parsed = new Date(unlockDate+"T00:00:00.000Z");
           if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0,10) !== unlockDate || unlockDate < localDate(timeZone)) return response({ok:false,error:"Choose today or a future date in your device timezone."},400,corsOrigin);
