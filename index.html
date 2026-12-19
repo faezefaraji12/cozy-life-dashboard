@@ -3051,6 +3051,10 @@ function buildCozySideNav(){
  });
  const findSection=(id)=>[...main.children].find(el=>el.classList.contains('section')&&new RegExp(id,'i').test(el.textContent||''));
  const findCardAfter=section=>section?.nextElementSibling;
+ // Keep Finance explicitly attached to its own navigation page.
+ const financeHeading=findSection('Finance'),financePage=main.querySelector('#financePage');
+ [financeHeading,financePage].forEach(el=>{if(el){el.dataset.dashboardPages='finance';el.dataset.dashboardPage='finance';}});
+
  const dataSection=findSection('Your Data'),cloudSection=findSection('Cloud Data'),migrationCard=main.querySelector('#migrationBackupCard');
  const themeHeading=main.querySelector('#cozyThemeHeading'),themeStudio=main.querySelector('#cozyThemeStudio');
  [themeHeading,themeStudio].forEach(el=>{if(el){el.dataset.dashboardPages='settings';el.dataset.dashboardPage='settings';}});
@@ -4686,7 +4690,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-stage .focus-actions button{
 </style>
 
 
-/* Little Focus Corner — make the timer the visual centerpiece */
+
 <style id="cozy-focus-dial-grand-redesign">
 body .wrap #cozy-tools .compact-focus-card{
  padding:25px 28px 24px!important;
