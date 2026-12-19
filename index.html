@@ -4388,6 +4388,78 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
  .persian-calendar-card .calendar-event-note small{font-size:13px!important;line-height:1.9!important}
 }
 </style>
+
+<style id="cozy-mobile-overview-sizing">
+@media(max-width:600px){
+ /* Overview masthead: compact, readable, and never squeezed horizontally */
+ body .wrap>header.top{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:10px!important;padding:17px 15px!important;margin-bottom:12px!important;
+  border-radius:19px!important;
+ }
+ body .wrap>header.top>div:first-child{width:100%;min-width:0}
+ body .wrap>header.top .eyebrow{font-size:10px!important;letter-spacing:1.15px!important;line-height:1.5!important}
+ body .wrap>header.top h1{
+  margin:7px 0 6px!important;font-size:clamp(23px,6.2vw,29px)!important;
+  line-height:1.3!important;letter-spacing:-.35px!important;overflow-wrap:anywhere;
+ }
+ body .wrap>header.top .date{font-size:12px!important;line-height:1.6!important;margin-top:3px!important}
+ body .wrap>header.top .pill{
+  align-self:flex-start!important;max-width:100%;white-space:normal!important;
+  font-size:9px!important;line-height:1.5!important;padding:6px 10px!important;
+ }
+ /* Daily occasions: make each event card comfortable to read on a narrow screen */
+ .daily-occasion-banner{padding:13px 12px!important;border-radius:18px!important}
+ .daily-occasion-heading{font-size:13px!important;line-height:1.6!important}
+ .daily-occasion-heading span{font-size:10px!important;line-height:1.6!important}
+ .daily-occasion-list{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ .daily-occasion-item{width:100%;min-width:0!important;box-sizing:border-box;padding:11px 12px!important;gap:9px!important}
+ .daily-occasion-icon{font-size:21px!important}
+ .daily-occasion-copy strong{font-size:13px!important;line-height:1.65!important;overflow-wrap:anywhere}
+ .daily-occasion-copy p{font-size:11px!important;line-height:1.75!important;overflow-wrap:anywhere}
+ /* Calendar: reduce excess vertical space while keeping the month title and sticker clear */
+ .persian-calendar-card{min-height:0!important;padding:17px 13px 15px!important;border-radius:19px!important}
+ .calendar-theme-heading{min-height:78px!important;gap:8px!important}
+ .calendar-sticker-corner{width:82px!important;height:76px!important;flex-basis:82px!important;border-radius:15px!important}
+ .calendar-sticker-placeholder{font-size:30px!important}
+ .persian-calendar-card .calendar-head{margin:8px 0 10px!important;transform:translateY(-18px)!important}
+ .persian-calendar-card .calendar-head strong{font-size:27px!important;line-height:1.15!important}
+ .persian-calendar-card .calendar-head button{top:17px!important}
+ .persian-calendar-card .calendar-grid{gap:5px!important}
+ .persian-calendar-card .calendar-grid span{font-size:10px!important}
+ .persian-calendar-card .calendar-day{min-height:48px!important;padding:5px 2px!important;border-radius:10px!important}
+ .persian-calendar-card .calendar-day b{font-size:14px!important}
+ .persian-calendar-card .calendar-day small{font-size:8px!important}
+ .persian-calendar-card #calendarToday{margin-top:10px!important}
+ /* Focus timer: stack the dial above controls so nothing gets cramped or clipped */
+ .compact-focus-card{padding:15px 13px!important;border-radius:19px!important}
+ .compact-focus-card .focus-heading{gap:9px!important;margin-bottom:12px!important;padding-bottom:10px!important}
+ .compact-focus-card .focus-heading-icon{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:19px!important}
+ .compact-focus-card .cozy-tool-title{font-size:16px!important;line-height:1.35!important}
+ .compact-focus-card .cozy-tool-sub{font-size:11px!important;line-height:1.6!important}
+ .compact-focus-card .focus-stage{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  justify-items:center!important;row-gap:11px!important;
+ }
+ .compact-focus-card .focus-ring{width:116px!important;height:116px!important;grid-row:1}
+ .compact-focus-card .focus-center{width:88px!important;height:88px!important}
+ .compact-focus-card .focus-clock{font-size:21px!important}
+ .compact-focus-card .focus-face{font-size:16px!important}
+ .compact-focus-card .focus-presets,.compact-focus-card .focus-actions{
+  grid-column:1!important;width:100%!important;display:flex!important;
+  justify-content:center!important;flex-wrap:wrap!important;gap:7px!important;margin:0!important;
+ }
+ .compact-focus-card .focus-presets button,.compact-focus-card .focus-actions button{
+  flex:1 1 74px!important;max-width:120px!important;min-height:36px!important;
+  padding:7px 9px!important;font-size:11px!important;white-space:nowrap!important;
+ }
+ .compact-focus-card .focus-status{
+  grid-column:1!important;width:100%!important;box-sizing:border-box!important;
+  margin:0!important;text-align:center!important;font-size:10px!important;line-height:1.6!important;
+ }
+}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
