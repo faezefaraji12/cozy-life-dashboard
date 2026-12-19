@@ -4536,4 +4536,32 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
  .persian-calendar-card .calendar-head strong{font-size:26px!important}
  .persian-calendar-card .calendar-head .calendar-persian-month{font-size:10px!important}
 }
+
+/* Sticker frame is invisible in preview and appears only while editing */
+.calendar-sticker-corner.has-sticker:not(.controls-open){
+ border-color:transparent!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+.calendar-sticker-corner.has-sticker.controls-open{
+ border:1px dashed #d9cbdc!important;
+}
+/* Larger month title, lifted closer to the top of the calendar */
+.persian-calendar-card .calendar-head{
+ margin-top:3px!important;
+ transform:translateY(-7px);
+}
+.persian-calendar-card .calendar-head strong{
+ font-size:40px!important;
+ line-height:1.08!important;
+ font-weight:900!important;
+}
+.persian-calendar-card .calendar-head .calendar-persian-month{
+ font-size:13px!important;
+}
+@media(max-width:600px){
+ .persian-calendar-card .calendar-head{transform:translateY(-5px)}
+ .persian-calendar-card .calendar-head strong{font-size:32px!important}
+ .persian-calendar-card .calendar-head .calendar-persian-month{font-size:11px!important}
+}
 </style>
