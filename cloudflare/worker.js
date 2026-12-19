@@ -166,25 +166,34 @@ export default {
       }
       if (!(await authorized(request, db))) return response({ ok: false, error: "Authentication required." }, 401, corsOrigin);
 
-      // Future Memories: private text stays server-side until its UTC unlock date.
+      // Future Memories: unlock dates follow the creator's saved device timezone.
       if (path.startsWith("/api/future-memories")) {
         await db.prepare("CREATE TABLE IF NOT EXISTS future_memories (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
-        const todayUtc = new Date().toISOString().slice(0,10);
+        const columns = await db.prepare("PRAGMA table_info(future_memories)").all();
+        if (!(columns.results || []).some(column => column.name === "time_zone")) await db.prepare("ALTER TABLE future_memories ADD COLUMN time_zone TEXT NOT NULL DEFAULT 'UTC'").run();
+        const localDate = zone => {
+          try {
+            const parts = new Intl.DateTimeFormat("en-CA", {timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+            const get = type => parts.find(part => part.type === type)?.value || "";
+            return get("year")+"-"+get("month")+"-"+get("day");
+          } catch (_) { return new Date().toISOString().slice(0,10); }
+        };
         if (path === "/api/future-memories" && request.method === "GET") {
-          const rows = await db.prepare("SELECT id,title,body,unlock_date,created_at FROM future_memories ORDER BY unlock_date ASC,created_at DESC").all();
+          const rows = await db.prepare("SELECT id,title,body,unlock_date,created_at,time_zone FROM future_memories ORDER BY unlock_date ASC,created_at DESC").all();
           const items = (rows.results || []).map(row => {
-            const unlocked = row.unlock_date <= todayUtc;
-            return { id:row.id, title:row.title, unlockDate:row.unlock_date, createdAt:row.created_at, unlocked, unlockedToday:row.unlock_date === todayUtc, ...(unlocked ? {body:row.body} : {}) };
+            const today = localDate(row.time_zone || "UTC"), unlocked = row.unlock_date <= today;
+            return { id:row.id, title:row.title, unlockDate:row.unlock_date, createdAt:row.created_at, unlocked, unlockedToday:row.unlock_date === today, ...(unlocked ? {body:row.body} : {}) };
           });
-          return response({ok:true,todayUtc,items},200,corsOrigin);
+          return response({ok:true,items},200,corsOrigin);
         }
         if (path === "/api/future-memories" && request.method === "POST") {
           const body = await readJson(request);
-          const id = String(body.id || ""), title = String(body.title || "").trim(), note = String(body.body || "").trim(), unlockDate = String(body.unlockDate || "");
-          if (!/^[a-zA-Z0-9-]{12,64}$/.test(id) || !title || title.length > 100 || !note || note.length > 10000 || !/^\d{4}-\d{2}-\d{2}$/.test(unlockDate)) return response({ok:false,error:"A valid ID, title, text, and unlock date are required."},400,corsOrigin);
+          const id = String(body.id || ""), title = String(body.title || "").trim(), note = String(body.body || "").trim(), unlockDate = String(body.unlockDate || ""), timeZone = String(body.timeZone || "UTC");
+          if (!/^[a-zA-Z0-9-]{12,64}$/.test(id) || !title || title.length > 100 || !note || note.length > 10000 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(unlockDate)) return response({ok:false,error:"A valid ID, title, text, and unlock date are required."},400,corsOrigin);
+          try { new Intl.DateTimeFormat("en-US",{timeZone}).format(new Date()); } catch (_) { return response({ok:false,error:"Invalid device timezone."},400,corsOrigin); }
           const parsed = new Date(unlockDate+"T00:00:00.000Z");
-          if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0,10) !== unlockDate || unlockDate <= todayUtc) return response({ok:false,error:"Choose an unlock date after today (UTC)."},400,corsOrigin);
-          await db.prepare("INSERT INTO future_memories(id,title,body,unlock_date,created_at) VALUES(?,?,?,?,?)").bind(id,title,note,unlockDate,Date.now()).run();
+          if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0,10) !== unlockDate || unlockDate < localDate(timeZone)) return response({ok:false,error:"Choose today or a future date in your device timezone."},400,corsOrigin);
+          await db.prepare("INSERT INTO future_memories(id,title,body,unlock_date,created_at,time_zone) VALUES(?,?,?,?,?,?)").bind(id,title,note,unlockDate,Date.now(),timeZone).run();
           return response({ok:true,id,title,unlockDate},201,corsOrigin);
         }
         if (path === "/api/future-memories" && request.method === "DELETE") {
