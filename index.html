@@ -3683,7 +3683,9 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    if(block.dataset.veCustomId){block.hidden=block.dataset.veCustomPage!==page;return;}
    const isPostTracker=!!block.querySelector('#postTrackerPage');
    const belongs=blockBelongsToPage(block,page);
-   block.hidden=!belongs||(!isPostTracker&&!!hidden[block.dataset.veBlockKey]);
+   const overviewLifeCard=['daily-quests','overview-calendar','little-memories'].includes(block.dataset.veBlockKey);
+   /* The three core Overview cards must always remain together on Overview; hide them only on other pages. */
+   block.hidden=overviewLifeCard?page!=='overview':(!belongs||(!isPostTracker&&!!hidden[block.dataset.veBlockKey]));
    if(isPostTracker&&hidden[block.dataset.veBlockKey]){delete hidden[block.dataset.veBlockKey];save();}
   });
   /* Finance heading and card share a movable wrapper; explicitly bind that wrapper to Finance. */
