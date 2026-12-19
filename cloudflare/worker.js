@@ -206,7 +206,8 @@ export default {
           habits:inspect("habits",["Date","Day","XP","Progress %"]),
           tasks:inspect("tasks",["Date","Task","Category","Done","Status","Earned XP","Base XP"]),
           monthly:inspect("monthly",["Start","Total XP","Task XP","Goal XP","Calculated Completion"]),
-          categoryXP:inspect("categoryXP",["Category","Lifetime XP","Total XP","Reading Habit XP","Overall Month XP"])
+          categoryXP:inspect("categoryXP",["Category","Lifetime XP","Total XP","Reading Habit XP","Overall Month XP"]),
+          goals:inspect("goals",["Goal","Name","Title","Category","Done","Completed","Status","Completion XP","Earned XP","XP","Archived","Target","Progress"])
         };
         return response({
           ok:true, backupRequired:true,
