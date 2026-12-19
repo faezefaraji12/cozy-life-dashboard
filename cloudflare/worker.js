@@ -166,6 +166,36 @@ export default {
       }
       if (!(await authorized(request, db))) return response({ ok: false, error: "Authentication required." }, 401, corsOrigin);
 
+      // Future Memories: private text stays server-side until its UTC unlock date.
+      if (path.startsWith("/api/future-memories")) {
+        await db.prepare("CREATE TABLE IF NOT EXISTS future_memories (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        const todayUtc = new Date().toISOString().slice(0,10);
+        if (path === "/api/future-memories" && request.method === "GET") {
+          const rows = await db.prepare("SELECT id,title,body,unlock_date,created_at FROM future_memories ORDER BY unlock_date ASC,created_at DESC").all();
+          const items = (rows.results || []).map(row => {
+            const unlocked = row.unlock_date <= todayUtc;
+            return { id:row.id, title:row.title, unlockDate:row.unlock_date, createdAt:row.created_at, unlocked, unlockedToday:row.unlock_date === todayUtc, ...(unlocked ? {body:row.body} : {}) };
+          });
+          return response({ok:true,todayUtc,items},200,corsOrigin);
+        }
+        if (path === "/api/future-memories" && request.method === "POST") {
+          const body = await readJson(request);
+          const id = String(body.id || ""), title = String(body.title || "").trim(), note = String(body.body || "").trim(), unlockDate = String(body.unlockDate || "");
+          if (!/^[a-zA-Z0-9-]{12,64}$/.test(id) || !title || title.length > 100 || !note || note.length > 10000 || !/^\d{4}-\d{2}-\d{2}$/.test(unlockDate)) return response({ok:false,error:"A valid ID, title, text, and unlock date are required."},400,corsOrigin);
+          const parsed = new Date(unlockDate+"T00:00:00.000Z");
+          if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0,10) !== unlockDate || unlockDate <= todayUtc) return response({ok:false,error:"Choose an unlock date after today (UTC)."},400,corsOrigin);
+          await db.prepare("INSERT INTO future_memories(id,title,body,unlock_date,created_at) VALUES(?,?,?,?,?)").bind(id,title,note,unlockDate,Date.now()).run();
+          return response({ok:true,id,title,unlockDate},201,corsOrigin);
+        }
+        if (path === "/api/future-memories" && request.method === "DELETE") {
+          const body = await readJson(request), id = String(body.id || "");
+          if (!/^[a-zA-Z0-9-]{12,64}$/.test(id)) return response({ok:false,error:"A valid memory ID is required."},400,corsOrigin);
+          const result = await db.prepare("DELETE FROM future_memories WHERE id=?").bind(id).run();
+          return response({ok:true,deleted:Number(result.meta && result.meta.changes || 0) > 0},200,corsOrigin);
+        }
+        return response({ok:false,error:"Method not allowed."},405,corsOrigin);
+      }
+
       if (path === "/api/maintenance/preview" && request.method === "GET") {
         const rows = await db.prepare("SELECT key,value FROM app_state ORDER BY key").all();
         const keys = {};
@@ -220,10 +250,16 @@ export default {
       if (path === "/api/maintenance/backup" && request.method === "POST") {
         await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_backups (backup_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, row_count INTEGER NOT NULL, byte_count INTEGER NOT NULL)").run();
         await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_backup_records (backup_id TEXT NOT NULL, state_key TEXT NOT NULL, value TEXT NOT NULL, updated_at INTEGER, PRIMARY KEY (backup_id, state_key))").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS future_memories (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_future_memory_records (backup_id TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (backup_id,id))").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_future_memory_backups (backup_id TEXT PRIMARY KEY, row_count INTEGER NOT NULL)").run();
         const backupId = crypto.randomUUID();
         const before = await db.prepare("SELECT COUNT(*) AS n FROM app_state").first();
         await db.prepare("INSERT INTO cozy_maintenance_backup_records (backup_id,state_key,value,updated_at) SELECT ?,key,value,updated_at FROM app_state").bind(backupId).run();
         const copied = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(length(value)),0) AS bytes FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).first();
+        await db.prepare("INSERT INTO cozy_maintenance_future_memory_records (backup_id,id,title,body,unlock_date,created_at) SELECT ?,id,title,body,unlock_date,created_at FROM future_memories").bind(backupId).run();
+        const futureCopied = await db.prepare("SELECT COUNT(*) AS n FROM cozy_maintenance_future_memory_records WHERE backup_id=?").bind(backupId).first();
+        await db.prepare("INSERT INTO cozy_maintenance_future_memory_backups (backup_id,row_count) VALUES(?,?)").bind(backupId,Number(futureCopied && futureCopied.n || 0)).run();
         const expected = Number(before && before.n || 0), actual = Number(copied && copied.n || 0);
         if (actual !== expected) {
           await db.prepare("DELETE FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).run();
@@ -231,17 +267,23 @@ export default {
         }
         await db.prepare("INSERT INTO cozy_maintenance_backups (backup_id,created_at,row_count,byte_count) VALUES(?,?,?,?)")
           .bind(backupId,Date.now(),actual,Number(copied && copied.bytes || 0)).run();
-        return response({ok:true,backupId,rowCount:actual,byteCount:Number(copied && copied.bytes || 0),verified:true},200,corsOrigin);
+        return response({ok:true,backupId,rowCount:actual,byteCount:Number(copied && copied.bytes || 0),futureMemoryCount:Number(futureCopied && futureCopied.n || 0),verified:true},200,corsOrigin);
       }
       if (path === "/api/maintenance/fresh-start" && request.method === "POST") {
         const body = await readJson(request);
         if (body.confirm !== "START_FRESH_2026-12-22") return response({ok:false,error:"Explicit fresh-start confirmation is required."},400,corsOrigin);
         await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_backups (backup_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, row_count INTEGER NOT NULL, byte_count INTEGER NOT NULL)").run();
         await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_backup_records (backup_id TEXT NOT NULL, state_key TEXT NOT NULL, value TEXT NOT NULL, updated_at INTEGER, PRIMARY KEY (backup_id, state_key))").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS future_memories (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_future_memory_records (backup_id TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (backup_id,id))").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_future_memory_backups (backup_id TEXT PRIMARY KEY, row_count INTEGER NOT NULL)").run();
         const backupId = crypto.randomUUID();
         const before = await db.prepare("SELECT COUNT(*) AS n FROM app_state").first();
         await db.prepare("INSERT INTO cozy_maintenance_backup_records (backup_id,state_key,value,updated_at) SELECT ?,key,value,updated_at FROM app_state").bind(backupId).run();
         const copied = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(length(value)),0) AS bytes FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).first();
+        await db.prepare("INSERT INTO cozy_maintenance_future_memory_records (backup_id,id,title,body,unlock_date,created_at) SELECT ?,id,title,body,unlock_date,created_at FROM future_memories").bind(backupId).run();
+        const futureCopied = await db.prepare("SELECT COUNT(*) AS n FROM cozy_maintenance_future_memory_records WHERE backup_id=?").bind(backupId).first();
+        await db.prepare("INSERT INTO cozy_maintenance_future_memory_backups (backup_id,row_count) VALUES(?,?)").bind(backupId,Number(futureCopied && futureCopied.n || 0)).run();
         const expected = Number(before && before.n || 0), actual = Number(copied && copied.n || 0);
         if (actual !== expected) {
           await db.prepare("DELETE FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).run();
@@ -300,7 +342,7 @@ export default {
         const grace = await readState("cozy-grace-days-v1");
         if (grace && typeof grace === "object") await db.prepare("UPDATE app_state SET value=?,updated_at=? WHERE key='cozy-grace-days-v1'").bind(JSON.stringify({}),now).run();
         await db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES('cozy-fresh-start-xp-reset',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(JSON.stringify({resetAt:new Date().toISOString(),baseline:0}),Date.now()).run();
-        return response({ok:true,backupId,verifiedBackupRows:actual,removed,goalsUntouched:true,categoryXPRecordsPreserved:Array.isArray(data.categoryXP)?data.categoryXP.length:0,xpFieldsReset,preserved:["goals","finance","body","levels","achievements","photos","gallery","quest templates","health and workout settings","themes and visual editor","cloud session"]},200,corsOrigin);
+        return response({ok:true,backupId,verifiedBackupRows:actual,futureMemoryBackupCount:Number(futureCopied && futureCopied.n || 0),removed,goalsUntouched:true,categoryXPRecordsPreserved:Array.isArray(data.categoryXP)?data.categoryXP.length:0,xpFieldsReset,preserved:["goals","finance","body","levels","achievements","photos","gallery","quest templates","health and workout settings","themes and visual editor","cloud session"]},200,corsOrigin);
       }
       if (path === "/api/maintenance/restore" && request.method === "POST") {
         const body = await readJson(request), backupId = String(body.backupId || "");
@@ -311,7 +353,17 @@ export default {
         if (Number(count && count.n || 0) !== Number(backup.row_count || 0)) return response({ok:false,error:"Backup verification failed. Current data was not changed."},409,corsOrigin);
         await db.prepare("DELETE FROM app_state").run();
         await db.prepare("INSERT INTO app_state(key,value,updated_at) SELECT state_key,value,updated_at FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).run();
-        return response({ok:true,restoredRows:Number(backup.row_count),backupId},200,corsOrigin);
+        await db.prepare("CREATE TABLE IF NOT EXISTS future_memories (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_future_memory_records (backup_id TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (backup_id,id))").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_future_memory_backups (backup_id TEXT PRIMARY KEY, row_count INTEGER NOT NULL)").run();
+        const memoryBackup = await db.prepare("SELECT row_count FROM cozy_maintenance_future_memory_backups WHERE backup_id=?").bind(backupId).first();
+        if (memoryBackup) {
+          const memoryRows = await db.prepare("SELECT COUNT(*) AS n FROM cozy_maintenance_future_memory_records WHERE backup_id=?").bind(backupId).first();
+          if (Number(memoryRows && memoryRows.n || 0) !== Number(memoryBackup.row_count || 0)) return response({ok:false,error:"Future Memories backup verification failed after app data restore."},409,corsOrigin);
+          await db.prepare("DELETE FROM future_memories").run();
+          await db.prepare("INSERT INTO future_memories(id,title,body,unlock_date,created_at) SELECT id,title,body,unlock_date,created_at FROM cozy_maintenance_future_memory_records WHERE backup_id=?").bind(backupId).run();
+        }
+        return response({ok:true,restoredRows:Number(backup.row_count),futureMemoriesRestored:Number(memoryBackup && memoryBackup.row_count || 0),backupId},200,corsOrigin);
       }
       if (path === "/api/state" && request.method === "GET") {
         const rows = await db.prepare("SELECT key,value,updated_at FROM app_state WHERE key LIKE 'cozy-%' ORDER BY key").all();
