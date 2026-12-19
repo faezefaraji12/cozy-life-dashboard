@@ -3072,6 +3072,10 @@ function buildCozySideNav(){
  function showPage(id,updateHash){
   const valid=config.some(item=>item.target===id)?id:'overview';
   pages.forEach(el=>{const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');el.hidden=!(assigned.includes('shared')||assigned.includes(valid));});
+  // Finance is a dedicated page: enforce its visibility after the generic page filter.
+  const financeCard=main.querySelector('#financePage');
+  const financeHeading=[...main.children].find(el=>el.classList.contains('section')&&el.querySelector('h3')?.textContent.includes('Finance'));
+  [financeHeading,financeCard].forEach(el=>{if(el)el.hidden=valid!=='finance';});
   if(valid==='habit-garden'){
    const hideToolSection=(controlId)=>{
     const control=document.getElementById(controlId);
