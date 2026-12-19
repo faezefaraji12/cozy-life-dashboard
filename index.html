@@ -2978,6 +2978,21 @@ buildCozySideNav();
  [1,28,'تولد نازنین','تولد نازنین؛ پر از شادی و آرزوهای قشنگ.','🎂','birthday'],
  [2,8,'تولد مهسا','تولد مهسا؛ یک جشن کوچولوی دوست‌داشتنی.','🎀','birthday'],
  [1,10,'Anniversary','سالگرد رابطه‌تون؛ یادآور روزی که قصه‌تون شروع شد.','💞','anniversary']];
+ const mourning=[
+ [5,6,'اعدام زندانیان سیاسی در تابستان ۱۳۶۷','آغاز موج اعدام‌های زندانیان سیاسی در تابستان ۱۳۶۷؛ اعدام‌ها در هفته‌ها و ماه‌های بعد نیز ادامه یافت.','🕯️','mourning'],
+ [9,1,'قتل‌های زنجیره‌ای','قتل داریوش و پروانه فروهر؛ بخشی از قتل‌های زنجیره‌ای پاییز ۱۳۷۷ که به چند نویسنده و روشنفکر نیز رسید.','🕯️','mourning'],
+ [4,18,'حمله به کوی دانشگاه','حمله به خوابگاه دانشجویان تهران و سرکوب اعتراضات دانشجویی در تیر ۱۳۷۸.','🕯️','mourning'],
+ [3,30,'سرکوب اعتراضات ۱۳۸۸','از روزهای خونین پس از انتخابات ۱۳۸۸؛ اعتراضات خیابانی و برخورد مرگبار با معترضان.','🕯️','mourning'],
+ [10,7,'اعتراضات دی ۱۳۹۶','آغاز موج اعتراضات سراسری دی ۱۳۹۶ و برخورد امنیتی با معترضان.','🕯️','mourning'],
+ [8,25,'آبان خونین ۱۳۹۸','سرکوب اعتراضات آبان ۱۳۹۸ پس از افزایش قیمت بنزین؛ همراه با قطع گسترده اینترنت.','🕯️','mourning'],
+ [10,18,'سرنگونی پرواز PS752','هواپیمای مسافربری اوکراینی با شلیک پدافند سپاه سرنگون شد و ۱۷۶ سرنشین آن جان باختند.','🕯️','mourning'],
+ [4,24,'اعتراضات آب خوزستان','اعتراض مردم خوزستان به بحران آب و برخورد نیروهای امنیتی با معترضان در تابستان ۱۴۰۰.','🕯️','mourning'],
+ [3,2,'فروپاشی متروپل آبادان','فرو ریختن ساختمان متروپل و اعتراض مردم به فساد و مسئولیت‌گریزی؛ تجمعات با برخورد امنیتی روبه‌رو شد.','🕯️','mourning'],
+ [6,25,'جان‌باختن ژینا مهسا امینی','ژینا مهسا امینی پس از بازداشت گشت ارشاد جان باخت؛ آغازگر خیزش زن، زندگی، آزادی.','🕯️','mourning'],
+ [7,8,'جمعه خونین زاهدان','شلیک نیروهای امنیتی به نمازگزاران و معترضان در زاهدان؛ روزی که به جمعه خونین شناخته شد.','🕯️','mourning'],
+ [10,18,'کشتار معترضان دی ۱۴۰۴ · روز اول','گزارش‌های حقوق بشری از سرکوب مرگبار اعتراضات سراسری در این روز خبر دادند.','🕯️','mourning'],
+ [10,19,'کشتار معترضان دی ۱۴۰۴ · روز دوم','ادامه سرکوب مرگبار اعتراضات سراسری؛ آمار و جزئیات قربانیان همچنان موضوع مستندسازی است.','🕯️','mourning']
+ ];
  const solar=[
  [1,1,'نوروز · روز اول','آغاز سال نو و جشن بهار؛ شروع دوباره و نو شدن.','🌱','nowruz',1],
  [1,2,'نوروز · روز دوم','تعطیلات نوروز و دیدوبازدیدهای بهاری.','🐟','nowruz',1],
@@ -3016,7 +3031,7 @@ buildCozySideNav();
  const nth=(y,m,w,n)=>{const f=new Date(y,m-1,1);return new Date(y,m-1,1+((w-f.getDay()+7)%7)+(n-1)*7)},last=(y,m,w)=>{const d=new Date(y,m,0);return new Date(y,m-1,d.getDate()-((d.getDay()-w+7)%7))};
  const cny={2025:[1,29],2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8]};
  function events(d){const p=pp(d),g=d.getMonth()+1,gd=d.getDate(),y=d.getFullYear(),a=[];const add=x=>a.push({title:x[2],note:x[3],icon:x[4],kind:x[5],holiday:!!x[6]});
- solar.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
+ solar.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);mourning.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);if(p.y===1404&&p.m===12&&p.d===9)a.push({title:'کشته شد',note:'',icon:'🎉',kind:'celebration'});personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
  if(g===5&&gd===nth(y,5,0,2).getDate())a.push({title:'روز مادر (جهانی)',note:'قدردانی از مادرها؛ تاریخ جهانی در دومین یکشنبه ماه مه.',icon:'💐',kind:'global'});
  if(g===6&&gd===nth(y,6,0,3).getDate())a.push({title:'روز پدر (جهانی)',note:'قدردانی از پدرها؛ سومین یکشنبه ماه ژوئن.',icon:'👔',kind:'global'});
  if(g===10&&gd===nth(y,10,5,1).getDate())a.push({title:'روز جهانی لبخند',note:'اولین جمعه اکتبر؛ امروز بیشتر لبخند بزن.',icon:'😊',kind:'fun'});
@@ -3030,7 +3045,7 @@ buildCozySideNav();
  $('calendarMonth').innerHTML=months[shown.m-1]+' '+shown.y+'<small class="calendar-persian-month">تقویم شمسی · '+monthFmt.format(start)+'</small>';
  const labels=['ش','ی','د','س','چ','پ','ج'];let html=labels.map((x,i)=>'<span class="calendar-weekday" title="'+week[i]+'">'+x+'</span>').join('');for(let i=0;i<offset;i++)html+='<span class="calendar-empty"></span>';
  for(let day=1;day<=count;day++){const d=new Date(start);d.setDate(start.getDate()+day-1);const k=key(d),p=pp(d),ev=events(d),today=k===key(now),sel=k===selectedKey;
- let kind=ev.some(e=>e.kind==='nowruz')?'nowruz':ev.some(e=>e.kind==='valentine'||e.kind==='royaa')?'valentine':ev.some(e=>e.kind==='christmas')?'christmas':ev.some(e=>e.kind==='halloween')?'halloween':ev.some(e=>e.kind==='anniversary')?'anniversary':ev.some(e=>e.kind==='birthday')?'birthday':ev.some(e=>e.kind==='ancient')?'ancient':ev.some(e=>e.holiday)?'holiday':ev.length?'event':'';
+ let kind=ev.some(e=>e.kind==='mourning')?'mourning':ev.some(e=>e.kind==='celebration')?'celebration':ev.some(e=>e.kind==='nowruz')?'nowruz':ev.some(e=>e.kind==='valentine'||e.kind==='royaa')?'valentine':ev.some(e=>e.kind==='christmas')?'christmas':ev.some(e=>e.kind==='halloween')?'halloween':ev.some(e=>e.kind==='anniversary')?'anniversary':ev.some(e=>e.kind==='birthday')?'birthday':ev.some(e=>e.kind==='ancient')?'ancient':ev.some(e=>e.holiday)?'holiday':ev.length?'event':'';
  const deco=kind==='nowruz'?['🌱','🐟','🍎','🌿','🪞','🕯️','🌷','🌼','🌸','🪴','🍃','🌿','🍀'][day-1]||'🌱':kind==='valentine'?'♥':kind==='christmas'?'✦':kind==='halloween'?'✧':kind==='birthday'?'🎂':kind==='ancient'?(ev[0]?.icon||'✦'):kind==='holiday'?'●':ev[0]?.icon||'';
  html+='<button type="button" class="calendar-day '+(today?'today ':'')+(sel?'selected ':'')+(kind?'event-'+kind:'')+'" data-calendar-date="'+k+'" aria-label="'+week[(d.getDay()+1)%7]+' '+day+' '+months[shown.m-1]+' '+shown.y+(ev.length?' · '+ev.map(e=>e.title).join(', '):'')+'"><b>'+new Intl.NumberFormat('fa-IR').format(day)+'</b><small>'+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(d)+'</small>'+(deco?'<i class="calendar-deco">'+deco+'</i>':'')+(ev.length>1?'<em class="calendar-extra">+'+(ev.length-1)+'</em>':'')+'</button>'}
  $('calendarGrid').innerHTML=html;$('calendarGrid').querySelectorAll('[data-calendar-date]').forEach(b=>b.onclick=()=>{selectedKey=b.dataset.calendarDate;drawCalendar()});drawSelected()}
@@ -4202,7 +4217,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 .calendar-grid .calendar-day.event-nowruz{border:1.5px solid #73b98d!important;background:linear-gradient(145deg,#effff0,#dff5e3)!important;box-shadow:inset 0 0 0 2px #c7e9c9!important}
 .calendar-grid .calendar-day.event-christmas{border:1.5px solid #bd4d61!important;background:linear-gradient(145deg,#fff0f0,#e5f7e9)!important;box-shadow:inset 0 0 0 2px #f4d4d8!important}
 .calendar-grid .calendar-day.event-halloween{border:1.5px solid #e58b39!important;background:linear-gradient(145deg,#fff0dc,#fce0c1)!important}.calendar-grid .calendar-day.event-ancient{border:1.5px solid #c49a52!important;background:linear-gradient(145deg,#fff8df,#f7e8bd)!important}
-.calendar-grid .calendar-day.event-holiday{border:1.5px solid #8e9fbd!important;background:linear-gradient(145deg,#f1f5ff,#e2eafa)!important}.calendar-grid .calendar-day.event-event{border:1px solid #bba8ce!important}
+.calendar-grid .calendar-day.event-holiday{border:1.5px solid #8e9fbd!important;background:linear-gradient(145deg,#f1f5ff,#e2eafa)!important}.calendar-grid .calendar-day.event-event{border:1px solid #bba8ce!important}.calendar-grid .calendar-day.event-mourning{border:1.5px solid #7e7180!important;background:linear-gradient(145deg,#f0edf1,#e3dfe6)!important;box-shadow:inset 0 0 0 2px #d5ced9!important}.calendar-grid .calendar-day.event-celebration{border:2px solid #e8ad54!important;background:linear-gradient(145deg,#fff1c9,#ffe0a0)!important;box-shadow:inset 0 0 0 2px #ffedc4!important}.calendar-event-note.mourning{background:#f0edf1;border-color:#cfc6d2}.calendar-event-note.celebration{background:#fff1cf;border-color:#e8c078}
 .calendar-foot{font-size:11px!important;line-height:1.55}.calendar-selected-head{font-weight:750;color:var(--ink,#725b70);margin-bottom:8px}.calendar-event-notes{display:grid;gap:7px}
 .calendar-event-note{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(190,170,190,.25)}.calendar-event-note>span{font-size:17px;line-height:1.2}.calendar-event-note strong{display:block;font-size:11px;color:var(--ink,#725b70)}.calendar-event-note small{display:block;font-size:10px;color:var(--muted,#958596);margin-top:2px}
 .calendar-event-note.valentine,.calendar-event-note.royaa{background:#fff0f4;border-color:#f3c1ce}.calendar-event-note.birthday{background:#fff9e6;border-color:#f0d99b}.calendar-event-note.anniversary{background:#fff0fc;border-color:#e4bde0}.calendar-event-note.nowruz{background:#effaf0;border-color:#b9dfc0}.calendar-event-note.christmas{background:#f0f8f0;border-color:#c5ddc8}.calendar-event-note.halloween{background:#fff4e8;border-color:#f0c99e}.calendar-event-note.ancient{background:#fff9e8;border-color:#e8d29e}.calendar-event-note.holiday{background:#f1f5ff;border-color:#cbd6ed}.calendar-no-event{font-size:10px;color:var(--muted,#958596)}
