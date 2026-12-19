@@ -1768,6 +1768,32 @@ html[data-cozy-theme] #cozyFloatingFocusTimer{
 }
 html[data-cozy-theme] #cozyFloatingFocusTimer :is(strong,span){color:var(--season-ink)!important}
 </style>
+
+<style id="cozy-life-section-polish-v1">
+.daily-quests-card,.calendar-card,.memories-card{position:relative;overflow:visible;padding:clamp(17px,2.4vw,25px);border:1px solid rgba(198,174,207,.34);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(250,245,252,.94) 55%,rgba(244,249,250,.94));box-shadow:0 12px 34px rgba(112,91,125,.075);margin-top:22px}
+.life-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 17px;padding:0 0 14px;border-bottom:1px solid rgba(190,166,200,.22)}
+.life-section-heading h3{margin:4px 0 3px;font-size:clamp(19px,2vw,23px);color:var(--ink,#55485d)}
+.life-section-heading p{margin:0;color:var(--muted,#998da0);font-size:12px}
+.life-section-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#fff0f5,#f1eafa);font-size:22px;box-shadow:inset 0 1px 0 #fff}
+.daily-quests-card #quests:empty{min-height:20px}
+.daily-quests-card #quests>.sub{padding:17px 15px;border-radius:16px;background:rgba(248,243,250,.8);text-align:center;color:#998ba0}
+.daily-quests-card .actions{margin-top:13px}
+.daily-quests-card #questPhoto{margin-top:17px;border-radius:18px;overflow:hidden}
+.calendar-card .my-calendar-page{margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+.calendar-card .section{margin:0 0 15px;padding:0 0 13px;border-bottom:1px solid rgba(190,166,200,.22)}
+.calendar-card .section h3{font-size:21px;margin:0 0 4px;color:var(--ink,#55485d)}
+.calendar-card .section small{color:var(--muted,#998da0)}
+.calendar-card .mycal-layout{gap:16px}
+.calendar-card .mycal-main,.calendar-card .mycal-side{border-radius:19px;border:1px solid rgba(198,174,207,.25);background:rgba(255,255,255,.72);padding:14px}
+.memories-card .life-memories{margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+.memories-card .life-memories-head{padding-bottom:15px;border-bottom:1px solid rgba(190,166,200,.22)}
+.memories-card .life-memories-head h3{font-size:22px;color:var(--ink,#55485d)}
+.memories-card .life-memories-head p{color:var(--muted,#998da0)}
+.memories-card .life-memories-year{margin:15px 0}
+.memories-card .life-memories-list{margin-top:14px}
+.daily-quests-card .btn,.memories-card .btn,.calendar-card .btn{border-radius:13px;box-shadow:0 4px 12px rgba(128,101,140,.08)}
+@media(max-width:640px){.daily-quests-card,.calendar-card,.memories-card{padding:15px;border-radius:19px;margin-top:16px}.calendar-card .mycal-main,.calendar-card .mycal-side{padding:10px}.life-section-heading{margin-bottom:13px}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -1800,7 +1826,7 @@ html[data-cozy-theme] #cozyFloatingFocusTimer :is(strong,span){color:var(--seaso
 <div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
 <section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
 
-<section class="card"><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div><div id="my-calendar-inline" class="my-calendar-page">
+<section class="card daily-quests-card"><div class="life-section-heading"><div><div class="kicker">✿ YOUR DAILY SPACE</div><h3>Daily Quests</h3><p>Your little steps for today, one at a time.</p></div><span class="life-section-icon">🌼</span></div><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section><section class="card calendar-card"><div id="my-calendar-inline" class="my-calendar-page">
  <div class="section"><h3>📅 Calendar</h3><small>Your plans, appointments & special days</small></div>
  <div class="mycal-layout"><div class="mycal-main">
   <div class="mycal-top"><button class="mycal-nav" id="mycalPrev" aria-label="Previous month">‹</button><div class="mycal-month" id="mycalMonth"></div><button class="mycal-nav" id="mycalNext" aria-label="Next month">›</button></div>
@@ -1818,7 +1844,8 @@ html[data-cozy-theme] #cozyFloatingFocusTimer :is(strong,span){color:var(--seaso
    <div class="hint" id="mycalHint">Your events are saved in this browser on this device.</div>
   </div>
  </div></div>
-</div>
+</div></section>
+<section class="card memories-card">
  <div class="life-memories" id="lifeMemories">
   <div class="life-memories-head"><div><div class="kicker">✦ YOUR PERSONAL TIMELINE</div><h3>Little Memories</h3><p>Keep track of the little and important things in life.</p></div><button class="btn" type="button" id="lmAddToggle">＋ Add memory</button></div>
   <div class="life-memories-year"><label for="lmYear">Year</label><select class="field" id="lmYear"></select></div>
