@@ -3031,7 +3031,7 @@ buildCozySideNav();
  const nth=(y,m,w,n)=>{const f=new Date(y,m-1,1);return new Date(y,m-1,1+((w-f.getDay()+7)%7)+(n-1)*7)},last=(y,m,w)=>{const d=new Date(y,m,0);return new Date(y,m-1,d.getDate()-((d.getDay()-w+7)%7))};
  const cny={2025:[1,29],2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8]};
  function events(d){const p=pp(d),g=d.getMonth()+1,gd=d.getDate(),y=d.getFullYear(),a=[];const add=x=>a.push({title:x[2],note:x[3],icon:x[4],kind:x[5],holiday:!!x[6]});
- solar.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);mourning.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);if(p.y===1404&&p.m===12&&p.d===9)a.push({title:'کشته شد',note:'',icon:'🎉',kind:'celebration'});personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
+ solar.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);mourning.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);if(p.m===12&&p.d===9)a.push({title:'کشته شد',note:'',icon:'🎉',kind:'celebration'});personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
  if(g===5&&gd===nth(y,5,0,2).getDate())a.push({title:'روز مادر (جهانی)',note:'قدردانی از مادرها؛ تاریخ جهانی در دومین یکشنبه ماه مه.',icon:'💐',kind:'global'});
  if(g===6&&gd===nth(y,6,0,3).getDate())a.push({title:'روز پدر (جهانی)',note:'قدردانی از پدرها؛ سومین یکشنبه ماه ژوئن.',icon:'👔',kind:'global'});
  if(g===10&&gd===nth(y,10,5,1).getDate())a.push({title:'روز جهانی لبخند',note:'اولین جمعه اکتبر؛ امروز بیشتر لبخند بزن.',icon:'😊',kind:'fun'});
