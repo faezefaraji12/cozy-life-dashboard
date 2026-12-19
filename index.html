@@ -1845,6 +1845,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
  display:none!important;visibility:hidden!important;
 }
 </style>
+<style id="cozy-dual-calendar-date-style"> .date{display:flex;align-items:center;gap:9px;flex-wrap:wrap;line-height:1.6}.today-date-star{color:#d99ab9;font-size:13px;text-shadow:0 1px 5px #e9c5d955}.today-persian{direction:rtl;unicode-bidi:isolate}</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PERSONAL GROWTH</div></header>
@@ -2642,7 +2643,7 @@ function renderSixMonthTracker(){
 
 function render(){
 let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=cloudLifetimeXP===null?totalXP():cloudLifetimeXP+(totalXP()-(cloudLocalXPBaseline??totalXP())),thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
-document.getElementById('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+const todayDate=new Date(),gregorianDate=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(todayDate),persianDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(todayDate);document.getElementById('today').innerHTML='<span class="today-gregorian">'+gregorianDate+'</span><span class="today-date-star" aria-hidden="true">✦</span><span class="today-persian" lang="fa" dir="rtl">'+persianDate+'</span>';
 document.getElementById('totalXP').textContent=xp;document.getElementById('habitCount').textContent=t.h+'/'+all;document.getElementById('progress').textContent=p+'%';document.getElementById('questCount').textContent=t.q;
 document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
 document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label>'+'<span class="xp">+1 XP</span>'+'</div>').join('');
