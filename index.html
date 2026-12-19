@@ -1020,6 +1020,20 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
 @keyframes cozyThemeTwinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.95;transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){.cozy-theme-particle{animation:none!important;display:none!important}}
 
+
+/* Calm level display: no progress bar or weekly streak row */
+.hero .level{display:flex;align-items:center;justify-content:flex-end;gap:16px;text-align:left;min-width:0;padding:0;background:transparent;box-shadow:none;border:0}
+.hero .level-topline{display:flex;align-items:center;gap:10px;min-width:0}
+.hero .level-flower{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;background:#ffffffa8;color:#a77da5;font-size:23px}
+.hero .level-name-wrap{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hero .level-caption{font-size:10px;letter-spacing:1.5px;color:#8f7e99;font-weight:700}
+.hero .level strong{font-size:17px;line-height:1.35;white-space:normal}
+.hero .level-xp{display:flex;flex-direction:column;gap:3px;padding-left:15px;border-left:1px solid #ffffffb8;white-space:nowrap}
+.hero .level-xp #xpText{font-size:15px;font-weight:750;color:#66566f}
+.hero .level-next{font-size:11px;color:#8f8198}
+.hero .level .track,.hero .level .streak{display:none!important}
+@media(max-width:760px){.hero .level{justify-content:flex-start;gap:14px;flex-wrap:wrap;margin-top:8px}.hero .level-xp{padding-left:12px}}
+@media(max-width:380px){.hero .level{gap:10px}.hero .level-flower{width:34px;height:34px;flex-basis:34px}.hero .level strong{font-size:15px}.hero .level-xp #xpText{font-size:14px}}
 </style><script id="cozy-cloud-state-sync">
 (()=> {
  "use strict";
@@ -1598,7 +1612,7 @@ html[data-cozy-theme^="halloween-"] .hero p{
 
 <div id="mycalOverviewEvents" class="mycal-overview-events" data-dashboard-pages="overview" data-dashboard-page="overview" style="display:none"></div>
 
-<section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">🌷 Add a photo that inspires you</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="kicker">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong><div><span id="xpText">0 XP</span> <span class="sub">to next bloom</span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="streak" id="streak" aria-label="Recent activity"></div><div class="sub">Your last 7 days of consistency</div></div></section>
+<section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">🌷 Add a photo that inspires you</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="level-topline"><span class="level-flower" aria-hidden="true">✿</span><div class="level-name-wrap"><span class="level-caption">YOUR LEVEL</span><strong id="level">Level 1 · Little Seed</strong></div></div><div class="level-xp"><span id="xpText">0 XP</span><span class="level-next">to next bloom</span></div><div class="track" aria-hidden="true"><div class="fill" id="levelFill"></div></div><div class="streak" id="streak" aria-label="Recent activity"></div></div></section>
 <section class="grid" id="overviewStats">
 <div class="card"><div class="kicker">✨ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">all-time little wins</div></div>
 <div class="card"><div class="kicker">🌱 HABITS TODAY</div><div class="metric" id="habitCount">0/12</div><div class="sub">today's tiny promises</div></div>
