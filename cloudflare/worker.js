@@ -166,6 +166,34 @@ export default {
       }
       if (!(await authorized(request, db))) return response({ ok: false, error: "Authentication required." }, 401, corsOrigin);
 
+      // Full server-side safety copy before any maintenance operation.
+      if (path === "/api/maintenance/backup" && request.method === "POST") {
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_backups (backup_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, row_count INTEGER NOT NULL, byte_count INTEGER NOT NULL)").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_backup_records (backup_id TEXT NOT NULL, state_key TEXT NOT NULL, value TEXT NOT NULL, updated_at INTEGER, PRIMARY KEY (backup_id, state_key))").run();
+        const backupId = crypto.randomUUID();
+        const before = await db.prepare("SELECT COUNT(*) AS n FROM app_state").first();
+        await db.prepare("INSERT INTO cozy_maintenance_backup_records (backup_id,state_key,value,updated_at) SELECT ?,key,value,updated_at FROM app_state").bind(backupId).run();
+        const copied = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(length(value)),0) AS bytes FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).first();
+        const expected = Number(before && before.n || 0), actual = Number(copied && copied.n || 0);
+        if (actual !== expected) {
+          await db.prepare("DELETE FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).run();
+          return response({ok:false,error:"Backup verification failed. No dashboard data was changed.",expectedRows:expected,copiedRows:actual},500,corsOrigin);
+        }
+        await db.prepare("INSERT INTO cozy_maintenance_backups (backup_id,created_at,row_count,byte_count) VALUES(?,?,?,?)")
+          .bind(backupId,Date.now(),actual,Number(copied && copied.bytes || 0)).run();
+        return response({ok:true,backupId,rowCount:actual,byteCount:Number(copied && copied.bytes || 0),verified:true},200,corsOrigin);
+      }
+      if (path === "/api/maintenance/restore" && request.method === "POST") {
+        const body = await readJson(request), backupId = String(body.backupId || "");
+        if (!backupId || body.confirm !== "RESTORE_CLOUD_BACKUP") return response({ok:false,error:"A backup ID and explicit restore confirmation are required."},400,corsOrigin);
+        const backup = await db.prepare("SELECT row_count FROM cozy_maintenance_backups WHERE backup_id=?").bind(backupId).first();
+        if (!backup) return response({ok:false,error:"Backup not found."},404,corsOrigin);
+        const count = await db.prepare("SELECT COUNT(*) AS n FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).first();
+        if (Number(count && count.n || 0) !== Number(backup.row_count || 0)) return response({ok:false,error:"Backup verification failed. Current data was not changed."},409,corsOrigin);
+        await db.prepare("DELETE FROM app_state").run();
+        await db.prepare("INSERT INTO app_state(key,value,updated_at) SELECT state_key,value,updated_at FROM cozy_maintenance_backup_records WHERE backup_id=?").bind(backupId).run();
+        return response({ok:true,restoredRows:Number(backup.row_count),backupId},200,corsOrigin);
+      }
       if (path === "/api/state" && request.method === "GET") {
         const rows = await db.prepare("SELECT key,value,updated_at FROM app_state WHERE key LIKE 'cozy-%' ORDER BY key").all();
         const items = {};
