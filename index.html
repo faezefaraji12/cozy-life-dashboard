@@ -3597,6 +3597,17 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    block.hidden=!belongs||(!isPostTracker&&!!hidden[block.dataset.veBlockKey]);
    if(isPostTracker&&hidden[block.dataset.veBlockKey]){delete hidden[block.dataset.veBlockKey];save();}
   });
+  /* Finance heading and card share a movable wrapper; explicitly bind that wrapper to Finance. */
+  const financeCard=wrap.querySelector('#financePage');
+  const financeHeading=financeCard?.previousElementSibling;
+  const financeOwner=financeCard?.closest('[data-ve-movable="true"]');
+  if(financeOwner){
+   financeOwner.dataset.dashboardPages='finance';
+   financeOwner.dataset.dashboardPage='finance';
+   financeOwner.hidden=page!=='finance';
+   if(financeHeading?.classList.contains('section'))financeHeading.hidden=page!=='finance';
+   financeCard.hidden=page!=='finance';
+  }
   /* Restore Settings backup panels after Habit Garden's legacy hide rules. */
   if(page==='settings'){
    ['#yourDataCenter','#cloudOverview','#cozyThemeStudio','#cozyThemeHeading'].forEach(selector=>{
