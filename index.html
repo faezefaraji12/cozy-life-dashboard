@@ -4904,19 +4904,19 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const videoId=url=>{try{const u=new URL(url);let id='';if(u.hostname.includes('youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]||'';return /^[\w-]{11}$/.test(id)?id:''}catch(_){return ''}};
- let state={songs:Array.from({length:20},()=>({url:'',title:''})),history:[]},playerId='';
- try{const local=JSON.parse(localStorage.getItem(KEY)||'{}');if(Array.isArray(local.songs))state.songs=Array.from({length:20},(_,i)=>local.songs[i]||{url:'',title:''});if(Array.isArray(local.history))state.history=local.history}catch(_){}
+ let state={songs:Array.from({length:20},()=>({url:'',title:''})),history:[],task:''},playerId='';
+ try{const local=JSON.parse(localStorage.getItem(KEY)||'{}');if(Array.isArray(local.songs))state.songs=Array.from({length:20},(_,i)=>local.songs[i]||{url:'',title:''});if(Array.isArray(local.history))state.history=local.history;if(typeof local.task==='string')state.task=local.task}catch(_){}
  const token=()=>localStorage.getItem('cozy-cloud-session');
  async function cloudLoad(){
   const t=token();if(!t)return;
-  try{const r=await fetch(API+'/api/state',{headers:{Authorization:'Bearer '+t}}),j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Cloud load failed');const raw=j.items?.[KEY]?.value;if(raw){const cloud=JSON.parse(raw);if(Array.isArray(cloud.songs))state.songs=Array.from({length:20},(_,i)=>cloud.songs[i]||{url:'',title:''});if(Array.isArray(cloud.history))state.history=cloud.history;localStorage.setItem(KEY,JSON.stringify(state));renderAll()}}catch(e){console.warn('Focus Studio cloud load:',e)}
+  try{const r=await fetch(API+'/api/state',{headers:{Authorization:'Bearer '+t}}),j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Cloud load failed');const raw=j.items?.[KEY]?.value;if(raw){const cloud=JSON.parse(raw);if(Array.isArray(cloud.songs))state.songs=Array.from({length:20},(_,i)=>cloud.songs[i]||{url:'',title:''});if(Array.isArray(cloud.history))state.history=cloud.history;if(typeof cloud.task==='string')state.task=cloud.task;localStorage.setItem(KEY,JSON.stringify(state));renderAll();task.value=state.task||''}}catch(e){console.warn('Focus Studio cloud load:',e)}
  }
  let saveQueue=Promise.resolve();
  async function persist(){
   localStorage.setItem(KEY,JSON.stringify(state));
   const t=token();if(!t)return;
   const snapshot=JSON.stringify(state);
-  saveQueue=saveQueue.then(async()=>{const r=await fetch(API+'/api/state',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({key:KEY,value:snapshot})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Cloud save failed')});
+  saveQueue=saveQueue.catch(()=>{}).then(async()=>{const r=await fetch(API+'/api/state',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({key:KEY,value:snapshot})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Cloud save failed')});
   try{await saveQueue}catch(e){console.warn('Focus Studio cloud save:',e);const status=document.getElementById('focusStatus');if(status)status.textContent='Saved on this device · Cloud sync needs attention.'}
  }
  function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
@@ -4936,14 +4936,14 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
  document.getElementById('focusMusicGrid').addEventListener('click',async e=>{
   const save=e.target.closest('[data-song-save]'),play=e.target.closest('[data-song-play]'),remove=e.target.closest('[data-song-remove]');
   if(save){const i=Number(save.dataset.songSave),card=save.closest('.focus-song-card'),url=card.querySelector('[data-song-url]').value.trim(),title=card.querySelector('[data-song-title]').value.trim();if(url&&!videoId(url)){alert('Please enter a valid YouTube video link.');return}state.songs[i]={url,title};await persist();renderSongs()}
-  if(remove){const i=Number(remove.dataset.songRemove);state.songs[i]={url:'',title:''};await persist();if(playerId===videoId(state.songs[i]?.url||'')){playerId='';document.getElementById('focusMusicPlayer').hidden=true}renderSongs()}
+  if(remove){const i=Number(remove.dataset.songRemove),removedId=videoId(state.songs[i]?.url||'');state.songs[i]={url:'',title:''};await persist();if(playerId&&playerId===removedId){playerId='';document.getElementById('focusMusicPlayer').hidden=true;document.getElementById('focusMusicPlayer').innerHTML=''}renderSongs()}
   if(play){const i=Number(play.dataset.songPlay),id=videoId(state.songs[i]?.url||'');if(!id)return;playerId=id;const player=document.getElementById('focusMusicPlayer');player.hidden=false;player.innerHTML='<p>♫ '+esc(state.songs[i].title||'Now playing')+' · Independent playback</p><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="YouTube music player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';player.scrollIntoView({behavior:'smooth',block:'nearest'})}
  });
  document.getElementById('focusMusicGrid').addEventListener('input',e=>{
   const url=e.target.closest('[data-song-url]');if(!url)return;const card=url.closest('.focus-song-card'),id=videoId(url.value.trim()),cover=card.querySelector('.focus-song-cover'),empty=card.querySelector('.focus-song-empty');if(id&&!cover){const img=document.createElement('img');img.className='focus-song-cover';img.alt='YouTube video thumbnail';img.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';empty?.replaceWith(img)}else if(!id&&cover){cover.replaceWith(Object.assign(document.createElement('div'),{className:'focus-song-empty',textContent:'♫'}))}
  });
- const task=document.getElementById('focusTaskInput');task.value=localStorage.getItem(KEY+'-task')||'';
- task.addEventListener('input',()=>localStorage.setItem(KEY+'-task',task.value));
+ const task=document.getElementById('focusTaskInput');task.value=state.task||localStorage.getItem(KEY+'-task')||'';
+ task.addEventListener('change',()=>{state.task=task.value;localStorage.setItem(KEY+'-task',task.value);persist()});
  const start=document.getElementById('focusStart'),pause=document.getElementById('focusPause'),reset=document.getElementById('focusReset'),clock=document.getElementById('focusClock'),status=document.getElementById('focusStatus');
  let sessionStartedAt=null,sessionMinutes=25,sessionSaved=false;
  if(start&&pause&&reset){
