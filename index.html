@@ -1946,7 +1946,7 @@ body .wrap .hero .level .track .fill{
 
 <section id="cozy-tools" class="cozy-tools" aria-label="Persian calendar and focus timer">
  <div class="cozy-tool-card persian-calendar-card" id="persianCalendarCard" data-month-theme="nowruz">
-  <div class="calendar-theme-heading"><div><div class="calendar-theme-kicker">A LITTLE THEME FOR THIS MONTH</div><h3 class="cozy-tool-title">🗓️ تقویم شمسی</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div><div class="calendar-theme-name" id="calendarThemeName">بهار نو · نوروز</div></div>
+  <div class="calendar-theme-heading"><div><h3 class="cozy-tool-title">🗓️ تقویم شمسی</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div><div class="calendar-theme-name" id="calendarThemeName" aria-hidden="true" hidden></div></div>
    <div class="calendar-sticker-corner" id="calendarStickerCorner"><img id="calendarMonthSticker" alt="Monthly sticker" hidden><div class="calendar-sticker-placeholder" id="calendarStickerPlaceholder">✿</div><button type="button" class="calendar-sticker-button" id="calendarStickerChoose" title="Choose this month's sticker">＋ Sticker</button><button type="button" class="calendar-sticker-remove" id="calendarStickerRemove" title="Remove this month's sticker" hidden>×</button><input id="calendarStickerInput" type="file" accept="image/png,image/gif,image/jpeg,image/webp" hidden></div>
   </div>
   <div class="calendar-head"><button id="calendarPrev" aria-label="Previous month">‹</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="Next month">›</button></div>
@@ -4503,4 +4503,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
  .compact-focus-card .focus-presets button,.compact-focus-card .focus-actions button{padding:6px 8px;min-height:30px;font-size:10px}
  .compact-focus-card .focus-status{grid-column:2;font-size:9px;padding:6px 8px}
 }
+
+/* Keep monthly themes visual only; hide decorative theme captions */
+.calendar-theme-kicker,.calendar-theme-name{display:none!important}
 </style>
