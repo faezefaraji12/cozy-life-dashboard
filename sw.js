@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cozy-life-dashboard-shell-v8';
+const CACHE_NAME = 'cozy-life-dashboard-shell-v9';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
