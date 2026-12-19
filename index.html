@@ -5524,7 +5524,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  const dateLabel=value=>new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long",day:"numeric"}).format(new Date(value+"T12:00:00Z"));
  const request=async(method,body)=>{
   const t=token();if(!t)throw new Error("ابتدا از بخش Cloud Data وارد حساب ابری شو.");
-  const res=await fetch(API+"/api/future-memories",{method,headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+  const res=await fetch(API+"/api/future-memories"+(method==="GET"?"?timeZone="+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"):""),{method,headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
   const data=await res.json().catch(()=>({}));
   if(!res.ok||!data.ok)throw new Error(data.error||("HTTP "+res.status));
   return data;
