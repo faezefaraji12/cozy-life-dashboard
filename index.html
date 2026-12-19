@@ -1890,6 +1890,15 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 
 
 
+
+<section class="card cozy-sticky-notes" id="cozyStickyNotes" data-dashboard-pages="overview" data-dashboard-page="overview" aria-label="Sticky Notes">
+ <div class="sticky-notes-head">
+  <div><div class="kicker">📝 LITTLE THOUGHTS</div><h3>Sticky Notes</h3><p class="sub">A little space for ideas, reminders & random thoughts.</p></div>
+  <button class="btn" type="button" id="cozyAddStickyNote">＋ New note</button>
+ </div>
+ <div class="sticky-notes-grid" id="cozyStickyNotesGrid"><div class="sticky-notes-empty">Your little notes will live here ✿</div></div>
+ <div class="sticky-notes-foot" id="cozyStickyNotesStatus" aria-live="polite">Notes save automatically and sync across your devices when cloud sync is connected.</div>
+</section>
 <div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="actions" style="margin-top:12px"><button class="btn alt" id="saveHabits" type="button">Save today’s habits to cloud</button></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
 <section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
 
@@ -5302,7 +5311,82 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(items));render()}cat
 let pendingPhoto='';function showPhotoPreview(){const box=$('lmPhotoPreview');box.innerHTML=pendingPhoto?'<img src="'+pendingPhoto+'" alt="Photo preview">':'';$('lmPhotoRemove').hidden=!pendingPhoto}function reset(){editing=null;pendingPhoto='';showPhotoPreview();$('lmPhotoInput').value='';$('lmTitle').value='';showPickedDate(todayISO);$('lmCategory').value='Health';$('lmNote').value='';$('lmSave').textContent='Save memory';$('lmForm').hidden=true}
 $('lmAddToggle').addEventListener('click',()=>{reset();$('lmForm').hidden=false;$('lmTitle').focus()});$('lmCancel').addEventListener('click',reset);$('lmPhotoChoose').addEventListener('click',()=>$('lmPhotoInput').click());$('lmPhotoRemove').addEventListener('click',()=>{pendingPhoto='';showPhotoPreview()});$('lmPhotoInput').addEventListener('change',async()=>{const file=$('lmPhotoInput').files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');return}try{const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read image'));reader.readAsDataURL(file)});const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('Invalid image'));el.src=data});const scale=Math.min(1,1000/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);pendingPhoto=canvas.toDataURL('image/jpeg',.78);showPhotoPreview()}catch(error){alert('Could not load photo: '+error.message)}$('lmPhotoInput').value=''});$('lmSave').addEventListener('click',()=>{const title=$('lmTitle').value.trim(),date=$('lmDate').value;if(!title||!date){alert('Please enter a title and date.');return}const row={id:editing||('lm-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),title,date,category:$('lmCategory').value,note:$('lmNote').value.trim(),photo:pendingPhoto};if(editing){const i=items.findIndex(x=>x.id===editing);if(i>=0)items[i]=row}else items.push(row);reset();save()});
 let photoLightbox=document.getElementById('lmPhotoLightbox');if(!photoLightbox){photoLightbox=document.createElement('div');photoLightbox.id='lmPhotoLightbox';photoLightbox.className='lm-photo-lightbox';photoLightbox.hidden=true;photoLightbox.innerHTML='<img alt="Expanded memory photo">';document.body.appendChild(photoLightbox)}const closePhoto=()=>{photoLightbox.hidden=true;photoLightbox.querySelector('img').removeAttribute('src')};photoLightbox.addEventListener('click',closePhoto);document.addEventListener('keydown',e=>{if(e.key==='Escape')closePhoto()});host.addEventListener('click',e=>{const photo=e.target.closest('.lm-memory-photo');if(photo){const big=photoLightbox.querySelector('img');big.src=photo.src;photoLightbox.hidden=false;return}const edit=e.target.closest('[data-lm-edit]'),del=e.target.closest('[data-lm-delete]');if(edit){const x=items.find(a=>a.id===edit.dataset.lmEdit);if(!x)return;editing=x.id;$('lmTitle').value=x.title;showPickedDate(x.date);$('lmCategory').value=x.category;$('lmNote').value=x.note||'';pendingPhoto=x.photo||'';showPhotoPreview();$('lmSave').textContent='Update memory';$('lmForm').hidden=false;$('lmForm').scrollIntoView({behavior:'smooth',block:'nearest'})}if(del){const x=items.find(a=>a.id===del.dataset.lmDelete);if(x&&confirm('Delete "'+x.title+'"?')){items=items.filter(a=>a.id!==x.id);save()}}});dateDisplay.addEventListener('click',()=>openPicker(dateValue.value||todayISO));$('lmPrevMonth').addEventListener('click',()=>{pickerMonth--;if(pickerMonth<1){pickerMonth=12;pickerYear--}drawPicker()});$('lmNextMonth').addEventListener('click',()=>{pickerMonth++;if(pickerMonth>12){pickerMonth=1;pickerYear++}drawPicker()});dateDays.addEventListener('click',e=>{const b=e.target.closest('[data-lm-date]');if(!b)return;showPickedDate(b.dataset.lmDate);picker.hidden=true});document.addEventListener('click',e=>{if(!e.target.closest('.lm-date-field'))picker.hidden=true});$('lmYear').addEventListener('change',render);render()})();
-</script></body></html>
+</script>
+<style id="cozy-sticky-notes-style">
+.cozy-sticky-notes{margin:20px 0!important;padding:22px!important;border-radius:22px!important;background:linear-gradient(145deg,#fffdfb,#fbf7ff)!important;border:1px solid #eee3ef!important;box-shadow:0 10px 28px rgba(145,119,155,.10)!important}
+.sticky-notes-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:17px}
+.sticky-notes-head h3{margin:4px 0;color:var(--ink);font-size:21px}
+.sticky-notes-head .sub{margin:4px 0 0}
+.sticky-notes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start}
+.sticky-note{position:relative;min-width:0;min-height:180px;padding:14px 14px 12px;border:1px solid var(--note-border);border-radius:5px 5px 14px 5px;background:var(--note-paper);box-shadow:2px 5px 12px rgba(83,65,75,.10);transform:rotate(var(--note-tilt,0deg));transition:transform .18s,box-shadow .18s}
+.sticky-note:hover{transform:translateY(-3px) rotate(0deg);box-shadow:3px 8px 18px rgba(83,65,75,.14)}
+.sticky-note:before{content:"";position:absolute;top:-7px;left:calc(50% - 25px);width:50px;height:15px;background:var(--note-tape);opacity:.72;transform:rotate(-2deg);border-radius:2px}
+.sticky-note textarea{display:block;width:100%;min-height:125px;resize:vertical;border:0;outline:0;background:transparent;color:#665968;font:500 13px/1.75 inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 0 0;box-shadow:none}
+.sticky-note textarea::placeholder{color:#a998aa}
+.sticky-note-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--note-border)}
+.sticky-note-colors{display:flex;gap:6px;align-items:center}
+.sticky-note-color{width:17px;height:17px;min-width:17px;padding:0!important;border:1px solid #8b788844!important;border-radius:50%!important;box-shadow:inset 0 0 0 2px #ffffffaa!important;cursor:pointer}
+.sticky-note-color[aria-pressed="true"]{outline:2px solid #8d7392;outline-offset:2px}
+.sticky-note-delete{border:0!important;background:transparent!important;color:#9b8296!important;padding:4px 7px!important;font-size:17px!important;line-height:1!important;box-shadow:none!important}
+.sticky-notes-empty{grid-column:1/-1;padding:25px 14px;text-align:center;border:1px dashed #e6d9e8;border-radius:14px;color:#a38fa5;background:#ffffff88;font-size:12px}
+.sticky-notes-foot{margin-top:13px;color:var(--muted);font-size:10px;text-align:right}
+@media(max-width:900px){.sticky-notes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cozy-sticky-notes{padding:15px!important}.sticky-notes-grid{grid-template-columns:1fr;gap:12px}.sticky-note{min-height:150px}.sticky-note textarea{min-height:100px}.sticky-notes-head{align-items:flex-start}.sticky-notes-foot{text-align:left}}
+html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
+</style>
+
+<script id="cozy-sticky-notes-script">
+(()=>{
+ const KEY='cozy-sticky-notes-v1';
+ const grid=document.getElementById('cozyStickyNotesGrid');
+ const add=document.getElementById('cozyAddStickyNote');
+ const status=document.getElementById('cozyStickyNotesStatus');
+ if(!grid||!add||!status)return;
+ const colors=[
+  {id:'pink',paper:'#fff0f4',border:'#f0d2df',tape:'#f4cbd9',dot:'#f2bfd0'},
+  {id:'yellow',paper:'#fff8d9',border:'#eee2ae',tape:'#f4e59e',dot:'#f2df83'},
+  {id:'blue',paper:'#eaf5ff',border:'#d1e4f2',tape:'#c8e0f3',dot:'#b8d9f0'},
+  {id:'green',paper:'#edf8ed',border:'#d5e8d2',tape:'#cce4c8',dot:'#b9dbb5'},
+  {id:'lilac',paper:'#f3edff',border:'#e0d4f0',tape:'#d9c9ee',dot:'#d5c1ed'}
+ ];
+ let notes=[];
+ try{const parsed=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(parsed))notes=parsed.filter(n=>n&&typeof n.id==='string').map(n=>({id:n.id,text:String(n.text||''),color:colors.some(c=>c.id===n.color)?n.color:'pink',updatedAt:n.updatedAt||''}))}catch(_){}
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(notes));status.textContent='Saved on this device · Cloud sync will update your other devices.'}
+  catch(e){status.textContent='Could not save this note: '+e.message}
+ }
+ function render(){
+  if(!notes.length){grid.innerHTML='<div class="sticky-notes-empty">Your little notes will live here ✿<br>Tap “New note” to write your first thought.</div>';return}
+  grid.innerHTML=notes.map((n,i)=>{
+   const c=colors.find(x=>x.id===n.color)||colors[0];
+   return '<article class="sticky-note" data-note-id="'+esc(n.id)+'" style="--note-paper:'+c.paper+';--note-border:'+c.border+';--note-tape:'+c.tape+';--note-tilt:'+((i%3)-1)*0.45+'deg"><textarea data-note-text="'+esc(n.id)+'" aria-label="Sticky note text" placeholder="Write something lovely…">'+esc(n.text)+'</textarea><div class="sticky-note-tools"><div class="sticky-note-colors" aria-label="Note color">'+colors.map(x=>'<button type="button" class="sticky-note-color" data-note-color="'+x.id+'" data-note-id="'+esc(n.id)+'" style="background:'+x.dot+'" aria-label="'+x.id+' color" aria-pressed="'+(x.id===n.color?'true':'false')+'"></button>').join('')+'</div><button type="button" class="sticky-note-delete" data-note-delete="'+esc(n.id)+'" aria-label="Delete note" title="Delete note">×</button></div></article>'
+  }).join('');
+ }
+ add.addEventListener('click',()=>{
+  notes.unshift({id:(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),text:'',color:colors[notes.length%colors.length].id,updatedAt:new Date().toISOString()});
+  save();render();
+  const field=grid.querySelector('textarea');if(field)field.focus();
+ });
+ grid.addEventListener('input',e=>{
+  const field=e.target.closest('textarea[data-note-text]');if(!field)return;
+  const note=notes.find(n=>n.id===field.dataset.noteText);if(!note)return;
+  note.text=field.value;note.updatedAt=new Date().toISOString();save();
+ });
+ grid.addEventListener('click',e=>{
+  const color=e.target.closest('button[data-note-color]');
+  if(color){const note=notes.find(n=>n.id===color.dataset.noteId);if(!note)return;note.color=color.dataset.noteColor;note.updatedAt=new Date().toISOString();save();render();return}
+  const del=e.target.closest('button[data-note-delete]');
+  if(del){notes=notes.filter(n=>n.id!==del.dataset.noteDelete);save();render()}
+ });
+ render();
+ const cloudReady=()=>{if(window.cozyCloudSync?.ready)status.textContent='✓ Notes are connected to cloud sync.'};
+ cloudReady();
+ window.addEventListener('online',cloudReady);
+})();
+</script>
+
+</body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
 .mycal-main,.mycal-side{padding:25px}
