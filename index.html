@@ -1873,6 +1873,17 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 .cozy-fact-date{color:#ffffffdf;font-size:11px;font-weight:650;text-shadow:0 1px 8px rgba(20,14,25,.5)}
 .cozy-fact-banner-actions{position:absolute;z-index:2;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.cozy-fact-banner-actions .mini{font-size:10px}
 @media(max-width:700px){.cozy-daily-fact-card{grid-template-columns:minmax(0,1fr);max-width:100%}.cozy-daily-fact-card>.mycal-overview-events{order:2}.cozy-daily-fact-card>.cozy-fact-single-bg{order:1}}\n@media(max-width:600px){.cozy-daily-fact-card>.cozy-fact-single-bg{min-height:145px}.cozy-fact-single-content{padding:38px 13px 15px;gap:6px}.cozy-fact-text{font-size:14px;line-height:1.5}.cozy-fact-single-content{padding:55px 17px 25px;gap:10px}.cozy-fact-text{font-size:17px}.cozy-fact-banner-actions{top:7px;right:7px;left:7px}.cozy-fact-banner-actions .mini{padding:6px 8px;font-size:9px}}
+
+/* Compact daily fact card */
+.cozy-daily-fact-card{width:min(100%,600px)!important;max-width:600px!important;gap:7px!important;margin:7px auto 9px!important}
+.cozy-daily-fact-card.has-overview-events{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important}
+.cozy-daily-fact-card>.cozy-fact-single-bg{min-height:112px!important;min-width:0!important;border-radius:13px!important}
+.cozy-fact-single-content{gap:5px!important;padding:25px 10px 12px!important}
+.cozy-fact-day{padding:3px 7px!important;font-size:8px!important}
+.cozy-fact-category{padding:2px 7px!important;font-size:8px!important}
+.cozy-fact-text{font-size:12px!important;line-height:1.45!important}
+.cozy-daily-fact-card>.mycal-overview-events{padding:8px 10px!important;border-radius:13px!important}
+@media(max-width:700px){.cozy-daily-fact-card{width:min(100%,420px)!important;max-width:420px!important}.cozy-daily-fact-card.has-overview-events{grid-template-columns:minmax(0,1fr)!important}.cozy-daily-fact-card>.cozy-fact-single-bg{min-height:105px!important}.cozy-fact-single-content{padding:23px 10px 10px!important;gap:4px!important}.cozy-fact-text{font-size:12px!important}}
 </style>
 </head>
 <body><main class="wrap">
