@@ -4797,6 +4797,172 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
 }
 </style>
 
+
+<style id="cozy-focus-studio-v1">
+#focusStudioPage{box-sizing:border-box;width:100%;min-width:0;margin:18px 0 30px}
+#focusStudioPage *{box-sizing:border-box}
+.focus-studio-hero{position:relative;overflow:hidden;padding:24px;border:1px solid #eadbea;border-radius:26px;background:radial-gradient(circle at 92% 8%,#f2e7fb 0,transparent 34%),linear-gradient(135deg,#fff9fc,#f7f3ff 58%,#f1faf6);box-shadow:0 12px 32px rgba(111,82,117,.08);margin-bottom:18px}
+.focus-studio-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#b18eae}
+.focus-studio-hero h2{margin:6px 0 4px;color:#6e5875;font-size:26px}
+.focus-studio-hero p{margin:0;color:#9c899f;font-size:12px}
+.focus-studio-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.focus-studio-stat{min-width:0;padding:16px;border:1px solid #eee3f0;border-radius:18px;background:linear-gradient(145deg,#fff,#fff9fc);box-shadow:0 5px 16px #8060800b}
+.focus-studio-stat span{display:block;color:#a38fa5;font-size:10px;font-weight:800;letter-spacing:.7px}
+.focus-studio-stat strong{display:block;margin-top:5px;color:#765f7c;font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}
+.focus-studio-panel{min-width:0;margin:16px 0;padding:20px;border:1px solid #eee2ed;border-radius:23px;background:linear-gradient(145deg,#fff,#fffbfd 65%,#faf7ff);box-shadow:0 7px 22px rgba(111,82,117,.055)}
+.focus-studio-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.focus-studio-panel-head h3{margin:0;color:#735d79;font-size:17px}
+.focus-studio-panel-head p{margin:3px 0 0;color:#a18fa2;font-size:11px}
+#focusTaskInput{width:100%;min-width:0;height:46px;padding:0 14px;border:1px solid #e8dce9;border-radius:14px;background:#fff;color:#705b75;font:inherit;font-size:13px;outline:none}
+#focusTaskInput:focus,.focus-song-input:focus,.focus-song-title:focus{border-color:#c5a9cd;box-shadow:0 0 0 3px #f1e8f5}
+.focus-task-label{display:block;margin:0 0 7px;color:#947e99;font-size:11px;font-weight:800}
+#focusStudioPage .compact-focus-card{max-width:none;width:100%;margin-top:14px}
+#focusStudioPage .focus-ring{width:310px;height:310px}
+#focusStudioPage .focus-center{width:250px;height:250px}
+#focusStudioPage .focus-clock{font-size:61px}
+#focusStudioPage .focus-face{font-size:43px}
+#focusStudioPage .focus-caption{font-size:10px}
+#focusStudioPage .focus-stage{display:flex;flex-direction:column;align-items:center}
+#focusStudioPage .focus-presets{justify-content:center;flex-wrap:wrap}
+#focusStudioPage .focus-presets button{min-height:40px;padding:9px 16px;font-size:12px}
+#focusStudioPage .focus-actions{width:min(100%,520px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#focusStudioPage .focus-actions button{min-width:0;width:100%;min-height:48px;font-size:14px}
+#focusStudioPage .focus-status{font-size:12px}
+.focus-history-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:15px;background:#f8f2fa;color:#846e89;font-size:12px;margin-bottom:12px}
+.focus-history-list{display:grid;gap:8px}
+.focus-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #f0e7f0;border-radius:13px;background:#fff;min-width:0}
+.focus-history-row>div{min-width:0}
+.focus-history-row strong{display:block;color:#77617b;font-size:12px;overflow-wrap:anywhere}
+.focus-history-row small{display:block;margin-top:3px;color:#a692a7;font-size:10px}
+.focus-history-row b{flex:0 0 auto;color:#9b7fa1;font-size:12px}
+.focus-music-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.focus-song-card{min-width:0;padding:12px;border:1px solid #eee4ef;border-radius:17px;background:linear-gradient(145deg,#fff,#fcf8fd)}
+.focus-song-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#987f9d;font-size:10px;font-weight:850}
+.focus-song-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:11px;background:linear-gradient(135deg,#f3e8f4,#fcecf1);margin-bottom:9px}
+.focus-song-empty{display:grid;place-items:center;width:100%;aspect-ratio:16/9;border-radius:11px;background:linear-gradient(135deg,#f7eff8,#fdf1f5);color:#c3a9c5;font-size:28px;margin-bottom:9px}
+.focus-song-input,.focus-song-title{display:block;width:100%;min-width:0;height:37px;padding:7px 9px;border:1px solid #eee4ef;border-radius:10px;background:#fff;color:#765f7c;font:inherit;font-size:10px;outline:none;margin-top:7px}
+.focus-song-actions{display:flex;gap:7px;margin-top:8px}
+.focus-song-actions button{flex:1;min-width:0;padding:8px 7px!important;font-size:10px!important;border-radius:10px!important}
+.focus-song-play{background:#eaf5ef!important;border-color:#d8eadf!important;color:#648a75!important}
+.focus-song-remove{background:#fff3f5!important;border-color:#f1dfe5!important;color:#b17d8c!important}
+.focus-song-player{margin-top:15px;padding:12px;border:1px solid #e9ddeb;border-radius:17px;background:#faf6fb}
+.focus-song-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.focus-song-player p{margin:0 0 9px;color:#8f7894;font-size:11px;font-weight:800}
+.focus-studio-shortcut{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;padding:13px 15px;border:1px solid #eaddec;border-radius:17px;background:linear-gradient(110deg,#fff8fc,#f5f0fb);color:#806786;text-decoration:none;font-size:12px;font-weight:850}
+.focus-studio-shortcut span:last-child{font-size:19px;color:#c39cbd}
+@media(max-width:600px){
+ #focusStudioPage{margin:12px 0 24px}
+ .focus-studio-hero{padding:19px 16px;border-radius:20px}
+ .focus-studio-hero h2{font-size:22px}
+ .focus-studio-stats{gap:8px}
+ .focus-studio-stat{padding:12px}
+ .focus-studio-stat strong{font-size:22px}
+ .focus-studio-panel{padding:14px 12px;border-radius:18px}
+ #focusStudioPage .focus-ring{width:270px;height:270px}
+ #focusStudioPage .focus-center{width:218px;height:218px}
+ #focusStudioPage .focus-clock{font-size:52px}
+ #focusStudioPage .focus-face{font-size:37px}
+ #focusStudioPage .focus-actions{gap:6px}
+ #focusStudioPage .focus-actions button{min-height:44px;padding:9px 4px!important;font-size:12px!important}
+ .focus-music-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+}
+@media(max-width:360px){
+ #focusStudioPage .focus-ring{width:242px;height:242px}
+ #focusStudioPage .focus-center{width:196px;height:196px}
+ #focusStudioPage .focus-clock{font-size:46px}
+}
+</style>
+<script id="cozy-focus-studio-v1-script">
+(()=>{
+ const main=document.querySelector('.wrap'),nav=document.querySelector('.cozy-side-nav'),tools=document.getElementById('cozy-tools');
+ const focusCard=tools?.querySelector('.focus-card');
+ if(!main||!nav||!tools||!focusCard)return;
+ const page=document.createElement('section');page.id='focusStudioPage';page.className='focus-studio-page';page.dataset.dashboardPage='focus-studio';page.dataset.dashboardPages='focus-studio';
+ page.innerHTML='<div class="focus-studio-hero"><div class="focus-studio-kicker">YOUR LITTLE PRODUCTIVITY SANCTUARY</div><h2>✦ Focus Studio</h2><p>A calm place for deep work, little wins and lovely background music.</p></div><div class="focus-studio-stats"><div class="focus-studio-stat"><span>COMPLETED SESSIONS · TODAY</span><strong id="focusTodaySessions">0</strong></div><div class="focus-studio-stat"><span>FOCUS TIME · TODAY</span><strong id="focusTodayMinutes">0 min</strong></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>🌷 Your focus session</h3><p>Choose what you are working on before you begin.</p></div></div><label class="focus-task-label" for="focusTaskInput">FOCUS TASK</label><input id="focusTaskInput" maxlength="100" placeholder="e.g. Python · Reading · Writing an article"><div id="focusTimerMount"></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>♡ Focus history</h3><p>Your completed sessions, saved for weekly reviews.</p></div></div><div id="focusWeeklySummary" class="focus-history-summary">This week · 0 sessions · 0 min</div><div id="focusHistoryList" class="focus-history-list"></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>🎧 Instrumental library</h3><p>Save up to 20 YouTube videos. Music plays independently from the timer.</p></div></div><div id="focusMusicGrid" class="focus-music-grid"></div><div id="focusMusicPlayer" class="focus-song-player" hidden></div></div>';
+ tools.insertAdjacentElement('afterend',page);
+ const mount=page.querySelector('#focusTimerMount');mount.appendChild(focusCard);
+ const shortcut=document.createElement('a');shortcut.className='focus-studio-shortcut';shortcut.href='#focus-studio';shortcut.innerHTML='<span>🦌 Open your Focus Studio <small style="display:block;font-size:10px;font-weight:500;color:#a18da4;margin-top:3px">Timer, music & focus history</small></span><span>↗</span>';tools.appendChild(shortcut);
+ const settingsLink=nav.querySelector('[data-nav-target="settings"]');
+ const link=document.createElement('a');link.className='cozy-side-link';link.href='#focus-studio';link.dataset.navTarget='focus-studio';link.innerHTML='<span class="nav-icon">✦</span><span>Focus Studio</span>';
+ if(settingsLink)nav.insertBefore(link,settingsLink);else nav.appendChild(link);
+ const allNavLinks=[...nav.querySelectorAll('[data-nav-target]')];
+ function showFocus(){
+  [...main.children].forEach(el=>{
+   const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');
+   el.hidden=!(assigned.includes('shared')||assigned.includes('focus-studio'));
+  });
+  page.hidden=false;allNavLinks.forEach(a=>a.classList.toggle('active',a===link));
+  window.cozyActivePage='focus-studio';document.dispatchEvent(new CustomEvent('cozy-dashboard-page-change',{detail:{page:'focus-studio'}}));window.scrollTo({top:0,behavior:'instant'});
+ }
+ link.addEventListener('click',e=>{e.preventDefault();history.pushState(null,'','#focus-studio');showFocus()});
+ window.addEventListener('popstate',()=>{
+  if(location.hash==='#focus-studio')showFocus();
+  else page.hidden=true;
+ });
+ if(location.hash==='#focus-studio')showFocus();else page.hidden=true;
+ const KEY='cozy-focus-studio-v1',API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const videoId=url=>{try{const u=new URL(url);let id='';if(u.hostname.includes('youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]||'';return /^[\w-]{11}$/.test(id)?id:''}catch(_){return ''}};
+ let state={songs:Array.from({length:20},()=>({url:'',title:''})),history:[]},playerId='';
+ try{const local=JSON.parse(localStorage.getItem(KEY)||'{}');if(Array.isArray(local.songs))state.songs=Array.from({length:20},(_,i)=>local.songs[i]||{url:'',title:''});if(Array.isArray(local.history))state.history=local.history}catch(_){}
+ const token=()=>localStorage.getItem('cozy-cloud-session');
+ async function cloudLoad(){
+  const t=token();if(!t)return;
+  try{const r=await fetch(API+'/api/state',{headers:{Authorization:'Bearer '+t}}),j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Cloud load failed');const raw=j.items?.[KEY]?.value;if(raw){const cloud=JSON.parse(raw);if(Array.isArray(cloud.songs))state.songs=Array.from({length:20},(_,i)=>cloud.songs[i]||{url:'',title:''});if(Array.isArray(cloud.history))state.history=cloud.history;localStorage.setItem(KEY,JSON.stringify(state));renderAll()}}catch(e){console.warn('Focus Studio cloud load:',e)}
+ }
+ let saveQueue=Promise.resolve();
+ async function persist(){
+  localStorage.setItem(KEY,JSON.stringify(state));
+  const t=token();if(!t)return;
+  const snapshot=JSON.stringify(state);
+  saveQueue=saveQueue.then(async()=>{const r=await fetch(API+'/api/state',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({key:KEY,value:snapshot})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Cloud save failed')});
+  try{await saveQueue}catch(e){console.warn('Focus Studio cloud save:',e);const status=document.getElementById('focusStatus');if(status)status.textContent='Saved on this device · Cloud sync needs attention.'}
+ }
+ function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+ function renderHistory(){
+  const now=today(),todayRows=state.history.filter(x=>x.date===now),todayMins=todayRows.reduce((n,x)=>n+(Number(x.minutes)||0),0),start=weekStart().getTime(),week=state.history.filter(x=>new Date(x.date+'T00:00:00').getTime()>=start.getTime()),weekMins=week.reduce((n,x)=>n+(Number(x.minutes)||0),0);
+  document.getElementById('focusTodaySessions').textContent=todayRows.length;
+  document.getElementById('focusTodayMinutes').textContent=todayMins+' min';
+  document.getElementById('focusWeeklySummary').textContent='This week · '+week.length+' sessions · '+weekMins+' min';
+  const rows=[...state.history].sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).slice(0,12);
+  document.getElementById('focusHistoryList').innerHTML=rows.length?rows.map(x=>'<div class="focus-history-row"><div><strong>'+esc(x.task||'Focus session')+'</strong><small>'+esc(x.date)+' · '+esc(x.time||'')+'</small></div><b>'+Number(x.minutes||0)+' min</b></div>').join(''):'<div style="padding:18px;text-align:center;color:#b09caf;font-size:11px">Your completed sessions will bloom here ♡</div>';
+ }
+ function renderSongs(){
+  const host=document.getElementById('focusMusicGrid');
+  host.innerHTML=state.songs.map((song,i)=>{const id=videoId(song.url||''),cover=id?'https://img.youtube.com/vi/'+id+'/hqdefault.jpg':'';return '<div class="focus-song-card" data-song-index="'+i+'"><div class="focus-song-top"><span>TRACK '+String(i+1).padStart(2,'0')+'</span><span>'+(id?'✓ LINKED':'EMPTY SLOT')+'</span></div>'+(cover?'<img class="focus-song-cover" src="'+cover+'" alt="YouTube video thumbnail" loading="lazy">':'<div class="focus-song-empty">♫</div>')+'<input class="focus-song-input" data-song-url="'+i+'" value="'+esc(song.url||'')+'" placeholder="Paste YouTube link"><input class="focus-song-title" data-song-title="'+i+'" value="'+esc(song.title||'')+'" placeholder="Track name (optional)"><div class="focus-song-actions"><button type="button" class="focus-song-save" data-song-save="'+i+'">Save link</button><button type="button" class="focus-song-play" data-song-play="'+i+'" '+(id?'':'disabled')+'>▶ Play</button><button type="button" class="focus-song-remove" data-song-remove="'+i+'">×</button></div></div>'}).join('');
+ }
+ function renderAll(){renderHistory();renderSongs()}
+ document.getElementById('focusMusicGrid').addEventListener('click',async e=>{
+  const save=e.target.closest('[data-song-save]'),play=e.target.closest('[data-song-play]'),remove=e.target.closest('[data-song-remove]');
+  if(save){const i=Number(save.dataset.songSave),card=save.closest('.focus-song-card'),url=card.querySelector('[data-song-url]').value.trim(),title=card.querySelector('[data-song-title]').value.trim();if(url&&!videoId(url)){alert('Please enter a valid YouTube video link.');return}state.songs[i]={url,title};await persist();renderSongs()}
+  if(remove){const i=Number(remove.dataset.songRemove);state.songs[i]={url:'',title:''};await persist();if(playerId===videoId(state.songs[i]?.url||'')){playerId='';document.getElementById('focusMusicPlayer').hidden=true}renderSongs()}
+  if(play){const i=Number(play.dataset.songPlay),id=videoId(state.songs[i]?.url||'');if(!id)return;playerId=id;const player=document.getElementById('focusMusicPlayer');player.hidden=false;player.innerHTML='<p>♫ '+esc(state.songs[i].title||'Now playing')+' · Independent playback</p><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="YouTube music player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';player.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ });
+ document.getElementById('focusMusicGrid').addEventListener('input',e=>{
+  const url=e.target.closest('[data-song-url]');if(!url)return;const card=url.closest('.focus-song-card'),id=videoId(url.value.trim()),cover=card.querySelector('.focus-song-cover'),empty=card.querySelector('.focus-song-empty');if(id&&!cover){const img=document.createElement('img');img.className='focus-song-cover';img.alt='YouTube video thumbnail';img.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';empty?.replaceWith(img)}else if(!id&&cover){cover.replaceWith(Object.assign(document.createElement('div'),{className:'focus-song-empty',textContent:'♫'}))}
+ });
+ const task=document.getElementById('focusTaskInput');task.value=localStorage.getItem(KEY+'-task')||'';
+ task.addEventListener('input',()=>localStorage.setItem(KEY+'-task',task.value));
+ const start=document.getElementById('focusStart'),pause=document.getElementById('focusPause'),reset=document.getElementById('focusReset'),clock=document.getElementById('focusClock'),status=document.getElementById('focusStatus');
+ let sessionStartedAt=null,sessionMinutes=25,sessionSaved=false;
+ if(start&&pause&&reset){
+  const originalStart=start.onclick,originalPause=pause.onclick,originalReset=reset.onclick;
+  start.onclick=function(e){if(typeof originalStart==='function')originalStart.call(this,e);if(sessionStartedAt===null){sessionStartedAt=new Date().toISOString();const selected=document.querySelector('[data-focus-min].selected');sessionMinutes=Number(selected?.dataset.focusMin)||25;sessionSaved=false}};
+  pause.onclick=function(e){if(typeof originalPause==='function')originalPause.call(this,e)};
+  reset.onclick=function(e){if(typeof originalReset==='function')originalReset.call(this,e);sessionStartedAt=null;sessionSaved=false};
+ }
+ setInterval(async()=>{
+  if(!sessionStartedAt||sessionSaved||clock?.textContent!=='00:00'||!status?.textContent.includes('Lovely work'))return;
+  sessionSaved=true;
+  const started=new Date(sessionStartedAt),completed=new Date(),date=started.getFullYear()+'-'+String(started.getMonth()+1).padStart(2,'0')+'-'+String(started.getDate()).padStart(2,'0');
+  state.history.push({id:Date.now().toString(36),date,time:started.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),completedAt:completed.toISOString(),minutes:sessionMinutes,task:task.value.trim()||'Focus session'});
+  sessionStartedAt=null;renderHistory();await persist();
+ },500);
+ renderAll();cloudLoad();
+})();
+</script>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
