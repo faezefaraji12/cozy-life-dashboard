@@ -2552,12 +2552,12 @@ document.getElementById('export').onclick=()=>{
 document.getElementById('applyFreshStart').onclick=async()=>{
  const button=document.getElementById('applyFreshStart'),result=document.getElementById('freshStartPreview'),token=localStorage.getItem('cozy-cloud-session');
  if(!token){result.textContent='Cloud session not found. Please connect Cloud Data in Settings first.';return}
- if(!confirm('This will clear all old habit check-ins, daily tasks, monthly reports and accumulated XP. Goals, finance, photos, themes, health/workout settings and other saved sections will be preserved. A verified cloud backup will be created automatically first. Continue?'))return;
+ if(!confirm('This will clear all old habit check-ins, daily tasks, monthly reports and accumulated XP. Goal definitions and targets will be kept, but their test completion status and completion XP will be reset. Finance, photos, themes, health/workout settings and other saved sections will be preserved. A verified cloud backup will be created automatically first. Continue?'))return;
  button.disabled=true;button.textContent='Creating backup & resetting…';result.textContent='Working safely. Do not close this page.';
  try{
   const response=await fetch('https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev/api/maintenance/fresh-start',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({confirm:'START_FRESH_2026-12-22'})});
   const p=await response.json();if(!response.ok||!p.ok)throw new Error((p.error||('HTTP '+response.status))+(p.backupId?' · Backup: '+p.backupId:''));
-  result.textContent='✓ Fresh start applied. Verified safety backup: '+p.backupId+'. Removed '+p.removed.habits+' habit records, '+p.removed.tasks+' daily tasks and '+p.removed.monthly+' monthly reports. Reset '+p.xpFieldsReset+' XP fields. Goals, finance, photos, levels and settings were preserved. Refresh the dashboard to load the clean state.';
+  result.textContent='✓ Fresh start applied. Verified safety backup: '+p.backupId+'. Removed '+p.removed.habits+' habit records, '+p.removed.tasks+' daily tasks and '+p.removed.monthly+' monthly reports. Reset '+p.xpFieldsReset+' XP fields and reset '+(p.goalsReset||0)+' goal progress records. Goal definitions and targets, finance, photos, levels and settings were preserved. Refresh the dashboard to load the clean state.';
   button.textContent='✓ Fresh start complete';
  }catch(error){result.textContent='Fresh start failed: '+error.message;button.disabled=false;button.textContent='Start fresh from 1 Dey'}
 };
