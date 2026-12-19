@@ -1846,6 +1846,25 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 }
 </style>
 <style id="cozy-dual-calendar-date-style"> .date{display:flex;align-items:center;gap:9px;flex-wrap:wrap;line-height:1.6}.today-date-star{color:#d99ab9;font-size:13px;text-shadow:0 1px 5px #e9c5d955}.today-persian{direction:rtl;unicode-bidi:isolate}</style>
+<style id="cozy-page-background-editor-style">
+ body{isolation:isolate}
+ body.cozy-page-bg-active{background:transparent!important}
+ body.cozy-page-bg-active::before{
+  content:"";position:fixed;inset:-22px;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,250,253,var(--cozy-page-bg-wash,.42)),rgba(255,250,253,var(--cozy-page-bg-wash,.42))),var(--cozy-page-bg-image);
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  filter:blur(var(--cozy-page-bg-blur,8px)) brightness(.96);transform:scale(1.025);
+ }
+ .ve-page-background{display:block!important;margin:0 0 13px;padding:12px;border:1px solid #eadfea;border-radius:14px;background:linear-gradient(135deg,#fff9fc,#f7f5ff)}
+ .ve-page-background>strong{display:block;color:#765f7c;font-size:12px;margin-bottom:4px}
+ .ve-page-background>p{margin:0 0 9px;color:#99899e;font-size:10px;line-height:1.6}
+ .ve-page-background .ve-image-row{margin:7px 0 10px}
+ .ve-page-background .ve-control{margin-top:9px}
+ .ve-page-background .ve-control input[type=range]{width:100%;accent-color:#c58bb2}
+ .ve-page-background-note{display:block;margin-top:8px;color:#a18fa5;font-size:9px;line-height:1.5}
+ @media(max-width:520px){body.cozy-page-bg-active::before{inset:-16px;background-position:center center}}
+</style>
+
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PERSONAL GROWTH</div></header>
@@ -2278,6 +2297,15 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
   <div class="ve-control"><label for="veNewSectionTitle">Section title</label><input id="veNewSectionTitle" type="text" placeholder="e.g. Little moments"></div>
   <div class="ve-control"><label for="veNewSectionText">Description or text</label><textarea id="veNewSectionText" rows="3" placeholder="Write something..."></textarea></div>
   <button id="veCreateSection" type="button">Create section ✓</button>
+ </div>
+ <div class="ve-submenu ve-page-background" id="vePageBackground">
+  <strong>✧ Page background</strong>
+  <p>Choose a photo for the whole dashboard. It automatically fills the screen and stays softly blurred behind your cards.</p>
+  <div class="ve-image-row"><button id="veChoosePageBackground" type="button">▧ Choose background photo</button><button id="veRemovePageBackground" type="button">Remove photo</button></div>
+  <input id="vePageBackgroundInput" type="file" accept="image/*" hidden>
+  <div class="ve-control"><label for="vePageBackgroundBlur">Soft blur <span id="vePageBackgroundBlurValue">8</span> px</label><input id="vePageBackgroundBlur" type="range" min="0" max="20" value="8"></div>
+  <div class="ve-control"><label for="vePageBackgroundWash">Soft overlay <span id="vePageBackgroundWashValue">42</span>%</label><input id="vePageBackgroundWash" type="range" min="15" max="80" value="42"></div>
+  <small class="ve-page-background-note">Tip: light, calm photos work best so your text stays easy to read.</small>
  </div>
  <div class="ve-selected-name" id="veSelectedName">No section selected</div>
  <button id="veChangeBadgeImage" type="button" hidden style="width:100%;margin:0 0 12px;padding:10px;border:1px solid #d9c8df;border-radius:11px;background:#f3eaf5;color:#665371;font-weight:750;cursor:pointer">🖼 Change the badge image</button>
@@ -3395,8 +3423,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const wordText=$('veWordText'),wordEmoji=$('veWordEmoji'),applyText=$('veApplyText');
  if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!align||!name||!tip){console.error('Visual editor markup is incomplete');return;}
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
- let state={styles:{},texts:{},moves:{},resizes:{},order:[],stickers:[],hiddenSections:{},customSections:[]};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.resizes=state.resizes||{};state.order=Array.isArray(state.order)?state.order:[];state.stickers=Array.isArray(state.stickers)?state.stickers:[];state.hiddenSections=state.hiddenSections||{};state.customSections=Array.isArray(state.customSections)?state.customSections:[]}catch(_){}
+ let state={styles:{},texts:{},moves:{},resizes:{},order:[],stickers:[],hiddenSections:{},customSections:[],pageBackground:null};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.resizes=state.resizes||{};state.order=Array.isArray(state.order)?state.order:[];state.stickers=Array.isArray(state.stickers)?state.stickers:[];state.hiddenSections=state.hiddenSections||{};state.customSections=Array.isArray(state.customSections)?state.customSections:[];state.pageBackground=state.pageBackground&&typeof state.pageBackground==="object"?state.pageBackground:null}catch(_){}
  /* Put each section heading and its matching content in one movable group. */
  [...wrap.querySelectorAll('.section')].forEach((heading,index)=>{
   if(heading.parentElement.classList.contains('ve-section-block'))return;
@@ -3433,6 +3461,15 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  state.customSections.forEach(makeCustomSection);
  const movable=[...wrap.querySelectorAll('[data-ve-movable="true"]')];
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Not enough browser storage. Please choose a smaller background image.');}}
+ function applyPageBackground(){
+  const bgState=state.pageBackground,active=!!(bgState&&bgState.image);
+  document.body.classList.toggle('cozy-page-bg-active',active);
+  if(!active){document.body.style.removeProperty('--cozy-page-bg-image');document.body.style.removeProperty('--cozy-page-bg-blur');document.body.style.removeProperty('--cozy-page-bg-wash');return;}
+  document.body.style.setProperty('--cozy-page-bg-image','url("'+bgState.image+'")');
+  document.body.style.setProperty('--cozy-page-bg-blur',(Math.max(0,Math.min(20,Number(bgState.blur??8)))||0)+'px');
+  document.body.style.setProperty('--cozy-page-bg-wash',Math.max(15,Math.min(80,Number(bgState.wash??42)))/100);
+ }
+ applyPageBackground();
  function makeResizeHandle(key,kind){const b=document.createElement('button');b.type='button';b.className='ve-resize-handle';b.dataset.resizeKey=key;b.dataset.resizeKind=kind;b.textContent='↘';b.title='Drag to resize';return b;}
  function applyResize(el,key){const s=state.resizes[key];if(!s)return;if(s.width)el.style.width=s.width+'px';if(s.height)el.style.minHeight=s.height+'px';}
  function ensureResizeHandles(){
@@ -3893,6 +3930,40 @@ $('veStickerInput').addEventListener('change',e=>{
  $('veRemoveImage').addEventListener('click',()=>{
   const st=selectedStyle();if(!st)return;delete st.image;applyBackground(selected,st);save();
  });
+ const pageBgInput=$('vePageBackgroundInput'),pageBgBlur=$('vePageBackgroundBlur'),pageBgWash=$('vePageBackgroundWash');
+ const syncPageBackgroundControls=()=>{
+  const p=state.pageBackground||{};pageBgBlur.value=p.blur??8;pageBgWash.value=p.wash??42;
+  $('vePageBackgroundBlurValue').textContent=pageBgBlur.value;$('vePageBackgroundWashValue').textContent=pageBgWash.value;
+ };
+ syncPageBackgroundControls();
+ $('veChoosePageBackground').addEventListener('click',()=>pageBgInput.click());
+ pageBgInput.addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Please choose an image file.');pageBgInput.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const image=new Image();
+   image.onload=()=>{
+    const max=1600,scale=Math.min(1,max/Math.max(image.width,image.height));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const dataUrl=canvas.toDataURL('image/jpeg',.78);
+    state.pageBackground={...(state.pageBackground||{}),image:dataUrl,blur:Number(pageBgBlur.value),wash:Number(pageBgWash.value)};
+    applyPageBackground();save();
+   };
+   image.onerror=()=>alert('This image could not be loaded.');
+   image.src=reader.result;
+  };
+  reader.onerror=()=>alert('This image could not be read.');
+  reader.readAsDataURL(file);pageBgInput.value='';
+ });
+ $('veRemovePageBackground').addEventListener('click',()=>{
+  state.pageBackground=null;applyPageBackground();save();syncPageBackgroundControls();
+ });
+ [pageBgBlur,pageBgWash].forEach(input=>input.addEventListener('input',()=>{
+  state.pageBackground={...(state.pageBackground||{}),blur:Number(pageBgBlur.value),wash:Number(pageBgWash.value)};
+  syncPageBackgroundControls();applyPageBackground();save();
+ }));
  document.addEventListener('click',e=>{
   if(!editOn||e.target.closest('#cozyVisualEditorPanel,#cozyVisualEditToggle,.ve-movable-handle,.chick-dock,#veStickerLayer'))return;
   const textEl=e.target.closest('[data-ve-text-key]');
