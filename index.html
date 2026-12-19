@@ -4776,3 +4776,32 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </style>
 
 <style id="cozy-calendar-holidays">.persian-calendar-card .calendar-day.calendar-offday{border:1.5px solid #d95b68!important;box-shadow:inset 0 0 0 1px #d95b6820!important}.persian-calendar-card .calendar-day.calendar-offday b{color:#c9364b!important}.persian-calendar-card .calendar-day.calendar-offday small{color:#c96a76!important}</style>
+
+<style id="cozy-focus-actions-one-row">
+/* Keep the three main timer controls together on a single row. */
+.compact-focus-card .focus-actions{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ flex-wrap:nowrap!important;
+ gap:6px!important;
+ width:100%!important;
+ min-width:0!important;
+}
+.compact-focus-card .focus-actions button{
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ flex:none!important;
+ white-space:nowrap!important;
+ padding:7px 6px!important;
+ font-size:11px!important;
+}
+@media(max-width:600px){
+ .compact-focus-card .focus-actions{gap:5px!important}
+ .compact-focus-card .focus-actions button{
+  padding:7px 3px!important;
+  font-size:10px!important;
+  min-height:34px!important;
+ }
+}
+</style>
