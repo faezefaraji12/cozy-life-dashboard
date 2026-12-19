@@ -5566,8 +5566,8 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
    list.innerHTML=items.length?items.map(item=>{
     const locked=!item.unlocked;
     return '<article class="future-memory-card '+(locked?"is-locked":"is-open")+'"><div class="future-memory-card-head"><div class="future-memory-card-title">'+(locked?"🔒 ":"🔓 ")+esc(item.title)+'</div><span class="future-memory-lock">'+(locked?"Locked":"Unlocked")+'</span></div><div class="future-memory-date">'+(locked?"Opens on ":"Opened on ")+esc(dateLabel(item.unlockDate))+'</div>'+(locked?'<p class="future-memory-message">این خاطره تا تاریخ مشخص‌شده قفل است. ♡</p>':'<p class="future-memory-message">'+esc(item.body||"")+'</p><div class="future-memory-media" data-media-for="'+esc(item.id)+'"></div>')+'<button type="button" class="future-memory-delete" data-delete-memory="'+esc(item.id)+'">Delete memory</button></article>';
-   }).join(""):'<div class="journal-empty">هنوز خاطره‌ای برای آینده نساختی. ♡</div>';
-   status.textContent="✓ خاطراتت با حساب ابری همگام هستند. متن خاطرات قفل‌شده تا تاریخ انتشار از سرور دریافت نمی‌شود.";
+   }).join(""):'<div class="journal-empty">You haven’t created any future memories yet. ♡</div>';
+   status.textContent="✓ Your memories are synced with your cloud account. Locked memory text stays private until its unlock date.";
    for(const item of items)if(item.unlocked)await renderMedia(item.id);
    if(todayHost){const today=items.filter(item=>item.unlockedToday);todayHost.innerHTML=today.map(item=>'<div>🔓 یک خاطره با عنوان <strong>«'+esc(item.title)+'»</strong> امروز باز شد. ♡</div>').join("");todayHost.hidden=!today.length}
    scheduleUnlock();
