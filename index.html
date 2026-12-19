@@ -205,7 +205,49 @@ body{padding-left:250px}
 .wrap{margin-left:auto;margin-right:auto;max-width:1240px}
 .cozy-side-nav{left:16px;top:50%;width:205px;max-height:82vh;overflow-y:auto;z-index:100}
 .cozy-side-link{font-size:12px}
-.cozy-tools{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin:22px 0}
+.cozy-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:22px 0}
+.persian-calendar-card{min-height:480px;padding:26px 28px 22px;background:linear-gradient(145deg,#fffefd,#f8fbf6 60%,#f4f0fb);transition:background .35s,border-color .35s}
+.calendar-theme-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;min-height:118px}
+.calendar-theme-kicker{font-size:9px;letter-spacing:2px;font-weight:850;color:#9b8998;margin:0 0 7px}
+.calendar-theme-name{display:inline-flex;align-items:center;gap:6px;margin-top:3px;padding:6px 11px;border-radius:20px;background:#ffffffa8;color:#806a7d;font-size:11px;font-weight:800}
+.calendar-sticker-corner{width:128px;height:118px;flex:0 0 128px;position:relative;display:grid;place-items:center;border:1px dashed #d9cbdc;border-radius:20px;background:#ffffff80;overflow:hidden}
+.calendar-sticker-corner img{width:100%;height:100%;object-fit:contain;padding:7px}
+.calendar-sticker-placeholder{font-size:42px;color:#c5a9c1;opacity:.8}
+.calendar-sticker-button,.calendar-sticker-remove{position:absolute!important;bottom:6px;right:6px;padding:5px 8px!important;border-radius:10px!important;font-size:9px!important;background:#fffF!important;box-shadow:0 2px 8px #72556b20}
+.calendar-sticker-remove{right:auto;left:6px;width:24px;padding:4px!important;color:#a66b7d!important}
+.persian-calendar-card .calendar-head{margin:12px 0 14px}
+.persian-calendar-card .calendar-head strong{font-size:19px}
+.persian-calendar-card .calendar-grid{gap:9px}
+.persian-calendar-card .calendar-grid span{font-size:12px;padding:9px 0}
+.persian-calendar-card .calendar-day{min-height:65px;border-radius:16px;font-size:16px!important;padding:10px 2px!important;gap:3px}
+.persian-calendar-card .calendar-day small{font-size:10px}
+.persian-calendar-card .calendar-deco{font-size:13px}
+.compact-focus-card{max-width:760px;width:100%;justify-self:center;padding:15px 20px}
+.compact-focus-card .focus-stage{display:grid;grid-template-columns:100px 1fr;align-items:center;column-gap:18px;padding:0}
+.compact-focus-card .focus-ring{width:100px;height:100px;margin:0}
+.compact-focus-card .focus-center{width:78px;height:78px}
+.compact-focus-card .focus-face{font-size:14px;margin-bottom:2px}
+.compact-focus-card .focus-clock{font-size:20px}
+.compact-focus-card .focus-caption{font-size:6px;letter-spacing:1px;margin-top:2px}
+.compact-focus-card .focus-actions,.compact-focus-card .focus-presets{justify-content:flex-start}
+.compact-focus-card .focus-status{text-align:left;margin-top:7px}
+#persianCalendarCard[data-month-theme="nowruz"]{background:linear-gradient(135deg,#fffdf1,#eff9eb 52%,#e8f5f0);border-color:#d6e8cb}
+#persianCalendarCard[data-month-theme="blossom"]{background:linear-gradient(135deg,#fff9f5,#fff0f4 55%,#f7f0fb);border-color:#f0d9e3}
+#persianCalendarCard[data-month-theme="spring"]{background:linear-gradient(135deg,#fbfff8,#eaf7ed 55%,#f4f8e9);border-color:#d8e9d5}
+#persianCalendarCard[data-month-theme="summer"]{background:linear-gradient(135deg,#fffdf4,#fff2df 55%,#f9f4e7);border-color:#f0dfbd}
+#persianCalendarCard[data-month-theme="sunshine"]{background:linear-gradient(135deg,#fffdf0,#fff0d6 55%,#fff8e9);border-color:#f2dfb6}
+#persianCalendarCard[data-month-theme="harvest"]{background:linear-gradient(135deg,#fffaf0,#f6eddb 55%,#f8f2e8);border-color:#ead9bb}
+#persianCalendarCard[data-month-theme="autumn"]{background:linear-gradient(135deg,#fff9f2,#f8e8dc 55%,#f5eee4);border-color:#ead5c5}
+#persianCalendarCard[data-month-theme="rainy"]{background:linear-gradient(135deg,#f8fbff,#eaf1f7 55%,#f0f3f8);border-color:#d7e3ed}
+#persianCalendarCard[data-month-theme="winter"]{background:linear-gradient(135deg,#fbfdff,#eaf1fa 55%,#f4f3fb);border-color:#dce4f0}
+#persianCalendarCard[data-month-theme="christmas"]{background:linear-gradient(135deg,#fff9f4,#f8e8e7 48%,#eaf3eb);border-color:#e8d2cf}
+#persianCalendarCard[data-month-theme="valentine"]{background:linear-gradient(135deg,#fff8fb,#fce7ef 52%,#f2eafa);border-color:#efcfdd}
+#persianCalendarCard[data-month-theme="fire"]{background:linear-gradient(135deg,#fff9f0,#fae8d8 52%,#f8eee5);border-color:#ebd1b9}
+#persianCalendarCard[data-month-theme="christmas"] .calendar-theme-name{background:#fff1ee;color:#9b625e}
+#persianCalendarCard[data-month-theme="valentine"] .calendar-theme-name{background:#fff0f6;color:#a45d82}
+#persianCalendarCard[data-month-theme="nowruz"] .calendar-theme-name{background:#eff8e9;color:#65865f}
+@media(max-width:600px){.persian-calendar-card{padding:18px 12px 15px;min-height:0}.calendar-theme-heading{min-height:96px;gap:8px}.calendar-sticker-corner{width:94px;height:92px;flex-basis:94px}.calendar-sticker-placeholder{font-size:32px}.persian-calendar-card .calendar-grid{gap:4px}.persian-calendar-card .calendar-grid span{font-size:10px;padding:7px 0}.persian-calendar-card .calendar-day{min-height:48px;padding:7px 1px!important;border-radius:11px;font-size:13px!important}.persian-calendar-card .calendar-day small{font-size:8px}.compact-focus-card .focus-stage{grid-template-columns:78px 1fr;column-gap:10px}.compact-focus-card .focus-ring{width:78px;height:78px}.compact-focus-card .focus-center{width:62px;height:62px}.compact-focus-card .focus-clock{font-size:17px}.compact-focus-card .focus-face{font-size:11px}}
+
 .cozy-tool-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#fffefd 0%,#fff8fb 58%,#f8f4ff 100%);border:1px solid #f0e2ec;border-radius:26px;padding:22px;box-shadow:0 16px 38px rgba(116,82,104,.09);min-width:0}
 .cozy-tool-title{font-size:16px;font-weight:850;color:#73566d;margin:0 0 5px}
 .cozy-tool-sub{font-size:11px;color:#a18e9d;margin-bottom:16px}
@@ -1902,8 +1944,16 @@ body .wrap .hero .level .track .fill{
 
 <div class="foot">Saved in this browser on this device. Use Export / Import to move your data between devices. Cloud sync is available for supported dashboard records.</div>
 
-<section id="cozy-tools" class="cozy-tools" aria-label="Focus timer and Gregorian calendar">
- <div class="cozy-tool-card focus-card">
+<section id="cozy-tools" class="cozy-tools" aria-label="Persian calendar and focus timer">
+ <div class="cozy-tool-card persian-calendar-card" id="persianCalendarCard" data-month-theme="nowruz">
+  <div class="calendar-theme-heading"><div><div class="calendar-theme-kicker">A LITTLE THEME FOR THIS MONTH</div><h3 class="cozy-tool-title">🗓️ تقویم شمسی</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div><div class="calendar-theme-name" id="calendarThemeName">بهار نو · نوروز</div></div>
+   <div class="calendar-sticker-corner" id="calendarStickerCorner"><img id="calendarMonthSticker" alt="Monthly sticker" hidden><div class="calendar-sticker-placeholder" id="calendarStickerPlaceholder">✿</div><button type="button" class="calendar-sticker-button" id="calendarStickerChoose" title="Choose this month's sticker">＋ Sticker</button><button type="button" class="calendar-sticker-remove" id="calendarStickerRemove" title="Remove this month's sticker" hidden>×</button><input id="calendarStickerInput" type="file" accept="image/png,image/gif,image/jpeg,image/webp" hidden></div>
+  </div>
+  <div class="calendar-head"><button id="calendarPrev" aria-label="Previous month">‹</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="Next month">›</button></div>
+  <div class="calendar-grid" id="calendarGrid"></div>
+  <div class="calendar-foot" id="calendarToday"></div>
+ </div>
+ <div class="cozy-tool-card focus-card compact-focus-card">
   <h3 class="cozy-tool-title">✨ Little Focus Corner</h3><div class="cozy-tool-sub">A soft little space to focus, one step at a time.</div>
   <div class="focus-stage">
    <div class="focus-ring">
@@ -1914,12 +1964,6 @@ body .wrap .hero .level .track .fill{
    <div class="focus-actions"><button id="focusStart">▶ Start</button><button id="focusPause">Ⅱ Pause</button><button id="focusReset">↺ Reset</button></div>
    <div class="focus-status" id="focusStatus">A little progress is still progress ♡</div>
   </div>
- </div>
- <div class="cozy-tool-card">
-  <h3 class="cozy-tool-title">🗓️ تقویم شمسی</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div>
-  <div class="calendar-head"><button id="calendarPrev" aria-label="Previous month">‹</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="Next month">›</button></div>
-  <div class="calendar-grid" id="calendarGrid"></div>
-  <div class="calendar-foot" id="calendarToday"></div>
  </div>
 </section>
 <section id="my-calendar-page" class="my-calendar-page" data-dashboard-pages="my-calendar" data-dashboard-page="my-calendar">
@@ -3043,7 +3087,20 @@ buildCozySideNav();
  return a}
  let shown=pp(now),selectedKey=key(now);
  function drawDailyOccasionBanner(){const host=$('dailyOccasionBanner');if(!host)return;const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const todayEvents=events(now);if(!todayEvents.length){host.hidden=true;host.innerHTML='';return}const rank={birthday:100,celebration:98,anniversary:95,royaa:90,valentine:85,nowruz:80,ancient:75,chinese:70,christmas:65,halloween:65,holiday:60,mourning:55,global:35,fun:25,newyear:30};const sorted=[...todayEvents].sort((a,b)=>(rank[b.kind]||0)-(rank[a.kind]||0));const dominant=sorted[0].kind;const heading=(dominant==='birthday'||dominant==='royaa')?'🎂 روز تولد مبارک!':dominant==='anniversary'?'💞 سالگرد ویژه':dominant==='mourning'?'🕯️ یادبود امروز':dominant==='ancient'?'✨ جشن باستانی امروز':'🌷 مناسبت امروز';host.className='daily-occasion-banner '+((dominant==='birthday'||dominant==='royaa')?'is-birthday':dominant==='anniversary'?'is-anniversary':dominant==='mourning'?'is-mourning':dominant==='ancient'?'is-ancient':'is-festival');host.hidden=false;host.innerHTML='<div class="daily-occasion-heading">'+heading+'<span>'+esc(full.format(now))+'</span></div><div class="daily-occasion-list">'+sorted.map(e=>'<article class="daily-occasion-item '+e.kind+'"'+(e.detail?' title="'+String(e.detail).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'"':'')+'><span class="daily-occasion-icon">'+e.icon+'</span><div class="daily-occasion-copy"><strong>'+esc(e.title)+(e.holiday?' · تعطیل رسمی':'')+'</strong>'+(e.note?'<p>'+esc(e.note)+'</p>':'')+(e.detail?'<small class="daily-occasion-hint">برای توضیح کامل‌تر مکث کن</small>':'')+'</div>'+(e.detail?'<span class="daily-occasion-info">ⓘ</span>':'')+'</article>').join('')+'</div>'}
+ const calendarMonthThemes={
+ 1:{id:'nowruz',name:'بهار نو · نوروز',emoji:'🌱'},2:{id:'blossom',name:'شکوفه‌های بهاری',emoji:'🌷'},3:{id:'spring',name:'روزهای سبز بهار',emoji:'🌿'},
+ 4:{id:'summer',name:'تابستان آفتابی',emoji:'☀️'},5:{id:'sunshine',name:'اوج تابستان',emoji:'🍋'},6:{id:'harvest',name:'پایان تابستان · برداشت',emoji:'🌾'},
+ 7:{id:'autumn',name:'پاییز رنگی',emoji:'🍂'},8:{id:'rainy',name:'پاییز بارانی',emoji:'🌧️'},9:{id:'winter',name:'آغاز زمستان',emoji:'❄️'},
+ 10:{id:'christmas',name:'زمستان جادویی · کریسمس',emoji:'🎄'},11:{id:'valentine',name:'ماه عشق · ولنتاین',emoji:'💗'},12:{id:'fire',name:'چهارشنبه‌سوری · پیشواز بهار',emoji:'🔥'}
+ };
+ const CALENDAR_STICKERS_KEY='cozy-monthly-calendar-stickers-v1';
+ function readCalendarStickers(){try{const v=JSON.parse(localStorage.getItem(CALENDAR_STICKERS_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch(_){return {}}}
+ function renderCalendarSticker(){const stickers=readCalendarStickers(),src=stickers[String(shown.m)]||'';const img=$('calendarMonthSticker'),placeholder=$('calendarStickerPlaceholder'),remove=$('calendarStickerRemove');if(!img)return;img.hidden=!src;img.src=src||'';placeholder.hidden=!!src;remove.hidden=!src}
+ $('calendarStickerChoose').onclick=()=>$('calendarStickerInput').click();
+ $('calendarStickerRemove').onclick=()=>{const stickers=readCalendarStickers();delete stickers[String(shown.m)];localStorage.setItem(CALENDAR_STICKERS_KEY,JSON.stringify(stickers));renderCalendarSticker()};
+ $('calendarStickerInput').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!/^image\\/(png|gif|jpeg|webp)$/.test(file.type)){alert('Please choose a PNG, GIF, JPG or WebP image.');e.target.value='';return}if(file.size>3500000){alert('Please choose a sticker smaller than 3.5 MB so it can sync across your devices.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const stickers=readCalendarStickers();stickers[String(shown.m)]=reader.result;try{localStorage.setItem(CALENDAR_STICKERS_KEY,JSON.stringify(stickers));renderCalendarSticker()}catch(_){alert('Could not save this sticker. Please choose a smaller file.')}};reader.onerror=()=>alert('Could not read this image.');reader.readAsDataURL(file);e.target.value=''};
  function drawCalendar(){const start=monthStart(shown.y,shown.m),next=shown.m===12?monthStart(shown.y+1,1):monthStart(shown.y,shown.m+1),count=Math.round((next-start)/86400000),offset=(start.getDay()+1)%7;
+ const theme=calendarMonthThemes[shown.m]||calendarMonthThemes[1],card=$('persianCalendarCard');card.dataset.monthTheme=theme.id;$('calendarThemeName').textContent=theme.emoji+' '+theme.name;renderCalendarSticker();
  $('calendarMonth').innerHTML=months[shown.m-1]+' '+shown.y+'<small class="calendar-persian-month">تقویم شمسی · '+monthFmt.format(start)+'</small>';
  const labels=['ش','ی','د','س','چ','پ','ج'];let html=labels.map((x,i)=>'<span class="calendar-weekday" title="'+week[i]+'">'+x+'</span>').join('');for(let i=0;i<offset;i++)html+='<span class="calendar-empty"></span>';
  for(let day=1;day<=count;day++){const d=new Date(start);d.setDate(start.getDate()+day-1);const k=key(d),p=pp(d),ev=events(d),today=k===key(now),sel=k===selectedKey;
@@ -4245,6 +4302,49 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 .daily-occasion-item.ancient,.daily-occasion-item.nowruz,.daily-occasion-item.chinese{background:#fff9e9;border-color:#ead9ad}
 .daily-occasion-item.mourning{background:#f2eff3;border-color:#d8d0db}
 @media(max-width:520px){.daily-occasion-banner{padding:12px;margin:10px 0 13px}.daily-occasion-heading{align-items:flex-start;flex-direction:column;gap:3px}.daily-occasion-list{display:grid;grid-template-columns:1fr}.daily-occasion-item{min-width:0;padding:10px}.daily-occasion-item[title]:hover:after{right:4px;width:calc(100vw - 54px)}}
+</style>
+<style id="monthly-calendar-redesign">.cozy-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:22px 0}
+.persian-calendar-card{min-height:480px;padding:26px 28px 22px;background:linear-gradient(145deg,#fffefd,#f8fbf6 60%,#f4f0fb);transition:background .35s,border-color .35s}
+.calendar-theme-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;min-height:118px}
+.calendar-theme-kicker{font-size:9px;letter-spacing:2px;font-weight:850;color:#9b8998;margin:0 0 7px}
+.calendar-theme-name{display:inline-flex;align-items:center;gap:6px;margin-top:3px;padding:6px 11px;border-radius:20px;background:#ffffffa8;color:#806a7d;font-size:11px;font-weight:800}
+.calendar-sticker-corner{width:128px;height:118px;flex:0 0 128px;position:relative;display:grid;place-items:center;border:1px dashed #d9cbdc;border-radius:20px;background:#ffffff80;overflow:hidden}
+.calendar-sticker-corner img{width:100%;height:100%;object-fit:contain;padding:7px}
+.calendar-sticker-placeholder{font-size:42px;color:#c5a9c1;opacity:.8}
+.calendar-sticker-button,.calendar-sticker-remove{position:absolute!important;bottom:6px;right:6px;padding:5px 8px!important;border-radius:10px!important;font-size:9px!important;background:#fffF!important;box-shadow:0 2px 8px #72556b20}
+.calendar-sticker-remove{right:auto;left:6px;width:24px;padding:4px!important;color:#a66b7d!important}
+.persian-calendar-card .calendar-head{margin:12px 0 14px}
+.persian-calendar-card .calendar-head strong{font-size:19px}
+.persian-calendar-card .calendar-grid{gap:9px}
+.persian-calendar-card .calendar-grid span{font-size:12px;padding:9px 0}
+.persian-calendar-card .calendar-day{min-height:65px;border-radius:16px;font-size:16px!important;padding:10px 2px!important;gap:3px}
+.persian-calendar-card .calendar-day small{font-size:10px}
+.persian-calendar-card .calendar-deco{font-size:13px}
+.compact-focus-card{max-width:760px;width:100%;justify-self:center;padding:15px 20px}
+.compact-focus-card .focus-stage{display:grid;grid-template-columns:100px 1fr;align-items:center;column-gap:18px;padding:0}
+.compact-focus-card .focus-ring{width:100px;height:100px;margin:0}
+.compact-focus-card .focus-center{width:78px;height:78px}
+.compact-focus-card .focus-face{font-size:14px;margin-bottom:2px}
+.compact-focus-card .focus-clock{font-size:20px}
+.compact-focus-card .focus-caption{font-size:6px;letter-spacing:1px;margin-top:2px}
+.compact-focus-card .focus-actions,.compact-focus-card .focus-presets{justify-content:flex-start}
+.compact-focus-card .focus-status{text-align:left;margin-top:7px}
+#persianCalendarCard[data-month-theme="nowruz"]{background:linear-gradient(135deg,#fffdf1,#eff9eb 52%,#e8f5f0);border-color:#d6e8cb}
+#persianCalendarCard[data-month-theme="blossom"]{background:linear-gradient(135deg,#fff9f5,#fff0f4 55%,#f7f0fb);border-color:#f0d9e3}
+#persianCalendarCard[data-month-theme="spring"]{background:linear-gradient(135deg,#fbfff8,#eaf7ed 55%,#f4f8e9);border-color:#d8e9d5}
+#persianCalendarCard[data-month-theme="summer"]{background:linear-gradient(135deg,#fffdf4,#fff2df 55%,#f9f4e7);border-color:#f0dfbd}
+#persianCalendarCard[data-month-theme="sunshine"]{background:linear-gradient(135deg,#fffdf0,#fff0d6 55%,#fff8e9);border-color:#f2dfb6}
+#persianCalendarCard[data-month-theme="harvest"]{background:linear-gradient(135deg,#fffaf0,#f6eddb 55%,#f8f2e8);border-color:#ead9bb}
+#persianCalendarCard[data-month-theme="autumn"]{background:linear-gradient(135deg,#fff9f2,#f8e8dc 55%,#f5eee4);border-color:#ead5c5}
+#persianCalendarCard[data-month-theme="rainy"]{background:linear-gradient(135deg,#f8fbff,#eaf1f7 55%,#f0f3f8);border-color:#d7e3ed}
+#persianCalendarCard[data-month-theme="winter"]{background:linear-gradient(135deg,#fbfdff,#eaf1fa 55%,#f4f3fb);border-color:#dce4f0}
+#persianCalendarCard[data-month-theme="christmas"]{background:linear-gradient(135deg,#fff9f4,#f8e8e7 48%,#eaf3eb);border-color:#e8d2cf}
+#persianCalendarCard[data-month-theme="valentine"]{background:linear-gradient(135deg,#fff8fb,#fce7ef 52%,#f2eafa);border-color:#efcfdd}
+#persianCalendarCard[data-month-theme="fire"]{background:linear-gradient(135deg,#fff9f0,#fae8d8 52%,#f8eee5);border-color:#ebd1b9}
+#persianCalendarCard[data-month-theme="christmas"] .calendar-theme-name{background:#fff1ee;color:#9b625e}
+#persianCalendarCard[data-month-theme="valentine"] .calendar-theme-name{background:#fff0f6;color:#a45d82}
+#persianCalendarCard[data-month-theme="nowruz"] .calendar-theme-name{background:#eff8e9;color:#65865f}
+@media(max-width:600px){.persian-calendar-card{padding:18px 12px 15px;min-height:0}.calendar-theme-heading{min-height:96px;gap:8px}.calendar-sticker-corner{width:94px;height:92px;flex-basis:94px}.calendar-sticker-placeholder{font-size:32px}.persian-calendar-card .calendar-grid{gap:4px}.persian-calendar-card .calendar-grid span{font-size:10px;padding:7px 0}.persian-calendar-card .calendar-day{min-height:48px;padding:7px 1px!important;border-radius:11px;font-size:13px!important}.persian-calendar-card .calendar-day small{font-size:8px}.compact-focus-card .focus-stage{grid-template-columns:78px 1fr;column-gap:10px}.compact-focus-card .focus-ring{width:78px;height:78px}.compact-focus-card .focus-center{width:62px;height:62px}.compact-focus-card .focus-clock{font-size:17px}.compact-focus-card .focus-face{font-size:11px}}
 </style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
