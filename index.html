@@ -2338,8 +2338,9 @@ function cloudOverviewSummary(payload){
  const current=[...monthly].sort((a,b)=>String(recordProp(b,'Start')||'').localeCompare(String(recordProp(a,'Start')||'')))[0];
  const overallCategory=categories.find(p=>recordProp(p,'Category')==='Overall XP');
   const cloudCategoryXP=Number(recordProp(overallCategory,'Lifetime XP'))||categories.filter(p=>!['Overall XP','Finance'].includes(String(recordProp(p,'Category')||'').trim())).reduce((sum,p)=>sum+(Number(recordProp(p,'Lifetime XP'))||0),0);
-  cloudLocalXPBaseline=totalXP();
-  cloudLifetimeXP=(payload.xpReset||localStorage.getItem('cozy-fresh-start-xp-reset-local')==='1')?0:(cloudCategoryXP>0?cloudCategoryXP:cloudLocalXPBaseline);
+  const freshXPEpoch=!!(payload.xpReset||localStorage.getItem('cozy-fresh-start-xp-reset-local')==='1');
+  cloudLocalXPBaseline=freshXPEpoch?0:totalXP();
+  cloudLifetimeXP=freshXPEpoch?0:(cloudCategoryXP>0?cloudCategoryXP:cloudLocalXPBaseline);
  const unlocked=badges.filter(p=>recordProp(p,'Unlocked')===true).length;
  const badgeCard=(p,isUnlocked)=>{
   const name=recordProp(p,'Achievement')||'Untitled achievement';
