@@ -1892,6 +1892,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 .cozy-todays-events .mycal-overview-events{display:block!important;min-width:0;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .cozy-todays-events .mycal-overview-head{margin:5px 0!important;font-size:9px!important}
 .cozy-todays-events .mycal-overview-item{padding:5px 0!important;font-size:11px!important}
+.cozy-todays-events .daily-occasion-banner[hidden]{display:none!important}
 .cozy-todays-events .daily-occasion-banner{display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 .cozy-todays-events .daily-occasion-heading{display:none!important}
 .cozy-todays-events .daily-occasion-list{display:grid;gap:5px}
@@ -3781,8 +3782,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  if(firstVisible)overviewIntro.forEach(el=>wrap.insertBefore(el,firstVisible));
  else overviewIntro.forEach(el=>wrap.appendChild(el));
  if(overviewAnchor&&overviewIntro.length)overviewIntro.forEach(el=>wrap.insertBefore(el,overviewAnchor));
- const dailyFactCard=wrap.querySelector('#cozyDailyFactCard'),dashboardHeader=wrap.querySelector('header.top');
- if(dailyFactCard&&dashboardHeader)dashboardHeader.insertAdjacentElement('afterend',dailyFactCard);
+ const dailyOverviewRow=wrap.querySelector('.cozy-overview-top-row'),dashboardHeader=wrap.querySelector('header.top');
+ if(dailyOverviewRow&&dashboardHeader)dashboardHeader.insertAdjacentElement('afterend',dailyOverviewRow);
  const factCardForActions=document.getElementById('cozyDailyFactCard');
  if(factCardForActions&&!factCardForActions.dataset.actionRevealBound){factCardForActions.dataset.actionRevealBound='1';factCardForActions.addEventListener('click',event=>{if(event.target.closest('.cozy-fact-banner-actions'))return;factCardForActions.classList.add('cozy-fact-actions-visible')});document.addEventListener('click',event=>{if(!factCardForActions.contains(event.target))factCardForActions.classList.remove('cozy-fact-actions-visible')});}
 
