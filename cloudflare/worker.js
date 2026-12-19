@@ -181,10 +181,31 @@ export default {
         for (const name of ["habits","tasks","monthly","categoryXP","achievements","goals","finance","body","levels"]) {
           counts[name] = Array.isArray(collections[name]) ? collections[name].length : 0;
         }
+        const readProp = (page,name) => {
+          const p=page&&page.properties&&page.properties[name]; if(!p)return null;
+          if(p.title||p.type==="title")return (p.title||[]).map(x=>x.plain_text||x.text?.content||"").join("");
+          if(p.rich_text||p.type==="rich_text")return (p.rich_text||[]).map(x=>x.plain_text||x.text?.content||"").join("");
+          if(p.date||p.type==="date")return p.date?.start||null;
+          if(p.number||p.type==="number")return p.number??null;
+          if(p.select||p.type==="select")return p.select?.name||null;
+          if(p.checkbox||p.type==="checkbox")return !!p.checkbox;
+          return null;
+        };
+        const summarize = (name,fields) => (Array.isArray(collections[name])?collections[name]:[]).slice(0,30).map(page=>{
+          const out={id:page.id||null};
+          for(const field of fields){const value=readProp(page,field);if(value!==null&&value!=="")out[field]=value;}
+          return out;
+        });
+        const details={
+          habits:summarize("habits",["Date","Day","Habit","Task","Done","Category"]),
+          tasks:summarize("tasks",["Date","Task","Done","Category"]),
+          monthly:summarize("monthly",["Month","Start","Title"]),
+          categoryXP:summarize("categoryXP",["Category","Lifetime XP","XP","Total XP"])
+        };
         return response({
           ok:true, backupRequired:true,
           local:{dayEntries:countDates(local.days),notes:countDates(local.notes),moods:countDates(local.moods),graceDays:countDates(grace),photos:Object.keys(local.photos||{}).filter(k=>!!local.photos[k]).length+(Array.isArray(local.gallery)?local.gallery.length:0)+Object.keys(local.notePhotos||{}).filter(k=>!!local.notePhotos[k]).length,questTemplates:Array.isArray(local.quests)?local.quests.length:0},
-          cloud:counts, stateKeys:Object.keys(keys).filter(k=>k.startsWith("cozy-")).sort(),
+          cloud:counts, details, stateKeys:Object.keys(keys).filter(k=>k.startsWith("cozy-")).sort(),
           snapshotAvailable:!!snapshot, backupIdAvailable:true
         },200,corsOrigin);
       }
