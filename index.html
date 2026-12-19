@@ -2964,31 +2964,66 @@ buildCozySideNav();
 /* Tiny built-in tools: no Notion data is changed */
 (()=>{
  const $=id=>document.getElementById(id);
- const now=new Date();
- const monthFmt=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'});
- const persianFull=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
- const persianMonthFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long'});
- const persianDayFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric'});
- $('calendarDualDate').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(now)+'  ·  '+persianFull.format(now);
- $('calendarToday').textContent='Today · '+new Intl.DateTimeFormat('en-US',{dateStyle:'full'}).format(now)+'  |  امروز · '+persianFull.format(now);
- let shownMonth=new Date(now.getFullYear(),now.getMonth(),1);
- function drawCalendar(){
-  const year=shownMonth.getFullYear(),month=shownMonth.getMonth();
-  $('calendarMonth').innerHTML=monthFmt.format(shownMonth)+'<small class="calendar-persian-month">'+persianMonthFmt.format(shownMonth)+'</small>';
-  const first=new Date(year,month,1),offset=first.getDay(),days=new Date(year,month+1,0).getDate();
-  const labels=['SUN','MON','TUE','WED','THU','FRI','SAT'];
-  let html=labels.map(x=>'<span>'+x+'</span>').join('');
-  for(let i=0;i<offset;i++)html+='<span></span>';
-  for(let day=1;day<=days;day++){
-   const date=new Date(year,month,day);
-   const isToday=year===now.getFullYear()&&month===now.getMonth()&&day===now.getDate();
-   const persianDay=persianDayFmt.format(date);
-   html+='<span class="calendar-day'+(isToday?' today':'')+'"><b>'+day+'</b><small>'+persianDay+'</small></span>';
-  }
-  $('calendarGrid').innerHTML=html;
- }
- $('calendarPrev').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()-1,1);drawCalendar()};
- $('calendarNext').onclick=()=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+1,1);drawCalendar()};
+ const now=new Date(),fmt=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}),full=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}),monthFmt=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'});
+ const pp=d=>{const p=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));return {y:+p.year,m:+p.month,d:+p.day}},key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const monthStart=(y,m)=>{for(let gy=y+620;gy<=y+623;gy++)for(let n=1;n<=366;n++){const d=new Date(gy,0,n),p=pp(d);if(p.y===y&&p.m===m&&p.d===1)return d}throw Error('Persian month not found')};
+ const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],week=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+ const personal=[
+ [4,17,'تولد تو','روز تولدت؛ یک سال تازه و کلی اتفاق قشنگ پیش روته.','🎂','birthday'],
+ [4,9,'تولد N','تولد N؛ براش یک روز پر از لبخند آرزو کن.','🎈','birthday'],
+ [11,25,'تولد رویا','تولد رویا و ولنتاین؛ ترکیب عشق و کیک و قلب‌های کوچولو.','💗','royaa'],
+ [2,7,'تولد مامان','روز جشن گرفتن مهربونی و حضور مامان.','🌷','birthday'],
+ [8,1,'تولد بابا','یک روز برای قدردانی از بابا.','🎁','birthday'],
+ [1,28,'تولد نازنین','تولد نازنین؛ پر از شادی و آرزوهای قشنگ.','🎂','birthday'],
+ [2,8,'تولد مهسا','تولد مهسا؛ یک جشن کوچولوی دوست‌داشتنی.','🎀','birthday'],
+ [1,10,'Anniversary','سالگرد رابطه‌تون؛ یادآور روزی که قصه‌تون شروع شد.','💞','anniversary']];
+ const solar=[
+ [1,1,'نوروز · روز اول','آغاز سال نو و جشن بهار؛ شروع دوباره و نو شدن.','🌱','nowruz',1],
+ [1,2,'نوروز · روز دوم','تعطیلات نوروز و دیدوبازدیدهای بهاری.','🐟','nowruz',1],
+ [1,3,'نوروز · روز سوم','روز سوم نوروز؛ بهار و حال‌وهوای عید.','🍎','nowruz',1],
+ [1,4,'نوروز · روز چهارم','ادامه تعطیلات نوروز.','🌿','nowruz',1],
+ [1,12,'روز جمهوری اسلامی','تعطیل رسمی در تقویم ایران.','🇮🇷','holiday',1],
+ [1,13,'روز طبیعت · سیزده‌بدر','روز طبیعت و پیک‌نیک؛ پایان تعطیلات نوروز.','🍀','nowruz',1],
+ [4,13,'تیرگان','جشن باستانی آب و باران؛ نماد شادی و آرزوی باروری طبیعت.','💧','ancient'],
+ [7,16,'مهرگان','جشن باستانی مهر، دوستی، روشنایی و برداشت محصول.','🍇','ancient'],
+ [9,30,'شب یلدا','بلندترین شب سال؛ دورهمی، انار، هندوانه و قصه.','🍉','yalda'],
+ [10,2,'بهمنگان','جشن باستانی نیک‌اندیشی و پاسداشت جانوران.','🐑','ancient'],
+ [11,10,'جشن سده','جشن باستانی آتش و روشنایی؛ نماد گرما و همبستگی.','🔥','ancient'],
+ [12,5,'سپندارمذگان','جشن عشق، مهرورزی و بزرگداشت زمین و زنان در فرهنگ ایرانی.','🌸','ancient'],
+ [12,22,'روز پیروزی انقلاب','تعطیل رسمی در تقویم ایران.','🇮🇷','holiday',1],
+ [12,29,'روز ملی شدن صنعت نفت','تعطیل رسمی و روز ملی شدن صنعت نفت ایران.','🛢️','holiday',1]];
+ const global=[
+ [1,1,'New Year’s Day','آغاز سال نو میلادی.','🎆','newyear'],[2,9,'روز جهانی پیتزا','بهانه‌ای خوشمزه برای یک برش پیتزا!','🍕','fun'],[2,14,'Valentine’s Day','روز عشق و محبت؛ با قلب‌های کوچولوی قرمز.','❤️','valentine'],
+ [3,8,'روز جهانی زنان','گرامیداشت دستاوردها و برابری زنان.','💜','global'],[3,14,'روز عدد پی','جشن عدد π؛ روزی بامزه برای عاشقان ریاضی.','🥧','fun'],[3,20,'روز جهانی شادی','یادآوری اهمیت شادی و حال خوب.','😊','global'],
+ [4,1,'April Fools’ Day','روز شوخی‌های بی‌ضرر و خنده.','🤡','fun'],[4,7,'روز جهانی بهداشت','یادآوری اهمیت سلامت و مراقبت از خود.','🩺','global'],[4,22,'روز زمین','برای مراقبت از تنها خانه‌مان، زمین.','🌍','global'],[4,23,'روز جهانی کتاب','جشن کتاب‌خوانی و قصه‌ها.','📚','global'],
+ [5,1,'روز جهانی کارگر','گرامیداشت تلاش و حقوق کارگران.','🌼','global'],[5,4,'Star Wars Day','May the Fourth be with you؛ روز طرفداران جنگ ستارگان.','🚀','fun'],[5,5,'روز جهانی ماما','قدردانی از ماماها و نقش مهمشان.','🤱','global'],[5,15,'روز جهانی خانواده','جشن خانواده و پیوندهای دوست‌داشتنی.','🏡','global'],
+ [6,5,'روز جهانی محیط زیست','یادآوری مراقبت از طبیعت و محیط زیست.','🌳','global'],[6,21,'روز جهانی موسیقی','یک روز برای گوش دادن و لذت بردن از موسیقی.','🎵','fun'],
+ [7,7,'روز جهانی شکلات','یک مناسبت خوشمزه برای شکلات‌دوست‌ها.','🍫','fun'],[7,20,'روز جهانی شطرنج','جشن بازی فکر و استراتژی.','♟️','fun'],[8,8,'روز جهانی گربه','امروز پادشاهان پشمالو را بیشتر تحویل بگیر!','🐈','fun'],[8,12,'روز جهانی جوانان','گرامیداشت نقش و صدای جوانان.','✨','global'],[8,26,'روز جهانی سگ','یک روز برای عشق و توجه بیشتر به سگ‌ها.','🐶','fun'],
+ [9,13,'روز برنامه‌نویس','روز ۲۵۶ام سال؛ جشن کدنویس‌ها و حل مسئله.','💻','fun'],[9,21,'روز جهانی صلح','دعوتی به صلح، همدلی و گفت‌وگو.','🕊️','global'],[10,1,'روز جهانی قهوه','بهانه‌ای برای یک فنجان قهوه.','☕','fun'],[10,5,'روز جهانی معلم','قدردانی از معلم‌ها و آموزگاران.','🍎','global'],[10,10,'روز جهانی سلامت روان','یادآوری اهمیت مراقبت از سلامت روان.','🧠','global'],[10,11,'روز جهانی دختر','گرامیداشت حقوق، فرصت‌ها و توانمندی دختران.','🎀','global'],[10,31,'Halloween','شب هالووین؛ کدوهای نارنجی و حال‌وهوای ترسناکِ بامزه.','🎃','halloween'],
+ [11,19,'روز جهانی مردان','توجه به سلامت مردان و الگوهای مثبت.','💙','global'],[11,20,'روز جهانی کودک','جشن کودکی، بازی و حقوق کودکان.','🧸','global'],[12,25,'Christmas','کریسمس؛ جشن شادی، هدیه و چراغ‌های رنگی.','🎄','christmas'],[12,31,'New Year’s Eve','شب سال نو میلادی؛ خداحافظی با سال گذشته.','🥂','newyear']];
+ const nth=(y,m,w,n)=>{const f=new Date(y,m-1,1);return new Date(y,m-1,1+((w-f.getDay()+7)%7)+(n-1)*7)},last=(y,m,w)=>{const d=new Date(y,m,0);return new Date(y,m-1,d.getDate()-((d.getDay()-w+7)%7))};
+ const cny={2025:[1,29],2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8]};
+ function events(d){const p=pp(d),g=d.getMonth()+1,gd=d.getDate(),y=d.getFullYear(),a=[];const add=x=>a.push({title:x[2],note:x[3],icon:x[4],kind:x[5],holiday:!!x[6]});
+ solar.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
+ if(g===5&&gd===nth(y,5,0,2).getDate())a.push({title:'روز مادر (جهانی)',note:'قدردانی از مادرها؛ تاریخ جهانی در دومین یکشنبه ماه مه.',icon:'💐',kind:'global'});
+ if(g===6&&gd===nth(y,6,0,3).getDate())a.push({title:'روز پدر (جهانی)',note:'قدردانی از پدرها؛ سومین یکشنبه ماه ژوئن.',icon:'👔',kind:'global'});
+ if(g===10&&gd===nth(y,10,5,1).getDate())a.push({title:'روز جهانی لبخند',note:'اولین جمعه اکتبر؛ امروز بیشتر لبخند بزن.',icon:'😊',kind:'fun'});
+ if(g===11&&gd===nth(y,11,4,4).getDate())a.push({title:'Thanksgiving',note:'روز شکرگزاری در آمریکا؛ چهارمین پنجشنبه نوامبر.',icon:'🦃',kind:'global'});
+ if(cny[y]&&g===cny[y][0]&&gd===cny[y][1])a.push({title:'Chinese New Year',note:'آغاز سال نوی قمری چینی؛ جشن بهار، خانواده و نمادهای خوش‌یمنی.',icon:'🧧',kind:'chinese'});
+ if(p.m===12&&p.d===25)a.push({title:'چهارشنبه‌سوری',note:'جشن آتش و استقبال از نوروز؛ سه‌شنبه شبِ آخرین چهارشنبه سال.',icon:'🔥',kind:'ancient'});
+ return a}
+ let shown=pp(now),selectedKey=key(now);
+ function drawCalendar(){const start=monthStart(shown.y,shown.m),next=shown.m===12?monthStart(shown.y+1,1):monthStart(shown.y,shown.m+1),count=Math.round((next-start)/86400000),offset=(start.getDay()+1)%7;
+ $('calendarMonth').innerHTML=months[shown.m-1]+' '+shown.y+'<small class="calendar-persian-month">تقویم شمسی · '+monthFmt.format(start)+'</small>';
+ const labels=['ش','ی','د','س','چ','پ','ج'];let html=labels.map((x,i)=>'<span class="calendar-weekday" title="'+week[i]+'">'+x+'</span>').join('');for(let i=0;i<offset;i++)html+='<span class="calendar-empty"></span>';
+ for(let day=1;day<=count;day++){const d=new Date(start);d.setDate(start.getDate()+day-1);const k=key(d),p=pp(d),ev=events(d),today=k===key(now),sel=k===selectedKey;
+ let kind=ev.some(e=>e.kind==='nowruz')?'nowruz':ev.some(e=>e.kind==='valentine'||e.kind==='royaa')?'valentine':ev.some(e=>e.kind==='christmas')?'christmas':ev.some(e=>e.kind==='halloween')?'halloween':ev.some(e=>e.kind==='birthday'||e.kind==='anniversary')?'birthday':ev.some(e=>e.kind==='ancient')?'ancient':ev.some(e=>e.holiday)?'holiday':ev.length?'event':'';
+ const deco=kind==='nowruz'?['🌱','🐟','🍎','🌿','🪞','🕯️','🌷','🌼','🌸','🪴','🍃','🌿','🍀'][day-1]||'🌱':kind==='valentine'?'♥':kind==='christmas'?'✦':kind==='halloween'?'✧':kind==='birthday'?'🎂':kind==='ancient'?(ev[0]?.icon||'✦'):kind==='holiday'?'●':ev[0]?.icon||'';
+ html+='<button type="button" class="calendar-day '+(today?'today ':'')+(sel?'selected ':'')+(kind?'event-'+kind:'')+'" data-calendar-date="'+k+'" aria-label="'+week[(d.getDay()+1)%7]+' '+day+' '+months[shown.m-1]+' '+shown.y+(ev.length?' · '+ev.map(e=>e.title).join(', '):'')+'"><b>'+new Intl.NumberFormat('fa-IR').format(day)+'</b><small>'+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(d)+'</small>'+(deco?'<i class="calendar-deco">'+deco+'</i>':'')+(ev.length>1?'<em class="calendar-extra">+'+(ev.length-1)+'</em>':'')+'</button>'}
+ $('calendarGrid').innerHTML=html;$('calendarGrid').querySelectorAll('[data-calendar-date]').forEach(b=>b.onclick=()=>{selectedKey=b.dataset.calendarDate;drawCalendar()});drawSelected()}
+ function drawSelected(){const d=new Date(selectedKey+'T12:00:00'),ev=events(d);$('calendarFoot').innerHTML='<div class="calendar-selected-head">'+(selectedKey===key(now)?'امروز · ':'')+full.format(d)+' · '+new Intl.DateTimeFormat('en-US',{dateStyle:'full'}).format(d)+'</div>'+(ev.length?'<div class="calendar-event-notes">'+ev.map(e=>'<div class="calendar-event-note '+e.kind+'"><span>'+e.icon+'</span><div><strong>'+e.title+(e.holiday?' · تعطیل رسمی':'')+'</strong><small>'+e.note+'</small></div></div>').join('')+'</div>':'<div class="calendar-no-event">برای این روز مناسبت ثبت نشده ♡</div>')}
+ $('calendarPrev').onclick=()=>{if(shown.m===1){shown.m=12;shown.y--}else shown.m--;selectedKey=key(monthStart(shown.y,shown.m));drawCalendar()};
+ $('calendarNext').onclick=()=>{if(shown.m===12){shown.m=1;shown.y++}else shown.m++;selectedKey=key(monthStart(shown.y,shown.m));drawCalendar()};
  drawCalendar();
  // Focus timer
  let duration=25*60,remaining=duration,interval=null;
@@ -4143,6 +4178,23 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
 }
 </script>
+
+<style id="cozy-persian-overview-calendar">
+.calendar-grid{gap:7px!important}.calendar-grid .calendar-weekday{font-size:11px;font-weight:800;color:var(--muted,#927d8c);padding:5px 0 8px}.calendar-grid .calendar-empty{min-height:0;padding:0}
+.calendar-grid .calendar-day{position:relative;min-height:76px!important;padding:7px 2px 6px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:4px;overflow:hidden;border:1px solid rgba(210,190,205,.38);border-radius:13px!important;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.calendar-grid .calendar-day:active{transform:scale(.96)}.calendar-grid .calendar-day b{font-size:17px!important;font-weight:850}.calendar-grid .calendar-day small{font-size:9px!important;opacity:.82;white-space:nowrap}.calendar-grid .calendar-day .calendar-deco{font-style:normal;font-size:12px;line-height:1;min-height:12px}.calendar-grid .calendar-day .calendar-extra{position:absolute;top:3px;left:4px;font-size:8px;color:#8f7890}
+.calendar-grid .calendar-day.selected{outline:2px solid #aa86b8!important;outline-offset:1px;z-index:1}
+.calendar-grid .calendar-day.event-valentine{border:1.5px solid #ed718f!important;box-shadow:inset 0 0 0 2px #ffe0e8!important;background:linear-gradient(145deg,#fff1f4,#ffe3ec)!important}
+.calendar-grid .calendar-day.event-birthday{border:1.5px dashed #d5a64f!important;background:linear-gradient(145deg,#fff9df,#ffefc5)!important}.calendar-grid .calendar-day.event-anniversary{border:2px double #c27ac0!important;background:linear-gradient(145deg,#fff0fb,#f6e5ff)!important}
+.calendar-grid .calendar-day.event-nowruz{border:1.5px solid #73b98d!important;background:linear-gradient(145deg,#effff0,#dff5e3)!important;box-shadow:inset 0 0 0 2px #c7e9c9!important}
+.calendar-grid .calendar-day.event-christmas{border:1.5px solid #bd4d61!important;background:linear-gradient(145deg,#fff0f0,#e5f7e9)!important;box-shadow:inset 0 0 0 2px #f4d4d8!important}
+.calendar-grid .calendar-day.event-halloween{border:1.5px solid #e58b39!important;background:linear-gradient(145deg,#fff0dc,#fce0c1)!important}.calendar-grid .calendar-day.event-ancient{border:1.5px solid #c49a52!important;background:linear-gradient(145deg,#fff8df,#f7e8bd)!important}
+.calendar-grid .calendar-day.event-holiday{border:1.5px solid #8e9fbd!important;background:linear-gradient(145deg,#f1f5ff,#e2eafa)!important}.calendar-grid .calendar-day.event-event{border:1px solid #bba8ce!important}
+.calendar-foot{font-size:11px!important;line-height:1.55}.calendar-selected-head{font-weight:750;color:var(--ink,#725b70);margin-bottom:8px}.calendar-event-notes{display:grid;gap:7px}
+.calendar-event-note{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(190,170,190,.25)}.calendar-event-note>span{font-size:17px;line-height:1.2}.calendar-event-note strong{display:block;font-size:11px;color:var(--ink,#725b70)}.calendar-event-note small{display:block;font-size:10px;color:var(--muted,#958596);margin-top:2px}
+.calendar-event-note.valentine,.calendar-event-note.royaa{background:#fff0f4;border-color:#f3c1ce}.calendar-event-note.birthday{background:#fff9e6;border-color:#f0d99b}.calendar-event-note.anniversary{background:#fff0fc;border-color:#e4bde0}.calendar-event-note.nowruz{background:#effaf0;border-color:#b9dfc0}.calendar-event-note.christmas{background:#f0f8f0;border-color:#c5ddc8}.calendar-event-note.halloween{background:#fff4e8;border-color:#f0c99e}.calendar-event-note.ancient{background:#fff9e8;border-color:#e8d29e}.calendar-event-note.holiday{background:#f1f5ff;border-color:#cbd6ed}.calendar-no-event{font-size:10px;color:var(--muted,#958596)}
+@media(max-width:520px){.calendar-grid{gap:4px!important}.calendar-grid .calendar-day{min-height:62px!important;border-radius:10px!important;gap:3px;padding:5px 1px!important}.calendar-grid .calendar-day b{font-size:15px!important}.calendar-grid .calendar-day small{font-size:8px!important}.calendar-grid .calendar-day .calendar-deco{font-size:10px}.calendar-grid .calendar-weekday{font-size:10px;padding:4px 0 6px}.calendar-event-note{padding:7px 8px}}
+</style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
