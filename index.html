@@ -4684,6 +4684,119 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
 }
 </style>
 
+
+<style id="cozy-focus-luxe-dial-v2">
+/* A much larger, more decorative focus timer — scoped only to Little Focus Corner. */
+body .wrap #cozy-tools .compact-focus-card{
+ position:relative!important;isolation:isolate!important;
+ padding:30px 30px 28px!important;
+ border:1px solid #e8d9ef!important;border-radius:30px!important;
+ background:
+  radial-gradient(ellipse at 50% 43%,rgba(226,207,245,.72) 0%,rgba(250,239,250,.42) 36%,transparent 68%),
+  radial-gradient(circle at 8% 8%,rgba(255,224,237,.78),transparent 30%),
+  linear-gradient(145deg,#fffaff 0%,#f6effb 48%,#fff3f6 100%)!important;
+ box-shadow:0 22px 55px rgba(126,91,145,.16),inset 0 1px 0 #fff!important;
+}
+body .wrap #cozy-tools .compact-focus-card:after{
+ content:"✦  ·  ✧  ·  ✦";position:absolute;z-index:-1;
+ right:22px;top:92px;color:rgba(183,148,199,.45);
+ font-size:17px;letter-spacing:9px;pointer-events:none;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-heading{
+ margin-bottom:22px!important;padding-bottom:16px!important;
+ border-bottom:1px solid rgba(184,155,199,.3)!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-heading-icon{
+ width:50px!important;height:50px!important;flex-basis:50px!important;
+ border-radius:18px!important;font-size:27px!important;
+ background:linear-gradient(145deg,#f3e5fb,#ffe8f0)!important;
+ box-shadow:0 7px 18px rgba(177,139,193,.18),inset 0 1px 0 #fff!important;
+}
+body .wrap #cozy-tools .compact-focus-card .cozy-tool-title{
+ font-size:20px!important;letter-spacing:.1px!important;color:#594567!important;
+}
+body .wrap #cozy-tools .compact-focus-card .cozy-tool-sub{
+ font-size:12px!important;color:#95829f!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-stage{gap:0!important}
+body .wrap #cozy-tools .compact-focus-card .focus-ring{
+ width:310px!important;height:310px!important;flex:0 0 310px!important;
+ margin:4px auto 23px!important;
+ filter:drop-shadow(0 13px 22px rgba(169,130,190,.3))!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-ring .ring-track{
+ stroke:#eee3f4!important;stroke-width:6!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-ring .ring-progress{
+ stroke-width:9!important;filter:drop-shadow(0 2px 4px rgba(206,153,202,.35))!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-center{
+ width:250px!important;height:250px!important;border-radius:50%!important;
+ background:radial-gradient(circle at 34% 22%,#fff 0%,#fffafd 48%,#f0e5f7 100%)!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),inset 0 -9px 24px rgba(219,197,231,.22),0 12px 30px rgba(177,143,194,.2)!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-face{
+ font-size:43px!important;margin-bottom:12px!important;
+ filter:drop-shadow(0 4px 5px rgba(160,125,174,.18))!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-clock{
+ font-size:61px!important;line-height:1!important;letter-spacing:1.5px!important;
+ color:#685078!important;text-shadow:0 3px 0 #fff,0 8px 18px rgba(166,128,183,.2)!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-caption{
+ margin-top:12px!important;font-size:10px!important;letter-spacing:3.2px!important;
+ color:#a68bb2!important;font-weight:900!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-presets{
+ gap:11px!important;margin:0 0 17px!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-presets button{
+ min-width:88px!important;min-height:44px!important;padding:10px 18px!important;
+ border-radius:16px!important;font-size:13px!important;
+ background:rgba(255,255,255,.88)!important;border:1px solid #e8dced!important;
+ box-shadow:0 5px 13px rgba(153,119,164,.1)!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-presets button.selected{
+ background:linear-gradient(135deg,#e7d5f3,#f8dce9)!important;
+ border-color:#ddc6e8!important;box-shadow:0 7px 17px rgba(170,132,183,.2)!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-stage .focus-actions{
+ gap:11px!important;margin-top:0!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-stage .focus-actions button{
+ min-height:54px!important;border-radius:17px!important;font-size:15px!important;
+ box-shadow:0 7px 17px rgba(151,115,157,.15)!important;
+}
+body .wrap #cozy-tools .compact-focus-card .focus-status{
+ margin-top:17px!important;padding:12px 16px!important;border-radius:16px!important;
+ background:rgba(255,255,255,.7)!important;border:1px solid rgba(226,211,231,.85)!important;
+ color:#917c9b!important;font-size:12px!important;
+}
+@media(max-width:600px){
+ body .wrap #cozy-tools .compact-focus-card{padding:21px 14px 19px!important;border-radius:24px!important}
+ body .wrap #cozy-tools .compact-focus-card:after{right:12px;top:83px;font-size:13px;letter-spacing:5px}
+ body .wrap #cozy-tools .compact-focus-card .focus-heading{margin-bottom:17px!important;padding-bottom:13px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-heading-icon{width:43px!important;height:43px!important;flex-basis:43px!important;font-size:23px!important}
+ body .wrap #cozy-tools .compact-focus-card .cozy-tool-title{font-size:18px!important}
+ body .wrap #cozy-tools .compact-focus-card .cozy-tool-sub{font-size:11px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-ring{width:270px!important;height:270px!important;flex-basis:270px!important;margin:2px auto 19px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-center{width:218px!important;height:218px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-face{font-size:37px!important;margin-bottom:9px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-clock{font-size:52px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-caption{font-size:9px!important;letter-spacing:2.7px!important;margin-top:10px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-presets{gap:7px!important;margin-bottom:13px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-presets button{min-width:0!important;min-height:40px!important;padding:8px 13px!important;font-size:12px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-stage .focus-actions{gap:7px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-stage .focus-actions button{min-height:47px!important;padding:9px 5px!important;font-size:13px!important;border-radius:13px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-status{font-size:10px!important;margin-top:13px!important;padding:9px 10px!important}
+}
+@media(max-width:360px){
+ body .wrap #cozy-tools .compact-focus-card .focus-ring{width:242px!important;height:242px!important;flex-basis:242px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-center{width:194px!important;height:194px!important}
+ body .wrap #cozy-tools .compact-focus-card .focus-clock{font-size:46px!important}
+}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
