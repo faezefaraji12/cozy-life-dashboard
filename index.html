@@ -1847,22 +1847,18 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 </style>
 <style id="cozy-dual-calendar-date-style"> .date{display:flex;align-items:center;gap:9px;flex-wrap:wrap;line-height:1.6}.today-date-star{color:#d99ab9;font-size:13px;text-shadow:0 1px 5px #e9c5d955}.today-persian{direction:rtl;unicode-bidi:isolate}</style>
 <style id="cozy-page-background-editor-style">
- body{isolation:isolate}
+ #cozyPageBackgroundLayer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+ #cozyPageBackgroundLayer[hidden]{display:none!important}
+ #cozyPageBackgroundLayer::before{content:"";position:absolute;inset:-24px;background-image:linear-gradient(rgba(255,250,253,var(--cozy-page-bg-wash,.42)),rgba(255,250,253,var(--cozy-page-bg-wash,.42))),var(--cozy-page-bg-image);background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(var(--cozy-page-bg-blur,8px)) brightness(.96);transform:scale(1.025)}
  body.cozy-page-bg-active{background:transparent!important}
- body.cozy-page-bg-active::before{
-  content:"";position:fixed;inset:-22px;z-index:-1;pointer-events:none;
-  background-image:linear-gradient(rgba(255,250,253,var(--cozy-page-bg-wash,.42)),rgba(255,250,253,var(--cozy-page-bg-wash,.42))),var(--cozy-page-bg-image);
-  background-size:cover;background-position:center;background-repeat:no-repeat;
-  filter:blur(var(--cozy-page-bg-blur,8px)) brightness(.96);transform:scale(1.025);
- }
- .ve-page-background{display:block!important;margin:0 0 13px;padding:12px;border:1px solid #eadfea;border-radius:14px;background:linear-gradient(135deg,#fff9fc,#f7f5ff)}
- .ve-page-background>strong{display:block;color:#765f7c;font-size:12px;margin-bottom:4px}
- .ve-page-background>p{margin:0 0 9px;color:#99899e;font-size:10px;line-height:1.6}
- .ve-page-background .ve-image-row{margin:7px 0 10px}
- .ve-page-background .ve-control{margin-top:9px}
- .ve-page-background .ve-control input[type=range]{width:100%;accent-color:#c58bb2}
- .ve-page-background-note{display:block;margin-top:8px;color:#a18fa5;font-size:9px;line-height:1.5}
- @media(max-width:520px){body.cozy-page-bg-active::before{inset:-16px;background-position:center center}}
+ body.cozy-page-bg-active .wrap{position:relative;z-index:1}
+ body.cozy-page-bg-active .cozy-side-nav{z-index:10000}
+ body.cozy-page-bg-active #cozyVisualEditToggle,body.cozy-page-bg-active #cozyVisualEditorPanel{z-index:10020}
+ #cozyPageBackgroundSettings .ve-image-row{display:flex;gap:8px;flex-wrap:wrap}
+ #cozyPageBackgroundSettings .ve-image-row button{flex:1;min-width:0;padding:10px;border:1px solid var(--season-line);border-radius:11px;background:var(--season-soft);color:var(--season-ink);font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+ #cozyPageBackgroundSettings .ve-control label{display:block;margin-bottom:5px;color:var(--season-muted);font-size:11px;font-weight:750}
+ #cozyPageBackgroundSettings input[type=range]{accent-color:var(--season-accent)}
+ @media(max-width:600px){#cozyPageBackgroundLayer::before{inset:-18px;background-position:center center}#cozyPageBackgroundSettings .ve-image-row{display:grid;grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -2003,6 +1999,15 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
   <span id="cozyThemePreviewText" class="sub">Pastel Mix · Original</span>
  </div>
  <div id="cozyThemeStatus" class="hint" role="status" style="margin-top:9px">Your current theme is saved automatically.</div>
+  <div id="cozyPageBackgroundSettings" style="margin-top:16px;padding:14px;border:1px solid var(--season-line);border-radius:16px;background:var(--season-card)">
+   <div style="font-size:12px;font-weight:850;color:var(--season-ink);margin-bottom:4px">🖼️ Dashboard background</div>
+   <p class="sub" style="margin:0 0 10px">Add your own photo behind the dashboard. It adapts to screen size, with adjustable blur and a soft overlay.</p>
+   <div class="ve-image-row"><button id="veChoosePageBackground" type="button">▧ Choose background photo</button><button id="veRemovePageBackground" type="button">Remove photo</button></div>
+   <input id="vePageBackgroundInput" type="file" accept="image/*" hidden>
+   <div class="ve-control" style="margin-top:11px"><label for="vePageBackgroundBlur">Soft blur <span id="vePageBackgroundBlurValue">8</span> px</label><input id="vePageBackgroundBlur" type="range" min="0" max="20" value="8" style="width:100%"></div>
+   <div class="ve-control" style="margin-top:10px"><label for="vePageBackgroundWash">Soft overlay <span id="vePageBackgroundWashValue">42</span>%</label><input id="vePageBackgroundWash" type="range" min="15" max="80" value="42" style="width:100%"></div>
+   <small style="display:block;margin-top:8px;color:var(--season-muted);font-size:10px">Tip: choose a calm image so your cards and text remain easy to read.</small>
+  </div>
 </section>
 <div class="section"><h3>☁️ Cloud Data</h3><small>Your dashboard is connected to its own secure cloud database</small></div>
 <section class="card">
@@ -2297,15 +2302,6 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
   <div class="ve-control"><label for="veNewSectionTitle">Section title</label><input id="veNewSectionTitle" type="text" placeholder="e.g. Little moments"></div>
   <div class="ve-control"><label for="veNewSectionText">Description or text</label><textarea id="veNewSectionText" rows="3" placeholder="Write something..."></textarea></div>
   <button id="veCreateSection" type="button">Create section ✓</button>
- </div>
- <div class="ve-submenu ve-page-background" id="vePageBackground">
-  <strong>✧ Page background</strong>
-  <p>Choose a photo for the whole dashboard. It automatically fills the screen and stays softly blurred behind your cards.</p>
-  <div class="ve-image-row"><button id="veChoosePageBackground" type="button">▧ Choose background photo</button><button id="veRemovePageBackground" type="button">Remove photo</button></div>
-  <input id="vePageBackgroundInput" type="file" accept="image/*" hidden>
-  <div class="ve-control"><label for="vePageBackgroundBlur">Soft blur <span id="vePageBackgroundBlurValue">8</span> px</label><input id="vePageBackgroundBlur" type="range" min="0" max="20" value="8"></div>
-  <div class="ve-control"><label for="vePageBackgroundWash">Soft overlay <span id="vePageBackgroundWashValue">42</span>%</label><input id="vePageBackgroundWash" type="range" min="15" max="80" value="42"></div>
-  <small class="ve-page-background-note">Tip: light, calm photos work best so your text stays easy to read.</small>
  </div>
  <div class="ve-selected-name" id="veSelectedName">No section selected</div>
  <button id="veChangeBadgeImage" type="button" hidden style="width:100%;margin:0 0 12px;padding:10px;border:1px solid #d9c8df;border-radius:11px;background:#f3eaf5;color:#665371;font-weight:750;cursor:pointer">🖼 Change the badge image</button>
@@ -3462,12 +3458,15 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const movable=[...wrap.querySelectorAll('[data-ve-movable="true"]')];
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Not enough browser storage. Please choose a smaller background image.');}}
  function applyPageBackground(){
+  let layer=document.getElementById('cozyPageBackgroundLayer');
+  if(!layer){layer=document.createElement('div');layer.id='cozyPageBackgroundLayer';layer.setAttribute('aria-hidden','true');document.body.prepend(layer);}
   const bgState=state.pageBackground,active=!!(bgState&&bgState.image);
   document.body.classList.toggle('cozy-page-bg-active',active);
-  if(!active){document.body.style.removeProperty('--cozy-page-bg-image');document.body.style.removeProperty('--cozy-page-bg-blur');document.body.style.removeProperty('--cozy-page-bg-wash');return;}
-  document.body.style.setProperty('--cozy-page-bg-image','url("'+bgState.image+'")');
-  document.body.style.setProperty('--cozy-page-bg-blur',(Math.max(0,Math.min(20,Number(bgState.blur??8)))||0)+'px');
-  document.body.style.setProperty('--cozy-page-bg-wash',Math.max(15,Math.min(80,Number(bgState.wash??42)))/100);
+  layer.hidden=!active;
+  if(!active){layer.style.removeProperty('--cozy-page-bg-image');layer.style.removeProperty('--cozy-page-bg-blur');layer.style.removeProperty('--cozy-page-bg-wash');return;}
+  layer.style.setProperty('--cozy-page-bg-image','url("'+bgState.image+'")');
+  layer.style.setProperty('--cozy-page-bg-blur',(Math.max(0,Math.min(20,Number(bgState.blur??8)))||0)+'px');
+  layer.style.setProperty('--cozy-page-bg-wash',Math.max(15,Math.min(80,Number(bgState.wash??42)))/100);
  }
  applyPageBackground();
  function makeResizeHandle(key,kind){const b=document.createElement('button');b.type='button';b.className='ve-resize-handle';b.dataset.resizeKey=key;b.dataset.resizeKind=kind;b.textContent='↘';b.title='Drag to resize';return b;}
