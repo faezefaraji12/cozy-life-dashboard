@@ -3095,8 +3095,10 @@ buildCozySideNav();
  };
  const CALENDAR_STICKERS_KEY='cozy-monthly-calendar-stickers-v1';
  function readCalendarStickers(){try{const v=JSON.parse(localStorage.getItem(CALENDAR_STICKERS_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch(_){return {}}}
- function renderCalendarSticker(){const stickers=readCalendarStickers(),src=stickers[String(shown.m)]||'';const img=$('calendarMonthSticker'),placeholder=$('calendarStickerPlaceholder'),remove=$('calendarStickerRemove');if(!img)return;img.hidden=!src;img.src=src||'';placeholder.hidden=!!src;remove.hidden=!src}
- $('calendarStickerChoose').onclick=()=>$('calendarStickerInput').click();
+ function renderCalendarSticker(){const stickers=readCalendarStickers(),src=stickers[String(shown.m)]||'';const img=$('calendarMonthSticker'),placeholder=$('calendarStickerPlaceholder'),remove=$('calendarStickerRemove'),corner=$('calendarStickerCorner'),choose=$('calendarStickerChoose');if(!img)return;img.hidden=!src;img.src=src||'';placeholder.hidden=!!src;remove.hidden=!src;corner.classList.remove('controls-open');corner.classList.toggle('has-sticker',!!src);choose.textContent=src?'✎':'＋ Sticker';choose.setAttribute('aria-label',src?'Change this month’s sticker':'Choose this month’s sticker')}
+ $('calendarMonthSticker').onclick=()=>{$('calendarStickerCorner').classList.toggle('controls-open')};
+ $('calendarStickerCorner').addEventListener('keydown',e=>{if(e.key==='Escape')$('calendarStickerCorner').classList.remove('controls-open')});
+ $('calendarStickerChoose').onclick=e=>{e.stopPropagation();$('calendarStickerInput').click()};
  $('calendarStickerRemove').onclick=()=>{const stickers=readCalendarStickers();delete stickers[String(shown.m)];localStorage.setItem(CALENDAR_STICKERS_KEY,JSON.stringify(stickers));renderCalendarSticker()};
  $('calendarStickerInput').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!/^image\/(png|gif|jpeg|webp)$/.test(file.type)){alert('Please choose a PNG, GIF, JPG or WebP image.');e.target.value='';return}if(file.size>2700000){alert('Please choose a sticker smaller than 2.7 MB so it can sync across your devices.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const stickers=readCalendarStickers();stickers[String(shown.m)]=reader.result;try{localStorage.setItem(CALENDAR_STICKERS_KEY,JSON.stringify(stickers));renderCalendarSticker()}catch(_){alert('Could not save this sticker. Please choose a smaller file.')}};reader.onerror=()=>alert('Could not read this image.');reader.readAsDataURL(file);e.target.value=''};
  function drawCalendar(){const start=monthStart(shown.y,shown.m),next=shown.m===12?monthStart(shown.y+1,1):monthStart(shown.y,shown.m+1),count=Math.round((next-start)/86400000),offset=(start.getDay()+1)%7;
@@ -4506,4 +4508,32 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 
 /* Keep monthly themes visual only; hide decorative theme captions */
 .calendar-theme-kicker,.calendar-theme-name{display:none!important}
+
+/* Monthly sticker controls stay tucked away until the sticker is tapped */
+.calendar-sticker-corner.has-sticker .calendar-sticker-button,
+.calendar-sticker-corner.has-sticker .calendar-sticker-remove{
+ opacity:0;visibility:hidden;transform:translateY(5px);pointer-events:none;
+ transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
+}
+.calendar-sticker-corner.has-sticker.controls-open .calendar-sticker-button,
+.calendar-sticker-corner.has-sticker.controls-open .calendar-sticker-remove{
+ opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto;
+}
+.calendar-sticker-corner.has-sticker.controls-open:after{
+ content:"";position:absolute;inset:0;background:rgba(48,35,48,.13);pointer-events:none;
+}
+.calendar-sticker-corner.has-sticker img{cursor:pointer}
+.calendar-sticker-corner.has-sticker .calendar-sticker-button,
+.calendar-sticker-corner.has-sticker .calendar-sticker-remove{z-index:2}
+.persian-calendar-card .calendar-head strong{
+ font-size:32px!important;font-weight:850!important;line-height:1.2;
+ letter-spacing:-.5px;color:#66536b;
+}
+.persian-calendar-card .calendar-head .calendar-persian-month{
+ font-size:12px!important;font-weight:650;letter-spacing:0;
+}
+@media(max-width:600px){
+ .persian-calendar-card .calendar-head strong{font-size:26px!important}
+ .persian-calendar-card .calendar-head .calendar-persian-month{font-size:10px!important}
+}
 </style>
