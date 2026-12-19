@@ -3091,7 +3091,7 @@ function buildCozySideNav(){
     }
    });
   }
-  links.forEach(link=>link.classList.toggle('active',link.dataset.navTarget===valid));
+  nav.querySelectorAll('[data-nav-target]').forEach(link=>link.classList.toggle('active',link.dataset.navTarget===valid));
   window.cozyActivePage=valid;document.dispatchEvent(new CustomEvent('cozy-dashboard-page-change',{detail:{page:valid}}));
   if(updateHash)history.pushState(null,'','#'+valid);window.scrollTo({top:0,behavior:'instant'});
  }
