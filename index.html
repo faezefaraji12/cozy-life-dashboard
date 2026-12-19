@@ -1699,6 +1699,75 @@ body .wrap .hero .level .track .fill{
 <style id="cozy-focus-page-exclusive-v2">
 #focusStudioPage[hidden]{display:none!important}
 </style>
+<style id="cozy-focus-theme-follow-v1">
+/* Focus Studio follows the currently selected Cozy theme palette. */
+html[data-cozy-theme] #focusStudioPage{
+ color:var(--season-ink)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-studio-hero,
+html[data-cozy-theme] #focusStudioPage .focus-studio-stat,
+html[data-cozy-theme] #focusStudioPage .focus-studio-panel{
+ background:linear-gradient(145deg,var(--season-card),var(--season-soft))!important;
+ border-color:var(--season-line)!important;
+ color:var(--season-ink)!important;
+ box-shadow:var(--season-shadow)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-studio-hero{
+ background:radial-gradient(circle at 92% 8%,var(--season-soft),transparent 38%),linear-gradient(135deg,var(--season-card),var(--season-bg))!important;
+}
+html[data-cozy-theme] #focusStudioPage :is(.focus-studio-kicker,.focus-studio-hero p,.focus-studio-stat span,.focus-studio-panel-head p,.focus-history-row small,.focus-song-meta,.focus-status){
+ color:var(--season-muted)!important;
+}
+html[data-cozy-theme] #focusStudioPage :is(.focus-studio-hero h2,.focus-studio-stat strong,.focus-studio-panel-head h3,.focus-history-row strong,.focus-history-row b,.focus-song-title){
+ color:var(--season-ink)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-studio-panel:has(#focusTimerMount),
+html[data-cozy-theme] #focusStudioPage .focus-studio-panel:has(#focusTimerMount) .compact-focus-card{
+ background:linear-gradient(145deg,var(--season-card),var(--season-soft))!important;
+ border-color:var(--season-line)!important;
+ box-shadow:var(--season-shadow)!important;
+}
+html[data-cozy-theme] #focusStudioPage .compact-focus-card:before{
+ background:radial-gradient(circle,var(--season-soft),transparent 72%)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-center{
+ background:radial-gradient(circle at 35% 25%,var(--season-card),var(--season-soft))!important;
+ border-color:var(--season-line)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-ring circle{
+ stroke:var(--season-line)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-ring circle:last-child{
+ stroke:var(--season-accent)!important;
+}
+html[data-cozy-theme] #focusStudioPage :is(.focus-presets button,.focus-actions button,.focus-song-card button,.focus-song-input,.focus-song-title){
+ background:var(--season-surface-soft)!important;
+ border-color:var(--season-border)!important;
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-presets button.selected,
+html[data-cozy-theme] #focusStudioPage .focus-actions button.primary{
+ background:var(--season-accent)!important;
+ border-color:var(--season-accent)!important;
+ color:#fff!important;
+}
+html[data-cozy-theme] #focusStudioPage :is(.focus-history-summary,.focus-history-row,.focus-song-card){
+ background:var(--season-surface-soft)!important;
+ border-color:var(--season-border)!important;
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-music-player,
+html[data-cozy-theme] #focusStudioPage :is(iframe,.focus-song-thumb){
+ border-color:var(--season-border)!important;
+}
+html[data-cozy-theme] #cozyFloatingFocusTimer{
+ background:var(--season-card)!important;
+ border-color:var(--season-line)!important;
+ color:var(--season-ink)!important;
+ box-shadow:var(--season-shadow)!important;
+}
+html[data-cozy-theme] #cozyFloatingFocusTimer :is(strong,span){color:var(--season-ink)!important}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
