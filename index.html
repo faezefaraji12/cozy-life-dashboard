@@ -4813,9 +4813,9 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
 .focus-studio-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .focus-studio-panel-head h3{margin:0;color:#735d79;font-size:17px}
 .focus-studio-panel-head p{margin:3px 0 0;color:#a18fa2;font-size:11px}
-#focusTaskInput{width:100%;min-width:0;height:46px;padding:0 14px;border:1px solid #e8dce9;border-radius:14px;background:#fff;color:#705b75;font:inherit;font-size:13px;outline:none}
-#focusTaskInput:focus,.focus-song-input:focus,.focus-song-title:focus{border-color:#c5a9cd;box-shadow:0 0 0 3px #f1e8f5}
-.focus-task-label{display:block;margin:0 0 7px;color:#947e99;font-size:11px;font-weight:800}
+
+.focus-song-input:focus,.focus-song-title:focus{border-color:#c5a9cd;box-shadow:0 0 0 3px #f1e8f5}
+
 #focusStudioPage .compact-focus-card{max-width:none;width:100%;margin-top:14px}
 #focusStudioPage .focus-ring{width:310px;height:310px}
 #focusStudioPage .focus-center{width:250px;height:250px}
@@ -4872,13 +4872,43 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
  #focusStudioPage .focus-clock{font-size:46px}
 }
 </style>
-<script id="cozy-focus-studio-v1-script">
+<style id="cozy-focus-studio-timer-redesign-v2">
+#focusStudioPage .focus-studio-panel:has(#focusTimerMount){padding:clamp(16px,3vw,30px)!important;background:radial-gradient(ellipse at 50% 25%,#f4eafb 0%,#fbf7fd 42%,#fffafd 78%)!important;border:1px solid #e8d9ed!important;box-shadow:0 16px 38px rgba(114,83,125,.10)!important}
+#focusStudioPage .focus-studio-panel:has(#focusTimerMount) .focus-studio-panel-head{justify-content:center;text-align:center;margin-bottom:20px!important}
+#focusStudioPage .focus-studio-panel:has(#focusTimerMount) .focus-studio-panel-head h3{font-size:20px!important}
+#focusStudioPage .compact-focus-card{position:relative!important;display:block!important;max-width:760px!important;width:100%!important;margin:0 auto!important;padding:clamp(18px,3vw,30px)!important;overflow:hidden!important;border:1px solid #e2d3e8!important;border-radius:30px!important;background:linear-gradient(145deg,#fff 0%,#fcf7ff 45%,#fff8fb 100%)!important;box-shadow:0 18px 48px rgba(111,79,124,.12),inset 0 1px 0 #fff!important}
+#focusStudioPage .compact-focus-card:before{content:"";position:absolute!important;width:280px!important;height:280px!important;right:-110px!important;top:-175px!important;border-radius:50%!important;background:radial-gradient(circle,#eadcf5 0%,rgba(234,220,245,0) 72%)!important;pointer-events:none!important}
+#focusStudioPage .compact-focus-card .focus-heading{justify-content:center!important;border:0!important;margin:0 0 18px!important;padding:0!important}
+#focusStudioPage .compact-focus-card .focus-heading-icon{width:50px!important;height:50px!important;flex-basis:50px!important;border-radius:17px!important;font-size:26px!important;background:linear-gradient(145deg,#eee3f7,#fce8f1)!important}
+#focusStudioPage .compact-focus-card .cozy-tool-title{font-size:19px!important;color:#695371!important}
+#focusStudioPage .compact-focus-card .cozy-tool-sub{font-size:11px!important}
+#focusStudioPage .compact-focus-card .focus-stage{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:18px!important;padding:4px 0 0!important}
+#focusStudioPage .compact-focus-card .focus-ring{position:relative!important;display:grid!important;place-items:center!important;width:330px!important;height:330px!important;flex:0 0 330px!important;margin:0 auto!important;border-radius:50%!important;background:radial-gradient(circle,#fff 54%,#fbf5ff 55%,#f3e8f7 73%,#fff 74%)!important;box-shadow:0 0 0 10px rgba(255,255,255,.82),0 0 0 11px #eadcf0,0 16px 36px rgba(130,94,142,.12)!important}
+#focusStudioPage .compact-focus-card .focus-ring svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+#focusStudioPage .compact-focus-card .focus-ring .ring-track{stroke:#eee4f1!important;stroke-width:5!important;fill:none!important}
+#focusStudioPage .compact-focus-card .focus-ring .ring-progress{stroke:url(#focusGradient)!important;stroke-width:7!important;stroke-linecap:round!important;fill:none!important;transform:rotate(-90deg)!important;transform-origin:50% 50%!important}
+#focusStudioPage .compact-focus-card .focus-center{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;width:260px!important;height:260px!important;border-radius:50%!important;background:radial-gradient(circle at 50% 30%,#fff 0%,#fffafd 72%,#f8effa 100%)!important;box-shadow:inset 0 0 0 1px rgba(230,216,237,.6)!important}
+#focusStudioPage .compact-focus-card .focus-face{font-size:42px!important;line-height:1!important;margin:0 0 12px!important}
+#focusStudioPage .compact-focus-card .focus-clock{font-size:clamp(54px,7vw,72px)!important;font-weight:850!important;letter-spacing:-2px!important;line-height:1!important;color:#70577b!important}
+#focusStudioPage .compact-focus-card .focus-caption{margin-top:11px!important;font-size:10px!important;letter-spacing:3px!important;font-weight:850!important;color:#b19bb8!important}
+#focusStudioPage .compact-focus-card .focus-presets{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:9px!important;margin:0!important}
+#focusStudioPage .compact-focus-card .focus-presets button{min-width:78px!important;min-height:42px!important;padding:10px 17px!important;border:1px solid #eadfec!important;border-radius:14px!important;background:#fff!important;color:#917b98!important;font-size:12px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(128,96,137,.06)!important}
+#focusStudioPage .compact-focus-card .focus-presets button.selected{background:linear-gradient(135deg,#e9dcf4,#f6e2ed)!important;border-color:#d9c4e3!important;color:#6d5478!important}
+#focusStudioPage .compact-focus-card .focus-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;width:min(100%,520px)!important;margin:0!important}
+#focusStudioPage .compact-focus-card .focus-actions button{width:100%!important;min-width:0!important;min-height:50px!important;padding:11px 8px!important;border:1px solid #e8d9ec!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#f8f1fa)!important;color:#765f7e!important;font-size:13px!important;font-weight:850!important;box-shadow:0 7px 17px rgba(122,91,133,.09)!important}
+#focusStudioPage .compact-focus-card .focus-actions button:first-child{background:linear-gradient(135deg,#d9c5ed,#efcfe1)!important;border:0!important;color:#654b70!important}
+#focusStudioPage .compact-focus-card .focus-actions button:nth-child(2){background:linear-gradient(135deg,#e9e5f7,#e5eff9)!important;color:#686485!important}
+#focusStudioPage .compact-focus-card .focus-actions button:nth-child(3){background:linear-gradient(135deg,#f9e5ec,#fff5f5)!important;color:#936c80!important}
+#focusStudioPage .compact-focus-card .focus-status{width:min(100%,520px)!important;margin:0!important;padding:12px 15px!important;border:1px solid #eee3f1!important;border-radius:15px!important;background:rgba(255,255,255,.78)!important;color:#9a83a0!important;text-align:center!important;font-size:11px!important}
+@media(max-width:600px){#focusStudioPage .compact-focus-card{padding:18px 12px!important;border-radius:23px!important}#focusStudioPage .compact-focus-card .focus-ring{width:278px!important;height:278px!important;flex-basis:278px!important}#focusStudioPage .compact-focus-card .focus-center{width:220px!important;height:220px!important}#focusStudioPage .compact-focus-card .focus-face{font-size:36px!important}#focusStudioPage .compact-focus-card .focus-clock{font-size:55px!important}#focusStudioPage .compact-focus-card .focus-presets{gap:7px!important}#focusStudioPage .compact-focus-card .focus-presets button{min-width:70px!important;min-height:40px!important;padding:9px 12px!important}#focusStudioPage .compact-focus-card .focus-actions{gap:7px!important}#focusStudioPage .compact-focus-card .focus-actions button{min-height:46px!important;font-size:12px!important;padding:9px 4px!important}}
+@media(max-width:360px){#focusStudioPage .compact-focus-card .focus-ring{width:248px!important;height:248px!important;flex-basis:248px!important}#focusStudioPage .compact-focus-card .focus-center{width:194px!important;height:194px!important}#focusStudioPage .compact-focus-card .focus-clock{font-size:48px!important}}
+</style><script id="cozy-focus-studio-v1-script">
 (()=>{
  const main=document.querySelector('.wrap'),nav=document.querySelector('.cozy-side-nav'),tools=document.getElementById('cozy-tools');
  const focusCard=tools?.querySelector('.focus-card');
  if(!main||!nav||!tools||!focusCard)return;
  const page=document.createElement('section');page.id='focusStudioPage';page.className='focus-studio-page';page.dataset.dashboardPage='focus-studio';page.dataset.dashboardPages='focus-studio';
- page.innerHTML='<div class="focus-studio-hero"><div class="focus-studio-kicker">YOUR LITTLE PRODUCTIVITY SANCTUARY</div><h2>✦ Focus Studio</h2><p>A calm place for deep work, little wins and lovely background music.</p></div><div class="focus-studio-stats"><div class="focus-studio-stat"><span>COMPLETED SESSIONS · TODAY</span><strong id="focusTodaySessions">0</strong></div><div class="focus-studio-stat"><span>FOCUS TIME · TODAY</span><strong id="focusTodayMinutes">0 min</strong></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>🌷 Your focus session</h3><p>Choose what you are working on before you begin.</p></div></div><label class="focus-task-label" for="focusTaskInput">FOCUS TASK</label><input id="focusTaskInput" maxlength="100" placeholder="e.g. Python · Reading · Writing an article"><div id="focusTimerMount"></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>♡ Focus history</h3><p>Your completed sessions, saved for weekly reviews.</p></div></div><div id="focusWeeklySummary" class="focus-history-summary">This week · 0 sessions · 0 min</div><div id="focusHistoryList" class="focus-history-list"></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>🎧 Instrumental library</h3><p>Save up to 20 YouTube videos. Music plays independently from the timer.</p></div></div><div id="focusMusicGrid" class="focus-music-grid"></div><div id="focusMusicPlayer" class="focus-song-player" hidden></div></div>';
+ page.innerHTML='<div class="focus-studio-hero"><div class="focus-studio-kicker">YOUR LITTLE PRODUCTIVITY SANCTUARY</div><h2>✦ Focus Studio</h2><p>A calm place for deep work, little wins and lovely background music.</p></div><div class="focus-studio-stats"><div class="focus-studio-stat"><span>COMPLETED SESSIONS · TODAY</span><strong id="focusTodaySessions">0</strong></div><div class="focus-studio-stat"><span>FOCUS TIME · TODAY</span><strong id="focusTodayMinutes">0 min</strong></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>🌷 Focus Timer</h3><p>Settle in, take a breath and begin.</p></div></div><div id="focusTimerMount"></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>♡ Focus history</h3><p>Your completed sessions, saved for weekly reviews.</p></div></div><div id="focusWeeklySummary" class="focus-history-summary">This week · 0 sessions · 0 min</div><div id="focusHistoryList" class="focus-history-list"></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>🎧 Instrumental library</h3><p>Save up to 20 YouTube videos. Music plays independently from the timer.</p></div></div><div id="focusMusicGrid" class="focus-music-grid"></div><div id="focusMusicPlayer" class="focus-song-player" hidden></div></div>';
  tools.insertAdjacentElement('afterend',page);
  const mount=page.querySelector('#focusTimerMount');mount.appendChild(focusCard);
  const shortcut=document.createElement('a');shortcut.className='focus-studio-shortcut';shortcut.href='#focus-studio';shortcut.innerHTML='<span>🦌 Open your Focus Studio <small style="display:block;font-size:10px;font-weight:500;color:#a18da4;margin-top:3px">Timer, music & focus history</small></span><span>↗</span>';tools.appendChild(shortcut);
@@ -4909,7 +4939,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
  const token=()=>localStorage.getItem('cozy-cloud-session');
  async function cloudLoad(){
   const t=token();if(!t)return;
-  try{const r=await fetch(API+'/api/state',{headers:{Authorization:'Bearer '+t}}),j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Cloud load failed');const raw=j.items?.[KEY]?.value;if(raw){const cloud=JSON.parse(raw);if(Array.isArray(cloud.songs))state.songs=Array.from({length:20},(_,i)=>cloud.songs[i]||{url:'',title:''});if(Array.isArray(cloud.history))state.history=cloud.history;if(typeof cloud.task==='string')state.task=cloud.task;localStorage.setItem(KEY,JSON.stringify(state));renderAll();task.value=state.task||''}}catch(e){console.warn('Focus Studio cloud load:',e)}
+  try{const r=await fetch(API+'/api/state',{headers:{Authorization:'Bearer '+t}}),j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Cloud load failed');const raw=j.items?.[KEY]?.value;if(raw){const cloud=JSON.parse(raw);if(Array.isArray(cloud.songs))state.songs=Array.from({length:20},(_,i)=>cloud.songs[i]||{url:'',title:''});if(Array.isArray(cloud.history))state.history=cloud.history;if(typeof cloud.task==='string')state.task=cloud.task;localStorage.setItem(KEY,JSON.stringify(state));renderAll();/* no task field */}}catch(e){console.warn('Focus Studio cloud load:',e)}
  }
  let saveQueue=Promise.resolve();
  async function persist(){
@@ -4926,7 +4956,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
   document.getElementById('focusTodayMinutes').textContent=todayMins+' min';
   document.getElementById('focusWeeklySummary').textContent='This week · '+week.length+' sessions · '+weekMins+' min';
   const rows=[...state.history].sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).slice(0,12);
-  document.getElementById('focusHistoryList').innerHTML=rows.length?rows.map(x=>'<div class="focus-history-row"><div><strong>'+esc(x.task||'Focus session')+'</strong><small>'+esc(x.date)+' · '+esc(x.time||'')+'</small></div><b>'+Number(x.minutes||0)+' min</b></div>').join(''):'<div style="padding:18px;text-align:center;color:#b09caf;font-size:11px">Your completed sessions will bloom here ♡</div>';
+  document.getElementById('focusHistoryList').innerHTML=rows.length?rows.map(x=>'<div class="focus-history-row"><div><strong>'+'Focus session'+'</strong><small>'+esc(x.date)+' · '+esc(x.time||'')+'</small></div><b>'+Number(x.minutes||0)+' min</b></div>').join(''):'<div style="padding:18px;text-align:center;color:#b09caf;font-size:11px">Your completed sessions will bloom here ♡</div>';
  }
  function renderSongs(){
   const host=document.getElementById('focusMusicGrid');
@@ -4942,8 +4972,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
  document.getElementById('focusMusicGrid').addEventListener('input',e=>{
   const url=e.target.closest('[data-song-url]');if(!url)return;const card=url.closest('.focus-song-card'),id=videoId(url.value.trim()),cover=card.querySelector('.focus-song-cover'),empty=card.querySelector('.focus-song-empty');if(id&&!cover){const img=document.createElement('img');img.className='focus-song-cover';img.alt='YouTube video thumbnail';img.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';empty?.replaceWith(img)}else if(!id&&cover){cover.replaceWith(Object.assign(document.createElement('div'),{className:'focus-song-empty',textContent:'♫'}))}
  });
- const task=document.getElementById('focusTaskInput');task.value=state.task||localStorage.getItem(KEY+'-task')||'';
- task.addEventListener('change',()=>{state.task=task.value;localStorage.setItem(KEY+'-task',task.value);persist()});
+ const task={value:''};
  const start=document.getElementById('focusStart'),pause=document.getElementById('focusPause'),reset=document.getElementById('focusReset'),clock=document.getElementById('focusClock'),status=document.getElementById('focusStatus');
  let sessionStartedAt=null,sessionMinutes=25,sessionSaved=false;
  if(start&&pause&&reset){
