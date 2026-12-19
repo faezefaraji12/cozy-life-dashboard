@@ -1729,6 +1729,9 @@ html[data-cozy-theme^="halloween-"] .hero p{
    <div style="font-size:19px">📦</div><strong>Export backup</strong><p class="sub" style="margin:5px 0 11px">Download all local dashboard data, including habits, photos, finance, health, calendar, themes, and editor settings. Cloud account records stay separate.</p><button class="btn" id="export" type="button">↓ Export full backup</button>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
+   <div style="font-size:19px">☁️</div><strong>Cloud safety backup</strong><p class="sub" style="margin:5px 0 11px">Create and verify a private server-side copy of all Cloudflare dashboard records before maintenance.</p><button class="btn" id="createCloudSafetyBackup" type="button">☁ Create cloud backup</button><div class="sub" id="cloudSafetyBackupResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No cloud safety backup created in this session.</div>
+  </div>
+  <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
    <div style="font-size:19px">♻️</div><strong>Restore backup</strong><p class="sub" style="margin:5px 0 11px">Preview a full backup before restoring all local dashboard sections.</p><label class="btn alt" for="importFile" style="display:inline-block;cursor:pointer">↑ Choose backup</label><input id="importFile" type="file" accept="application/json" hidden>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
@@ -2545,6 +2548,20 @@ document.getElementById('export').onclick=()=>{
   const keyCount=Object.keys(backup.storage).length;
   dataBackupStatus.textContent='✓ Full local backup prepared · '+keyCount+' data sections · '+(blob.size/1024/1024).toFixed(2)+' MB · '+new Date(stamp).toLocaleString()+'. Cloud account records and sign-in session are kept separate.';
  }catch(error){dataBackupStatus.textContent='Could not create the full backup: '+error.message}
+};
+document.getElementById('createCloudSafetyBackup').onclick=async()=>{
+ const button=document.getElementById('createCloudSafetyBackup'),result=document.getElementById('cloudSafetyBackupResult');
+ const token=localStorage.getItem('cozy-cloud-session');
+ if(!token){result.textContent='Cloud session not found. Please connect Cloud Data in Settings first.';return}
+ button.disabled=true;button.textContent='Creating verified backup…';result.textContent='Copying all Cloudflare app_state records. No dashboard data will be changed.';
+ try{
+  const response=await fetch('https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev/api/maintenance/backup',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok||!payload.ok||payload.verified!==true)throw new Error(payload.error||('HTTP '+response.status));
+  localStorage.setItem('cozy-cloud-maintenance-backup-id',payload.backupId);
+  result.textContent='✓ Verified cloud backup · '+payload.rowCount+' records · '+(payload.byteCount/1024).toFixed(1)+' KB · ID: '+payload.backupId+'. Keep this backup; no data was deleted.';
+  button.textContent='✓ Cloud backup verified';
+ }catch(error){result.textContent='Backup failed: '+error.message+'. No dashboard data was changed.';button.disabled=false;button.textContent='☁ Create cloud backup'}
 };
 document.getElementById('importFile').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
