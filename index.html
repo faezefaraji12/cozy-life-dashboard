@@ -1620,6 +1620,23 @@ html[data-cozy-theme^="halloween-"] .hero p{
  body .wrap #overviewStats{gap:8px!important}
  body .wrap #overviewStats>.card{padding:12px 10px!important}
 }
+
+/* XP progress: one continuous rounded bar, always fills left-to-right even in RTL layouts. */
+body .wrap .hero .level .track{
+ direction:ltr!important;display:block!important;position:relative!important;
+ width:100%!important;height:10px!important;min-height:10px!important;
+ padding:0!important;border:0!important;border-radius:999px!important;
+ overflow:hidden!important;background:#e9e1ef!important;
+ box-shadow:inset 0 1px 3px rgba(104,83,125,.12)!important;
+}
+body .wrap .hero .level .track .fill{
+ display:block!important;height:100%!important;min-height:100%!important;
+ margin:0 auto 0 0!important;padding:0!important;
+ border:0!important;border-radius:999px!important;
+ background:linear-gradient(90deg,#e7a9c7 0%,#b5a0df 58%,#8fc5d6 100%)!important;
+ background-image:linear-gradient(90deg,#e7a9c7 0%,#b5a0df 58%,#8fc5d6 100%)!important;
+ transition:width .7s ease!important;transform:none!important;
+}
 </style>
 </head>
 <body><main class="wrap">
