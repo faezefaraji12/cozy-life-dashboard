@@ -1817,6 +1817,16 @@ body .wrap>section.memories-card .life-memories{width:100%;min-width:0}
  body .wrap>section.memories-card{margin:14px 0!important;padding:15px!important;border-radius:19px!important}
 }
 </style>
+
+<style id="cozy-three-card-overview-visibility-fix">
+/* One movable Overview group, containing three visually independent cards. */
+body .wrap>.cozy-daily-calendar-memories{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body .wrap>.cozy-daily-calendar-memories>section.card{display:block!important;visibility:visible!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:18px 0!important;padding:20px!important;box-sizing:border-box!important;border:1px solid rgba(220,205,228,.72)!important;border-radius:22px!important;box-shadow:0 10px 28px rgba(151,126,164,.12)!important}
+body .wrap>.cozy-daily-calendar-memories>.daily-quests-card{background:linear-gradient(145deg,#fffafd,#fbf6ff)!important}
+body .wrap>.cozy-daily-calendar-memories>.calendar-card{background:linear-gradient(145deg,#fbfaff,#f5f8ff)!important}
+body .wrap>.cozy-daily-calendar-memories>.memories-card{background:linear-gradient(145deg,#fffafd,#f8fbff)!important}
+@media(max-width:640px){body .wrap>.cozy-daily-calendar-memories>section.card{margin:14px 0!important;padding:15px!important;border-radius:19px!important}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -1849,7 +1859,8 @@ body .wrap>section.memories-card .life-memories{width:100%;min-width:0}
 <div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
 <section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
 
-<section class="card daily-quests-card"><div class="life-section-heading"><div><div class="kicker">✿ YOUR DAILY SPACE</div><h3>Daily Quests</h3><p>Your little steps for today, one at a time.</p></div><span class="life-section-icon">🌼</span></div><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section><section class="card calendar-card"><div id="my-calendar-inline" class="my-calendar-page">
+<div class="ve-section-block cozy-daily-calendar-memories" data-ve-movable="true" data-ve-block-key="daily-calendar-memories">
+<section class="card daily-quests-card" data-dashboard-pages="overview" data-dashboard-page="overview"><div class="life-section-heading"><div><div class="kicker">✿ YOUR DAILY SPACE</div><h3>Daily Quests</h3><p>Your little steps for today, one at a time.</p></div><span class="life-section-icon">🌼</span></div><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section><section class="card calendar-card" data-dashboard-pages="overview" data-dashboard-page="overview"><div id="my-calendar-inline" class="my-calendar-page">
  <div class="section"><h3>📅 Calendar</h3><small>Your plans, appointments & special days</small></div>
  <div class="mycal-layout"><div class="mycal-main">
   <div class="mycal-top"><button class="mycal-nav" id="mycalPrev" aria-label="Previous month">‹</button><div class="mycal-month" id="mycalMonth"></div><button class="mycal-nav" id="mycalNext" aria-label="Next month">›</button></div>
@@ -1868,7 +1879,7 @@ body .wrap>section.memories-card .life-memories{width:100%;min-width:0}
   </div>
  </div></div>
 </div></section>
-<section class="card memories-card">
+<section class="card memories-card" data-dashboard-pages="overview" data-dashboard-page="overview">
  <div class="life-memories" id="lifeMemories">
   <div class="life-memories-head"><div><div class="kicker">✦ YOUR PERSONAL TIMELINE</div><h3>Little Memories</h3><p>Keep track of the little and important things in life.</p></div><button class="btn" type="button" id="lmAddToggle">＋ Add memory</button></div>
   <div class="life-memories-year"><label for="lmYear">Year</label><select class="field" id="lmYear"></select></div>
@@ -1884,7 +1895,7 @@ body .wrap>section.memories-card .life-memories{width:100%;min-width:0}
   <div class="life-memories-list" id="lmList"></div>
  </div>
 </div></section>
-
+</div>
 
 <section class="card" id="goalsPanel">
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
