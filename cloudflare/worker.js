@@ -166,6 +166,28 @@ export default {
       }
       if (!(await authorized(request, db))) return response({ ok: false, error: "Authentication required." }, 401, corsOrigin);
 
+      if (path === "/api/maintenance/preview" && request.method === "GET") {
+        const rows = await db.prepare("SELECT key,value FROM app_state ORDER BY key").all();
+        const keys = {};
+        for (const row of rows.results || []) keys[row.key] = row.value;
+        const parse = key => { try { return JSON.parse(keys[key] || "null"); } catch (_) { return null; } };
+        const local = parse("cozy-life-data-v2") || {};
+        const grace = parse("cozy-grace-days-v1") || {};
+        const snapshotRow = keys.dashboard_records || keys.notion_snapshot || "";
+        let snapshot = null; try { snapshot = snapshotRow ? JSON.parse(snapshotRow) : null; } catch (_) {}
+        const collections = snapshot && snapshot.data && typeof snapshot.data === "object" ? snapshot.data : {};
+        const countDates = value => value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value).filter(k => /^\\d{4}-\\d{2}-\\d{2}$/.test(k)).length : 0;
+        const counts = {};
+        for (const name of ["habits","tasks","monthly","categoryXP","achievements","goals","finance","body","levels"]) {
+          counts[name] = Array.isArray(collections[name]) ? collections[name].length : 0;
+        }
+        return response({
+          ok:true, backupRequired:true,
+          local:{dayEntries:countDates(local.days),notes:countDates(local.notes),moods:countDates(local.moods),graceDays:countDates(grace),photos:Object.keys(local.photos||{}).filter(k=>!!local.photos[k]).length+(Array.isArray(local.gallery)?local.gallery.length:0)+Object.keys(local.notePhotos||{}).filter(k=>!!local.notePhotos[k]).length,questTemplates:Array.isArray(local.quests)?local.quests.length:0},
+          cloud:counts, stateKeys:Object.keys(keys).filter(k=>k.startsWith("cozy-")).sort(),
+          snapshotAvailable:!!snapshot, backupIdAvailable:true
+        },200,corsOrigin);
+      }
       // Full server-side safety copy before any maintenance operation.
       if (path === "/api/maintenance/backup" && request.method === "POST") {
         await db.prepare("CREATE TABLE IF NOT EXISTS cozy_maintenance_backups (backup_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, row_count INTEGER NOT NULL, byte_count INTEGER NOT NULL)").run();
