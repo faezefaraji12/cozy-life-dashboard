@@ -5321,7 +5321,7 @@ let photoLightbox=document.getElementById('lmPhotoLightbox');if(!photoLightbox){
 .sticky-note{position:relative;min-width:0;min-height:180px;padding:14px 14px 12px;border:1px solid var(--note-border);border-radius:5px 5px 14px 5px;background:var(--note-paper);box-shadow:2px 5px 12px rgba(83,65,75,.10);transform:rotate(var(--note-tilt,0deg));transition:transform .18s,box-shadow .18s}
 .sticky-note:hover{transform:translateY(-3px) rotate(0deg);box-shadow:3px 8px 18px rgba(83,65,75,.14)}
 .sticky-note:before{content:"";position:absolute;top:-7px;left:calc(50% - 25px);width:50px;height:15px;background:var(--note-tape);opacity:.72;transform:rotate(-2deg);border-radius:2px}
-.sticky-note textarea{display:block;width:100%;min-height:125px;resize:vertical;border:0;outline:0;background:transparent;color:#665968;font:500 13px/1.75 inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 0 0;box-shadow:none}
+.sticky-note textarea{display:block;width:100%;min-height:125px;resize:vertical;border:0;outline:0;background:transparent;color:#665968;font-family:inherit;font-size:13px;font-weight:500;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 0 0;box-shadow:none}
 .sticky-note textarea::placeholder{color:#a998aa}
 .sticky-note-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--note-border)}
 .sticky-note-colors{display:flex;gap:6px;align-items:center}
@@ -5353,7 +5353,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  try{const parsed=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(parsed))notes=parsed.filter(n=>n&&typeof n.id==='string').map(n=>({id:n.id,text:String(n.text||''),color:colors.some(c=>c.id===n.color)?n.color:'pink',updatedAt:n.updatedAt||''}))}catch(_){}
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(notes));status.textContent='Saved on this device · Cloud sync will update your other devices.'}
+  try{localStorage.setItem(KEY,JSON.stringify(notes));status.textContent=window.cozyCloudSync?.ready?'✓ Saved · syncing to your other devices.':'Saved on this device · connect cloud sync to share notes across devices.'}
   catch(e){status.textContent='Could not save this note: '+e.message}
  }
  function render(){
