@@ -1686,6 +1686,16 @@ body .wrap .hero .level .track .fill{
  transition:width .7s ease!important;transform:none!important;
 }
 </style>
+<style id="cozy-floating-focus-timer-v1">
+#cozyFloatingFocusTimer{position:fixed!important;z-index:2147483000!important;right:20px!important;bottom:20px!important;left:auto!important;top:auto!important;width:158px!important;min-height:82px!important;padding:11px 14px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;border:1px solid rgba(218,194,225,.95)!important;border-radius:19px!important;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(250,241,253,.97))!important;color:#765c7d!important;box-shadow:0 12px 34px rgba(80,54,91,.2),0 2px 8px rgba(80,54,91,.08)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;cursor:pointer!important;text-align:left!important;font-family:inherit!important}
+#cozyFloatingFocusTimer[hidden]{display:none!important}
+#cozyFloatingFocusTimer .cozy-float-focus-label{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:900;letter-spacing:1.1px;color:#a184aa}
+#cozyFloatingFocusTimer .cozy-float-focus-label i{width:7px;height:7px;border-radius:50%;background:#c78bc4;box-shadow:0 0 0 4px #f2e5f4;animation:cozyFloatPulse 1.8s infinite}
+#cozyFloatingFocusTimer strong{font-size:27px;line-height:1.15;font-weight:900;letter-spacing:.5px;font-variant-numeric:tabular-nums;color:#6d5276}
+#cozyFloatingFocusTimer .cozy-float-focus-hint{font-size:9px;color:#aa98ae}
+@keyframes cozyFloatPulse{50%{box-shadow:0 0 0 7px rgba(220,190,224,.15)}}
+@media(max-width:600px){#cozyFloatingFocusTimer{right:12px!important;bottom:14px!important;width:132px!important;min-height:70px!important;padding:9px 11px!important;border-radius:16px!important}#cozyFloatingFocusTimer strong{font-size:23px!important}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -3137,11 +3147,23 @@ buildCozySideNav();
  drawCalendar();drawDailyOccasionBanner();
  // Focus timer
  let duration=25*60,remaining=duration,interval=null;
+ // Persistent floating timer dock: follows the active timer across dashboard pages and fullscreen.
+ let focusDockStarted=false;
+ const focusDock=document.createElement('button');
+ focusDock.type='button';focusDock.id='cozyFloatingFocusTimer';focusDock.hidden=true;
+ focusDock.setAttribute('aria-label','Open focus timer');
+ focusDock.innerHTML='<span class="cozy-float-focus-label"><i></i> FOCUS TIMER</span><strong id="cozyFloatFocusClock">25:00</strong><span class="cozy-float-focus-hint">Tap to return ↗</span>';
+ const placeFocusDock=()=>{const host=document.fullscreenElement||document.body;if(focusDock.parentElement!==host)host.appendChild(focusDock)};
+ placeFocusDock();document.addEventListener('fullscreenchange',placeFocusDock);
+ focusDock.addEventListener('click',()=>{if(location.hash!=='#focus-studio'){history.pushState(null,'','#focus-studio');window.dispatchEvent(new PopStateEvent('popstate'))}else document.getElementById('focusStudioPage')?.scrollIntoView({behavior:'smooth',block:'start'})});
+ const syncFocusDock=(show=focusDockStarted)=>{const display=document.getElementById('cozyFloatFocusClock');if(display)display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');focusDock.hidden=!show;};
+
  const ring=$('focusProgress'),circumference=2*Math.PI*80;
  ring.style.strokeDasharray=String(circumference);
  const clock=()=>{
   $('focusClock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
   ring.style.strokeDashoffset=String(circumference*(1-remaining/duration));
+  syncFocusDock();
  };
  document.querySelectorAll('[data-focus-min]').forEach(btn=>btn.onclick=()=>{
   clearInterval(interval);interval=null;duration=Number(btn.dataset.focusMin)*60;remaining=duration;
@@ -3150,12 +3172,13 @@ buildCozySideNav();
  });
  $('focusStart').onclick=()=>{
   if(interval)return;
+  focusDockStarted=true;syncFocusDock(true);
   if(remaining<=0)remaining=duration;
   $('focusFace').textContent='☕';$('focusStatus').textContent='You’re in your focus zone ✨';
   interval=setInterval(()=>{remaining--;clock();if(remaining<=0){clearInterval(interval);interval=null;$('focusFace').textContent='🎄';$('focusStatus').textContent='Lovely work. Time for a little break ♡';try{if('Notification'in window&&Notification.permission==='granted')new Notification('Focus session complete!')}catch(_){} }},1000);
  };
  $('focusPause').onclick=()=>{clearInterval(interval);interval=null;$('focusStatus').textContent='Paused. Take your time ♡'};
- $('focusReset').onclick=()=>{clearInterval(interval);interval=null;remaining=duration;$('focusFace').textContent='❄️';$('focusStatus').textContent='A fresh little start ♡';clock()};
+ $('focusReset').onclick=()=>{clearInterval(interval);interval=null;remaining=duration;focusDockStarted=false;syncFocusDock(false);$('focusFace').textContent='❄️';$('focusStatus').textContent='A fresh little start ♡';clock()};
  clock();
  // Pip's little life: she naps and pecks at seeds by herself; a tap gives her affection.
  const pip=document.querySelector('.pip-pet');
