@@ -2039,8 +2039,10 @@ const habitNames=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutr
 const todayKey=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const seed={days:{},quests:[{name:'Plan tomorrow',cat:'Life',done:false},{name:'Read for 20 minutes',cat:'Selfcare',done:false},{name:'Practice Python',cat:'Work',done:false}],notes:{},moods:{},notePhotos:{},photos:{},gallery:[]};
 let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data-v2'))}catch(e){data=null}
-let cloudLifetimeXP=null;
+let cloudLifetimeXP=0;
 let cloudLocalXPBaseline=null;
+// The historical progress was cleared for the 1 Dey fresh start; keep this XP epoch on this device.
+try{localStorage.setItem('cozy-fresh-start-xp-reset-local','1')}catch(e){}
 if(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}
 data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.moods=data.moods||{};data.notePhotos=data.notePhotos||{};data.photos=data.photos||{};data.gallery=data.gallery||[];data.littleNotes=typeof data.littleNotes==='string'?data.littleNotes:'';
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[],questItems:[]};let entry=data.days[k];if(!entry||typeof entry!=='object')entry=data.days[k]={};entry.habits=entry.habits&&typeof entry.habits==='object'?entry.habits:{};entry.quests=Array.isArray(entry.quests)?entry.quests:[];if(!Array.isArray(entry.questItems)){entry.questItems=(k===todayKey()?(data.quests||[]):[]).map(q=>typeof q==='string'?{name:q,cat:'Life'}:{name:q.name,cat:q.cat||'Life'}).filter(q=>q.name);entry.quests=entry.questItems.map((_,i)=>!!entry.quests[i]);}habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});return entry}
@@ -2287,7 +2289,7 @@ function cloudOverviewSummary(payload){
  const overallCategory=categories.find(p=>recordProp(p,'Category')==='Overall XP');
   const cloudCategoryXP=Number(recordProp(overallCategory,'Lifetime XP'))||categories.filter(p=>!['Overall XP','Finance'].includes(String(recordProp(p,'Category')||'').trim())).reduce((sum,p)=>sum+(Number(recordProp(p,'Lifetime XP'))||0),0);
   cloudLocalXPBaseline=totalXP();
-  cloudLifetimeXP=payload.xpReset?0:(cloudCategoryXP>0?cloudCategoryXP:cloudLocalXPBaseline);
+  cloudLifetimeXP=(payload.xpReset||localStorage.getItem('cozy-fresh-start-xp-reset-local')==='1')?0:(cloudCategoryXP>0?cloudCategoryXP:cloudLocalXPBaseline);
  const unlocked=badges.filter(p=>recordProp(p,'Unlocked')===true).length;
  const badgeCard=(p,isUnlocked)=>{
   const name=recordProp(p,'Achievement')||'Untitled achievement';
