@@ -2955,7 +2955,7 @@ function buildCozySideNav(){
   if(el.id==='cozy-tools')current='cozy-tools';
   if(el.id==='my-calendar-page')current='my-calendar';
   if(el.id==='bodyTrackerPage')current='body-measurements';
-  let pages=(el.id==='mycalOverviewEvents'||el.id==='sixMonthJourney')?['overview']:[current];
+  let pages=(el.id==='mycalOverviewEvents'||el.id==='dailyOccasionBanner'||el.id==='sixMonthJourney')?['overview']:[current];
   if(el.matches('.top,.hero,.grid'))pages=['shared'];
   else if(el.id==='earnedBadgesTop'||el.id==='overviewMonthlyReport'||el.id==='overviewAchievementCollection')pages=['overview'];
   else if(el.classList.contains('columns'))pages=['habit-garden'];
@@ -4059,7 +4059,7 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   if(el.id==='cozy-tools')current='cozy-tools';
   if(el.id==='my-calendar-page')current='my-calendar';
   if(el.id==='bodyTrackerPage')current='body-measurements';
-  let pages=(el.id==='mycalOverviewEvents'||el.id==='sixMonthJourney')?['overview']:[current];
+  let pages=(el.id==='mycalOverviewEvents'||el.id==='dailyOccasionBanner'||el.id==='sixMonthJourney')?['overview']:[current];
   if(el.matches('.top,#earnedBadgesTop,.hero,.grid'))pages=['shared'];
   else if(el.classList.contains('columns'))pages=['habit-garden'];
   else if(el.querySelector('#quests'))pages=['daily-quests'];
