@@ -181,22 +181,31 @@ export default {
         for (const name of ["habits","tasks","monthly","categoryXP","achievements","goals","finance","body","levels"]) {
           counts[name] = Array.isArray(collections[name]) ? collections[name].length : 0;
         }
-        const inspect = name => (Array.isArray(collections[name])?collections[name]:[]).slice(0,30).map(item=>{
-          const shape={itemType:Array.isArray(item)?"array":typeof item,itemKeys:item&&typeof item==="object"?Object.keys(item).slice(0,40):[]};
-          if(item&&typeof item==="object"&&!Array.isArray(item)){
-            for(const key of ["properties","data","values","record"]){
-              const nested=item[key];
-              if(nested&&typeof nested==="object")shape[key]={type:Array.isArray(nested)?"array":typeof nested,keys:Object.keys(nested).slice(0,40)};
-            }
-            const dates={};
-            for(const [key,value] of Object.entries(item)){
-              if(typeof value==="string"&&/^\\d{4}-\\d{2}-\\d{2}/.test(value))dates[key]=value.slice(0,25);
-            }
-            if(Object.keys(dates).length)shape.dateFields=dates;
+        const inspect = (name, allowed) => (Array.isArray(collections[name])?collections[name]:[]).slice(0,30).map(item=>{
+          const properties=item&&item.properties&&typeof item.properties==="object"?item.properties:{};
+          const fields={};
+          for(const field of allowed){
+            const p=properties[field]; if(!p||typeof p!=="object")continue;
+            const type=p.type||Object.keys(p).find(k=>p[k]&&typeof p[k]==="object")||"";
+            let value=null;
+            if(type==="title"||Array.isArray(p.title))value=(p.title||[]).map(x=>x.plain_text||x.text?.content||"").join("");
+            else if(type==="rich_text"||Array.isArray(p.rich_text))value=(p.rich_text||[]).map(x=>x.plain_text||x.text?.content||"").join("");
+            else if(type==="date")value=p.date?.start||null;
+            else if(type==="number")value=p.number??null;
+            else if(type==="select")value=p.select?.name||null;
+            else if(type==="status")value=p.status?.name||null;
+            else if(type==="checkbox")value=!!p.checkbox;
+            else if(type==="formula")value=p.formula?.[p.formula?.type]??null;
+            if(value!==null&&value!=="")fields[field]=value;
           }
-          return shape;
+          return {id:item.id||null,created:item.created_time||null,fields};
         });
-        const details={habits:inspect("habits"),tasks:inspect("tasks"),monthly:inspect("monthly"),categoryXP:inspect("categoryXP")};
+        const details={
+          habits:inspect("habits",["Date","Day","XP","Progress %"]),
+          tasks:inspect("tasks",["Date","Task","Category","Done","Status","Earned XP","Base XP"]),
+          monthly:inspect("monthly",["Start","Total XP","Task XP","Goal XP","Calculated Completion"]),
+          categoryXP:inspect("categoryXP",["Category","Lifetime XP","Total XP","Reading Habit XP","Overall Month XP"])
+        };
         return response({
           ok:true, backupRequired:true,
           local:{dayEntries:countDates(local.days),notes:countDates(local.notes),moods:countDates(local.moods),graceDays:countDates(grace),photos:Object.keys(local.photos||{}).filter(k=>!!local.photos[k]).length+(Array.isArray(local.gallery)?local.gallery.length:0)+Object.keys(local.notePhotos||{}).filter(k=>!!local.notePhotos[k]).length,questTemplates:Array.isArray(local.quests)?local.quests.length:0},
