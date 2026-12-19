@@ -222,8 +222,9 @@ body{padding-left:250px}
 .calendar-sticker-button,.calendar-sticker-remove{position:absolute!important;bottom:6px;right:6px;padding:5px 8px!important;border-radius:10px!important;font-size:9px!important;background:#fffF!important;box-shadow:0 2px 8px #72556b20}
 .calendar-sticker-remove{right:auto;left:6px;width:24px;padding:4px!important;color:#a66b7d!important}
 .persian-calendar-card .calendar-head{margin:12px 0 14px}
+.persian-calendar-card .calendar-head{direction:ltr}
 .persian-calendar-card .calendar-head strong{font-size:19px}
-.persian-calendar-card .calendar-grid{gap:9px;direction:rtl}
+.persian-calendar-card .calendar-grid{gap:9px;direction:rtl!important}
 .persian-calendar-card .calendar-grid span{font-size:12px;padding:9px 0}
 .persian-calendar-card .calendar-day{min-height:65px;border-radius:16px;font-size:16px!important;padding:10px 2px!important;gap:3px}
 .persian-calendar-card .calendar-day small{font-size:10px}
@@ -2135,7 +2136,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"]{background
   <div class="calendar-theme-heading"><div><h3 class="cozy-tool-title">🗓️ تقویم شمسی</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div><div class="calendar-theme-name" id="calendarThemeName" aria-hidden="true" hidden></div></div>
    <div class="calendar-sticker-corner" id="calendarStickerCorner"><img id="calendarMonthSticker" alt="Monthly sticker" hidden><div class="calendar-sticker-placeholder" id="calendarStickerPlaceholder">✿</div><button type="button" class="calendar-sticker-button" id="calendarStickerChoose" title="Choose this month's sticker">＋ Sticker</button><button type="button" class="calendar-sticker-remove" id="calendarStickerRemove" title="Remove this month's sticker" hidden>×</button><input id="calendarStickerInput" type="file" accept="image/png,image/gif,image/jpeg,image/webp" hidden></div>
   </div>
-  <div class="calendar-head"><button id="calendarPrev" aria-label="Previous month">‹</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="Next month">›</button></div>
+  <div class="calendar-head"><button id="calendarPrev" aria-label="ماه بعد">›</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="ماه قبل">‹</button></div>
   <div class="calendar-grid" id="calendarGrid"></div>
   <div class="calendar-foot" id="calendarToday"></div>
  </div>
