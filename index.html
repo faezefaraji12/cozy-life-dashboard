@@ -3125,18 +3125,23 @@ function buildCozySideNav(){
   }
   if(el.id==='cozy-tools')current='cozy-tools';
   if(el.id==='bodyTrackerPage')current='body-measurements';
-  let pages=(el.id==='mycalOverviewEvents'||el.id==='dailyOccasionBanner'||el.id==='sixMonthJourney')?['overview']:[current];
-  if(el.matches('.top,.hero,.grid'))pages=['shared'];
-  else if(el.id==='earnedBadgesTop'||el.id==='overviewMonthlyReport'||el.id==='overviewAchievementCollection')pages=['overview'];
-  else if(el.classList.contains('columns'))pages=['habit-garden'];
-  else if(el.querySelector('#quests'))pages=['daily-quests'];
-  else if(el.id==='goalsPanel')pages=['goals-projects'];
-  else if(el.querySelector('#notes'))pages=['little-notes'];
-  else if(current==='cozy-gallery')pages=['shared'];
-  else if(current==='your-data'||current==='cloud-data')pages=['settings'];
-  else if(current==='cozy-tools')pages=['cozy-tools','overview'];
-  el.dataset.dashboardPages=pages.join(',');
-  el.dataset.dashboardPage=pages[0];
+  /* Explicit page ownership in the HTML is authoritative. Only infer a page for legacy blocks
+     that do not declare one; content selectors such as #quests must never reclassify their card. */
+  const hasExplicitPage=el.hasAttribute('data-dashboard-pages')||el.hasAttribute('data-dashboard-page');
+  if(!hasExplicitPage){
+   let pages=(el.id==='mycalOverviewEvents'||el.id==='dailyOccasionBanner'||el.id==='sixMonthJourney')?['overview']:[current];
+   if(el.matches('.top,.hero,.grid'))pages=['shared'];
+   else if(el.id==='earnedBadgesTop'||el.id==='overviewMonthlyReport'||el.id==='overviewAchievementCollection')pages=['overview'];
+   else if(el.classList.contains('columns'))pages=['habit-garden'];
+   else if(el.querySelector('#quests'))pages=['daily-quests'];
+   else if(el.id==='goalsPanel')pages=['goals-projects'];
+   else if(el.querySelector('#notes'))pages=['little-notes'];
+   else if(current==='cozy-gallery')pages=['shared'];
+   else if(current==='your-data'||current==='cloud-data')pages=['settings'];
+   else if(current==='cozy-tools')pages=['cozy-tools','overview'];
+   el.dataset.dashboardPages=pages.join(',');
+   el.dataset.dashboardPage=pages[0];
+  }
  });
  const findSection=(id)=>[...main.children].find(el=>el.classList.contains('section')&&new RegExp(id,'i').test(el.textContent||''));
  const findCardAfter=section=>section?.nextElementSibling;
@@ -3683,9 +3688,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    if(block.dataset.veCustomId){block.hidden=block.dataset.veCustomPage!==page;return;}
    const isPostTracker=!!block.querySelector('#postTrackerPage');
    const belongs=blockBelongsToPage(block,page);
-   const overviewLifeCard=['daily-quests','overview-calendar','little-memories'].includes(block.dataset.veBlockKey);
-   /* The three core Overview cards must always remain together on Overview; hide them only on other pages. */
-   block.hidden=overviewLifeCard?page!=='overview':(!belongs||(!isPostTracker&&!!hidden[block.dataset.veBlockKey]));
+   /* All movable blocks follow the same explicit page ownership and per-page visibility rule. */
+   block.hidden=!belongs||(!isPostTracker&&!!hidden[block.dataset.veBlockKey]);
    if(isPostTracker&&hidden[block.dataset.veBlockKey]){delete hidden[block.dataset.veBlockKey];save();}
   });
   /* Finance heading and card share a movable wrapper; explicitly bind that wrapper to Finance. */
