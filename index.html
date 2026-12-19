@@ -1696,6 +1696,9 @@ body .wrap .hero .level .track .fill{
 @keyframes cozyFloatPulse{50%{box-shadow:0 0 0 7px rgba(220,190,224,.15)}}
 @media(max-width:600px){#cozyFloatingFocusTimer{right:12px!important;bottom:14px!important;width:132px!important;min-height:70px!important;padding:9px 11px!important;border-radius:16px!important}#cozyFloatingFocusTimer strong{font-size:23px!important}}
 </style>
+<style id="cozy-focus-page-exclusive-v2">
+#focusStudioPage[hidden]{display:none!important}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PASTEL MIX · PERSONAL GROWTH</div></header>
@@ -4947,6 +4950,11 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
   page.hidden=false;allNavLinks.forEach(a=>a.classList.toggle('active',a===link));
   window.cozyActivePage='focus-studio';document.dispatchEvent(new CustomEvent('cozy-dashboard-page-change',{detail:{page:'focus-studio'}}));window.scrollTo({top:0,behavior:'instant'});
  }
+ // Keep the timer and music library exclusive to the Focus page.
+ document.addEventListener('cozy-dashboard-page-change',e=>{
+  const active=e.detail?.page==='focus-studio';
+  page.hidden=!active;
+ });
  link.addEventListener('click',e=>{e.preventDefault();history.pushState(null,'','#focus-studio');showFocus()});
  window.addEventListener('popstate',()=>{
   if(location.hash==='#focus-studio')showFocus();
