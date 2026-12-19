@@ -1821,7 +1821,7 @@ body .wrap>section.memories-card .life-memories{width:100%;min-width:0}
 
 
 <style id="cozy-three-card-overview-visibility-fix">
-/* Three sibling movable cards, each independently assigned to Overview. */
+/* Keep the three independent cards visually consistent on their owning page. */
 body .wrap>section.daily-quests-card[data-ve-block-key="daily-quests"],
 body .wrap>section.calendar-card[data-ve-block-key="overview-calendar"],
 body .wrap>section.memories-card[data-ve-block-key="little-memories"]{
@@ -1838,7 +1838,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"]{background
 <style id="little-memories-date-rtl-v1">.lm-date-weekdays,.lm-date-days{direction:rtl}.lm-date-nav{direction:rtl}</style>
 <style id="little-memories-photo-style">.lm-photo-field{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0}.lm-photo-preview img{display:block;width:auto;max-width:180px;max-height:150px;object-fit:cover;border-radius:14px;border:1px solid var(--line);margin-top:8px}.lm-memory-main{min-width:0}.lm-memory-photo{display:inline-block;width:28px;height:28px;max-width:28px;max-height:28px;object-fit:cover;vertical-align:middle;border-radius:9px;border:1px solid var(--line);margin:3px 0;cursor:zoom-in;transition:transform .18s ease,box-shadow .18s ease}.lm-memory-photo.is-expanded{position:fixed;z-index:10020;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;height:auto;max-width:min(88vw,900px);max-height:86vh;object-fit:contain;border-radius:16px;box-shadow:0 18px 70px #21152b66;cursor:zoom-out;background:#fff}.lm-photo-lightbox{position:fixed;inset:0;z-index:10019;background:#21152b99;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}.lm-photo-lightbox[hidden]{display:none!important}</style>
 <style id="cozy-three-overview-cards-respect-page-visibility">
-/* These three cards belong only to Overview; never let visual polish override the hidden state on other pages. */
+/* Respect the page owner and hidden state of all three movable cards. */
 body .wrap>section.daily-quests-card[data-ve-block-key="daily-quests"][hidden],
 body .wrap>section.calendar-card[data-ve-block-key="overview-calendar"][hidden],
 body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
@@ -1877,7 +1877,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 <div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="actions" style="margin-top:12px"><button class="btn alt" id="saveHabits" type="button">Save today’s habits to cloud</button></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
 <section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div><div class="photo-slot" id="chartPhoto"><div class="photo-placeholder">🖼️ Add a photo beside your progress chart</div><div class="photo-actions"><button class="mini" data-photo="chart">＋ Add / change</button></div></div></section></div>
 
-<section class="card daily-quests-card" data-dashboard-pages="overview" data-dashboard-page="overview" data-ve-movable="true" data-ve-block-key="daily-quests"><div class="life-section-heading"><div><div class="kicker">✿ YOUR DAILY SPACE</div><h3>Daily Quests</h3><p>Your little steps for today, one at a time.</p></div><span class="life-section-icon">🌼</span></div><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section><section class="card calendar-card" data-dashboard-pages="overview" data-dashboard-page="overview" data-ve-movable="true" data-ve-block-key="overview-calendar"><div id="my-calendar-inline" class="my-calendar-page">
+<section class="card daily-quests-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="daily-quests"><div class="life-section-heading"><div><div class="kicker">✿ YOUR DAILY SPACE</div><h3>Daily Quests</h3><p>Your little steps for today, one at a time.</p></div><span class="life-section-icon">🌼</span></div><div id="quests"></div><div class="actions"><button class="btn" id="addQuest">＋ Add a quest</button><button class="btn alt" id="resetDay">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section><section class="card calendar-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="overview-calendar"><div id="my-calendar-inline" class="my-calendar-page">
  <div class="section"><h3>📅 Calendar</h3><small>Your plans, appointments & special days</small></div>
  <div class="mycal-layout"><div class="mycal-main">
   <div class="mycal-top"><button class="mycal-nav" id="mycalPrev" aria-label="Previous month">‹</button><div class="mycal-month" id="mycalMonth"></div><button class="mycal-nav" id="mycalNext" aria-label="Next month">›</button></div>
@@ -1896,7 +1896,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
   </div>
  </div></div>
 </div></section>
-<section class="card memories-card" data-dashboard-pages="overview" data-dashboard-page="overview" data-ve-movable="true" data-ve-block-key="little-memories">
+<section class="card memories-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="little-memories">
  <div class="life-memories" id="lifeMemories">
   <div class="life-memories-head"><div><div class="kicker">✦ YOUR PERSONAL TIMELINE</div><h3>Little Memories</h3><p>Keep track of the little and important things in life.</p></div><button class="btn" type="button" id="lmAddToggle">＋ Add memory</button></div>
   <div class="life-memories-year"><label for="lmYear">Year</label><select class="field" id="lmYear"></select></div>
@@ -3143,6 +3143,12 @@ function buildCozySideNav(){
    el.dataset.dashboardPage=pages[0];
   }
  });
+ // These three independent cards are owned by Daily Quests in both the primary
+ // navigation builder and its recovery fallback. Keep this explicit after inference.
+ ['[data-ve-block-key="daily-quests"]','[data-ve-block-key="overview-calendar"]','[data-ve-block-key="little-memories"]'].forEach(selector=>{
+  const card=main.querySelector(selector);
+  if(card){card.dataset.dashboardPages='daily-quests';card.dataset.dashboardPage='daily-quests';}
+ });
  const findSection=(id)=>[...main.children].find(el=>el.classList.contains('section')&&new RegExp(id,'i').test(el.textContent||''));
  const findCardAfter=section=>section?.nextElementSibling;
  // Keep Finance explicitly attached to its own navigation page.
@@ -4276,6 +4282,12 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   else if(current==='cozy-tools')pages=['cozy-tools','overview'];
   el.dataset.dashboardPages=pages.join(',');
   el.dataset.dashboardPage=pages[0];
+ });
+ // These three independent cards are owned by Daily Quests in both the primary
+ // navigation builder and its recovery fallback. Keep this explicit after inference.
+ ['[data-ve-block-key="daily-quests"]','[data-ve-block-key="overview-calendar"]','[data-ve-block-key="little-memories"]'].forEach(selector=>{
+  const card=main.querySelector(selector);
+  if(card){card.dataset.dashboardPages='daily-quests';card.dataset.dashboardPage='daily-quests';}
  });
  const findSection=(id)=>[...main.children].find(el=>el.classList.contains('section')&&new RegExp(id,'i').test(el.textContent||''));
  const findCardAfter=section=>section?.nextElementSibling;
