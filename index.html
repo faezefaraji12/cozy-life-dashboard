@@ -2557,7 +2557,7 @@ document.getElementById('previewFreshStart').onclick=async()=>{
   const response=await fetch('https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev/api/maintenance/preview',{headers:{'Authorization':'Bearer '+token}});
   const p=await response.json();if(!response.ok||!p.ok)throw new Error(p.error||('HTTP '+response.status));
   const l=p.local||{},c=p.cloud||{};
-  const d=p.details||{},fmt=rows=>((rows||[]).map(row=>JSON.stringify(row.fields||{})).join(' · ')||'none');
+  const d=p.details||{},fmt=rows=>((rows||[]).map(row=>JSON.stringify(row)).join(' · ')||'none');
   result.textContent='READ-ONLY REVIEW · Local dates: '+(l.dayEntries||0)+' habit days, '+(l.notes||0)+' note dates, '+(l.moods||0)+' mood dates, '+(l.graceDays||0)+' grace days. Photos preserved: '+(l.photos||0)+'. Cloud records: '+(c.habits||0)+' habit check-ins, '+(c.tasks||0)+' daily tasks, '+(c.monthly||0)+' monthly reports, '+(c.categoryXP||0)+' XP category records. Preserve: '+(c.goals||0)+' goals, '+(c.finance||0)+' finance, '+(c.body||0)+' body records, '+(c.levels||0)+' levels. State keys: '+(p.stateKeys||[]).length+'. No data changed.\\n\\nHabit fields: '+fmt(d.habits)+'\\nDaily task fields: '+fmt(d.tasks)+'\\nMonthly report fields: '+fmt(d.monthly)+'\\nXP category fields: '+fmt(d.categoryXP);
   button.textContent='✓ Review complete';
  }catch(error){result.textContent='Review failed: '+error.message;button.disabled=false;button.textContent='Review old progress'}
