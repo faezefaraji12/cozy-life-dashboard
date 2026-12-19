@@ -4289,7 +4289,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 .calendar-grid .calendar-day{position:relative;min-height:76px!important;padding:7px 2px 6px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:4px;overflow:hidden;border:1px solid rgba(210,190,205,.38);border-radius:13px!important;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .calendar-grid .calendar-day:active{transform:scale(.96)}.calendar-grid .calendar-day b{font-size:17px!important;font-weight:850}.calendar-grid .calendar-day small{font-size:9px!important;opacity:.82;white-space:nowrap}.calendar-grid .calendar-day .calendar-deco{font-style:normal;font-size:12px;line-height:1;min-height:12px}.calendar-grid .calendar-day .calendar-extra{position:absolute;top:3px;left:4px;font-size:8px;color:#8f7890}
 .calendar-grid .calendar-day.selected{outline:2px solid #aa86b8!important;outline-offset:1px;z-index:1}
-.calendar-grid .calendar-day.event-valentine{border:1.5px solid #ed718f!important;box-shadow:inset 0 0 0 2px #ffe0e8!important;background:linear-gradient(145deg,#fff1f4,#ffe3ec)!important}
+.calendar-grid .calendar-day.event-valentine{border:1px solid #efc7d7!important;box-shadow:inset 0 0 0 1px #fff0f5!important;background:linear-gradient(145deg,#fff8fb,#ffedf3)!important}
 .calendar-grid .calendar-day.event-birthday{border:1.5px dashed #d5a64f!important;background:linear-gradient(145deg,#fff9df,#ffefc5)!important}.calendar-grid .calendar-day.event-anniversary{border:2px double #c27ac0!important;background:linear-gradient(145deg,#fff0fb,#f6e5ff)!important}
 .calendar-grid .calendar-day.event-nowruz{border:1.5px solid #73b98d!important;background:linear-gradient(145deg,#effff0,#dff5e3)!important;box-shadow:inset 0 0 0 2px #c7e9c9!important}
 .calendar-grid .calendar-day.event-christmas{border:1.5px solid #bd4d61!important;background:linear-gradient(145deg,#fff0f0,#e5f7e9)!important;box-shadow:inset 0 0 0 2px #f4d4d8!important}
@@ -4363,6 +4363,24 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 #persianCalendarCard[data-month-theme="valentine"] .calendar-theme-name{background:#fff0f6;color:#a45d82}
 #persianCalendarCard[data-month-theme="nowruz"] .calendar-theme-name{background:#eff8e9;color:#65865f}
 @media(max-width:600px){.persian-calendar-card{padding:18px 12px 15px;min-height:0}.calendar-theme-heading{min-height:96px;gap:8px}.calendar-sticker-corner{width:94px;height:92px;flex-basis:94px}.calendar-sticker-placeholder{font-size:32px}.persian-calendar-card .calendar-grid{gap:4px}.persian-calendar-card .calendar-grid span{font-size:10px;padding:7px 0}.persian-calendar-card .calendar-day{min-height:48px;padding:7px 1px!important;border-radius:11px;font-size:13px!important}.persian-calendar-card .calendar-day small{font-size:8px}.compact-focus-card .focus-stage{grid-template-columns:78px 1fr;column-gap:10px}.compact-focus-card .focus-ring{width:78px;height:78px}.compact-focus-card .focus-center{width:62px;height:62px}.compact-focus-card .focus-clock{font-size:17px}.compact-focus-card .focus-face{font-size:11px}}
+</style>
+<style id="cozy-calendar-persian-notes">
+/* Selected-day occasion notes are Persian: right aligned and comfortably readable. */
+.persian-calendar-card #calendarToday{direction:rtl;text-align:right}
+.persian-calendar-card .calendar-selected-head{direction:rtl;text-align:right;font-size:15px!important;line-height:1.9!important}
+.persian-calendar-card .calendar-event-notes{direction:rtl;text-align:right;gap:10px!important}
+.persian-calendar-card .calendar-event-note{direction:rtl;text-align:right;align-items:flex-start!important;gap:11px!important;padding:12px 14px!important}
+.persian-calendar-card .calendar-event-note>span{flex:0 0 auto}
+.persian-calendar-card .calendar-event-note>div{min-width:0;text-align:right}
+.persian-calendar-card .calendar-event-note strong{display:block;text-align:right;font-size:15px!important;line-height:1.8!important}
+.persian-calendar-card .calendar-event-note small{display:block;text-align:right;font-size:14px!important;line-height:2!important;white-space:normal!important}
+.persian-calendar-card .calendar-no-event{direction:rtl;text-align:right;font-size:15px!important;line-height:2!important}
+@media(max-width:600px){
+ .persian-calendar-card .calendar-selected-head{font-size:14px!important}
+ .persian-calendar-card .calendar-event-note{padding:10px 11px!important}
+ .persian-calendar-card .calendar-event-note strong{font-size:14px!important}
+ .persian-calendar-card .calendar-event-note small{font-size:13px!important;line-height:1.9!important}
+}
 </style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
