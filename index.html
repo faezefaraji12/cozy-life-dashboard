@@ -2715,6 +2715,10 @@ function renderCozyFactBanner(){
  banner.style.backgroundImage=photo?'url("'+photo+'")':'linear-gradient(135deg,#d9c8e7,#c9d9ee 52%,#edcbd7)';
  document.getElementById('cozyFactBannerCopy').textContent=data.funFactBannerText||'A little wonder can change your whole day.';
 }
+let cozyFactLastDate=new Date().toDateString();
+function refreshCozyFactIfNewDay(){const current=new Date().toDateString();if(current!==cozyFactLastDate){cozyFactLastDate=current;renderCozyDailyFact()}}
+setInterval(refreshCozyFactIfNewDay,60000);
+document.addEventListener('visibilitychange',refreshCozyFactIfNewDay);
 function render(){
 renderCozyDailyFact();renderCozyFactBanner();
 let d=day(),t=totals(),all=habitNames.length,p=Math.round(t.h/all*100),xp=(cloudLifetimeXP===null?totalXP():cloudLifetimeXP+(totalXP()-(cloudLocalXPBaseline??totalXP())))+cloudGoalXP,thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
