@@ -1915,7 +1915,7 @@ body .wrap .hero .level .track .fill{
   </div>
  </div>
  <div class="cozy-tool-card">
-  <h3 class="cozy-tool-title">🗓️ Your calendar</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div>
+  <h3 class="cozy-tool-title">🗓️ تقویم شمسی</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div>
   <div class="calendar-head"><button id="calendarPrev" aria-label="Previous month">‹</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="Next month">›</button></div>
   <div class="calendar-grid" id="calendarGrid"></div>
   <div class="calendar-foot" id="calendarToday"></div>
@@ -2965,6 +2965,7 @@ buildCozySideNav();
 (()=>{
  const $=id=>document.getElementById(id);
  const now=new Date(),fmt=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}),full=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}),monthFmt=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'});
+ $('calendarDualDate').textContent=full.format(now)+' · '+new Intl.DateTimeFormat('en-US',{dateStyle:'long'}).format(now);
  const pp=d=>{const p=Object.fromEntries(fmt.formatToParts(d).map(x=>[x.type,x.value]));return {y:+p.year,m:+p.month,d:+p.day}},key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const monthStart=(y,m)=>{for(let gy=y+620;gy<=y+623;gy++)for(let n=1;n<=366;n++){const d=new Date(gy,0,n),p=pp(d);if(p.y===y&&p.m===m&&p.d===1)return d}throw Error('Persian month not found')};
  const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],week=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
@@ -2982,6 +2983,15 @@ buildCozySideNav();
  [1,2,'نوروز · روز دوم','تعطیلات نوروز و دیدوبازدیدهای بهاری.','🐟','nowruz',1],
  [1,3,'نوروز · روز سوم','روز سوم نوروز؛ بهار و حال‌وهوای عید.','🍎','nowruz',1],
  [1,4,'نوروز · روز چهارم','ادامه تعطیلات نوروز.','🌿','nowruz',1],
+ [1,5,'نوروز · روز پنجم','روزهای بهاری نوروز؛ ادامه دیدوبازدیدها و استراحت.','🪞','nowruz'],
+ [1,6,'نوروز · روز ششم','روزهای بهاری نوروز؛ وقت طبیعت‌گردی و تازه شدن.','🕯️','nowruz'],
+ [1,7,'نوروز · روز هفتم','روزهای بهاری نوروز؛ بهار و سبزه و شکوفه.','🌷','nowruz'],
+ [1,8,'نوروز · روز هشتم','روزهای بهاری نوروز؛ ادامه تعطیلات و دیدوبازدیدها.','🌼','nowruz'],
+ [1,9,'نوروز · روز نهم','روزهای بهاری نوروز؛ یک روز برای حال خوب.','🌸','nowruz'],
+ [1,10,'نوروز · روز دهم','روزهای بهاری نوروز؛ طبیعت در حال شکفتن است.','🪴','nowruz'],
+ [1,11,'نوروز · روز یازدهم','روزهای بهاری نوروز؛ روزی برای استراحت و شادی.','🍃','nowruz'],
+ [1,12,'نوروز · روز دوازدهم','روزهای نوروز؛ این روز در تقویم ایران تعطیل رسمی است.','🌿','nowruz'],
+
  [1,12,'روز جمهوری اسلامی','تعطیل رسمی در تقویم ایران.','🇮🇷','holiday',1],
  [1,13,'روز طبیعت · سیزده‌بدر','روز طبیعت و پیک‌نیک؛ پایان تعطیلات نوروز.','🍀','nowruz',1],
  [4,13,'تیرگان','جشن باستانی آب و باران؛ نماد شادی و آرزوی باروری طبیعت.','💧','ancient'],
@@ -2990,6 +3000,8 @@ buildCozySideNav();
  [10,2,'بهمنگان','جشن باستانی نیک‌اندیشی و پاسداشت جانوران.','🐑','ancient'],
  [11,10,'جشن سده','جشن باستانی آتش و روشنایی؛ نماد گرما و همبستگی.','🔥','ancient'],
  [12,5,'سپندارمذگان','جشن عشق، مهرورزی و بزرگداشت زمین و زنان در فرهنگ ایرانی.','🌸','ancient'],
+ [6,1,'روز پزشک','در ایران، یکم شهریور روز بزرگداشت ابوعلی سینا و روز پزشک است.','🩺','global'],
+ [12,5,'روز مهندس','پنجم اسفند در تقویم ایران به نام روز مهندس شناخته می‌شود.','📐','global'],
  [12,22,'روز پیروزی انقلاب','تعطیل رسمی در تقویم ایران.','🇮🇷','holiday',1],
  [12,29,'روز ملی شدن صنعت نفت','تعطیل رسمی و روز ملی شدن صنعت نفت ایران.','🛢️','holiday',1]];
  const global=[
@@ -3010,7 +3022,7 @@ buildCozySideNav();
  if(g===10&&gd===nth(y,10,5,1).getDate())a.push({title:'روز جهانی لبخند',note:'اولین جمعه اکتبر؛ امروز بیشتر لبخند بزن.',icon:'😊',kind:'fun'});
  if(g===11&&gd===nth(y,11,4,4).getDate())a.push({title:'Thanksgiving',note:'روز شکرگزاری در آمریکا؛ چهارمین پنجشنبه نوامبر.',icon:'🦃',kind:'global'});
  if(cny[y]&&g===cny[y][0]&&gd===cny[y][1])a.push({title:'Chinese New Year',note:'آغاز سال نوی قمری چینی؛ جشن بهار، خانواده و نمادهای خوش‌یمنی.',icon:'🧧',kind:'chinese'});
- if(p.m===12&&p.d===25)a.push({title:'چهارشنبه‌سوری',note:'جشن آتش و استقبال از نوروز؛ سه‌شنبه شبِ آخرین چهارشنبه سال.',icon:'🔥',kind:'ancient'});
+ if(p.m===12){const endOfEsfand=new Date(monthStart(p.y+1,1));endOfEsfand.setDate(endOfEsfand.getDate()-1);const chaharshanbe=new Date(endOfEsfand);chaharshanbe.setDate(endOfEsfand.getDate()-((endOfEsfand.getDay()-2+7)%7));if(key(chaharshanbe)===key(d))a.push({title:'چهارشنبه‌سوری',note:'جشن آتش و استقبال از نوروز؛ سه‌شنبه شبِ آخرین چهارشنبه سال.',icon:'🔥',kind:'ancient'})}
  return a}
  let shown=pp(now),selectedKey=key(now);
  function drawCalendar(){const start=monthStart(shown.y,shown.m),next=shown.m===12?monthStart(shown.y+1,1):monthStart(shown.y,shown.m+1),count=Math.round((next-start)/86400000),offset=(start.getDay()+1)%7;
