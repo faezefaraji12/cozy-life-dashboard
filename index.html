@@ -1891,7 +1891,6 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
    <div class="cozy-fact-day" id="cozyFactDay">FACT 1 / 180</div>
    <div class="cozy-fact-category" id="cozyFactCategory"></div>
    <p class="cozy-fact-text" id="cozyFactText"></p>
-   <div class="cozy-fact-date" id="cozyFactDate"></div>
   </div>
   <div class="cozy-fact-banner-actions"><button type="button" class="mini" data-photo="funFactBanner">＋ Change image</button><button type="button" class="mini" data-remove-photo="funFactBanner">Remove image</button></div>
  </div>
@@ -2713,7 +2712,6 @@ function renderCozyDailyFact(){
  document.getElementById('cozyFactDay').textContent='FACT '+String(index+1)+' / 180';
  document.getElementById('cozyFactCategory').textContent=names[fact.category]||fact.category;
  document.getElementById('cozyFactText').textContent=fact.text;
- document.getElementById('cozyFactDate').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(now);
 }
 function renderCozyFactBanner(){
  const banner=document.getElementById('cozyFactBanner');if(!banner)return;
