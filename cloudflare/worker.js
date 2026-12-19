@@ -262,29 +262,7 @@ export default {
         data.tasks = [];
         data.monthly = [];
         let xpFieldsReset = 0;
-        let goalsReset = 0;
-        if (Array.isArray(data.goals)) {
-          data.goals = data.goals.map(item => {
-            if (!item || !item.properties || typeof item.properties !== "object") return item;
-            const next = {...item,properties:{...item.properties}};
-            const done = next.properties["Done"];
-            if (done && done.type === "checkbox") next.properties["Done"] = {...done,checkbox:false};
-            const status = next.properties["Status"];
-            if (status && status.type === "status") {
-              const current = status.status || {};
-              next.properties["Status"] = {...status,status:{...current,name:"Not started"}};
-            } else if (status && status.type === "select") {
-              const current = status.select || {};
-              next.properties["Status"] = {...status,select:{...current,name:"Not started"}};
-            }
-            for (const field of ["Completion XP","Current"]) {
-              const prop = next.properties[field];
-              if (prop && prop.type === "number") next.properties[field] = {...prop,number:0};
-            }
-            goalsReset++;
-            return next;
-          });
-        }
+        // Goal records and their properties are intentionally never changed by fresh-start.
         if (Array.isArray(data.categoryXP)) {
           data.categoryXP = data.categoryXP.map(item => {
             if (!item || !item.properties || typeof item.properties !== "object") return item;
@@ -321,7 +299,8 @@ export default {
         }
         const grace = await readState("cozy-grace-days-v1");
         if (grace && typeof grace === "object") await db.prepare("UPDATE app_state SET value=?,updated_at=? WHERE key='cozy-grace-days-v1'").bind(JSON.stringify({}),now).run();
-        return response({ok:true,backupId,verifiedBackupRows:actual,removed,goalsReset,categoryXPRecordsPreserved:Array.isArray(data.categoryXP)?data.categoryXP.length:0,xpFieldsReset,preserved:["goals","finance","body","levels","achievements","photos","gallery","quest templates","health and workout settings","themes and visual editor","cloud session"]},200,corsOrigin);
+        await db.prepare("INSERT INTO app_state(key,value,updated_at) VALUES('cozy-fresh-start-xp-reset',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(JSON.stringify({resetAt:new Date().toISOString(),baseline:0}),Date.now()).run();
+        return response({ok:true,backupId,verifiedBackupRows:actual,removed,goalsUntouched:true,categoryXPRecordsPreserved:Array.isArray(data.categoryXP)?data.categoryXP.length:0,xpFieldsReset,preserved:["goals","finance","body","levels","achievements","photos","gallery","quest templates","health and workout settings","themes and visual editor","cloud session"]},200,corsOrigin);
       }
       if (path === "/api/maintenance/restore" && request.method === "POST") {
         const body = await readJson(request), backupId = String(body.backupId || "");
@@ -388,7 +367,10 @@ export default {
       if (path === "/api/dashboard-data" && request.method === "GET") {
         const snapshot = await loadSnapshot(db);
         if (!snapshot || !snapshot.data) return response({ ok: false, error: "Dashboard records are not available yet." }, 404, corsOrigin);
-        return response({ ok: true, fetchedAt: new Date().toISOString(), data: snapshot.data }, 200, corsOrigin);
+        const xpResetRow = await db.prepare("SELECT value FROM app_state WHERE key='cozy-fresh-start-xp-reset'").first();
+        let xpReset = null;
+        try { xpReset = xpResetRow ? JSON.parse(xpResetRow.value) : null; } catch (_) {}
+        return response({ ok: true, fetchedAt: new Date().toISOString(), xpReset, data: snapshot.data }, 200, corsOrigin);
       }
       if (path === "/api/dashboard-records" && request.method === "POST") {
         const body = await readJson(request), snapshot = await loadSnapshot(db);
