@@ -262,13 +262,46 @@ export default {
         data.tasks = [];
         data.monthly = [];
         let xpFieldsReset = 0;
+        let goalsReset = 0;
+        if (Array.isArray(data.goals)) {
+          data.goals = data.goals.map(item => {
+            if (!item || !item.properties || typeof item.properties !== "object") return item;
+            const next = {...item,properties:{...item.properties}};
+            const done = next.properties["Done"];
+            if (done && done.type === "checkbox") next.properties["Done"] = {...done,checkbox:false};
+            const status = next.properties["Status"];
+            if (status && status.type === "status") {
+              const current = status.status || {};
+              next.properties["Status"] = {...status,status:{...current,name:"Not started"}};
+            } else if (status && status.type === "select") {
+              const current = status.select || {};
+              next.properties["Status"] = {...status,select:{...current,name:"Not started"}};
+            }
+            for (const field of ["Completion XP","Current"]) {
+              const prop = next.properties[field];
+              if (prop && prop.type === "number") next.properties[field] = {...prop,number:0};
+            }
+            goalsReset++;
+            return next;
+          });
+        }
         if (Array.isArray(data.categoryXP)) {
           data.categoryXP = data.categoryXP.map(item => {
             if (!item || !item.properties || typeof item.properties !== "object") return item;
             const next = {...item,properties:{...item.properties}};
             for (const field of ["Lifetime XP","Total XP","Reading Habit XP","Overall Month XP"]) {
               const prop = next.properties[field];
-              if (prop && prop.type === "number") { next.properties[field] = {...prop,number:0}; xpFieldsReset++; }
+              if (!prop) continue;
+              if (prop.type === "number") {
+                next.properties[field] = {...prop,number:0};
+                xpFieldsReset++;
+              } else if (prop.type === "formula" && prop.formula && prop.formula.type === "number") {
+                next.properties[field] = {...prop,formula:{...prop.formula,number:0}};
+                xpFieldsReset++;
+              } else if (prop.type === "rollup" && prop.rollup && prop.rollup.type === "number") {
+                next.properties[field] = {...prop,rollup:{...prop.rollup,number:0}};
+                xpFieldsReset++;
+              }
             }
             return next;
           });
@@ -288,7 +321,7 @@ export default {
         }
         const grace = await readState("cozy-grace-days-v1");
         if (grace && typeof grace === "object") await db.prepare("UPDATE app_state SET value=?,updated_at=? WHERE key='cozy-grace-days-v1'").bind(JSON.stringify({}),now).run();
-        return response({ok:true,backupId,verifiedBackupRows:actual,removed,categoryXPRecordsPreserved:Array.isArray(data.categoryXP)?data.categoryXP.length:0,xpFieldsReset,preserved:["goals","finance","body","levels","achievements","photos","gallery","quest templates","health and workout settings","themes and visual editor","cloud session"]},200,corsOrigin);
+        return response({ok:true,backupId,verifiedBackupRows:actual,removed,goalsReset,categoryXPRecordsPreserved:Array.isArray(data.categoryXP)?data.categoryXP.length:0,xpFieldsReset,preserved:["goals","finance","body","levels","achievements","photos","gallery","quest templates","health and workout settings","themes and visual editor","cloud session"]},200,corsOrigin);
       }
       if (path === "/api/maintenance/restore" && request.method === "POST") {
         const body = await readJson(request), backupId = String(body.backupId || "");
