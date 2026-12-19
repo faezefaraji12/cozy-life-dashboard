@@ -198,7 +198,9 @@ export default {
             else if(type==="formula")value=p.formula?.[p.formula?.type]??null;
             if(value!==null&&value!=="")fields[field]=value;
           }
-          return {id:item.id||null,created:item.created_time||null,fields};
+          const fieldTypes={};
+          for(const field of allowed){const p=properties[field];if(p&&typeof p==="object")fieldTypes[field]={type:p.type||"unknown",keys:Object.keys(p),formulaType:p.formula?.type||null,rollupType:p.rollup?.type||null};}
+          return {id:item.id||null,created:item.created_time||null,fields,fieldTypes,propertyNames:Object.keys(properties)};
         });
         const details={
           habits:inspect("habits",["Date","Day","XP","Progress %"]),
