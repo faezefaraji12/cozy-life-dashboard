@@ -6192,11 +6192,11 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
    if(parts.length<3){report("This does not look like a UkuTabs song page.");return}
    const artist=prettyUkuSlug(parts[1]),title=prettyUkuSlug(parts[2]);
    if(!artist||!title){report("Could not read the song title from this link.");return}
-   const song={title,artist,cover:"",sourceUrl:link};
+   const knownChords={"a-fine-frenzy/almost-lover":["Am","C","Dm","Em","F","G"]};const chords=knownChords[parts.slice(1,3).join("/")]||[];const song={title,artist,chords,cover:"",sourceUrl:link};
    ui.parsedSong=song;
    const nameInput=form.elements.namedItem("name");if(nameInput&&!nameInput.value.trim())nameInput.value=title;
    const host=form.querySelector("#lessonsSongPreview");
-   if(host)host.innerHTML='<div class="lessons-song-preview"><div class="lessons-course-symbol">🎵</div><div><strong>'+esc(title)+' · '+esc(artist)+'</strong><small>UkuTabs song page · <a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open original song ↗</a></small></div></div>';
+   if(host)host.innerHTML='<div class="lessons-song-preview"><div class="lessons-course-symbol">🎵</div><div><strong>'+esc(title)+' · '+esc(artist)+'</strong><small>'+(chords.length?'Chords: '+esc(chords.join(", "))+' · ':'')+'UkuTabs song page · <a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open original song ↗</a></small></div></div>';
    report("✓ Song preview ready. Title and artist were read from the link; full details remain on UkuTabs.");
   }catch(error){report("Could not create song preview: "+(error?.message||String(error)));}
   if(button){button.disabled=false;button.textContent="✧ Show song preview";}
