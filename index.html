@@ -6002,7 +6002,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
 
 <style id="cozy-lessons-style">
 /* Lessons: isolated workspace styles */
-.cozy-side-nav{max-height:none!important;overflow:visible!important}
+@media(min-width:761px){.cozy-side-nav{max-height:none!important;overflow:visible!important}}
 .lessons-page{margin:18px 0 42px;color:#68576e}
 .lessons-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px;border:1px solid #eee3ee;border-radius:25px;background:linear-gradient(125deg,#fff9f7,#f8f1fb 58%,#eff7f5);box-shadow:0 10px 28px rgba(116,88,124,.07)}
 .lessons-kicker{font-size:9px;letter-spacing:2px;font-weight:850;color:#b08da9}.lessons-hero h2{margin:5px 0;color:#715b78;font-size:27px}.lessons-hero p{margin:0;color:#a18fa5;font-size:12px}
@@ -6063,7 +6063,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
    {id:"class-ukulele",name:"Ukulele",type:"ukulele",cover:"",courses:[]}
   ];
  }
- state.classes=state.classes.filter(c=>c&&typeof c.id==="string").map(c=>({...c,courses:Array.isArray(c.courses)?c.courses:[]}));
+ state.classes=state.classes.filter(c=>c&&typeof c.id==="string").map(c=>({...c,courses:Array.isArray(c.courses)?c.courses.map(co=>({...co,sessions:Array.isArray(co.sessions)?co.sessions:[]})):[]}));
  let activeClassId=null,ui={classForm:false,courseForm:false,sessionCourseId:null,editSessionId:null,parsedSong:null};
  let statusText="";
  const persist=()=>{
