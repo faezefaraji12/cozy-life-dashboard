@@ -2969,8 +2969,8 @@ document.getElementById('moodOptions').addEventListener('click',e=>{
 document.getElementById('addPhotoCard').onclick=()=>choosePhoto(src=>{let caption=prompt('Add a caption for this photo:','A little memory ♡');data.gallery.push({src,caption:caption||''});save()});
 const dataBackupStatus=document.getElementById('dataBackupStatus');
 function updateDataOverview(){
- const photoCount=Object.keys(data.photos||{}).filter(k=>!!data.photos[k]).length+(data.gallery||[]).length+Object.keys(data.notePhotos||{}).filter(k=>!!data.notePhotos[k]).length;
- const noteCount=Object.keys(data.notes||{}).filter(k=>String(data.notes[k]||'').trim()).length+((data.littleNotes||'').trim()?1:0);
+ const photoCount=Object.keys(data.photos||{}).filter(k=>!!data.photos[k]).length+(data.gallery||[]).length+Object.keys(data.notePhotos||{}).filter(k=>!!data.notePhotos[k]).length+(data.journalEntries||[]).filter(entry=>!entry.legacy&&!!entry.photo).length;
+ const noteCount=Object.keys(data.notes||{}).filter(k=>String(data.notes[k]||'').trim()).length+(data.journalEntries||[]).filter(entry=>!entry.legacy&&String(entry.text||'').trim()).length+((data.littleNotes||'').trim()?1:0);
  document.getElementById('dataDaysCount').textContent=Object.keys(data.days||{}).length;
  document.getElementById('dataQuestsCount').textContent=(data.quests||[]).length;
  document.getElementById('dataPhotosCount').textContent=photoCount;
