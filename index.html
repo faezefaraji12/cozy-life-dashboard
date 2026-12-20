@@ -2654,7 +2654,44 @@ async function saveBadgeImageOverride(badgeId,dataUrl){
  }else throw new Error('Cloud session not found. Please sign in again.');
 }
 function ensureBadgeImagePicker(){
+ let input=document.getElementById('cozyBadgeImageFilePicker');
+ if(input)return input;
+ input=document.createElement('input');input.type='file';input.id='cozyBadgeImageFilePicker';input.accept='image/*';input.hidden=true;
+ document.body.appendChild(input);
+ return input;
 }
+window.cozyOpenBadgeImageEditor=async function(badgeId){
+ if(!badgeId)return;
+ const session=localStorage.getItem('cozy-cloud-session');
+ if(!session){alert('Please sign in through Settings → Cloud Data before changing a badge image.');return;}
+ const input=ensureBadgeImagePicker();
+ input.value='';
+ input.onchange=async()=>{
+  const file=input.files?.[0];if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
+  if(file.size>5*1024*1024){alert('Choose an image smaller than 5 MB.');return;}
+  try{
+   const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file);
+   });
+   const image=await new Promise((resolve,reject)=>{
+    const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('This image could not be opened.'));img.src=dataUrl;
+   });
+   const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight));
+   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image processing is unavailable in this browser.');
+   ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   let optimized=canvas.toDataURL('image/webp',0.86);
+   if(!optimized.startsWith('data:image/webp'))optimized=canvas.toDataURL('image/png');
+   if(optimized.length>900000)throw new Error('The optimized image is still too large. Please choose a simpler or smaller image.');
+   await saveBadgeImageOverride(badgeId,optimized);
+   if(typeof renderEarnedBadgesTop==='function')await renderEarnedBadgesTop(window.cozyLastBadgeRecords||[]);
+   alert('Badge image updated successfully.');
+  }catch(error){console.error('Badge image update failed',error);alert('Could not update badge image: '+(error?.message||'Please try again.'));}
+  finally{input.value='';}
+ };
+ input.click();
+};
 let badgeSyncQueue=Promise.resolve();
 async function unlockEligibleAchievements(data,base,password){
  const run=async()=>{
