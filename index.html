@@ -6055,9 +6055,9 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
  const uid=prefix=>prefix+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
  const token=()=>{try{return localStorage.getItem("cozy-cloud-session")||""}catch(_){return ""}};
  const safeUrl=value=>{try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch(_){return ""}};
- let state={classes:[]};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.classes))state=saved}catch(_){}
- if(!state.classes.length){
+ let state={classes:[]},hasSavedState=false;
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.classes)){state=saved;hasSavedState=true}}catch(_){}
+ if(!hasSavedState){
   state.classes=[
    {id:"class-python",name:"Python",type:"python",cover:"",courses:[]},
    {id:"class-ukulele",name:"Ukulele",type:"ukulele",cover:"",courses:[]}
@@ -6156,8 +6156,8 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
  }
  async function parseSong(form){
   const link=safeUrl(form.elements.link.value);
-  if(!link||!/^https:\/\/(www\.)?ukutabs\.com\//i.test(link)){statusText="Paste a valid HTTPS UkuTabs song link first.";render();return}
-  const t=token();if(!t){statusText="To extract song details, first sign in through Settings → Cloud Data.";render();return}
+  if(!link||!/^https:\/\/(www\.)?ukutabs\.com\//i.test(link)){const status=$("lessonsStatus");if(status)status.textContent="Paste a valid HTTPS UkuTabs song link first.";return}
+  const t=token();if(!t){const status=$("lessonsStatus");if(status)status.textContent="To extract song details, first sign in through Settings → Cloud Data.";return}
   const button=form.querySelector("[data-parse-ukutabs]");button.disabled=true;button.textContent="Reading song page…";
   try{
    const response=await fetch(API+"/api/ukutabs/parse?url="+encodeURIComponent(link),{headers:{Authorization:"Bearer "+t}});
@@ -6179,8 +6179,8 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   if(e.target.closest("[data-cancel-session]")){ui.sessionCourseId=null;ui.editSessionId=null;ui.parsedSong=null;render();return}
   if(e.target.closest("[data-back-classes]")){activeClassId=null;ui.courseForm=false;ui.sessionCourseId=null;ui.editSessionId=null;render();return}
   const parse=e.target.closest("[data-parse-ukutabs]");if(parse){const form=parse.closest("form");if(form)await parseSong(form);return}
-  const open=e.target.closest("[data-open-class]");if(open){if(e.target.closest("[data-delete-class]"))return;activeClassId=open.dataset.openClass;ui.classForm=false;render();return}
   const delClass=e.target.closest("[data-delete-class]");if(delClass){if(!confirm("Remove this class and all its courses and sessions?"))return;state.classes=state.classes.filter(c=>c.id!==delClass.dataset.deleteClass);if(activeClassId===delClass.dataset.deleteClass)activeClassId=null;if(persist())render();return}
+  const open=e.target.closest("[data-open-class]");if(open){activeClassId=open.dataset.openClass;ui.classForm=false;render();return}
   const addSession=e.target.closest("[data-add-session]");if(addSession){ui.sessionCourseId=addSession.dataset.addSession;ui.editSessionId=null;ui.parsedSong=null;render();return}
   const edit=e.target.closest("[data-edit-session]");if(edit){const [courseId,sessionId]=edit.dataset.editSession.split("|");ui.sessionCourseId=courseId;ui.editSessionId=sessionId;ui.parsedSong=null;render();return}
   const delSession=e.target.closest("[data-delete-session]");if(delSession){if(!confirm("Delete this session?"))return;const [courseId,sessionId]=delSession.dataset.deleteSession.split("|");const c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===courseId);if(co){co.sessions=co.sessions.filter(s=>s.id!==sessionId);if(persist())render()}return}
@@ -6213,7 +6213,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
    try{
     const files=[];for(const f of chosen)files.push({name:f.name,type:f.type||"application/octet-stream",size:f.size,data:await fileData(f)});
     const previous=course.sessions.find(s=>s.id===form.dataset.sessionId)||null;
-    const song=c.type==="ukulele"?(ui.parsedSong&&ui.parsedSong.sourceUrl===safeUrl(link)?ui.parsedSong:(previous?.song||null)):null;
+    const song=c.type==="ukulele"?(ui.parsedSong&&ui.parsedSong.sourceUrl===safeUrl(link)?ui.parsedSong:(previous&&previous.link===safeUrl(link)?previous.song||null:null)):null;
     const session={id:previous?.id||uid("session"),name,link:safeUrl(link),exercise,note,done:previous?.done||false,files:[...(previous?.files||[]),...files],song};
     if(previous)course.sessions=course.sessions.map(s=>s.id===previous.id?session:s);else course.sessions.push(session);
     ui.sessionCourseId=null;ui.editSessionId=null;ui.parsedSong=null;
