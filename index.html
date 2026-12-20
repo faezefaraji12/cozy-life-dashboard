@@ -5597,7 +5597,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
    const data=await request("GET"),items=data.items||[];clearUrls();
    list.innerHTML=items.length?items.map(item=>{
     const locked=!item.unlocked;
-    return '<article class="future-memory-card '+(locked?"is-locked":"is-open")+'"><div class="future-memory-card-head"><div class="future-memory-card-title">'+(locked?"🔒 ":"🔓 ")+esc(item.title)+'</div><span class="future-memory-lock">'+(locked?"Locked":"Unlocked")+'</span></div><div class="future-memory-date">'+(locked?"Opens on ":"Opened on ")+esc(dateLabel(item.unlockDate))+'</div>'+(locked?'<p class="future-memory-message">این خاطره تا تاریخ مشخص‌شده قفل است. ♡</p>':'<p class="future-memory-message">'+esc(item.body||"")+'</p><div class="future-memory-media" data-media-for="'+esc(item.id)+'"></div>')+'<button type="button" class="future-memory-delete" data-delete-memory="'+esc(item.id)+'">Delete memory</button></article>';
+    return '<article class="future-memory-card '+(locked?"is-locked":"is-open")+'"><div class="future-memory-card-head"><div class="future-memory-card-title">'+(locked?"🔒 ":"🔓 ")+esc(item.title)+'</div><span class="future-memory-lock">'+(locked?"Locked":"Unlocked")+'</span></div><div class="future-memory-date">'+(locked?"Opens on ":"Opened on ")+esc(dateLabel(item.unlockDate))+'</div>'+(locked?'<p class="future-memory-message">این خاطره تا تاریخ مشخص‌شده قفل است. ♡</p>':'<p class="future-memory-message">'+esc(item.body||"")+'</p><div class="future-memory-media" data-media-for="'+esc(item.id)+'"></div>')+'<div class="future-memory-card-actions"><button type="button" class="future-memory-delete" data-delete-memory="'+esc(item.id)+'">🗑 Delete memory</button></div></article>';
    }).join(""):'<div class="journal-empty">You haven’t created any future memories yet. ♡</div>';
    status.textContent="✓ Your memories are synced with your cloud account. Locked memory text stays private until its unlock date.";
    for(const item of items)if(item.unlocked)await renderMedia(item.id);
@@ -5616,7 +5616,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   try{
    const id=crypto.randomUUID(),timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";await request("POST",{id,title,body,unlockDate,timeZone});
    let mediaWarning="";if(files.length){try{await saveMedia(id,files)}catch(error){mediaWarning=" متن ذخیره شد، اما فایل‌های محلی ذخیره نشدند: "+error.message}}
-   form.reset();$("futureMemoryDate").min=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
+   form.reset();$("futureMemoryTitle").value="";$("futureMemoryBody").value="";$("futureMemoryFiles").value="";$("futureMemoryDate").value="";$("futureMemoryFileNote").textContent="Attachments are optional and stored on this device only. Text and dates are stored in your private cloud account.";$("futureMemoryDate").min=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
    status.textContent="✓ خاطره ذخیره شد و تا تاریخ انتخابی قفل می‌ماند."+mediaWarning;await load();
   }catch(error){status.textContent="ذخیره انجام نشد: "+error.message}
   finally{button.disabled=false;button.textContent="🔒 Seal this memory"}
@@ -5937,6 +5937,6 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
 .future-memory-media-name{font-size:10px;color:#8f8095;overflow-wrap:anywhere}
 .future-memory-today-events{margin:8px 0 10px;padding:10px 13px;border:1px solid #ead8e8;border-radius:14px;background:linear-gradient(120deg,#fff6fb,#f6f3ff);color:#795f7b;font-size:12px;line-height:1.7}
 .future-memory-today-events strong{font-weight:850}
-.future-memory-delete{border:0;background:transparent;color:#b48b9b;font-size:11px;cursor:pointer;padding:5px 0;margin-top:6px}
+.future-memory-card-actions{display:flex;justify-content:flex-end;margin-top:12px;padding-top:9px;border-top:1px solid #eee5ef}.future-memory-delete{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ead5df;background:#fff5f8;color:#9d6078;font-size:12px;font-weight:750;cursor:pointer;padding:8px 13px;border-radius:999px;min-height:36px}.future-memory-delete:hover{background:#fce8ef;border-color:#d9afc0}.future-memory-delete:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.future-memories-block{padding:13px;border-radius:16px}.future-memory-form-row{grid-template-columns:1fr}.future-memory-card-head{align-items:flex-start}}
 </style>
