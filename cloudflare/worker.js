@@ -423,7 +423,7 @@ export default {
         await db.prepare("CREATE TABLE IF NOT EXISTS cozy_books (id TEXT PRIMARY KEY, name TEXT NOT NULL, size INTEGER NOT NULL, mime TEXT NOT NULL, language TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
         await db.prepare("CREATE TABLE IF NOT EXISTS cozy_book_chunks (book_id TEXT NOT NULL, chunk_index INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(book_id,chunk_index), FOREIGN KEY(book_id) REFERENCES cozy_books(id) ON DELETE CASCADE)").run();
         if (path === "/api/books" && request.method === "GET") {
-          const rows=await db.prepare("SELECT id,name,size,mime,language,created_at FROM cozy_books ORDER BY created_at DESC").all();
+          const rows=await db.prepare("SELECT b.id,b.name,b.size,b.mime,b.language,b.created_at,(SELECT COUNT(*) FROM cozy_book_chunks c WHERE c.book_id=b.id) AS chunk_count FROM cozy_books b ORDER BY b.created_at DESC").all();
           return response({ok:true,books:rows.results||[]},200,corsOrigin);
         }
         if (path === "/api/books" && request.method === "POST") {
