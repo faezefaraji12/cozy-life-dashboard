@@ -118,24 +118,26 @@ async function parseUkuTabs(urlValue) {
     throw new Error("Only HTTPS links from ukutabs.com are supported.");
   }
   target.search=""; target.hash="";
-  const pageResponse=await fetch(target.toString(),{headers:{"Accept":"text/html","User-Agent":"CozyLifeLessons/1.1"}});
+  const pageResponse=await fetch(target.toString(),{headers:{"Accept":"text/html","User-Agent":"Mozilla/5.0 (compatible; CozyLifeLessons/1.2)"}});
   if(!pageResponse.ok) throw new Error("UkuTabs returned HTTP "+pageResponse.status+".");
   const html=await pageResponse.text();
   if(html.length>3*1024*1024) throw new Error("The UkuTabs page is larger than the supported limit.");
-  const title=ukuMatch(html,/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
-  const artist=ukuMatch(html,/(?:chords\s+by|by)\s*<a\b[^>]*>([\s\S]*?)<\/a>/i);
-  const difficulty=ukuMatch(html,/Difficulty:\s*(?:<[^>]+>\s*)?([^<·|]+)/i);
-  const tuning=ukuMatch(html,/Tuning:\s*(?:<[^>]+>\s*)?([^<·|]+)/i);
-  const how=ukuMatch(html,/<h2\b[^>]*>[\s\S]*?How to play[\s\S]*?<\/h2>\s*<p\b[^>]*>([\s\S]*?)<\/p>/i);
+  const plain=ukuText(html);
+  const title=ukuMatch(html,/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || (plain.match(/^\s*(.*?)\s+(?:chords|ukulele chords)\s+by\s+/i)||[])[1] || "";
+  const artist=(plain.match(/(?:chords|ukulele chords)\s+by\s+(.+?)\s+(?:Report|Difficulty:|Rookie|Beginner|Intermediate|Advanced)/i)||[])[1] || ukuMatch(html,/(?:chords\s+by|by)\s*<a\b[^>]*>([\s\S]*?)<\/a>/i);
+  const difficulty=(plain.match(/Difficulty:\s*([^·|]+?)(?=\s*[·|]\s*Tuning:|$)/i)||[])[1]?.trim() || ukuMatch(html,/Difficulty:\s*(?:<[^>]+>\s*)?([^<·|]+)/i);
+  const tuning=(plain.match(/Tuning:\s*([A-Ga-g](?:\s*[A-Ga-g]){3,5})\b/i)||[])[1]?.replace(/\s+/g," ").trim() || ukuMatch(html,/Tuning:\s*(?:<[^>]+>\s*)?([^<·|]+)/i);
+  const howIndex=plain.toLowerCase().indexOf("how to play");
+  const how=howIndex>=0?plain.slice(howIndex,howIndex+1200):plain;
   const bpm=how.match(/(?:around|about|at)\s*(\d{2,3}(?:\.\d+)?)\s*bpm/i);
   const key=how.match(/(?:original key of|key of|arrangement is in)\s*([A-G](?:#|b)?\s*(?:major|minor))/i);
-  const chordText=html.match(/ukulele\s+chords\s+used\s+in[\s\S]{0,2500}/i);
-  const chords=chordText ? [...new Set([...chordText[0].matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].map(m=>ukuText(m[1])).filter(x=>/^[A-G](?:#|b)?(?:m|maj|min|dim|aug|sus|add|[0-9]|\/[A-G#b])*$/.test(x)))] : [];
-  const strumming=ukuMatch(html,/(?:Suggested strum|Strum fallback)\s*<a\b[^>]*>([\s\S]*?)<\/a>/i);
+  const chordLine=plain.match(/\d+\s+ukulele chords used in\s+["“]?.+?["”]?\s+by\s+.+?:\s*([A-G][A-Za-z0-9#b]*(?:,\s*[A-G][A-Za-z0-9#b]*)*)/i);
+  const chords=chordLine?[...new Set(chordLine[1].split(/\s*,\s*/).filter(x=>/^[A-G](?:#|b)?(?:m|maj|min|dim|aug|sus|add|[0-9]|\/[A-G#b])*$/.test(x)))]:[];
+  const strumming=(plain.match(/Suggested strum\s+(.+?)\s+hear it/i)||plain.match(/Strum fallback\s+(.+?)(?:\s{2,}|$)/i)||[])[1]?.trim() || "";
   const image=ukuMatch(html,/<meta\b[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i) || ukuMatch(html,/<meta\b[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
   if(!title) throw new Error("This link does not look like a readable UkuTabs song page.");
-  if(!artist || !difficulty || !tuning) throw new Error("The song page loaded, but some song details could not be recognized. UkuTabs may have changed its page layout.");
-  return {title,artist,difficulty,tuning,chords,strumming,tempo:bpm?bpm[1]:"",key:key?key[1]:"",cover:image,sourceUrl:target.toString()};
+  if(!artist || !difficulty || !tuning) throw new Error("The page loaded, but artist, difficulty or tuning could not be recognized. Please retry; UkuTabs may have changed its layout.");
+  return {title,artist:artist.trim(),difficulty,tuning,chords,strumming,tempo:bpm?bpm[1]:"",key:key?key[1]:"",cover:image,sourceUrl:target.toString()};
 }
 function findCollection(data, pageId) {
   for (const key of Object.keys(data || {})) {
