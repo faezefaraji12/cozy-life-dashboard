@@ -5759,6 +5759,52 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   .cozy-side-nav { top: 46%; }
 }
 </style>
+
+<style id="cozy-storage-monitor-style">
+.cozy-storage-panel{margin:22px 0;padding:22px;border:1px solid #e6d8c8;border-radius:16px;background:linear-gradient(145deg,#fffaf0,#f6efe2);color:#594638}
+.cozy-storage-panel h2{margin:0 0 6px;font-size:20px}.cozy-storage-muted{color:#927d6b;font-size:12px;line-height:1.6}
+.cozy-storage-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.cozy-storage-metric{padding:13px;border:1px solid #eadfce;border-radius:12px;background:#fffdf8;min-width:0}
+.cozy-storage-metric strong{display:block;font-size:18px;overflow-wrap:anywhere}.cozy-storage-metric span{font-size:10px;color:#987f6b}
+.cozy-storage-bar{height:12px;border-radius:20px;background:#eadfce;overflow:hidden}.cozy-storage-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8b99a,#d5a77e);border-radius:20px}
+.cozy-storage-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.cozy-storage-actions button,.cozy-storage-row button{border:1px solid #d9c6ae;border-radius:10px;background:#fffaf0;color:#6b503d;padding:9px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.cozy-storage-list{display:grid;gap:7px;margin-top:12px}.cozy-storage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #eadfce;border-radius:10px;background:#fffdf8;font-size:11px}
+.cozy-storage-row label{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}.cozy-storage-row small{color:#987f6b;white-space:nowrap}
+@media(max-width:600px){.cozy-storage-panel{padding:15px}.cozy-storage-metrics{grid-template-columns:1fr 1fr}.cozy-storage-metric:last-child{grid-column:1/-1}.cozy-storage-row{align-items:flex-start;flex-direction:column}}
+</style>
+<script id="cozy-storage-monitor-script">
+(()=>{"use strict";
+const main=document.querySelector(".wrap");if(!main||document.getElementById("cozyStorageMonitor"))return;
+const page=document.createElement("section");page.id="cozyStorageMonitor";page.className="cozy-storage-panel";page.dataset.dashboardPages="settings";page.dataset.dashboardPage="settings";
+page.innerHTML='<div style="font-size:10px;letter-spacing:1.5px;font-weight:800;color:#a1846d">SETTINGS · STORAGE CARE</div><h2>🧺 Storage Monitor</h2><p class="cozy-storage-muted">A clear view of this browser’s saved dashboard data. Cloud storage is measured separately and is not included in browser quota.</p><div class="cozy-storage-metrics"><div class="cozy-storage-metric"><span>LOCAL DATA USED</span><strong id="csmUsed">—</strong></div><div class="cozy-storage-metric"><span>BROWSER QUOTA</span><strong id="csmQuota">Checking…</strong></div><div class="cozy-storage-metric"><span>ESTIMATED SPACE LEFT</span><strong id="csmFree">—</strong></div></div><div class="cozy-storage-bar"><i id="csmBar"></i></div><p class="cozy-storage-muted" id="csmNote" role="status">Scanning saved data…</p><div class="cozy-storage-actions"><button type="button" id="csmRefresh">↻ Refresh scan</button><button type="button" id="csmArchive">⬇ Export full archive</button><button type="button" id="csmCompress">✧ Compress stored images</button></div><h3 style="margin:18px 0 4px;font-size:14px">Large files & images</h3><p class="cozy-storage-muted">Select only image entries you recognize. Cleanup removes the selected image content, not the surrounding habit, book, lesson, or other records. Export an archive first.</p><div class="cozy-storage-list" id="csmFiles"></div><div class="cozy-storage-actions"><button type="button" id="csmCleanup">🧹 Remove selected image data</button></div><p class="cozy-storage-muted" id="csmStatus" role="status" aria-live="polite"></p>';
+main.appendChild(page);
+const $=id=>document.getElementById(id),fmt=n=>{if(!Number.isFinite(n))return"Unknown";const u=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return n.toFixed(i?1:0)+" "+u[i]};
+const bytes=s=>new Blob([s]).size;
+let found=[];
+function walk(v,path,key,out){if(typeof v==="string"&&/^data:image\//i.test(v)){out.push({key,path,size:Math.round(v.length*.75),value:v});return}
+if(Array.isArray(v)){v.forEach((x,i)=>walk(x,path.concat(i),key,out));return}
+if(v&&typeof v==="object")Object.entries(v).forEach(([k,x])=>walk(x,path.concat(k),key,out))}
+function scan(){let used=0,items=[],images=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||"",size=bytes(k)+bytes(v);used+=size;items.push({key:k,size});try{walk(JSON.parse(v),[],k,images)}catch(_){if(/^data:image\//i.test(v))images.push({key:k,path:[],size:Math.round(v.length*.75),value:v})}}
+found=images;const quota=Number(navigator.storage?.estimate?NaN:NaN);$("csmUsed").textContent=fmt(used);$("csmQuota").textContent="Checking…";$("csmFree").textContent="—";$("csmNote").textContent=items.length+" saved entries · "+images.length+" stored image(s). Browser quota is approximate and browser-dependent.";
+$("csmFiles").innerHTML=images.length?images.sort((a,b)=>b.size-a.size).map((x,i)=>'<div class="cozy-storage-row"><label><input type="checkbox" data-csm-image="'+i+'"><span><b>'+esc(x.key)+'</b><br><small>'+esc(x.path.join(" › ")||"Root image")+'</small></span></label><small>'+fmt(x.size)+'</small></div>').join(""):'<div class="cozy-storage-muted">No embedded image files found in local dashboard storage.</div>';
+if(navigator.storage?.estimate)navigator.storage.estimate().then(e=>{const q=e.quota||0,u=e.usage??used,free=Math.max(0,q-u);$("csmQuota").textContent=fmt(q);$("csmFree").textContent=fmt(free);$("csmBar").style.width=(q?Math.min(100,u/q*100):0)+"%";$("csmNote").textContent="Browser estimate: "+fmt(u)+" used of "+fmt(q)+". This includes browser-managed storage beyond Local Storage; figures may vary."}).catch(()=>{$("csmQuota").textContent="Unavailable";$("csmFree").textContent="Unknown";$("csmBar").style.width="0%"});
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+$("csmRefresh").onclick=scan;
+$("csmArchive").onclick=()=>{const all={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);all[k]=localStorage.getItem(k)}download("cozy-life-archive-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({createdAt:new Date().toISOString(),items:all},null,2),"application/json");$("csmStatus").textContent="Archive exported. Keep this file somewhere safe; exporting does not delete anything."};
+function setPath(root,path,value){if(!path.length)return value;let node=root;for(let i=0;i<path.length-1;i++)node=node?.[path[i]];if(node!=null)delete node[path[path.length-1]];return root}
+$("csmCleanup").onclick=()=>{const picks=[...document.querySelectorAll("[data-csm-image]:checked")].map(x=>found[Number(x.dataset.csmImage)]).filter(Boolean);if(!picks.length){$("csmStatus").textContent="Select at least one image first.";return}if(!confirm("Remove "+picks.length+" selected image(s) from browser storage? The surrounding records will remain, but those images cannot be restored unless you exported an archive."))return;
+const grouped=new Map();for(const x of picks){if(!grouped.has(x.key)){const raw=localStorage.getItem(x.key);try{grouped.set(x.key,JSON.parse(raw))}catch(_){grouped.set(x.key,raw)}}}
+for(const x of picks){let root=grouped.get(x.key);if(Array.isArray(root)||root&&typeof root==="object")setPath(root,x.path,null);else if(!x.path.length)grouped.set(x.key,"")}
+for(const [k,v] of grouped){if(v==="")localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}
+$("csmStatus").textContent="Selected image content removed. Related records were retained where possible.";scan()};
+$("csmCompress").onclick=async()=>{const btn=$("csmCompress");btn.disabled=true;$("csmStatus").textContent="Compressing stored images…";let changed=0,failed=0;const keys=[...new Set(found.map(x=>x.key))];try{for(const key of keys){let root;try{root=JSON.parse(localStorage.getItem(key)||"null")}catch(_){continue}let dirty=false;async function visit(v){if(typeof v==="string"&&/^data:image\//i.test(v)){try{const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=v});const scale=Math.min(1,1400/Math.max(img.width,img.height));if(scale===1&&v.length<500000)return v;const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext("2d").drawImage(img,0,0,c.width,c.height);const out=c.toDataURL("image/jpeg",.76);if(out.length<v.length){changed++;return out}return v}catch(_){failed++;return v}}if(Array.isArray(v)){for(let i=0;i<v.length;i++){const n=await visit(v[i]);if(n!==v[i]){v[i]=n;dirty=true}}}else if(v&&typeof v==="object"){for(const k of Object.keys(v)){const n=await visit(v[k]);if(n!==v[k]){v[k]=n;dirty=true}}}return v}await visit(root);if(dirty)localStorage.setItem(key,JSON.stringify(root))}}catch(e){failed++}finally{btn.disabled=false;$("csmStatus").textContent=changed+" image(s) compressed; "+failed+" could not be compressed. Only smaller JPEG versions were saved.";scan()}};
+const nav=document.querySelector(".cozy-side-nav");document.addEventListener("click",e=>{const link=e.target.closest(".cozy-side-link[data-nav-target]");if(!link)return;const isSettings=link.dataset.navTarget==="settings";page.hidden=!isSettings;if(isSettings)setTimeout(()=>page.scrollIntoView({block:"start",behavior:"smooth"}),30)},true);
+scan();
+})();
+</script>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
