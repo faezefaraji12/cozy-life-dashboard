@@ -3432,9 +3432,10 @@ function buildCozySideNav(){
  const nav=document.createElement('nav');nav.className='cozy-side-nav';nav.setAttribute('aria-label','Dashboard navigation');
  nav.innerHTML='<div class="cozy-side-brand"><span>❄</span><div>COZY LIFE OS<div style="font-size:9px;font-weight:500;color:#ad98a8;margin-top:2px">your little corner</div></div></div><div class="cozy-side-label">Workspace</div>'+config.map(item=>'<a class="cozy-side-link" href="#'+item.target+'" data-nav-target="'+item.target+'"><span class="nav-icon">'+item.icon+'</span><span>'+item.label+'</span></a>').join('')+'<div class="cozy-side-foot">little steps, lovely days ♡</div>';
  document.body.insertBefore(nav,main);
- const links=[...nav.querySelectorAll('[data-nav-target]')],pages=[...main.children];
+ const links=[...nav.querySelectorAll('[data-nav-target]')];
  function showPage(id,updateHash){
   const valid=config.some(item=>item.target===id)?id:'overview';
+  const pages=[...main.children];
   pages.forEach(el=>{const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');el.hidden=!(assigned.includes('shared')||assigned.includes(valid));});
   // Finance is a dedicated page: enforce its visibility after the generic page filter.
   const financeCard=main.querySelector('#financePage');
@@ -5861,9 +5862,13 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
 <script id="cozy-storage-monitor-script">
 (()=>{"use strict";
 const main=document.querySelector(".wrap");if(!main||document.getElementById("cozyStorageMonitor"))return;
-const page=document.createElement("section");page.id="cozyStorageMonitor";page.className="cozy-storage-panel";page.dataset.dashboardPages="settings";page.dataset.dashboardPage="settings";
+const page=document.createElement("section");page.id="cozyStorageMonitor";page.className="cozy-storage-panel ve-movable";page.dataset.dashboardPages="settings";page.dataset.dashboardPage="settings";page.dataset.veMovable="true";page.dataset.veBlockKey="storage-monitor";page.dataset.veSurfaceKey="storage-monitor";
 page.innerHTML='<div style="font-size:10px;letter-spacing:1.5px;font-weight:800;color:#a1846d">SETTINGS · STORAGE CARE</div><h2>🧺 Storage Monitor</h2><p class="cozy-storage-muted">A clear view of this browser’s saved dashboard data. Cloud storage is measured separately and is not included in browser quota.</p><div class="cozy-storage-metrics"><div class="cozy-storage-metric"><span>LOCAL STORAGE ESTIMATE</span><strong id="csmUsed">—</strong></div><div class="cozy-storage-metric"><span>BROWSER ORIGIN QUOTA</span><strong id="csmQuota">Checking…</strong></div><div class="cozy-storage-metric"><span>ESTIMATED SPACE LEFT</span><strong id="csmFree">—</strong></div></div><div class="cozy-storage-bar"><i id="csmBar"></i></div><p class="cozy-storage-muted" id="csmNote" role="status">Scanning saved data…</p><div class="cozy-storage-actions"><button type="button" id="csmRefresh">↻ Refresh scan</button><button type="button" id="csmArchive">⬇ Export full archive</button><button type="button" id="csmCompress">✧ Compress stored images</button></div><h3 style="margin:18px 0 4px;font-size:14px">Large files & images</h3><p class="cozy-storage-muted">Select only image entries you recognize. Cleanup removes the selected image content, not the surrounding habit, book, lesson, or other records. Export an archive first.</p><div class="cozy-storage-list" id="csmFiles"></div><h3 style="margin:18px 0 4px;font-size:14px">Exact duplicate images</h3><p class="cozy-storage-muted">Only byte-for-byte identical images are listed here. This scan does not remove or change anything.</p><div class="cozy-storage-list" id="csmDuplicates"></div><div class="cozy-storage-actions"><button type="button" id="csmCleanup">🧹 Remove selected image data</button></div><p class="cozy-storage-muted" id="csmStatus" role="status" aria-live="polite"></p>';
 main.appendChild(page);
+page.hidden=window.cozyActivePage!=='settings';
+const storageHandle=document.createElement('button');storageHandle.type='button';storageHandle.className='ve-movable-handle';storageHandle.draggable=true;storageHandle.textContent='⠿';storageHandle.title='Drag to move this section';storageHandle.setAttribute('aria-label','Move section');page.insertBefore(storageHandle,page.firstChild);
+const storageTitle=page.querySelector('h2');if(storageTitle)storageTitle.dataset.veTextKey='storage-monitor-title';
+const storageDescription=page.querySelector('p');if(storageDescription)storageDescription.dataset.veTextKey='storage-monitor-description';
 const $=id=>document.getElementById(id),fmt=n=>{if(!Number.isFinite(n))return"Unknown";const u=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return n.toFixed(i?1:0)+" "+u[i]};
 const bytes=s=>String(s).length*2;
 let found=[];
