@@ -2135,7 +2135,7 @@ html body .chick-dock .pip-shadow{
    <div class="ve-image-row"><button id="veChoosePageBackground" type="button">▧ Choose background photo</button><button id="veRemovePageBackground" type="button">Remove photo</button></div>
    <input id="vePageBackgroundInput" type="file" accept="image/*" hidden>
    <div class="ve-control" style="margin-top:11px"><label for="vePageBackgroundBlur">Soft blur <span id="vePageBackgroundBlurValue">8</span> px</label><input id="vePageBackgroundBlur" type="range" min="0" max="20" value="8" style="width:100%"></div>
-   <div class="ve-control" style="margin-top:10px"><label for="vePageBackgroundWash">Soft overlay <span id="vePageBackgroundWashValue">18</span>%</label><input id="vePageBackgroundWash" type="range" min="5" max="65" value="18" style="width:100%"></div>
+   <div class="ve-control" style="margin-top:10px"><label for="vePageBackgroundWash">Soft overlay <span id="vePageBackgroundWashValue">42</span>%</label><input id="vePageBackgroundWash" type="range" min="15" max="80" value="42" style="width:100%"></div>
    <small style="display:block;margin-top:8px;color:var(--season-muted);font-size:10px">Tip: choose a calm image so your cards and text remain easy to read.</small>
   </div>
 </section>
@@ -2757,7 +2757,7 @@ async function renderEarnedBadgesTop(records){
    (date?'<span style="font-size:9px;color:var(--muted)">'+esc(date)+'</span>':'')+
   '</div>';
  }).join('');
- host.innerHTML='<section aria-label="Unlocked badges" style="margin:10px 0 16px;padding:14px 16px;border:1px solid #efdfeb;border-radius:20px;background:linear-gradient(135deg,#fffafd,#fffaf3)">'+
+ host.innerHTML='<section aria-label="Unlocked badges" style="margin:10px 0 16px;padding:14px 16px;border:1px solid rgba(239,223,235,.32);border-radius:20px;background:linear-gradient(135deg,rgba(255,250,253,.16),rgba(255,250,243,.12));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)">'+
   '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><div><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div style="font-size:11px;color:var(--muted);margin-top:3px">'+earned.length+' badge'+(earned.length===1?'':'s')+' collected</div></div><span aria-hidden="true" style="font-size:22px">🏆</span></div>'+
   '<div style="display:flex;gap:9px;overflow-x:auto;padding:2px 1px 7px;align-items:stretch">'+cards+'</div></section>';
  host.style.display='block';
@@ -3699,7 +3699,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   if(!active){layer.style.removeProperty('--cozy-page-bg-image');layer.style.removeProperty('--cozy-page-bg-blur');layer.style.removeProperty('--cozy-page-bg-wash');return;}
   layer.style.setProperty('--cozy-page-bg-image','url("'+bgState.image+'")');
   layer.style.setProperty('--cozy-page-bg-blur',(Math.max(0,Math.min(20,Number(bgState.blur??8)))||0)+'px');
-  layer.style.setProperty('--cozy-page-bg-wash',Math.max(5,Math.min(65,Number(bgState.wash??18)))/100);
+  layer.style.setProperty('--cozy-page-bg-wash',Math.max(15,Math.min(80,Number(bgState.wash??42)))/100);
  }
  applyPageBackground();
  function makeResizeHandle(key,kind){const b=document.createElement('button');b.type='button';b.className='ve-resize-handle';b.dataset.resizeKey=key;b.dataset.resizeKind=kind;b.textContent='↘';b.title='Drag to resize';return b;}
@@ -4180,7 +4180,7 @@ $('veStickerInput').addEventListener('change',e=>{
  });
  const pageBgInput=$('vePageBackgroundInput'),pageBgBlur=$('vePageBackgroundBlur'),pageBgWash=$('vePageBackgroundWash');
  const syncPageBackgroundControls=()=>{
-  const p=state.pageBackground||{};pageBgBlur.value=p.blur??8;pageBgWash.value=p.wash??18;
+  const p=state.pageBackground||{};pageBgBlur.value=p.blur??8;pageBgWash.value=p.wash??42;
   $('vePageBackgroundBlurValue').textContent=pageBgBlur.value;$('vePageBackgroundWashValue').textContent=pageBgWash.value;
  };
  syncPageBackgroundControls();
