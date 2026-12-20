@@ -2436,7 +2436,6 @@ html body .chick-dock .pip-shadow{
  </div>
  <div class="ve-selected-name" id="veSelectedName">No section selected</div>
  <button id="veChangeBadgeImage" type="button" hidden style="width:100%;margin:0 0 12px;padding:10px;border:1px solid #d9c8df;border-radius:11px;background:#f3eaf5;color:#665371;font-weight:750;cursor:pointer">🖼 Change the badge image</button>
- <button id="veHideBadge" type="button" hidden style="width:100%;margin:0 0 12px;padding:10px;border:1px solid #e8c5ce;border-radius:11px;background:#fff2f5;color:#a35c72;font-weight:750;cursor:pointer">✕ Remove badge from Overview</button>
  <div class="ve-text-editor">
   <div class="ve-control"><label for="veWordText">Text and words</label><textarea id="veWordText" rows="2" placeholder="Select a text element first..."></textarea></div>
   <div class="ve-control"><label for="veWordEmoji">Emoji</label><input id="veWordEmoji" type="text" maxlength="16" placeholder="🌷"></div>
@@ -2737,8 +2736,7 @@ async function renderEarnedBadgesTop(records){
  if(!host)return;
  const badges=Array.isArray(records)?records:[];
  window.cozyLastBadgeRecords=badges;
- const hidden=(()=>{try{return JSON.parse(localStorage.getItem('cozy-hidden-overview-badges')||'[]')}catch(_){return []}})();
- const earned=badges.filter(p=>recordProp(p,'Unlocked')===true&&!hidden.includes(p.id));
+ const earned=badges.filter(p=>recordProp(p,'Unlocked')===true);
  if(!earned.length){host.innerHTML='';host.style.display='none';return}
  const renderBadgeCard=p=>{
   const title=recordProp(p,'Achievement')||'Achievement unlocked';
@@ -3656,8 +3654,6 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const name=$('veSelectedName'),tip=$('veModeTip');
  const badgeEditButton=$('veChangeBadgeImage');
  if(badgeEditButton)badgeEditButton.addEventListener('click',()=>{const id=badgeEditButton.dataset.badgeId;if(id&&window.cozyOpenBadgeImageEditor)window.cozyOpenBadgeImageEditor(id)});
- const badgeHideButton=$('veHideBadge');
- if(badgeHideButton)badgeHideButton.addEventListener('click',async()=>{const id=badgeHideButton.dataset.badgeId;if(!id)return;if(!confirm('Remove this badge from the Overview? Your earned achievement and XP will stay saved.'))return;const hidden=(()=>{try{return JSON.parse(localStorage.getItem('cozy-hidden-overview-badges')||'[]')}catch(_){return []}})();if(!hidden.includes(id))hidden.push(id);localStorage.setItem('cozy-hidden-overview-badges',JSON.stringify(hidden));if(typeof renderEarnedBadgesTop==="function")await renderEarnedBadgesTop(window.cozyLastBadgeRecords||[]);selectElement(null);});
  const wordText=$('veWordText'),wordEmoji=$('veWordEmoji'),applyText=$('veApplyText');
  if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!align||!name||!tip){console.error('Visual editor markup is incomplete');return;}
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
@@ -3892,8 +3888,6 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   const isText=!!selected.dataset.veTextKey;
   const badgeEdit=$('veChangeBadgeImage');
   if(badgeEdit){badgeEdit.hidden=!selected.dataset.badgeImageId;badgeEdit.dataset.badgeId=selected.dataset.badgeImageId||'';}
-  const badgeHide=$('veHideBadge');
-  if(badgeHide){badgeHide.hidden=!selected.dataset.badgeImageId;badgeHide.dataset.badgeId=selected.dataset.badgeImageId||'';}
   applyText.disabled=!isText;
   if(isText){
    const raw=selected.textContent.trim();
