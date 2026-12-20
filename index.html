@@ -2040,15 +2040,16 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
   </form>
   <div class="future-memory-list" id="futureMemoryList"></div>
  </div>
- <textarea class="field note" id="notes" placeholder="What happened today? What do you want to remember?"></textarea>
- <div class="journal-save-row"><button type="button" class="journal-save-btn" id="saveJournalToday">♡ Save today’s memory</button><span id="journalSaveStatus" role="status" aria-live="polite"></span></div>
- <div class="journal-tools">
-  <div class="journal-mood"><span class="journal-label">Today’s mood</span><div class="mood-options" id="moodOptions">
-   <button type="button" class="mood-chip" data-mood="😊" title="Happy">😊</button><button type="button" class="mood-chip" data-mood="😌" title="Calm">😌</button><button type="button" class="mood-chip" data-mood="🥰" title="Loved">🥰</button><button type="button" class="mood-chip" data-mood="😐" title="Okay">😐</button><button type="button" class="mood-chip" data-mood="😔" title="Low">😔</button><button type="button" class="mood-chip" data-mood="😣" title="Stressed">😣</button>
-  </div></div>
-  <div class="journal-photo"><span class="journal-label">Photo of the day</span><button class="journal-photo-btn" id="addJournalPhoto" type="button">＋ Add photo</button><div id="journalPhotoPreview"></div></div>
+ <div class="journal-mood"><span class="journal-label">Today’s mood</span><div class="mood-options" id="moodOptions">
+  <button type="button" class="mood-chip" data-mood="😊" title="Happy">😊</button><button type="button" class="mood-chip" data-mood="😌" title="Calm">😌</button><button type="button" class="mood-chip" data-mood="🥰" title="Loved">🥰</button><button type="button" class="mood-chip" data-mood="😐" title="Okay">😐</button><button type="button" class="mood-chip" data-mood="😔" title="Low">😔</button><button type="button" class="mood-chip" data-mood="😣" title="Stressed">😣</button>
+ </div></div>
+ <div class="journal-entry-composer">
+  <label class="journal-label" for="journalEntryText">Write a new memory</label>
+  <textarea class="field note" id="journalEntryText" placeholder="What do you want to remember? Every save creates a separate memory…" rows="4"></textarea>
+  <div class="journal-entry-attachment"><input id="journalEntryPhotoInput" type="file" accept="image/*" hidden><button type="button" class="journal-photo-btn" id="journalEntryPhotoChoose">＋ Add a photo to this memory</button><div id="journalEntryPhotoPreview"></div></div>
+  <div class="journal-save-row"><button type="button" class="journal-save-btn" id="saveJournalEntry">♡ Add to my memories</button><span id="journalEntryStatus" role="status" aria-live="polite"></span></div>
  </div>
- <div class="hint">Each date keeps its own note, mood, and photo. Resetting today’s habits or tasks won’t erase these memories.</div>
+ <div class="hint">Every save creates a new memory with its own photo. You can delete the whole memory from its card. Your previous journal records are preserved.</div>
  <details class="journal-archive" id="journalArchive"><summary>♡ My last 6 months <span id="journalArchiveCount">0 memories</span></summary><div class="journal-archive-grid" id="journalArchiveGrid"></div></details>
 </section>
 <div class="section"><h3>🖼️ My Cozy Gallery</h3><small>Add as many personal photos as you like</small></div>
@@ -2440,6 +2441,15 @@ let cloudLocalXPBaseline=null;
 try{localStorage.setItem('cozy-fresh-start-xp-reset-local','1')}catch(e){}
 if(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}
 data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.moods=data.moods||{};data.notePhotos=data.notePhotos||{};data.photos=data.photos||{};data.gallery=data.gallery||[];data.littleNotes=typeof data.littleNotes==='string'?data.littleNotes:'';
+data.journalEntries=Array.isArray(data.journalEntries)?data.journalEntries:[];
+if(!data.journalEntriesMigratedV1){
+ const oldDates=[...new Set(Object.keys(data.notes).concat(Object.keys(data.notePhotos)))];
+ oldDates.forEach(date=>{
+  const text=String(data.notes[date]||'').trim(),photo=data.notePhotos[date]||'';
+  if(text||photo)data.journalEntries.push({id:'legacy-'+date,date,text,photo,legacy:true,createdAt:date+'T12:00:00'});
+ });
+ data.journalEntriesMigratedV1=true;
+}
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[],questItems:[]};let entry=data.days[k];if(!entry||typeof entry!=='object')entry=data.days[k]={};entry.habits=entry.habits&&typeof entry.habits==='object'?entry.habits:{};entry.quests=Array.isArray(entry.quests)?entry.quests:[];if(!Array.isArray(entry.questItems)){entry.questItems=(k===todayKey()?(data.quests||[]):[]).map(q=>typeof q==='string'?{name:q,cat:'Life'}:{name:q.name,cat:q.cat||'Life'}).filter(q=>q.name);entry.quests=entry.questItems.map((_,i)=>!!entry.quests[i]);}habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});return entry}
 function dayXP(entry){return habitNames.filter(name=>entry.habits?.[name]===true).length+(entry.quests||[]).filter(Boolean).length}
 function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
@@ -2790,9 +2800,8 @@ document.getElementById('totalXP').textContent=xp;document.getElementById('habit
 document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
 document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label>'+'<span class="xp">+1 XP</span>'+'</div>').join('');
 document.getElementById('quests').innerHTML=(d.questItems||[]).map((q,i)=>'<div class="quest"><input type="checkbox" data-quest="'+i+'" '+(d.quests[i]?'checked':'')+'><label>'+esc(q.name)+'</label><select class="field" style="width:auto;min-width:105px;padding:6px 8px;font-size:11px" data-quest-category="'+i+'" aria-label="Task category">'+['Life','Health','Work','Selfcare'].map(cat=>'<option value="'+cat+'" '+((q.cat||'Life')===cat?'selected':'')+'>'+cat+'</option>').join('')+'</select></div>').join('')||'<div class="sub">No tasks for today. Add today\'s tasks when you need them.</div>';
-document.getElementById('notes').value=data.notes[todayKey()]||'';
 document.querySelectorAll('#moodOptions .mood-chip').forEach(btn=>btn.classList.toggle('selected',data.moods[todayKey()]===btn.dataset.mood));
-renderJournalPhoto();renderJournalArchive();
+renderJournalArchive();
 let week=last7();drawChart(week);document.getElementById('streak').innerHTML=week.map(x=>'<span class="'+(x.xp>0?'done':'')+'" title="'+x.label+': '+x.xp+' XP"></span>').join('');
 ['hero','habit','chart','quest'].forEach(photoSlot);renderGallery();
 renderSixMonthTracker();
@@ -2895,61 +2904,68 @@ document.getElementById('resetDay').onclick=async()=>{
  }catch(error){cloudStatus.textContent='Reset failed: '+error.message}
  finally{button.disabled=false}
 };
-document.getElementById('notes').oninput=e=>{data.notes[todayKey()]=e.target.value;try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalArchive()}catch(_){alert('Your browser storage is full. Export a backup before adding more photos.')}};
-function renderJournalPhoto(){
- const host=document.getElementById('journalPhotoPreview'),src=data.notePhotos[todayKey()];
+let pendingJournalPhoto='';
+function renderJournalEntryPhoto(){
+ const host=document.getElementById('journalEntryPhotoPreview');
  if(!host)return;
- host.innerHTML=src?'<div class="journal-thumb-wrap"><img class="journal-thumb" src="'+src+'" alt="Today’s memory"><button type="button" class="journal-photo-remove" id="removeJournalPhoto" title="Remove photo">×</button></div>':'';
- const add=document.getElementById('addJournalPhoto');if(add)add.textContent=src?'Change photo':'＋ Add photo';
+ host.innerHTML=pendingJournalPhoto?'<div class="journal-thumb-wrap"><img class="journal-thumb" src="'+pendingJournalPhoto+'" alt="Photo attached to this memory"><button type="button" class="journal-photo-remove" id="removePendingJournalPhoto" title="Remove selected photo">×</button></div>':'';
 }
 function renderJournalArchive(){
  const grid=document.getElementById('journalArchiveGrid'),count=document.getElementById('journalArchiveCount');if(!grid||!count)return;
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-183);
- const entries=Object.keys(data.notes||{}).concat(Object.keys(data.moods||{}),Object.keys(data.notePhotos||{}));
- const keys=[...new Set(entries)].filter(k=>{const d=new Date(k+'T12:00:00');return !Number.isNaN(d.getTime())&&d>=cutoff&&k<=todayKey()&&(String(data.notes[k]||'').trim()||data.moods[k]||data.notePhotos[k])}).sort((a,b)=>b.localeCompare(a));
- count.textContent=keys.length+' memories';
- grid.innerHTML=keys.length?keys.map(k=>{
-  const date=new Date(k+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-  const mood=data.moods[k]||'';
-  const note=String(data.notes[k]||'').trim();
-  const photo=data.notePhotos[k]||'';
-  return '<article class="journal-memory">'+(photo?'<div class="journal-memory-photo-wrap"><img class="journal-memory-photo" src="'+photo+'" alt="Memory from '+k+'"><button type="button" class="journal-archive-photo-remove" data-delete-journal-photo="'+k+'" title="Delete photo" aria-label="Delete photo">×</button></div>':'')+'<div class="journal-memory-head"><time>'+date+'</time><span>'+mood+'</span></div>'+(note?'<p>'+esc(note)+'</p>':'<p class="journal-empty-note">No note for this day.</p>')+'</article>';
+ const entries=(data.journalEntries||[]).filter(entry=>{
+  const d=new Date(String(entry.date||'')+'T12:00:00');
+  return !Number.isNaN(d.getTime())&&d>=cutoff&&entry.date<=todayKey()&&(String(entry.text||'').trim()||entry.photo);
+ }).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ count.textContent=entries.length+' memories';
+ grid.innerHTML=entries.length?entries.map(entry=>{
+  const date=new Date(entry.date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  const mood=data.moods[entry.date]||'';
+  return '<article class="journal-memory" data-journal-entry="'+esc(entry.id)+'">'+(entry.photo?'<div class="journal-memory-photo-wrap"><img class="journal-memory-photo" src="'+entry.photo+'" alt="Memory from '+esc(entry.date)+'"></div>':'')+'<div class="journal-memory-head"><time>'+date+'</time><span>'+mood+'</span></div><p>'+esc(entry.text||'')+'</p><button type="button" class="journal-entry-delete" data-delete-journal-entry="'+esc(entry.id)+'">🗑 Delete this whole memory</button></article>';
  }).join(''):'<div class="journal-empty">Your little memories will appear here day by day. ♡</div>';
 }
 document.getElementById('journalArchiveGrid').addEventListener('click',e=>{
- const button=e.target.closest('[data-delete-journal-photo]');if(!button)return;
- const key=button.dataset.deleteJournalPhoto;
- if(!data.notePhotos[key])return;
- if(!confirm('Delete the photo saved for this day?'))return;
- delete data.notePhotos[key];
- try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalPhoto();renderJournalArchive();const status=document.getElementById('journalSaveStatus');if(status)status.textContent='Photo deleted.'}
- catch(_){alert('Could not update browser storage.')}
+ const button=e.target.closest('[data-delete-journal-entry]');if(!button)return;
+ const id=button.dataset.deleteJournalEntry,entry=(data.journalEntries||[]).find(item=>item.id===id);
+ if(!entry)return;
+ if(!confirm('این خاطره به‌همراه عکسِ متصل به آن برای همیشه حذف شود؟'))return;
+ const previous=data.journalEntries;
+ data.journalEntries=previous.filter(item=>item.id!==id);
+ if(entry.legacy){delete data.notes[entry.date];delete data.notePhotos[entry.date]}
+ try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalArchive();const status=document.getElementById('journalEntryStatus');if(status)status.textContent='✓ Memory deleted.'}
+ catch(error){data.journalEntries=previous;alert('Could not delete this memory: '+error.message)}
 });
-document.getElementById('saveJournalToday').addEventListener('click',()=>{
- const key=todayKey(),note=document.getElementById('notes').value;
- data.notes[key]=note;
+document.getElementById('saveJournalEntry').addEventListener('click',()=>{
+ const field=document.getElementById('journalEntryText'),textValue=field.value.trim(),status=document.getElementById('journalEntryStatus');
+ if(!textValue&&!pendingJournalPhoto){status.textContent='Write something or attach a photo first.';return}
+ const entry={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'journal-'+Date.now()+'-'+Math.random().toString(36).slice(2),date:todayKey(),text:textValue,photo:pendingJournalPhoto,createdAt:new Date().toISOString()};
+ data.journalEntries.push(entry);
  try{
   localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));
-  renderJournalArchive();
-  const status=document.getElementById('journalSaveStatus');
-  if(status)status.textContent='✓ Saved on this device.';
-  const button=document.getElementById('saveJournalToday');
-  if(button){button.textContent='✓ Saved';setTimeout(()=>{button.textContent='♡ Save today’s memory'},1800)}
- }catch(error){
-  const status=document.getElementById('journalSaveStatus');
-  if(status)status.textContent='Save failed: '+(error&&error.message?error.message:'browser storage is unavailable');
- }
+  field.value='';pendingJournalPhoto='';document.getElementById('journalEntryPhotoInput').value='';renderJournalEntryPhoto();renderJournalArchive();status.textContent='✓ New memory added. You can write another one now.';
+ }catch(error){data.journalEntries.pop();status.textContent='Save failed: '+(error&&error.message?error.message:'browser storage is unavailable')}
+});
+document.getElementById('journalEntryPhotoChoose').addEventListener('click',()=>document.getElementById('journalEntryPhotoInput').click());
+document.getElementById('journalEntryPhotoInput').addEventListener('change',()=>{
+ const file=document.getElementById('journalEntryPhotoInput').files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Please choose an image file.');return}
+ const reader=new FileReader();reader.onload=()=>{
+  const img=new Image();img.onload=()=>{
+   const max=640,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);pendingJournalPhoto=canvas.toDataURL('image/jpeg',.66);renderJournalEntryPhoto();
+  };img.onerror=()=>alert('This photo could not be opened.');img.src=reader.result;
+ };reader.onerror=()=>alert('Could not read this photo.');reader.readAsDataURL(file);
+});
+document.getElementById('journalEntryPhotoPreview').addEventListener('click',e=>{
+ if(e.target.id!=='removePendingJournalPhoto')return;
+ pendingJournalPhoto='';document.getElementById('journalEntryPhotoInput').value='';renderJournalEntryPhoto();
 });
 document.getElementById('moodOptions').addEventListener('click',e=>{
  const btn=e.target.closest('[data-mood]');if(!btn)return;const key=todayKey(),mood=btn.dataset.mood;
  data.moods[key]=data.moods[key]===mood?'':mood;if(!data.moods[key])delete data.moods[key];
  try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));document.querySelectorAll('#moodOptions .mood-chip').forEach(b=>b.classList.toggle('selected',data.moods[key]===b.dataset.mood));renderJournalArchive()}catch(_){alert('Could not save this mood. Please export a backup and free some browser storage.')}
 });
-document.getElementById('addJournalPhoto').addEventListener('click',()=>choosePhoto(fileData=>{
- const img=new Image();img.onload=()=>{const max=640,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);data.notePhotos[todayKey()]=canvas.toDataURL('image/jpeg',.66);try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalPhoto();renderJournalArchive()}catch(_){delete data.notePhotos[todayKey()];alert('This photo is too large for browser storage. Try a smaller image or export a backup.')}};img.onerror=()=>alert('This photo could not be opened.');img.src=fileData;
-}));
-document.getElementById('journalPhotoPreview').addEventListener('click',e=>{if(e.target.id!=='removeJournalPhoto')return;delete data.notePhotos[todayKey()];try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalPhoto();renderJournalArchive()}catch(_){}});
-
 document.getElementById('addPhotoCard').onclick=()=>choosePhoto(src=>{let caption=prompt('Add a caption for this photo:','A little memory ♡');data.gallery.push({src,caption:caption||''});save()});
 const dataBackupStatus=document.getElementById('dataBackupStatus');
 function updateDataOverview(){
@@ -5938,5 +5954,13 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
 .future-memory-today-events{margin:8px 0 10px;padding:10px 13px;border:1px solid #ead8e8;border-radius:14px;background:linear-gradient(120deg,#fff6fb,#f6f3ff);color:#795f7b;font-size:12px;line-height:1.7}
 .future-memory-today-events strong{font-weight:850}
 .future-memory-card-actions{display:flex;justify-content:flex-end;margin-top:12px;padding-top:9px;border-top:1px solid #eee5ef}.future-memory-delete{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ead5df;background:#fff5f8;color:#9d6078;font-size:12px;font-weight:750;cursor:pointer;padding:8px 13px;border-radius:999px;min-height:36px}.future-memory-delete:hover{background:#fce8ef;border-color:#d9afc0}.future-memory-delete:disabled{opacity:.55;cursor:wait}
-@media(max-width:600px){.future-memories-block{padding:13px;border-radius:16px}.future-memory-form-row{grid-template-columns:1fr}.future-memory-card-head{align-items:flex-start}}
+.journal-entry-composer{margin-top:14px;padding:14px;border:1px solid #eadfea;border-radius:17px;background:linear-gradient(135deg,#fffafd,#f9f7ff)}
+.journal-entry-composer .journal-label{display:block;margin-bottom:8px;font-size:12px;font-weight:800;color:#806a83}
+.journal-entry-composer textarea{width:100%;min-height:110px;resize:vertical}
+.journal-entry-attachment{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px}
+.journal-entry-delete{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:8px 13px;border:1px solid #ead5df;border-radius:999px;background:#fff5f8;color:#9d6078;font-size:12px;font-weight:750;cursor:pointer}
+.journal-entry-delete:hover{background:#fce8ef;border-color:#d9afc0}
+.journal-memory-photo-wrap{overflow:hidden;border-radius:13px;margin-bottom:8px}
+.journal-memory-photo{display:block;width:100%;max-height:260px;object-fit:cover}
+@media(max-width:600px){.future-memories-block{padding:13px;border-radius:16px}.future-memory-form-row{grid-template-columns:1fr}.future-memory-card-head{align-items:flex-start}.journal-entry-composer{padding:11px}}
 </style>
