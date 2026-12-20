@@ -6197,7 +6197,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
  });
  page.addEventListener("submit",async e=>{
   e.preventDefault();const form=e.target;
-  const outlineForm=form.closest("[data-outline-add]");if(outlineForm){const c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===outlineForm.dataset.outlineAdd),name=outlineForm.elements.item.value.trim();if(co&&name){co.items=Array.isArray(co.items)?co.items:[];co.items.push({id:uid("item"),name,done:false});if(persist())render()}return}
+  const outlineForm=form.closest("[data-outline-add]");if(outlineForm){const c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===outlineForm.dataset.outlineAdd),itemInput=outlineForm.elements.namedItem("item"),name=itemInput?.value.trim()||"";if(co&&name){co.items=Array.isArray(co.items)?co.items:[];co.items.push({id:uid("item"),name,done:false});if(persist())render()}return}
   if(form.id==="lessonsClassForm"){
    const name=form.elements.name.value.trim();if(!name)return;
    try{const cover=await readCover(form.elements.cover);const type=form.elements.type.value;state.classes.push({id:uid("class"),name,type,cover,courses:[]});ui.classForm=false;if(persist())render()}catch(error){const status=$("lessonsStatus");if(status)status.textContent=error.message}return;
