@@ -5697,48 +5697,85 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
 <script id="cozy-reading-v1-script">
 (()=>{
  "use strict";
- const API="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev",KEY="cozy-reading-v1",nav=document.querySelector(".cozy-side-nav"),main=document.querySelector(".wrap");
+ const KEY="cozy-reading-v1",nav=document.querySelector(".cozy-side-nav"),main=document.querySelector(".wrap");
  if(!nav||!main||document.getElementById("cozyReadingPage"))return;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const token=()=>localStorage.getItem("cozy-cloud-session")||"";
- const book={id:"braiding-sweetgrass",title:"Braiding Sweetgrass",author:"Robin Wall Kimmerer",category:"Nature · Ecology · Nonfiction"};
- let saved={page:0,total:0,url:"",cover:""};
- try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.book)saved={...saved,...x.book}}catch(_){}
+ const defaults={id:"braiding-sweetgrass",title:"Braiding Sweetgrass",author:"Robin Wall Kimmerer",category:"Nature · Ecology · Nonfiction",page:0,total:0,url:"",cover:""};
+ let books=[];
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(Array.isArray(x?.books))books=x.books;
+  else if(x?.book)books=[{...defaults,...x.book}];
+  else books=[{...defaults}];
+ }catch(_){books=[{...defaults}]}
  const link=document.createElement("a");link.className="cozy-side-link";link.href="#reading";link.dataset.navTarget="reading";link.innerHTML='<span class="nav-icon">📖</span><span>My Reading</span>';
  const lessons=nav.querySelector('[data-nav-target="lessons"]'),settings=nav.querySelector('[data-nav-target="settings"]');if(lessons)nav.insertBefore(link,lessons.nextSibling);else if(settings)nav.insertBefore(link,settings);else nav.appendChild(link);
  const page=document.createElement("section");page.id="cozyReadingPage";page.className="cozy-reading-page";page.dataset.dashboardPage="reading";page.dataset.dashboardPages="reading";page.hidden=true;
  page.innerHTML=`
- <header class="cr-head"><div><div class="cr-kicker">YOUR LITTLE READING CORNER</div><h1 class="cr-title">My Reading 📚</h1><div class="cr-sub">Your personal bookshelf and reading progress.</div></div><div style="font-size:34px">☕</div></header>
- <section class="cr-panel"><div class="cr-book-card" id="crBookCard"></div><div id="crEditPanel" hidden class="cr-edit-panel"><label>BookFusion link<input id="crBookUrl" type="url" placeholder="Paste the book link from BookFusion"></label><label>Cover image<input id="crCoverFile" type="file" accept="image/*"></label><div class="cr-progress-edit"><label>Current page<input id="crCurrentPage" type="number" min="0" step="1" placeholder="e.g. 35"></label><label>Total pages<input id="crTotalPages" type="number" min="1" step="1" placeholder="e.g. 380"></label></div><div class="cr-edit-actions"><button class="cr-btn" id="crSaveEdit" type="button">Save</button><button class="cr-btn secondary" id="crCancelEdit" type="button">Cancel</button></div><div id="crEditStatus" class="cr-meta" role="status"></div></div></section>`;
+ <header class="cr-head"><div><div class="cr-kicker">YOUR LITTLE READING CORNER</div><h1 class="cr-title">My Reading 📚</h1><div class="cr-sub">Your personal bookshelf and reading progress.</div></div><button class="cr-btn" id="crAddBook" type="button">＋ Add a book</button></header>
+ <div class="cr-books-grid" id="crBooksGrid"></div>
+ <section class="cr-panel cr-editor" id="crEditPanel" hidden><h3 id="crEditorTitle">Edit book</h3>
+ <label>Book title<input id="crTitle" type="text" placeholder="Book title"></label>
+ <label>Author<input id="crAuthor" type="text" placeholder="Author"></label>
+ <label>Category<input id="crCategory" type="text" placeholder="Category (optional)"></label>
+ <label>BookFusion link<input id="crBookUrl" type="url" placeholder="Paste the BookFusion link (optional)"></label>
+ <label>Cover image<input id="crCoverFile" type="file" accept="image/*"></label>
+ <div class="cr-progress-edit"><label>Current page<input id="crCurrentPage" type="number" min="0" step="1" placeholder="e.g. 35"></label><label>Total pages<input id="crTotalPages" type="number" min="1" step="1" placeholder="e.g. 380"></label></div>
+ <div class="cr-edit-actions"><button class="cr-btn" id="crSaveEdit" type="button">Save</button><button class="cr-btn secondary" id="crCancelEdit" type="button">Cancel</button></div><div id="crEditStatus" class="cr-meta" role="status"></div></section>`;
  main.appendChild(page);
- const $=id=>document.getElementById(id);
- function persist(){localStorage.setItem(KEY,JSON.stringify({book:saved}))}
+ const $=id=>document.getElementById(id);let editingId=null;
+ function persist(){localStorage.setItem(KEY,JSON.stringify({books}))}
  function render(){
-  const pct=saved.total?Math.min(100,Math.round(saved.page/saved.total*100)):0;
-  const done=!!saved.total&&saved.page>=saved.total;
-  const cover=saved.cover?'<img class="cr-auto-cover" src="'+esc(saved.cover)+'" alt="Cover of '+esc(book.title)+'">':'<div class="cr-cover cr-cover-placeholder">📚</div>';
-  $("crBookCard").innerHTML='<div class="cr-book-row">'+cover+'<div class="cr-book-info"><strong>'+esc(book.title)+'</strong><div class="cr-book-meta">'+esc(book.author)+'</div><div class="cr-meta">'+esc(book.category)+'</div></div></div><div class="cr-progress"><span style="width:'+pct+'%"></span></div><div class="cr-meta">'+(saved.total?saved.page+' / '+saved.total+' pages · '+pct+'% complete':'Reading progress not set')+(done?' · <span class="cr-reading-done">DONE ✓</span>':'')+'</div><div class="cr-book-actions"><a class="cr-btn" href="'+esc(saved.url||"https://www.bookfusion.com/")+'" target="_blank" rel="noopener noreferrer">Continue Reading ↗</a><button class="cr-btn secondary" id="crEditButton" type="button">Edit</button></div>';
-  $("crEditButton").onclick=openEdit
+  $("crBooksGrid").innerHTML=books.map(book=>{
+   const pct=book.total?Math.min(100,Math.round((book.page||0)/book.total*100)):0,done=!!book.total&&book.page>=book.total;
+   const cover=book.cover?'<img class="cr-shelf-cover" src="'+esc(book.cover)+'" alt="Cover of '+esc(book.title)+'">':'<div class="cr-shelf-cover cr-shelf-placeholder">📚</div>';
+   return '<article class="cr-shelf-card" data-book-id="'+esc(book.id)+'">'+cover+'<strong class="cr-shelf-title">'+esc(book.title)+'</strong><div class="cr-shelf-author">'+esc(book.author||"")+'</div><div class="cr-shelf-category">'+esc(book.category||"")+'</div><div class="cr-progress"><span style="width:'+pct+'%"></span></div><div class="cr-shelf-meta">'+(book.total?(book.page||0)+' / '+book.total+' pages · '+pct+'%':"Progress not set")+(done?' · <span class="cr-reading-done">DONE ✓</span>':'')+'</div><div class="cr-shelf-actions">'+(book.url?'<a class="cr-btn" href="'+esc(book.url)+'" target="_blank" rel="noopener noreferrer">Continue ↗</a>':'')+'<button class="cr-btn secondary" type="button" data-edit-book="'+esc(book.id)+'">Edit</button></div></article>';
+  }).join("")||'<div class="cr-empty">Your bookshelf is waiting for its first book. ☕</div>';
+  $("crBooksGrid").querySelectorAll("[data-edit-book]").forEach(btn=>btn.addEventListener("click",()=>openEditor(btn.dataset.editBook)));
  }
- function openEdit(){$("crEditPanel").hidden=false;$("crBookUrl").value=saved.url;$("crCurrentPage").value=saved.page||"";$("crTotalPages").value=saved.total||"";$("crEditStatus").textContent=""}
- async function findCover(){const q="intitle:"+book.title+" inauthor:"+book.author;try{const r=await fetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q)+"&maxResults=3");if(!r.ok)return "";const j=await r.json();const item=(j.items||[]).find(x=>x.volumeInfo?.imageLinks?.thumbnail)||j.items?.[0];let u=item?.volumeInfo?.imageLinks?.thumbnail||"";return u?u.replace(/^http:/,"https:").replace(/&amp;/g,"&"):""}catch(_){return ""}}
+ function openEditor(id){
+  editingId=id||null;const book=books.find(x=>x.id===id)||{title:"",author:"",category:"",url:"",page:"",total:"",cover:""};
+  $("crEditorTitle").textContent=id?"Edit book":"Add a book";
+  $("crTitle").value=book.title||"";$("crAuthor").value=book.author||"";$("crCategory").value=book.category||"";$("crBookUrl").value=book.url||"";
+  $("crCurrentPage").value=book.page||"";$("crTotalPages").value=book.total||"";$("crCoverFile").value="";$("crEditStatus").textContent="";
+  $("crEditPanel").hidden=false;$("crEditPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }
+ $("crAddBook").onclick=()=>openEditor(null);
  $("crSaveEdit").onclick=async()=>{
-  const pageNo=Number($("crCurrentPage").value),total=Number($("crTotalPages").value),url=$("crBookUrl").value.trim(),file=$("crCoverFile").files?.[0];
-  if(!url||!/^https:\/\/(www\.)?bookfusion\.com\//i.test(url)){$("crEditStatus").textContent="Enter a valid BookFusion book URL.";return}
-  if(!Number.isInteger(pageNo)||pageNo<0||!Number.isInteger(total)||total<1||pageNo>total){$("crEditStatus").textContent="Enter a valid current page and total page count.";return}
+  const title=$("crTitle").value.trim(),author=$("crAuthor").value.trim(),category=$("crCategory").value.trim(),url=$("crBookUrl").value.trim(),pageRaw=$("crCurrentPage").value.trim(),totalRaw=$("crTotalPages").value.trim(),file=$("crCoverFile").files?.[0];
+  if(!title){$("crEditStatus").textContent="Please enter the book title.";return}
+  if(url){try{const u=new URL(url);if(u.protocol!=="https:")throw 0}catch(_){$("crEditStatus").textContent="Enter a valid HTTPS link, or leave the link empty.";return}}
+  let pageNo=pageRaw===""?0:Number(pageRaw),total=totalRaw===""?0:Number(totalRaw);
+  if(!Number.isInteger(pageNo)||pageNo<0||!Number.isInteger(total)||total<0||(total>0&&pageNo>total)||((pageRaw!=="")!==(totalRaw!==""))){$("crEditStatus").textContent="Enter both page numbers, and make sure current page does not exceed total pages.";return}
   if(file&&(!file.type.startsWith("image/")||file.size>2*1024*1024)){$("crEditStatus").textContent="Choose an image smaller than 2 MB.";return}
-  $("crEditStatus").textContent="Saving…";
-  let cover=saved.cover;
+  $("crEditStatus").textContent="Saving…";let old=books.find(x=>x.id===editingId),cover=old?.cover||"";
   if(file){try{cover=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file)})}catch(_){$("crEditStatus").textContent="Could not read that image.";return}}
-  saved={page:pageNo,total,url,cover};persist();$("crEditPanel").hidden=true;render()
-};
+  const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover};
+  if(editingId){const index=books.findIndex(x=>x.id===editingId);if(index>=0)books[index]=item}else books.push(item);
+  persist();$("crEditPanel").hidden=true;render();
+ };
  $("crCancelEdit").onclick=()=>{$("crEditPanel").hidden=true};
+ render();
  function show(push){[...main.children].forEach(el=>{const p=(el.dataset.dashboardPages||el.dataset.dashboardPage||"").split(",");el.hidden=!(p.includes("shared")||p.includes("reading"))});page.hidden=false;nav.querySelectorAll("[data-nav-target]").forEach(a=>a.classList.toggle("active",a===link));window.cozyActivePage="reading";document.dispatchEvent(new CustomEvent("cozy-dashboard-page-change",{detail:{page:"reading"}}));if(push)history.pushState(null,"","#reading");window.scrollTo({top:0,behavior:"instant"})}
  link.addEventListener("click",e=>{e.preventDefault();show(true)});document.addEventListener("cozy-dashboard-page-change",e=>{if(e.detail?.page!=="reading")page.hidden=true});window.addEventListener("popstate",()=>{if(location.hash==="#reading")show(false);else page.hidden=true});
- async function removeOldPdf(){const flag="cozy-reading-old-pdf-removed-v1";if(localStorage.getItem(flag))return;const t=token();if(!t)return;try{const r=await fetch(API+"/api/books/book_69e441e5-5ae0-45e7-adf0-b0c9a37cd6ee",{method:"DELETE",headers:{Authorization:"Bearer "+t}});if(r.ok){localStorage.setItem(flag,"1");$("crEditStatus").textContent="The old dashboard PDF has been removed from cloud storage."}}catch(_){}}
- render();removeOldPdf();
 })();
 </script>
+<style id="cozy-reading-shelf-layout">
+.cr-books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,170px));gap:18px;align-items:start}
+.cr-shelf-card{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #eadfea;border-radius:16px;background:rgba(255,255,255,.78);box-shadow:0 5px 18px rgba(110,83,111,.06)}
+.cr-shelf-cover{display:block;width:100%;aspect-ratio:0.70;object-fit:cover;border-radius:10px;background:linear-gradient(145deg,#f8e9ee,#eee7f6)}
+.cr-shelf-placeholder{display:grid;place-items:center;font-size:38px}
+.cr-shelf-title{display:block;margin-top:10px;font:700 14px Georgia,serif;color:#69596b;overflow-wrap:anywhere}
+.cr-shelf-author,.cr-shelf-category,.cr-shelf-meta{font-size:10px;color:#958795;margin-top:4px;overflow-wrap:anywhere}
+.cr-shelf-card .cr-progress{width:100%;margin:9px 0 5px}
+.cr-shelf-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cr-shelf-actions .cr-btn{font-size:10px;padding:6px 8px;min-width:0;flex:0 0 auto;text-decoration:none}
+.cr-editor[hidden]{display:none!important}.cr-editor{max-width:620px;margin-top:20px}
+.cr-editor>label{display:block;font-size:12px;color:#806d82;font-weight:650;margin:10px 0}
+.cr-editor input{display:block;width:100%;box-sizing:border-box;border:1px solid #e8dce9;border-radius:9px;padding:10px;margin-top:5px;background:#fff}
+.cr-editor h3{margin:0 0 12px;color:#705b73}
+@media(max-width:520px){.cr-books-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cr-shelf-card{padding:8px}.cr-shelf-title{font-size:12px}}
+</style>
 <style id="cozy-sidebar-position-tweak">
 @media (min-width: 761px) {
   .cozy-side-nav { top: 46%; }
