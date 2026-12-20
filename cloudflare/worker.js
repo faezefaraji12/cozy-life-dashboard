@@ -428,9 +428,12 @@ export default {
         }
         if (path === "/api/books" && request.method === "POST") {
           const body=await readJson(request),id=String(body.id||""),name=String(body.name||"").slice(0,240),size=Number(body.size),mime=String(body.mime||"application/pdf"),language=String(body.language||"unknown");
-          if(!/^[a-zA-Z0-9_-]{8,100}$/.test(id)||!name||!Number.isInteger(size)||size<1||size>5*1024*1024||mime!=="application/pdf"||!["fa","en","unknown"].includes(language)) return response({ok:false,error:"Invalid PDF details. Each book must be a PDF under 5 MB."},400,corsOrigin);
+          if(!/^[a-zA-Z0-9_-]{8,100}$/.test(id)||!name||!Number.isInteger(size)||size<1||size>20*1024*1024||mime!=="application/pdf"||!["fa","en","unknown"].includes(language)) return response({ok:false,error:"Invalid PDF details. Each book must be a PDF no larger than 20 MB."},400,corsOrigin);
           const exists=await db.prepare("SELECT id FROM cozy_books WHERE id=?").bind(id).first();
           if(exists)return response({ok:false,error:"A book with this ID already exists."},409,corsOrigin);
+          const usage=await db.prepare("SELECT COUNT(*) AS count, COALESCE(SUM(size),0) AS total FROM cozy_books").first();
+          if(Number(usage?.count||0)>=4)return response({ok:false,error:"Your library is limited to 4 books. Remove a book before adding another."},409,corsOrigin);
+          if(Number(usage?.total||0)+size>60*1024*1024)return response({ok:false,error:"Your library storage limit is 60 MB in total."},413,corsOrigin);
           await db.prepare("INSERT INTO cozy_books(id,name,size,mime,language,created_at) VALUES(?,?,?,?,?,?)").bind(id,name,size,mime,language,Date.now()).run();
           return response({ok:true},201,corsOrigin);
         }
@@ -440,7 +443,7 @@ export default {
           if(!book)return response({ok:false,error:"Book not found."},404,corsOrigin);
           if(isChunks&&request.method==="POST"){
             const index=Number(url.searchParams.get("index")),data=await request.text();
-            if(!Number.isInteger(index)||index<0||index>100||data.length<1||data.length>180000||!/^[A-Za-z0-9+/=]+$/.test(data))return response({ok:false,error:"Invalid PDF chunk."},400,corsOrigin);
+            if(!Number.isInteger(index)||index<0||index>180||data.length<1||data.length>180000||!/^[A-Za-z0-9+/=]+$/.test(data))return response({ok:false,error:"Invalid PDF chunk."},400,corsOrigin);
             await db.prepare("INSERT INTO cozy_book_chunks(book_id,chunk_index,data) VALUES(?,?,?) ON CONFLICT(book_id,chunk_index) DO UPDATE SET data=excluded.data").bind(id,index,data).run();
             return response({ok:true},200,corsOrigin);
           }
