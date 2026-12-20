@@ -6207,7 +6207,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   }catch(error){report("Could not create song preview: "+(error?.message||String(error)));}
   if(button){button.disabled=false;button.textContent="✧ Show song preview";}
  }
- page.addEventListener("click",e=>{const star=e.target.closest?.("[data-song-star]");if(!star||!page.contains(star))return;const form=star.closest("form");const hidden=form?.elements.namedItem("difficultyStars");if(!hidden)return;e.preventDefault();e.stopPropagation();const value=Number(star.dataset.songStar);hidden.value=String(value);form.querySelectorAll("[data-song-star]").forEach(b=>{const active=Number(b.dataset.songStar)<=value;b.classList.toggle("active",active);b.setAttribute("aria-pressed",active?"true":"false")});},true);
+ document.addEventListener("pointerdown",e=>{const star=e.target?.closest?.("#cozyLessonsPage [data-song-star]");if(!star)return;const form=star.closest("form");const hidden=form?.elements.namedItem("difficultyStars");if(!hidden)return;const value=Math.max(1,Math.min(5,Number(star.dataset.songStar)||1));hidden.value=String(value);form.querySelectorAll("[data-song-star]").forEach(b=>{const active=Number(b.dataset.songStar)<=value;b.classList.toggle("active",active);b.style.color=active?"#e7ad45":"#d9cedd";b.setAttribute("aria-pressed",active?"true":"false")});},true);
  page.addEventListener("click",async e=>{
   const addClass=e.target.closest("[data-add-class]");if(addClass){ui.classForm=!ui.classForm;render();return}
   if(e.target.closest("[data-cancel-class]")){ui.classForm=false;render();return}
