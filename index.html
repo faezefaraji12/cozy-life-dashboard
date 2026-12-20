@@ -5748,11 +5748,19 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   let pageNo=pageRaw===""?0:Number(pageRaw),total=totalRaw===""?0:Number(totalRaw);
   if(!Number.isInteger(pageNo)||pageNo<0||!Number.isInteger(total)||total<0||(total>0&&pageNo>total)||((pageRaw!=="")!==(totalRaw!==""))){$("crEditStatus").textContent="Enter both page numbers, and make sure current page does not exceed total pages.";return}
   if(file&&(!file.type.startsWith("image/")||file.size>2*1024*1024)){$("crEditStatus").textContent="Choose an image smaller than 2 MB.";return}
-  $("crEditStatus").textContent="Saving…";let old=books.find(x=>x.id===editingId),cover=old?.cover||"";
-  if(file){try{cover=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file)})}catch(_){$("crEditStatus").textContent="Could not read that image.";return}}
-  const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover};
-  if(editingId){const index=books.findIndex(x=>x.id===editingId);if(index>=0)books[index]=item}else books.push(item);
-  persist();$("crEditPanel").hidden=true;render();
+  const saveButton=$("crSaveEdit");saveButton.disabled=true;$("crEditStatus").textContent="Saving…";
+  try{
+   let old=books.find(x=>x.id===editingId),cover=old?.cover||"";
+   if(file){cover=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read that image."));reader.onabort=()=>reject(new Error("Image reading was cancelled."));reader.readAsDataURL(file)})}
+   const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover};
+   const nextBooks=books.slice(),index=nextBooks.findIndex(x=>x.id===editingId);
+   if(editingId&&index>=0)nextBooks[index]=item;else nextBooks.push(item);
+   localStorage.setItem(KEY,JSON.stringify({books:nextBooks}));
+   books=nextBooks;$("crEditPanel").hidden=true;render();
+  }catch(error){
+   const msg=String(error?.name||"")==="QuotaExceededError"?"Browser storage is full. Try a smaller cover image.":"Could not save this book: "+(error?.message||"Please try again.");
+   $("crEditStatus").textContent=msg;
+  }finally{saveButton.disabled=false}
  };
  $("crCancelEdit").onclick=()=>{$("crEditPanel").hidden=true};
  render();
