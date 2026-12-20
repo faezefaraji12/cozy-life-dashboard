@@ -419,6 +419,43 @@ export default {
         return response({ok:true,restoredRows:Number(backup.row_count),futureMemoriesRestored:Number(memoryBackup && memoryBackup.row_count || 0),backupId},200,corsOrigin);
       }
 
+      if (path.startsWith("/api/books")) {
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_books (id TEXT PRIMARY KEY, name TEXT NOT NULL, size INTEGER NOT NULL, mime TEXT NOT NULL, language TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_book_chunks (book_id TEXT NOT NULL, chunk_index INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(book_id,chunk_index), FOREIGN KEY(book_id) REFERENCES cozy_books(id) ON DELETE CASCADE)").run();
+        if (path === "/api/books" && request.method === "GET") {
+          const rows=await db.prepare("SELECT id,name,size,mime,language,created_at FROM cozy_books ORDER BY created_at DESC").all();
+          return response({ok:true,books:rows.results||[]},200,corsOrigin);
+        }
+        if (path === "/api/books" && request.method === "POST") {
+          const body=await readJson(request),id=String(body.id||""),name=String(body.name||"").slice(0,240),size=Number(body.size),mime=String(body.mime||"application/pdf"),language=String(body.language||"unknown");
+          if(!/^[a-zA-Z0-9_-]{8,100}$/.test(id)||!name||!Number.isInteger(size)||size<1||size>5*1024*1024||mime!=="application/pdf"||!["fa","en","unknown"].includes(language)) return response({ok:false,error:"Invalid PDF details. Each book must be a PDF under 5 MB."},400,corsOrigin);
+          const exists=await db.prepare("SELECT id FROM cozy_books WHERE id=?").bind(id).first();
+          if(exists)return response({ok:false,error:"A book with this ID already exists."},409,corsOrigin);
+          await db.prepare("INSERT INTO cozy_books(id,name,size,mime,language,created_at) VALUES(?,?,?,?,?,?)").bind(id,name,size,mime,language,Date.now()).run();
+          return response({ok:true},201,corsOrigin);
+        }
+        const match=path.match(/^\/api\/books\/([a-zA-Z0-9_-]{8,100})(?:\/(chunks))?$/);
+        if(match){
+          const id=match[1],isChunks=!!match[2],book=await db.prepare("SELECT id,name,size,mime,language,created_at FROM cozy_books WHERE id=?").bind(id).first();
+          if(!book)return response({ok:false,error:"Book not found."},404,corsOrigin);
+          if(isChunks&&request.method==="POST"){
+            const index=Number(url.searchParams.get("index")),data=await request.text();
+            if(!Number.isInteger(index)||index<0||index>100||data.length<1||data.length>180000||!/^[A-Za-z0-9+/=]+$/.test(data))return response({ok:false,error:"Invalid PDF chunk."},400,corsOrigin);
+            await db.prepare("INSERT INTO cozy_book_chunks(book_id,chunk_index,data) VALUES(?,?,?) ON CONFLICT(book_id,chunk_index) DO UPDATE SET data=excluded.data").bind(id,index,data).run();
+            return response({ok:true},200,corsOrigin);
+          }
+          if(isChunks&&request.method==="GET"){
+            const rows=await db.prepare("SELECT chunk_index,data FROM cozy_book_chunks WHERE book_id=? ORDER BY chunk_index").bind(id).all();
+            return response({ok:true,book,chunks:rows.results||[]},200,corsOrigin);
+          }
+          if(!isChunks&&request.method==="DELETE"){
+            await db.batch([db.prepare("DELETE FROM cozy_book_chunks WHERE book_id=?").bind(id),db.prepare("DELETE FROM cozy_books WHERE id=?").bind(id)]);
+            return response({ok:true},200,corsOrigin);
+          }
+        }
+        return response({ok:false,error:"Unsupported books API request."},405,corsOrigin);
+      }
+
       if (path === "/api/ukutabs/parse" && request.method === "GET") {
         const songUrl=url.searchParams.get("url") || "";
         try {
