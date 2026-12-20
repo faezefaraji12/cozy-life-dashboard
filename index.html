@@ -2650,37 +2650,7 @@ async function saveBadgeImageOverride(badgeId,dataUrl){
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not save badge image to cloud');
  }else throw new Error('Cloud session not found. Please sign in again.');
 }
-async function renderEarnedBadgesTop(badges){
- window.cozyLastBadgeRecords=badges||[];
- const hiddenBadgeIds=(()=>{try{return JSON.parse(localStorage.getItem('cozy-hidden-overview-badges')||'[]')}catch(_){return []}})();
- const unlocked=(badges||[]).filter(p=>recordProp(p,'Unlocked')===true&&!hiddenBadgeIds.includes(p.id));
- const host=document.getElementById('earnedBadgesTop');if(!host)return;
- if(!unlocked.length){host.style.display='none';host.innerHTML='';return;}
- const overrides=await loadBadgeImageOverrides();
- const rows=groupedBadges(unlocked).map(group=>
-  '<div style="margin:0;padding:9px 9px 8px;background:rgba(221,190,211,.10);border:1px solid rgba(190,157,181,.28);border-radius:14px;min-width:0;box-shadow:0 2px 8px rgba(90,65,85,.035)"><div style="display:flex;align-items:center;gap:6px;margin:0 1px 8px"><span style="width:5px;height:5px;border-radius:50%;background:#c99fba;flex-shrink:0"></span><div class="kicker" style="font-size:9px;letter-spacing:.08em">'+esc(group.category)+'</div><span style="flex:1;height:1px;background:rgba(190,157,181,.25)"></span><span style="font-size:8px;color:var(--muted)">'+group.items.length+'</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));align-items:stretch;gap:6px">'+group.items.map(p=>{
-   const name=recordProp(p,'Achievement')||'Achievement',emoji=recordProp(p,'Badge Emoji')||'🏅',threshold=recordProp(p,'XP Threshold');
-   const files=p.properties?.['Badge Image']?.files||[],original=files[0]?.file?.url||files[0]?.external?.url||'',image=overrides[p.id]||original;
-   return '<div data-ve-surface-key="badge-'+esc(p.id)+'" data-badge-image-id="'+esc(p.id)+'" title="Select badge in Dashboard Editor" style="cursor:pointer;min-width:0;min-height:91px;padding:6px 3px 5px;border:1px solid rgba(190,157,181,.20);border-radius:10px;background:rgba(255,255,255,.48);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center;box-sizing:border-box">'+(image?'<img src="'+esc(image)+'" alt="" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;border-radius:8px">':'<div style="width:40px;height:40px;display:grid;place-items:center;font-size:25px">'+esc(emoji)+'</div>')+'<div style="font-size:8px;line-height:1.25;font-weight:650;width:100%;overflow-wrap:anywhere">'+esc(name)+'</div>'+(threshold!==null&&threshold!==undefined?'<div style="font-size:7px;color:var(--muted);margin-top:auto">'+esc(threshold)+' XP</div>':'')+'</div>';
-  }).join('')+'</div></div>'
- ).join('');
- host.style.display='block';host.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px"><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div class="sub">'+unlocked.length+' collected</div></div>'+rows;
- let picker=document.getElementById('badgeImagePicker');
- if(!picker){
-  picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.id='badgeImagePicker';picker.style.display='none';document.body.appendChild(picker);
-  picker.addEventListener('change',async()=>{
-   const file=picker.files?.[0],badgeId=picker.dataset.badgeId;if(!file||!badgeId)return;
-   try{
-    if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');
-    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read image'));reader.readAsDataURL(file)});
-    const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('Invalid image'));el.src=dataUrl});
-    const scale=Math.min(1,512/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    await saveBadgeImageOverride(badgeId,canvas.toDataURL('image/jpeg',.82));await reloadCloudPanels();
-   }catch(error){alert('Could not save badge image: '+error.message)}
-   picker.value='';
-  });
-  window.cozyOpenBadgeImageEditor=badgeId=>{picker.dataset.badgeId=badgeId;picker.value='';picker.click()};
- }
+function ensureBadgeImagePicker(){
 }
 let badgeSyncQueue=Promise.resolve();
 async function unlockEligibleAchievements(data,base,password){
