@@ -827,6 +827,13 @@ body:not(.visual-editing) .ve-sticker{pointer-events:none}
 
 
 /* Compact daily mood journal and six-month memory archive */
+.journal-save-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.journal-save-btn{border:1px solid #dfc8dc;border-radius:11px;background:linear-gradient(135deg,#f8eaf3,#f1edf9);color:#765d78;padding:9px 14px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 3px 9px #8d6a8818}
+#journalSaveStatus{font-size:10px;color:#8b7890}
+.journal-memory-photo-wrap{position:relative}
+.journal-memory-photo-wrap .journal-memory-photo{display:block}
+.journal-archive-photo-remove{position:absolute;top:5px;right:5px;width:25px;height:25px;border:1px solid #fff;border-radius:50%;background:#80647b;color:#fff;font-size:17px;line-height:20px;cursor:pointer;box-shadow:0 2px 8px #0002}
+
 .journal-card{padding:16px!important}
 .journal-card .note{min-height:88px;margin-bottom:10px}
 .journal-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -2034,6 +2041,7 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
   <div class="future-memory-list" id="futureMemoryList"></div>
  </div>
  <textarea class="field note" id="notes" placeholder="What happened today? What do you want to remember?"></textarea>
+ <div class="journal-save-row"><button type="button" class="journal-save-btn" id="saveJournalToday">♡ Save today’s memory</button><span id="journalSaveStatus" role="status" aria-live="polite"></span></div>
  <div class="journal-tools">
   <div class="journal-mood"><span class="journal-label">Today’s mood</span><div class="mood-options" id="moodOptions">
    <button type="button" class="mood-chip" data-mood="😊" title="Happy">😊</button><button type="button" class="mood-chip" data-mood="😌" title="Calm">😌</button><button type="button" class="mood-chip" data-mood="🥰" title="Loved">🥰</button><button type="button" class="mood-chip" data-mood="😐" title="Okay">😐</button><button type="button" class="mood-chip" data-mood="😔" title="Low">😔</button><button type="button" class="mood-chip" data-mood="😣" title="Stressed">😣</button>
@@ -2905,9 +2913,23 @@ function renderJournalArchive(){
   const mood=data.moods[k]||'';
   const note=String(data.notes[k]||'').trim();
   const photo=data.notePhotos[k]||'';
-  return '<article class="journal-memory">'+(photo?'<img class="journal-memory-photo" src="'+photo+'" alt="Memory from '+k+'">':'')+'<div class="journal-memory-head"><time>'+date+'</time><span>'+mood+'</span></div>'+(note?'<p>'+esc(note)+'</p>':'<p class="journal-empty-note">No note for this day.</p>')+'</article>';
+  return '<article class="journal-memory">'+(photo?'<div class="journal-memory-photo-wrap"><img class="journal-memory-photo" src="'+photo+'" alt="Memory from '+k+'"><button type="button" class="journal-archive-photo-remove" data-delete-journal-photo="'+k+'" title="Delete photo" aria-label="Delete photo">×</button></div>':'')+'<div class="journal-memory-head"><time>'+date+'</time><span>'+mood+'</span></div>'+(note?'<p>'+esc(note)+'</p>':'<p class="journal-empty-note">No note for this day.</p>')+'</article>';
  }).join(''):'<div class="journal-empty">Your little memories will appear here day by day. ♡</div>';
 }
+document.getElementById('journalArchiveGrid').addEventListener('click',e=>{
+ const button=e.target.closest('[data-delete-journal-photo]');if(!button)return;
+ const key=button.dataset.deleteJournalPhoto;
+ if(!data.notePhotos[key])return;
+ if(!confirm('Delete the photo saved for this day?'))return;
+ delete data.notePhotos[key];
+ try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalPhoto();renderJournalArchive();const status=document.getElementById('journalSaveStatus');if(status)status.textContent='Photo deleted.'}
+ catch(_){alert('Could not update browser storage.')}
+});
+document.getElementById('saveJournalToday').addEventListener('click',()=>{
+ const key=todayKey();data.notes[key]=document.getElementById('notes').value;
+ try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalArchive();const status=document.getElementById('journalSaveStatus');if(status)status.textContent='✓ Today’s note, mood, and photo are saved on this device.'}
+ catch(_){const status=document.getElementById('journalSaveStatus');if(status)status.textContent='Could not save. Please export a backup and free some browser storage.'}
+});
 document.getElementById('moodOptions').addEventListener('click',e=>{
  const btn=e.target.closest('[data-mood]');if(!btn)return;const key=todayKey(),mood=btn.dataset.mood;
  data.moods[key]=data.moods[key]===mood?'':mood;if(!data.moods[key])delete data.moods[key];
