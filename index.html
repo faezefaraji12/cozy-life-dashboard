@@ -2732,6 +2732,36 @@ async function unlockEligibleAchievements(data,base,password){
  badgeSyncQueue=pending.then(()=>undefined,()=>undefined);
  return pending;
 }
+async function renderEarnedBadgesTop(records){
+ const host=document.getElementById('earnedBadgesTop');
+ if(!host)return;
+ const badges=Array.isArray(records)?records:[];
+ window.cozyLastBadgeRecords=badges;
+ const hidden=(()=>{try{return JSON.parse(localStorage.getItem('cozy-hidden-overview-badges')||'[]')}catch(_){return []}})();
+ const earned=badges.filter(p=>recordProp(p,'Unlocked')===true&&!hidden.includes(p.id));
+ if(!earned.length){host.innerHTML='';host.style.display='none';return}
+ const cards=earned.map(p=>{
+  const title=recordProp(p,'Achievement')||'Achievement unlocked';
+  const emoji=recordProp(p,'Badge Emoji')||'🏅';
+  const files=p.properties?.['Badge Image']?.files||[];
+  const original=files[0]?.file?.url||files[0]?.external?.url||'';
+  const image=readBadgeImageOverrides()[p.id]||original;
+  const visual=image
+   ?'<img src="'+esc(image)+'" alt="" loading="lazy" style="width:58px;height:58px;object-fit:contain;display:block">'
+   :'<span aria-hidden="true" style="font-size:38px;line-height:1">'+esc(emoji)+'</span>';
+  const dateValue=recordProp(p,'Date Unlocked');
+  const date=dateValue?.start||dateValue||'';
+  return '<div data-ve-surface-key="badge-'+esc(p.id)+'" data-badge-image-id="'+esc(p.id)+'" style="min-width:94px;max-width:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:10px 8px;border:1px solid #f0e2ed;border-radius:16px;background:linear-gradient(145deg,#fffafd,#fffdf8);text-align:center;cursor:pointer">'+
+   '<div style="width:64px;height:64px;display:grid;place-items:center">'+visual+'</div>'+
+   '<strong style="font-size:11px;line-height:1.35;overflow-wrap:anywhere;color:#765d78">'+esc(title)+'</strong>'+
+   (date?'<span style="font-size:9px;color:var(--muted)">'+esc(date)+'</span>':'')+
+  '</div>';
+ }).join('');
+ host.innerHTML='<section aria-label="Unlocked badges" style="margin:10px 0 16px;padding:14px 16px;border:1px solid #efdfeb;border-radius:20px;background:linear-gradient(135deg,#fffafd,#fffaf3)">'+
+  '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><div><div class="kicker">✨ YOUR UNLOCKED BADGES</div><div style="font-size:11px;color:var(--muted);margin-top:3px">'+earned.length+' badge'+(earned.length===1?'':'s')+' collected</div></div><span aria-hidden="true" style="font-size:22px">🏆</span></div>'+
+  '<div style="display:flex;gap:9px;overflow-x:auto;padding:2px 1px 7px;align-items:stretch">'+cards+'</div></section>';
+ host.style.display='block';
+}
 function cloudOverviewSummary(payload){
  const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
  const current=[...monthly].sort((a,b)=>String(recordProp(b,'Start')||'').localeCompare(String(recordProp(a,'Start')||'')))[0];
