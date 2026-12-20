@@ -124,8 +124,8 @@ async function parseUkuTabs(urlValue) {
   if(html.length>3*1024*1024) throw new Error("The UkuTabs page is larger than the supported limit.");
   const title=ukuMatch(html,/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
   const artist=ukuMatch(html,/(?:chords\s+by|by)\s*<a\b[^>]*>([\s\S]*?)<\/a>/i);
-  const difficulty=ukuMatch(html,/Difficulty:\s*([^<·|]+)/i);
-  const tuning=ukuMatch(html,/Tuning:\s*([^<·|]+)/i);
+  const difficulty=ukuMatch(html,/Difficulty:\s*(?:<[^>]+>\s*)?([^<·|]+)/i);
+  const tuning=ukuMatch(html,/Tuning:\s*(?:<[^>]+>\s*)?([^<·|]+)/i);
   const how=ukuMatch(html,/<h2[^>]*>How to play[\s\S]*?<\/h2>\s*<p[^>]*>([\s\S]*?)<\/p>/i);
   const bpm=how.match(/(?:around|about|at)\s*(\d{2,3}(?:\.\d+)?)\s*bpm/i);
   const key=how.match(/(?:original key of|key of)\s*([A-G](?:#|b)?\s*(?:major|minor))/i);
