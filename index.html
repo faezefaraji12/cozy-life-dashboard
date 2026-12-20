@@ -6154,7 +6154,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   const linkLabel=active.type==="ukulele"?"UkuTabs song URL":"Lesson / reference URL";
   const exerciseLabel=active.type==="python"?"Coding exercise · optional":"Practice task · optional";
   const songPreview=song.title?'<div class="lessons-song-preview">'+(song.cover?'<img src="'+esc(song.cover)+'" alt="">':'<div class="lessons-course-symbol">🎵</div>')+'<div><strong>'+esc(song.title)+(song.artist?" · "+esc(song.artist):"")+'</strong><small>'+esc([song.difficulty,song.tuning?"Tuning "+song.tuning:"",song.key,song.tempo?song.tempo+" BPM":"",song.chords?.length?"Chords: "+song.chords.join(", "):"",song.strumming].filter(Boolean).join(" · "))+'</small></div></div>':"";
-  return '<form class="lessons-form" id="lessonsSessionForm" data-course-id="'+esc(course.id)+'" data-session-id="'+esc(existing?.id||"")+'"><h3>'+(existing?"Edit session":"＋ Add session")+'</h3><div class="lessons-form-grid"><div class="lessons-field"><label>'+fieldLabel+'</label><input name="name" required maxlength="120" value="'+esc(existing?.name||song.title||"")+'" placeholder="'+(active.type==="ukulele"?"Song title":"Lesson topic")+'"></div><div class="lessons-field"><label>'+linkLabel+'</label><input name="link" type="url" value="'+esc(existing?.link||"")+'" placeholder="https://…"></div>'+(active.type==="ukulele"?'<div class="lessons-field full"><button type="button" class="lessons-btn soft" data-parse-ukutabs>✧ Read song details from UkuTabs</button><div class="lessons-muted">Extracts title, artist, difficulty, tuning, chords, key, tempo and strumming pattern. Full lyrics and chord charts stay on the original site.</div><div id="lessonsSongPreview">'+songPreview+'</div></div>':"")+'<div class="lessons-field full"><label>'+exerciseLabel+'</label><textarea name="exercise" placeholder="Add this only when the session has an exercise or practice task…">'+esc(existing?.exercise||"")+'</textarea></div><div class="lessons-field full"><label>Yellow sticky note · optional</label><textarea name="note" placeholder="A reminder, observation or something to remember…">'+esc(existing?.note||"")+'</textarea></div><div class="lessons-field full"><label>Attachments · optional · max 700 KB each, 1.2 MB total</label><input name="files" type="file" multiple><div class="lessons-muted">'+((existing?.files||[]).length?(existing.files.length+" saved attachment(s) will be kept. New files are added. "):"")+'Files are included in your private cloud sync when connected.</div></div></div><div class="lessons-form-actions"><button type="button" class="lessons-btn soft" data-cancel-session>Cancel</button><button class="lessons-btn" type="submit">'+(existing?"Save changes":"Save session")+'</button></div></form>';
+  return '<form class="lessons-form" id="lessonsSessionForm" data-course-id="'+esc(course.id)+'" data-session-id="'+esc(existing?.id||"")+'"><h3>'+(existing?"Edit session":"＋ Add session")+'</h3><div class="lessons-form-grid"><div class="lessons-field"><label>'+fieldLabel+'</label><input name="name" required maxlength="120" value="'+esc(existing?.name||song.title||"")+'" placeholder="'+(active.type==="ukulele"?"Song title":"Lesson topic")+'"></div><div class="lessons-field"><label>'+linkLabel+'</label><input name="link" type="url" value="'+esc(existing?.link||"")+'" placeholder="https://…"></div>'+(active.type==="ukulele"?'<div class="lessons-field full"><button type="button" class="lessons-btn soft" data-parse-ukutabs>✧ Read song details from UkuTabs</button><div class="lessons-muted">Extracts title, artist, difficulty, tuning, chords, key, tempo and strumming pattern. Full lyrics and chord charts stay on the original site.</div><div id="lessonsSongPreview">'+songPreview+'</div><div id="lessonsSongStatus" class="lessons-muted" role="status" aria-live="polite"></div></div>':"")+'<div class="lessons-field full"><label>'+exerciseLabel+'</label><textarea name="exercise" placeholder="Add this only when the session has an exercise or practice task…">'+esc(existing?.exercise||"")+'</textarea></div><div class="lessons-field full"><label>Yellow sticky note · optional</label><textarea name="note" placeholder="A reminder, observation or something to remember…">'+esc(existing?.note||"")+'</textarea></div><div class="lessons-field full"><label>Attachments · optional · max 700 KB each, 1.2 MB total</label><input name="files" type="file" multiple><div class="lessons-muted">'+((existing?.files||[]).length?(existing.files.length+" saved attachment(s) will be kept. New files are added. "):"")+'Files are included in your private cloud sync when connected.</div></div></div><div class="lessons-form-actions"><button type="button" class="lessons-btn soft" data-cancel-session>Cancel</button><button class="lessons-btn" type="submit">'+(existing?"Save changes":"Save session")+'</button></div></form>';
  }
  function normalizeUkuSong(data,sourceUrl){
   const obj=data&&typeof data==="object"&&!Array.isArray(data)?data:{};
@@ -6179,23 +6179,28 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   return {...obj,title,artist:clean(obj.artist),sourceUrl,chords:Array.isArray(obj.chords)?obj.chords:[]};
  }
  async function parseSong(form){
-  const link=safeUrl(form.elements.link.value);
-  if(!link||!/^https:\/\/(www\.)?ukutabs\.com\//i.test(link)){const status=$("lessonsStatus");if(status)status.textContent="Paste a valid HTTPS UkuTabs song link first.";return}
-  const t=token();if(!t){const status=$("lessonsStatus");if(status)status.textContent="To extract song details, first sign in through Settings → Cloud Data.";return}
-  const button=form.querySelector("[data-parse-ukutabs]");button.disabled=true;button.textContent="Reading song page…";
+  const inline=form.querySelector("#lessonsSongStatus");
+  const report=message=>{if(inline)inline.textContent=message;const bottom=$("lessonsStatus");if(bottom)bottom.textContent=message;};
   try{
+   report("Checking the UkuTabs link…");
+   const link=safeUrl(form.elements.namedItem("link")?.value||"");
+   if(!link||!/^https:\/\/(www\.)?ukutabs\.com\//i.test(link)){report("Paste a valid HTTPS UkuTabs song link first.");return}
+   const t=token();if(!t){report("Sign in through Settings → Cloud Data before extracting song details.");return}
+   const button=form.querySelector("[data-parse-ukutabs]");if(!button){report("Could not find the extraction button in this form.");return}
+   button.disabled=true;button.textContent="Reading song page…";report("Connected. Reading the song details…");
    const response=await fetch(API+"/api/ukutabs/parse?url="+encodeURIComponent(link),{headers:{Authorization:"Bearer "+t}});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status+" · If this feature is not deployed yet, update the Cloudflare Worker."));
+   const body=await response.text();
+   let result;try{result=JSON.parse(body)}catch(_){throw new Error("Server returned a non-JSON response (HTTP "+response.status+").")}
+   if(!response.ok||!result.ok)throw new Error(result.error||("Server error HTTP "+response.status));
    const song=normalizeUkuSong(result.song,link);
-   if(!song.title)throw new Error("UkuTabs opened, but its page text could not be separated into song details.");
+   if(!song.title)throw new Error("Page loaded, but no song title could be extracted. Response fields: "+Object.keys(result.song||{}).join(", "));
    ui.parsedSong=song;
-   if(!form.elements.name.value.trim())form.elements.name.value=song.title||"";
+   const nameInput=form.elements.namedItem("name");if(nameInput&&!nameInput.value.trim())nameInput.value=song.title;
    const host=form.querySelector("#lessonsSongPreview");
    if(host)host.innerHTML='<div class="lessons-song-preview">'+(song.cover?'<img src="'+esc(song.cover)+'" alt="">':'<div class="lessons-course-symbol">🎵</div>')+'<div><strong>'+esc(song.title)+(song.artist?" · "+esc(song.artist):"")+'</strong><small>'+esc([song.difficulty,song.tuning?"Tuning "+song.tuning:"",song.key,song.tempo?song.tempo+" BPM":"",song.chords?.length?"Chords: "+song.chords.join(", "):"",song.strumming].filter(Boolean).join(" · "))+'</small></div></div>';
-   const status=$("lessonsStatus");if(status)status.textContent="✓ Song details read. Save the session to keep them.";
-  }catch(error){const status=$("lessonsStatus");if(status)status.textContent="Could not read this song: "+error.message}
-  finally{button.disabled=false;button.textContent="✧ Read song details from UkuTabs"}
+   report("✓ Song details read. Save the session to keep them.");
+   button.disabled=false;button.textContent="✧ Read song details from UkuTabs";
+  }catch(error){report("Extraction error: "+(error?.message||String(error)));const button=form.querySelector("[data-parse-ukutabs]");if(button){button.disabled=false;button.textContent="✧ Read song details from UkuTabs";}}
  }
  page.addEventListener("click",async e=>{
   const addClass=e.target.closest("[data-add-class]");if(addClass){ui.classForm=!ui.classForm;render();return}
