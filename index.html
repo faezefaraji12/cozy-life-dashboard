@@ -6206,6 +6206,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   }catch(error){report("Could not create song preview: "+(error?.message||String(error)));}
   if(button){button.disabled=false;button.textContent="✧ Show song preview";}
  }
+ page.addEventListener("click",e=>{const star=e.target.closest?.("[data-song-star]");if(!star||!page.contains(star))return;const form=star.closest("form");const hidden=form?.elements.namedItem("difficultyStars");if(!hidden)return;e.preventDefault();e.stopPropagation();const value=Number(star.dataset.songStar);hidden.value=String(value);form.querySelectorAll("[data-song-star]").forEach(b=>{const active=Number(b.dataset.songStar)<=value;b.classList.toggle("active",active);b.setAttribute("aria-pressed",active?"true":"false")});},true);
  page.addEventListener("click",async e=>{
   const addClass=e.target.closest("[data-add-class]");if(addClass){ui.classForm=!ui.classForm;render();return}
   if(e.target.closest("[data-cancel-class]")){ui.classForm=false;render();return}
@@ -6213,7 +6214,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   if(e.target.closest("[data-cancel-course]")){ui.courseForm=false;render();return}
   if(e.target.closest("[data-cancel-session]")){ui.sessionCourseId=null;ui.editSessionId=null;ui.parsedSong=null;render();return}
   if(e.target.closest("[data-back-classes]")){activeClassId=null;ui.courseForm=false;ui.sessionCourseId=null;ui.editSessionId=null;render();return}
-  const star=e.target.closest("[data-song-star]");if(star){const form=star.closest("form");const hidden=form?.elements.namedItem("difficultyStars");if(hidden){const value=Number(star.dataset.songStar);hidden.value=String(value);form.querySelectorAll("[data-song-star]").forEach(b=>{const active=Number(b.dataset.songStar)<=value;b.classList.toggle("active",active);b.setAttribute("aria-pressed",active?"true":"false")});}return}const parse=e.target.closest("[data-parse-ukutabs]");if(parse){const form=parse.closest("form");if(form)await parseSong(form);return}
+  const parse=e.target.closest("[data-parse-ukutabs]");if(parse){const form=parse.closest("form");if(form)await parseSong(form);return}
   const delClass=e.target.closest("[data-delete-class]");if(delClass){if(!confirm("Remove this class and all its courses and sessions?"))return;state.classes=state.classes.filter(c=>c.id!==delClass.dataset.deleteClass);if(activeClassId===delClass.dataset.deleteClass)activeClassId=null;if(persist())render();return}
   const open=e.target.closest("[data-open-class]");if(open){activeClassId=open.dataset.openClass;ui.classForm=false;render();return}
   const addSession=e.target.closest("[data-add-session]");if(addSession){ui.sessionCourseId=addSession.dataset.addSession;ui.editSessionId=null;ui.parsedSong=null;render();return}
