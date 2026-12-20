@@ -98,6 +98,44 @@ function basePage(parent, properties) {
 async function readJson(request) {
   try { return await request.json(); } catch (_) { return {}; }
 }
+
+function ukuText(value) {
+  return String(value || "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ")
+    .replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ")
+    .replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#0*39;|&apos;/gi,"'")
+    .replace(/&lt;/gi,"<").replace(/&gt;/gi,">")
+    .replace(/\s+/g," ").trim();
+}
+function ukuMatch(html, pattern, group=1) {
+  const match=html.match(pattern);
+  return match ? ukuText(match[group]) : "";
+}
+async function parseUkuTabs(urlValue) {
+  let target;
+  try { target=new URL(String(urlValue || "")); } catch (_) { throw new Error("Enter a valid UkuTabs song URL."); }
+  if (target.protocol!=="https:" || !["ukutabs.com","www.ukutabs.com"].includes(target.hostname) || !target.pathname.startsWith("/")) {
+    throw new Error("Only HTTPS links from ukutabs.com are supported.");
+  }
+  target.search=""; target.hash="";
+  const response=await fetch(target.toString(),{headers:{"Accept":"text/html","User-Agent":"CozyLifeLessons/1.0"}});
+  if(!response.ok) throw new Error("UkuTabs returned HTTP "+response.status+".");
+  const html=await response.text();
+  if(html.length>3*1024*1024) throw new Error("The UkuTabs page is larger than the supported limit.");
+  const title=ukuMatch(html,/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+  const artist=ukuMatch(html,/(?:chords\s+by|by)\s*<a\b[^>]*>([\s\S]*?)<\/a>/i);
+  const difficulty=ukuMatch(html,/Difficulty:\s*([^<·|]+)/i);
+  const tuning=ukuMatch(html,/Tuning:\s*([^<·|]+)/i);
+  const how=ukuMatch(html,/<h2[^>]*>How to play[\s\S]*?<\/h2>\s*<p[^>]*>([\s\S]*?)<\/p>/i);
+  const bpm=how.match(/(?:around|about|at)\s*(\d{2,3}(?:\.\d+)?)\s*bpm/i);
+  const key=how.match(/(?:original key of|key of)\s*([A-G](?:#|b)?\s*(?:major|minor))/i);
+  const chordText=html.match(/ukulele chords used in[\s\S]{0,1800}?(?:<\/p>|<\/div>)/i);
+  const chords=chordText ? [...new Set([...chordText[0].matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].map(m=>ukuText(m[1])).filter(x=>/^[A-G](?:#|b)?(?:m|maj|min|dim|aug|sus|add|[0-9]|\/[A-G#b])*$/.test(x)))] : [];
+  const strumming=ukuMatch(html,/Strum fallback\s*<a\b[^>]*>([\s\S]*?)<\/a>/i);
+  const image=ukuMatch(html,/<meta\b[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i) || ukuMatch(html,/<meta\b[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
+  if(!title) throw new Error("This link does not look like a readable UkuTabs song page.");
+  return {title,artist,difficulty,tuning,chords,strumming,tempo:bpm?bpm[1]:"",key:key?key[1]:"",cover:image,sourceUrl:target.toString()};
+}
 function findCollection(data, pageId) {
   for (const key of Object.keys(data || {})) {
     if (Array.isArray(data[key])) {
@@ -377,6 +415,17 @@ export default {
         }
         return response({ok:true,restoredRows:Number(backup.row_count),futureMemoriesRestored:Number(memoryBackup && memoryBackup.row_count || 0),backupId},200,corsOrigin);
       }
+
+      if (path === "/api/ukutabs/parse" && request.method === "GET") {
+        const songUrl=url.searchParams.get("url") || "";
+        try {
+          const song=await parseUkuTabs(songUrl);
+          return response({ok:true,song},200,corsOrigin);
+        } catch(error) {
+          return response({ok:false,error:error.message || "Could not read this UkuTabs page."},422,corsOrigin);
+        }
+      }
+
       if (path === "/api/state" && request.method === "GET") {
         const rows = await db.prepare("SELECT key,value,updated_at FROM app_state WHERE key LIKE 'cozy-%' ORDER BY key").all();
         const items = {};
