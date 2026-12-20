@@ -2024,9 +2024,9 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
  </div>
 </section>
 
-<section class="card journal-card" id="little-notes" data-dashboard-pages="little-notes" data-dashboard-page="little-notes">
+<section class="card future-memories-card" id="futureMemoriesCard" data-dashboard-pages="little-notes" data-dashboard-page="little-notes" data-ve-movable="true" data-ve-block-key="future-memories" data-ve-surface-key="future-memories-card">
  <div class="future-memories-block" id="futureMemories">
-  <div class="future-memories-heading"><div><div class="kicker">✦ A LETTER TO YOUR FUTURE SELF</div><h3>🔐 Future Memories</h3><p>Write something for a future day. Your words stay locked until the date you choose.</p></div></div>
+  <div class="future-memories-heading"><div><div class="kicker" data-ve-text-key="future-memory-kicker">✦ A LETTER TO YOUR FUTURE SELF</div><h3 data-ve-text-key="future-memory-title">🔐 Future Memories</h3><p data-ve-text-key="future-memory-description">Write something for a future day. Your words stay locked until the date you choose.</p></div></div>
   <form id="futureMemoryForm" class="future-memory-form">
    <label>Memory title<input class="field" id="futureMemoryTitle" maxlength="100" required placeholder="A little surprise for future me…"></label>
    <label>Your message<textarea class="field" id="futureMemoryBody" rows="4" maxlength="10000" required placeholder="What would you like your future self to remember?"></textarea></label>
@@ -2039,18 +2039,19 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
    <div class="hint" id="futureMemoryStatus" role="status" aria-live="polite">Sign in to Cloud Data to save a future memory.</div>
   </form>
   <div class="future-memory-list" id="futureMemoryList"></div>
- </div>
- <div class="journal-mood"><span class="journal-label">Today’s mood</span><div class="mood-options" id="moodOptions">
+ </div></section>
+<section class="card journal-card" id="little-notes" data-dashboard-pages="little-notes" data-dashboard-page="little-notes" data-ve-movable="true" data-ve-block-key="mood-journal" data-ve-surface-key="mood-journal-card">
+ <div class="journal-mood"><span class="journal-label" data-ve-text-key="mood-journal-mood-label">Today’s mood</span><div class="mood-options" id="moodOptions">
   <button type="button" class="mood-chip" data-mood="😊" title="Happy">😊</button><button type="button" class="mood-chip" data-mood="😌" title="Calm">😌</button><button type="button" class="mood-chip" data-mood="🥰" title="Loved">🥰</button><button type="button" class="mood-chip" data-mood="😐" title="Okay">😐</button><button type="button" class="mood-chip" data-mood="😔" title="Low">😔</button><button type="button" class="mood-chip" data-mood="😣" title="Stressed">😣</button>
  </div></div>
  <div class="journal-entry-composer">
-  <label class="journal-label" for="journalEntryText">Write a new memory</label>
+  <label class="journal-label" for="journalEntryText" data-ve-text-key="mood-journal-compose-label">Write a new memory</label>
   <textarea class="field note" id="journalEntryText" placeholder="What do you want to remember? Every save creates a separate memory…" rows="4"></textarea>
   <div class="journal-entry-attachment"><input id="journalEntryPhotoInput" type="file" accept="image/*" hidden><button type="button" class="journal-photo-btn" id="journalEntryPhotoChoose">＋ Add a photo to this memory</button><div id="journalEntryPhotoPreview"></div></div>
   <div class="journal-save-row"><button type="button" class="journal-save-btn" id="saveJournalEntry">♡ Add to my memories</button><span id="journalEntryStatus" role="status" aria-live="polite"></span></div>
  </div>
  <div class="hint">Every save creates a new memory with its own photo. You can delete the whole memory from its card. Your previous journal records are preserved.</div>
- <details class="journal-archive" id="journalArchive"><summary>♡ My last 6 months <span id="journalArchiveCount">0 memories</span></summary><div class="journal-archive-grid" id="journalArchiveGrid"></div></details>
+ <details class="journal-archive" id="journalArchive"><summary data-ve-text-key="mood-journal-archive-label">♡ My last 6 months <span id="journalArchiveCount">0 memories</span></summary><div class="journal-archive-grid" id="journalArchiveGrid"></div></details>
 </section>
 <div class="section"><h3>🖼️ My Cozy Gallery</h3><small>Add as many personal photos as you like</small></div>
 <section class="card"><div class="gallery" id="gallery"></div><div class="empty" id="galleryEmpty">Your gallery is waiting for its first little memory. ♡</div><div class="actions"><button class="btn" id="addPhotoCard">＋ Add a photo card</button></div></section>
