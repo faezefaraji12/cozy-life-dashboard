@@ -5723,6 +5723,11 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  document.addEventListener("cozy-dashboard-page-change",e=>{if(e.detail?.page==="reading")refresh()});refresh();
 })();
 </script>
+<style id="cozy-sidebar-position-tweak">
+@media (min-width: 761px) {
+  .cozy-side-nav { top: 46%; }
+}
+</style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
