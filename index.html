@@ -5998,3 +5998,231 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
 .journal-memory-photo{display:block;width:100%;max-height:260px;object-fit:cover}
 @media(max-width:600px){.future-memories-block{padding:13px;border-radius:16px}.future-memory-form-row{grid-template-columns:1fr}.future-memory-card-head{align-items:flex-start}.journal-entry-composer{padding:11px}}
 </style>
+
+
+<style id="cozy-lessons-style">
+/* Lessons: isolated workspace styles */
+.cozy-side-nav{max-height:none!important;overflow:visible!important}
+.lessons-page{margin:18px 0 42px;color:#68576e}
+.lessons-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px;border:1px solid #eee3ee;border-radius:25px;background:linear-gradient(125deg,#fff9f7,#f8f1fb 58%,#eff7f5);box-shadow:0 10px 28px rgba(116,88,124,.07)}
+.lessons-kicker{font-size:9px;letter-spacing:2px;font-weight:850;color:#b08da9}.lessons-hero h2{margin:5px 0;color:#715b78;font-size:27px}.lessons-hero p{margin:0;color:#a18fa5;font-size:12px}
+.lessons-btn{border:1px solid #eaddea;border-radius:13px;padding:10px 15px;background:linear-gradient(130deg,#f7e5ee,#eee8fa);color:#745d7c;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.lessons-btn.soft{background:#fffafd}.lessons-btn.danger{background:#fff4f5;color:#a66e7b;border-color:#f0dce1}.lessons-btn:disabled{opacity:.5;cursor:wait}
+.lessons-class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px;margin-top:18px}
+.lessons-class-card{position:relative;display:flex;flex-direction:column;overflow:hidden;text-align:left;padding:0;border:1px solid #eee4ed;border-radius:22px;background:#fffdfd;box-shadow:0 8px 24px rgba(113,86,120,.06);cursor:pointer;min-width:0}
+.lessons-class-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(113,86,120,.11)}
+.lessons-class-cover{height:142px;width:100%;display:grid;place-items:center;object-fit:cover;background:linear-gradient(135deg,#f8e9ef,#eeeafa 60%,#e8f2f1);font-size:45px;color:#aa8eae}
+.lessons-class-info{padding:14px 15px 16px}.lessons-class-info strong{display:block;color:#715b78;font-size:16px}.lessons-class-info small{display:block;margin-top:5px;color:#a18fa5;font-size:11px}
+.lessons-card-delete{position:absolute;right:10px;top:10px;width:30px;height:30px;border:1px solid #ffffffb8;border-radius:50%;background:#fffaf0d9;color:#9e7184;cursor:pointer}
+.lessons-form{margin-top:15px;padding:17px;border:1px solid #eee2ed;border-radius:19px;background:linear-gradient(135deg,#fffdfd,#faf6fc)}
+.lessons-form h3{margin:0 0 12px;color:#765f7c;font-size:15px}
+.lessons-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.lessons-field{display:grid;gap:6px;min-width:0}.lessons-field.full{grid-column:1/-1}.lessons-field label{font-size:11px;font-weight:800;color:#8e7a94}
+.lessons-field input,.lessons-field select,.lessons-field textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #eadfea;border-radius:11px;background:#fff;padding:10px 11px;color:#67566d;font:inherit;font-size:12px}
+.lessons-field textarea{min-height:76px;resize:vertical;line-height:1.7}.lessons-field input[type=file]{padding:8px;font-size:11px}
+.lessons-form-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:13px}
+.lessons-workspace{margin-top:18px}.lessons-workspace-head{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:16px;border:1px solid #eee4ed;border-radius:20px;background:#fffdfd}
+.lessons-workspace-head img{width:66px;height:66px;object-fit:cover;border-radius:17px;background:#f6edf4}.lessons-workspace-head .lessons-class-symbol{width:66px;height:66px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#f7e7ef,#eee8f8);font-size:28px}
+.lessons-workspace-title{flex:1;min-width:130px}.lessons-workspace-title h2{margin:0;color:#725b78;font-size:21px}.lessons-workspace-title small{display:block;margin-top:4px;color:#a18fa5;font-size:11px}
+.lessons-course-list{display:grid;gap:14px;margin-top:15px}.lessons-course{padding:16px;border:1px solid #eee4ed;border-radius:20px;background:linear-gradient(145deg,#fffefd,#fbf8fc);box-shadow:0 7px 20px rgba(113,86,120,.045);min-width:0}
+.lessons-course-head{display:flex;align-items:center;gap:12px;min-width:0}.lessons-course-head img,.lessons-course-symbol{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:14px;background:#f4edf6}.lessons-course-symbol{display:grid;place-items:center;font-size:23px}
+.lessons-course-title{flex:1;min-width:0}.lessons-course-title h3{margin:0;color:#725b78;font-size:15px;overflow-wrap:anywhere}.lessons-course-title small{display:block;margin-top:4px;color:#a18fa5;font-size:10px}
+.lessons-progress{height:6px;max-width:230px;margin-top:7px;border-radius:10px;background:#eee8f1;overflow:hidden}.lessons-progress i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#e7b4ca,#b9a7df,#a6cfc9)}
+.lessons-course-actions{display:flex;gap:6px;flex-wrap:wrap}.lessons-course-actions .lessons-btn{padding:8px 10px;font-size:10px}
+.lessons-session-list{display:grid;gap:9px;margin-top:14px}.lessons-session{padding:13px;border:1px solid #f0e8ef;border-radius:15px;background:#fff}
+.lessons-session-top{display:flex;align-items:flex-start;gap:10px}.lessons-session-top input{width:17px;height:17px;margin-top:2px;accent-color:#b99ac7;flex:0 0 auto}.lessons-session-name{flex:1;min-width:0;color:#705b77;font-size:13px;font-weight:800;overflow-wrap:anywhere}.lessons-session-name.done{text-decoration:line-through;opacity:.55}
+.lessons-session-meta{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.lessons-chip{display:inline-flex;padding:4px 8px;border-radius:20px;background:#f5eef7;color:#88728f;font-size:10px}
+.lessons-session-link{display:inline-block;margin-top:8px;color:#9874a0;font-size:11px;font-weight:750;text-decoration:none}
+.lessons-session-note{margin-top:11px;padding:12px 13px;border:1px solid #eee0a7;border-radius:4px 13px 12px 12px;background:#fff8d9;color:#786b4f;font-size:12px;line-height:1.8;white-space:pre-wrap;transform:rotate(-.25deg)}
+.lessons-session-exercise{margin-top:9px;padding:10px 12px;border-radius:12px;background:#f3f6fb;color:#746b87;font-size:11px;line-height:1.7;white-space:pre-wrap}
+.lessons-attachments{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.lessons-attachment{display:inline-flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #ece3ee;border-radius:10px;background:#fcf9fd;color:#806a87;font-size:10px;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
+.lessons-attachment img{width:32px;height:32px;object-fit:cover;border-radius:6px}
+.lessons-session-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}.lessons-session-actions button{border:0;background:transparent;color:#9a829c;font-size:10px;cursor:pointer;padding:5px}
+.lessons-song-preview{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px;border:1px solid #eee5ef;border-radius:13px;background:#fbf8fc}.lessons-song-preview img{width:58px;height:58px;object-fit:cover;border-radius:10px}.lessons-song-preview strong{display:block;color:#735d7a;font-size:12px}.lessons-song-preview small{display:block;color:#a18fa5;font-size:10px;line-height:1.6;margin-top:3px}
+.lessons-status{margin-top:12px;color:#9a879f;font-size:10px;line-height:1.7}.lessons-empty{padding:25px;text-align:center;border:1px dashed #e8dce9;border-radius:17px;color:#aa98ac;font-size:12px;background:#fffdfd}
+.lessons-muted{font-size:10px;color:#a18fa5;line-height:1.7}
+@media(max-width:760px){.lessons-page{margin-top:10px}.lessons-hero{padding:18px;align-items:flex-start}.lessons-hero h2{font-size:23px}.lessons-class-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lessons-class-cover{height:112px}.lessons-class-info{padding:11px}.lessons-class-info strong{font-size:14px}.lessons-form-grid{grid-template-columns:1fr}.lessons-field.full{grid-column:auto}.lessons-workspace-head{padding:12px}.lessons-course{padding:12px}.lessons-course-head{flex-wrap:wrap}.lessons-course-actions{width:100%;justify-content:flex-end}}
+@media(max-width:420px){.lessons-class-grid{grid-template-columns:1fr 1fr}.lessons-hero{gap:9px;padding:15px}.lessons-hero .lessons-btn{padding:9px 10px}.lessons-class-cover{height:95px}.lessons-workspace-head img,.lessons-workspace-head .lessons-class-symbol{width:52px;height:52px;flex-basis:52px}}
+</style>
+<script id="cozy-lessons-v1-script">
+(()=>{
+ "use strict";
+ const KEY="cozy-lessons-v1",API="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev";
+ const main=document.querySelector(".wrap"),nav=document.querySelector(".cozy-side-nav");
+ if(!main||!nav||document.getElementById("cozyLessonsPage"))return;
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const uid=prefix=>prefix+"-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+ const token=()=>{try{return localStorage.getItem("cozy-cloud-session")||""}catch(_){return ""}};
+ const safeUrl=value=>{try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch(_){return ""}};
+ let state={classes:[]};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.classes))state=saved}catch(_){}
+ if(!state.classes.length){
+  state.classes=[
+   {id:"class-python",name:"Python",type:"python",cover:"",courses:[]},
+   {id:"class-ukulele",name:"Ukulele",type:"ukulele",cover:"",courses:[]}
+  ];
+ }
+ state.classes=state.classes.filter(c=>c&&typeof c.id==="string").map(c=>({...c,courses:Array.isArray(c.courses)?c.courses:[]}));
+ let activeClassId=null,ui={classForm:false,courseForm:false,sessionCourseId:null,editSessionId:null,parsedSong:null};
+ let statusText="";
+ const persist=()=>{
+  try{
+   const raw=JSON.stringify(state);
+   if(raw.length>3.2*1024*1024)throw new Error("Lessons data is close to the cloud storage limit. Remove a large attachment before saving.");
+   localStorage.setItem(KEY,raw);
+   statusText=window.cozyCloudSync?.ready?"✓ Saved · syncing across your devices.":(token()?"Saved here · cloud sync is connecting.":"Saved on this device. Sign in to Cloud Data to sync.");
+   return true;
+  }catch(error){statusText="Save failed: "+error.message;return false}
+ };
+ const fileData=file=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Could not read "+file.name));reader.readAsDataURL(file);
+ });
+ const readCover=async input=>{
+  const file=input?.files?.[0];if(!file)return "";
+  if(!file.type.startsWith("image/"))throw new Error("Cover must be an image.");
+  if(file.size>350*1024)throw new Error("Please choose a cover image under 350 KB.");
+  return await fileData(file);
+ };
+ const allAttachmentBytes=()=>state.classes.reduce((sum,c)=>sum+c.courses.reduce((a,course)=>a+course.sessions.reduce((b,s)=>b+(s.files||[]).reduce((n,f)=>n+(f.size||0),0),0),0),0);
+ const classIcon=c=>c.type==="python"?"🐍":c.type==="ukulele"?"🎸":"✿";
+ const classLabel=c=>c.type==="python"?"Python learning space":c.type==="ukulele"?"Songs, chords & playing":"Independent learning space";
+ const imageHtml=(src,cls,alt)=>src?'<img class="'+cls+'" src="'+esc(src)+'" alt="'+esc(alt||"")+'">':'<div class="'+cls+'">'+(cls==="lessons-class-cover"? "✿":"📚")+"</div>";
+ const navLink=document.createElement("a");
+ navLink.className="cozy-side-link";navLink.href="#lessons";navLink.dataset.navTarget="lessons";
+ navLink.innerHTML='<span class="nav-icon">📚</span><span>Lessons</span>';
+ const settingsLink=nav.querySelector('[data-nav-target="settings"]');
+ if(settingsLink)nav.insertBefore(navLink,settingsLink);else nav.appendChild(navLink);
+ const page=document.createElement("section");
+ page.id="cozyLessonsPage";page.className="lessons-page";page.dataset.dashboardPage="lessons";page.dataset.dashboardPages="lessons";page.hidden=true;
+ main.appendChild(page);
+ function showLessons(push){
+  [...main.children].forEach(el=>{
+   const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||"").split(",");
+   el.hidden=!(assigned.includes("shared")||assigned.includes("lessons"));
+  });
+  page.hidden=false;nav.querySelectorAll("[data-nav-target]").forEach(a=>a.classList.toggle("active",a.dataset.navTarget==="lessons"));
+  window.cozyActivePage="lessons";
+  document.dispatchEvent(new CustomEvent("cozy-dashboard-page-change",{detail:{page:"lessons"}}));
+  if(push)history.pushState(null,"","#lessons");
+  window.scrollTo({top:0,behavior:"instant"});
+ }
+ navLink.addEventListener("click",e=>{e.preventDefault();showLessons(true)});
+ document.addEventListener("cozy-dashboard-page-change",e=>{if(e.detail?.page!=="lessons")page.hidden=true});
+ window.addEventListener("popstate",()=>{if(location.hash==="#lessons")showLessons(false);else page.hidden=true});
+ function render(){
+  const active=state.classes.find(c=>c.id===activeClassId)||null;
+  if(!active)activeClassId=null;
+  const classCards=state.classes.map(c=>{
+   const count=c.courses.reduce((n,co)=>n+co.sessions.length,0);
+   return '<article class="lessons-class-card" data-open-class="'+esc(c.id)+'">'+(c.cover?'<img class="lessons-class-cover" src="'+esc(c.cover)+'" alt="">':'<div class="lessons-class-cover">'+classIcon(c)+'</div>')+'<button type="button" class="lessons-card-delete" data-delete-class="'+esc(c.id)+'" title="Remove class" aria-label="Remove class">×</button><div class="lessons-class-info"><strong>'+esc(c.name)+'</strong><small>'+count+' sessions · '+c.courses.length+' courses</small></div></article>';
+  }).join("");
+  let workspace="";
+  if(active){
+   const courses=active.courses.map(course=>{
+    const sessions=course.sessions||[],done=sessions.filter(s=>s.done).length,pct=sessions.length?Math.round(done/sessions.length*100):0;
+    const sessionHtml=sessions.map((s,index)=>{
+     const meta=s.song||{},chips=[];
+     if(meta.difficulty)chips.push(meta.difficulty);
+     if(meta.tuning)chips.push("Tuning "+meta.tuning);
+     if(meta.key)chips.push(meta.key);
+     if(meta.tempo)chips.push(meta.tempo+" BPM");
+     if(meta.chords?.length)chips.push(meta.chords.length+" chords");
+     const songPreview=active.type==="ukulele"&&meta.title?'<div class="lessons-song-preview">'+(meta.cover?'<img src="'+esc(meta.cover)+'" alt="">':'<div class="lessons-course-symbol">🎵</div>')+'<div><strong>'+esc(meta.title)+(meta.artist?" · "+esc(meta.artist):"")+'</strong><small>'+esc(meta.strumming||"")+(meta.chords?.length?" · "+esc(meta.chords.join(" · ")):"")+'</small></div></div>':"";
+     const attachments=(s.files||[]).map((f,i)=>'<a class="lessons-attachment" href="'+esc(f.data)+'" download="'+esc(f.name)+'">'+(f.type?.startsWith("image/")?'<img src="'+esc(f.data)+'" alt="">':"📎")+'<span>'+esc(f.name)+'</span></a>').join("");
+     return '<article class="lessons-session"><div class="lessons-session-top"><input type="checkbox" data-session-done="'+esc(course.id)+'|'+esc(s.id)+'" '+(s.done?"checked":"")+' aria-label="Mark session complete"><div class="lessons-session-name '+(s.done?"done":"")+'">'+esc(s.name||("Session "+(index+1)))+'</div><div class="lessons-session-actions"><button type="button" data-edit-session="'+esc(course.id)+'|'+esc(s.id)+'">Edit</button><button type="button" data-delete-session="'+esc(course.id)+'|'+esc(s.id)+'">Delete</button></div></div>'+(chips.length?'<div class="lessons-session-meta">'+chips.map(x=>'<span class="lessons-chip">'+esc(x)+'</span>').join("")+'</div>':"")+songPreview+(s.link?'<a class="lessons-session-link" href="'+esc(s.link)+'" target="_blank" rel="noopener">Open lesson / song ↗</a>':"")+(s.exercise?'<div class="lessons-session-exercise"><b>'+(active.type==="python"?"Exercise / coding task":"Optional practice")+'</b><br>'+esc(s.exercise)+'</div>':"")+(s.note?'<div class="lessons-session-note" dir="rtl">'+esc(s.note)+'</div>':"")+(attachments?'<div class="lessons-attachments">'+attachments+'</div>':"")+'</article>';
+    }).join("");
+    const sessionForm=ui.sessionCourseId===course.id?renderSessionForm(active,course):"";
+    return '<article class="lessons-course"><div class="lessons-course-head">'+(course.cover?'<img src="'+esc(course.cover)+'" alt="">':'<div class="lessons-course-symbol">📚</div>')+'<div class="lessons-course-title"><h3>'+esc(course.name)+'</h3><small>'+done+' / '+sessions.length+' sessions completed</small><div class="lessons-progress"><i style="width:'+pct+'%"></i></div></div><div class="lessons-course-actions"><button type="button" class="lessons-btn soft" data-add-session="'+esc(course.id)+'">＋ Add session</button><button type="button" class="lessons-btn soft" data-delete-course="'+esc(course.id)+'" title="Remove course">×</button></div></div><div class="lessons-session-list">'+(sessionHtml||'<div class="lessons-empty">No sessions yet. Add the first one ♡</div>')+'</div>'+sessionForm+'</article>';
+   }).join("");
+   workspace='<div class="lessons-workspace"><div class="lessons-workspace-head"><button type="button" class="lessons-btn soft" data-back-classes>← Classes</button>'+(active.cover?'<img src="'+esc(active.cover)+'" alt="">':'<div class="lessons-class-symbol">'+classIcon(active)+'</div>')+'<div class="lessons-workspace-title"><h2>'+esc(active.name)+'</h2><small>'+classLabel(active)+'</small></div><button type="button" class="lessons-btn" data-add-course>＋ Add New Course</button></div>'+(ui.courseForm?renderCourseForm():"")+'<div class="lessons-course-list">'+(courses||'<div class="lessons-empty">No courses yet. Add your first course ♡</div>')+'</div></div>';
+  }
+  page.innerHTML='<div class="lessons-hero"><div><div class="lessons-kicker">LEARN · PRACTICE · GROW</div><h2>Lessons ✿</h2><p>Your classes, courses and little learning milestones.</p></div><button type="button" class="lessons-btn" data-add-class>＋ Add Class</button></div>'+(ui.classForm?renderClassForm():"")+'<div class="lessons-class-grid" '+(active?'hidden':"")+'>'+(classCards||'<div class="lessons-empty">Add your first class to get started ♡</div>')+'</div>'+workspace+'<div class="lessons-status" id="lessonsStatus">'+esc(statusText||(window.cozyCloudSync?.ready?"✓ Cloud sync connected.":token()?"Cloud sync is connecting…":"Saved on this device · Sign in to Cloud Data to sync."))+'</div>';
+ }
+ function renderClassForm(){
+  return '<form class="lessons-form" id="lessonsClassForm"><h3>＋ Create a class</h3><div class="lessons-form-grid"><div class="lessons-field"><label>Class name</label><input name="name" required maxlength="70" placeholder="Python, Ukulele…"></div><div class="lessons-field"><label>Workspace type</label><select name="type"><option value="python">Python</option><option value="ukulele">Ukulele</option><option value="custom">Other / Custom</option></select></div><div class="lessons-field full"><label>Cover image · optional · under 350 KB</label><input type="file" name="cover" accept="image/*"></div></div><div class="lessons-form-actions"><button type="button" class="lessons-btn soft" data-cancel-class>Cancel</button><button class="lessons-btn" type="submit">Create class</button></div></form>';
+ }
+ function renderCourseForm(){
+  return '<form class="lessons-form" id="lessonsCourseForm"><h3>＋ New course</h3><div class="lessons-form-grid"><div class="lessons-field"><label>Course name</label><input name="name" required maxlength="90" placeholder="Course or module name"></div><div class="lessons-field"><label>Cover image · optional · under 350 KB</label><input type="file" name="cover" accept="image/*"></div></div><div class="lessons-form-actions"><button type="button" class="lessons-btn soft" data-cancel-course>Cancel</button><button class="lessons-btn" type="submit">Save course</button></div></form>';
+ }
+ function renderSessionForm(active,course){
+  const existing=course.sessions.find(s=>s.id===ui.editSessionId)||null;
+  const song=existing?.song||ui.parsedSong||{};
+  const fieldLabel=active.type==="python"?"Topic / lesson focus":"Song / lesson title";
+  const linkLabel=active.type==="ukulele"?"UkuTabs song URL":"Lesson / reference URL";
+  const exerciseLabel=active.type==="python"?"Coding exercise · optional":"Practice task · optional";
+  const songPreview=song.title?'<div class="lessons-song-preview">'+(song.cover?'<img src="'+esc(song.cover)+'" alt="">':'<div class="lessons-course-symbol">🎵</div>')+'<div><strong>'+esc(song.title)+(song.artist?" · "+esc(song.artist):"")+'</strong><small>'+esc([song.difficulty,song.tuning?"Tuning "+song.tuning:"",song.key,song.tempo?song.tempo+" BPM":"",song.chords?.length?"Chords: "+song.chords.join(", "):"",song.strumming].filter(Boolean).join(" · "))+'</small></div></div>':"";
+  return '<form class="lessons-form" id="lessonsSessionForm" data-course-id="'+esc(course.id)+'" data-session-id="'+esc(existing?.id||"")+'"><h3>'+(existing?"Edit session":"＋ Add session")+'</h3><div class="lessons-form-grid"><div class="lessons-field"><label>'+fieldLabel+'</label><input name="name" required maxlength="120" value="'+esc(existing?.name||song.title||"")+'" placeholder="'+(active.type==="ukulele"?"Song title":"Lesson topic")+'"></div><div class="lessons-field"><label>'+linkLabel+'</label><input name="link" type="url" value="'+esc(existing?.link||"")+'" placeholder="https://…"></div>'+(active.type==="ukulele"?'<div class="lessons-field full"><button type="button" class="lessons-btn soft" data-parse-ukutabs>✧ Read song details from UkuTabs</button><div class="lessons-muted">Extracts title, artist, difficulty, tuning, chords, key, tempo and strumming pattern. Full lyrics and chord charts stay on the original site.</div><div id="lessonsSongPreview">'+songPreview+'</div></div>':"")+'<div class="lessons-field full"><label>'+exerciseLabel+'</label><textarea name="exercise" placeholder="Add this only when the session has an exercise or practice task…">'+esc(existing?.exercise||"")+'</textarea></div><div class="lessons-field full"><label>Yellow sticky note · optional</label><textarea name="note" placeholder="A reminder, observation or something to remember…">'+esc(existing?.note||"")+'</textarea></div><div class="lessons-field full"><label>Attachments · optional · max 700 KB each, 1.2 MB total</label><input name="files" type="file" multiple><div class="lessons-muted">'+((existing?.files||[]).length?(existing.files.length+" saved attachment(s) will be kept. New files are added. "):"")+'Files are included in your private cloud sync when connected.</div></div></div><div class="lessons-form-actions"><button type="button" class="lessons-btn soft" data-cancel-session>Cancel</button><button class="lessons-btn" type="submit">'+(existing?"Save changes":"Save session")+'</button></div></form>';
+ }
+ async function parseSong(form){
+  const link=safeUrl(form.elements.link.value);
+  if(!link||!/^https:\/\/(www\.)?ukutabs\.com\//i.test(link)){statusText="Paste a valid HTTPS UkuTabs song link first.";render();return}
+  const t=token();if(!t){statusText="To extract song details, first sign in through Settings → Cloud Data.";render();return}
+  const button=form.querySelector("[data-parse-ukutabs]");button.disabled=true;button.textContent="Reading song page…";
+  try{
+   const response=await fetch(API+"/api/ukutabs/parse?url="+encodeURIComponent(link),{headers:{Authorization:"Bearer "+t}});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status+" · If this feature is not deployed yet, update the Cloudflare Worker."));
+   ui.parsedSong=result.song;
+   if(!form.elements.name.value.trim())form.elements.name.value=result.song.title||"";
+   const host=form.querySelector("#lessonsSongPreview");
+   if(host)host.innerHTML='<div class="lessons-song-preview">'+(result.song.cover?'<img src="'+esc(result.song.cover)+'" alt="">':'<div class="lessons-course-symbol">🎵</div>')+'<div><strong>'+esc(result.song.title)+(result.song.artist?" · "+esc(result.song.artist):"")+'</strong><small>'+esc([result.song.difficulty,result.song.tuning?"Tuning "+result.song.tuning:"",result.song.key,result.song.tempo?result.song.tempo+" BPM":"",result.song.chords?.length?"Chords: "+result.song.chords.join(", "):"",result.song.strumming].filter(Boolean).join(" · "))+'</small></div></div>';
+   const status=$("lessonsStatus");if(status)status.textContent="✓ Song details read. Save the session to keep them.";
+  }catch(error){const status=$("lessonsStatus");if(status)status.textContent="Could not read this song: "+error.message}
+  finally{button.disabled=false;button.textContent="✧ Read song details from UkuTabs"}
+ }
+ page.addEventListener("click",async e=>{
+  const addClass=e.target.closest("[data-add-class]");if(addClass){ui.classForm=!ui.classForm;render();return}
+  if(e.target.closest("[data-cancel-class]")){ui.classForm=false;render();return}
+  if(e.target.closest("[data-add-course]")){ui.courseForm=!ui.courseForm;render();return}
+  if(e.target.closest("[data-cancel-course]")){ui.courseForm=false;render();return}
+  if(e.target.closest("[data-cancel-session]")){ui.sessionCourseId=null;ui.editSessionId=null;ui.parsedSong=null;render();return}
+  if(e.target.closest("[data-back-classes]")){activeClassId=null;ui.courseForm=false;ui.sessionCourseId=null;ui.editSessionId=null;render();return}
+  const parse=e.target.closest("[data-parse-ukutabs]");if(parse){const form=parse.closest("form");if(form)await parseSong(form);return}
+  const open=e.target.closest("[data-open-class]");if(open){if(e.target.closest("[data-delete-class]"))return;activeClassId=open.dataset.openClass;ui.classForm=false;render();return}
+  const delClass=e.target.closest("[data-delete-class]");if(delClass){if(!confirm("Remove this class and all its courses and sessions?"))return;state.classes=state.classes.filter(c=>c.id!==delClass.dataset.deleteClass);if(activeClassId===delClass.dataset.deleteClass)activeClassId=null;if(persist())render();return}
+  const addSession=e.target.closest("[data-add-session]");if(addSession){ui.sessionCourseId=addSession.dataset.addSession;ui.editSessionId=null;ui.parsedSong=null;render();return}
+  const edit=e.target.closest("[data-edit-session]");if(edit){const [courseId,sessionId]=edit.dataset.editSession.split("|");ui.sessionCourseId=courseId;ui.editSessionId=sessionId;ui.parsedSong=null;render();return}
+  const delSession=e.target.closest("[data-delete-session]");if(delSession){if(!confirm("Delete this session?"))return;const [courseId,sessionId]=delSession.dataset.deleteSession.split("|");const c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===courseId);if(co){co.sessions=co.sessions.filter(s=>s.id!==sessionId);if(persist())render()}return}
+  const delCourse=e.target.closest("[data-delete-course]");if(delCourse){if(!confirm("Remove this course and all its sessions?"))return;const c=state.classes.find(x=>x.id===activeClassId);if(c){c.courses=c.courses.filter(x=>x.id!==delCourse.dataset.deleteCourse);if(persist())render()}return}
+ });
+ page.addEventListener("change",e=>{
+  const done=e.target.closest("[data-session-done]");if(!done)return;
+  const [courseId,sessionId]=done.dataset.sessionDone.split("|"),c=state.classes.find(x=>x.id===activeClassId),course=c?.courses.find(x=>x.id===courseId),session=course?.sessions.find(x=>x.id===sessionId);
+  if(session){session.done=done.checked;if(persist())render()}
+ });
+ page.addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.target;
+  if(form.id==="lessonsClassForm"){
+   const name=form.elements.name.value.trim();if(!name)return;
+   try{const cover=await readCover(form.elements.cover);const type=form.elements.type.value;state.classes.push({id:uid("class"),name,type,cover,courses:[]});ui.classForm=false;if(persist())render()}catch(error){const status=$("lessonsStatus");if(status)status.textContent=error.message}return;
+  }
+  if(form.id==="lessonsCourseForm"){
+   const name=form.elements.name.value.trim(),c=state.classes.find(x=>x.id===activeClassId);if(!name||!c)return;
+   try{const cover=await readCover(form.elements.cover);c.courses.push({id:uid("course"),name,cover,sessions:[]});ui.courseForm=false;if(persist())render()}catch(error){const status=$("lessonsStatus");if(status)status.textContent=error.message}return;
+  }
+  if(form.id==="lessonsSessionForm"){
+   const c=state.classes.find(x=>x.id===activeClassId),course=c?.courses.find(x=>x.id===form.dataset.courseId);if(!course)return;
+   const name=form.elements.name.value.trim(),link=form.elements.link.value.trim(),exercise=form.elements.exercise.value.trim(),note=form.elements.note.value.trim();
+   if(!name)return;
+   if(link&&!safeUrl(link)){const status=$("lessonsStatus");if(status)status.textContent="Please enter a valid http or https link.";return}
+   const chosen=[...(form.elements.files.files||[])];
+   if(chosen.some(f=>f.size>700*1024)){const status=$("lessonsStatus");if(status)status.textContent="Each attachment must be under 700 KB.";return}
+   if(allAttachmentBytes()+chosen.reduce((n,f)=>n+f.size,0)>1.2*1024*1024){const status=$("lessonsStatus");if(status)status.textContent="The total attachment limit for Lessons is 1.2 MB. Remove a large file first.";return}
+   const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Saving…";
+   try{
+    const files=[];for(const f of chosen)files.push({name:f.name,type:f.type||"application/octet-stream",size:f.size,data:await fileData(f)});
+    const previous=course.sessions.find(s=>s.id===form.dataset.sessionId)||null;
+    const song=c.type==="ukulele"?(ui.parsedSong&&ui.parsedSong.sourceUrl===safeUrl(link)?ui.parsedSong:(previous?.song||null)):null;
+    const session={id:previous?.id||uid("session"),name,link:safeUrl(link),exercise,note,done:previous?.done||false,files:[...(previous?.files||[]),...files],song};
+    if(previous)course.sessions=course.sessions.map(s=>s.id===previous.id?session:s);else course.sessions.push(session);
+    ui.sessionCourseId=null;ui.editSessionId=null;ui.parsedSong=null;
+    if(persist())render();else{button.disabled=false;button.textContent="Save session"}
+   }catch(error){const status=$("lessonsStatus");if(status)status.textContent="Could not save: "+error.message;button.disabled=false;button.textContent="Save session"}
+  }
+ });
+ render();
+ if(location.hash==="#lessons")showLessons(false);
+})();
+</script>
+
