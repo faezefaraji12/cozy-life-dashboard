@@ -5689,7 +5689,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  <label>Author<input id="crAuthor" type="text" placeholder="Author"></label>
  <label>Category<input id="crCategory" type="text" placeholder="Category (optional)"></label>
  <label>BookFusion link<input id="crBookUrl" type="url" placeholder="Paste the BookFusion link (optional)"></label>
- <label>Cover image<input id="crCoverFile" type="file" accept="image/*"></label>
+ <label>Cover image<input id="crCoverFile" type="file" accept="image/*"><small id="crCoverEstimate" class="cr-meta" role="status" aria-live="polite">A cover is automatically resized and compressed before saving.</small></label>
  <div class="cr-progress-edit"><label>Current page<input id="crCurrentPage" type="number" min="0" step="1" placeholder="e.g. 35"></label><label>Total pages<input id="crTotalPages" type="number" min="1" step="1" placeholder="e.g. 380"></label></div>
  <div class="cr-edit-actions"><button class="cr-btn" id="crSaveEdit" type="button">Save</button><button class="cr-btn secondary" id="crCancelEdit" type="button">Cancel</button></div><div id="crEditStatus" class="cr-meta" role="status"></div></section>`;
  main.appendChild(page);
@@ -5711,6 +5711,18 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   $("crEditPanel").hidden=false;$("crEditPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
  }
  $("crAddBook").onclick=()=>openEditor(null);
+ $("crCoverFile").addEventListener("change",async()=>{
+  const file=$("crCoverFile").files?.[0],status=$("crCoverEstimate");if(!file){status.textContent="A cover is automatically resized and compressed before saving.";return}
+  const fmtSize=n=>n>=1048576?(n/1048576).toFixed(2)+" MB":(n/1024).toFixed(1)+" KB";
+  status.textContent="Checking image size…";
+  try{
+   const raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read this image."));reader.readAsDataURL(file)});
+   const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error("Could not open this image."));im.src=raw});
+   const scale=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Image processing is unavailable.");
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL("image/jpeg",.78),finalSize=compressed.length<raw.length?compressed.length:raw.length;
+   status.textContent="Original: "+fmtSize(file.size)+" · Estimated saved cover: "+fmtSize(finalSize/4*3)+" · "+canvas.width+" × "+canvas.height+" px. "+(finalSize<raw.length?"Automatic compression will be applied.":"Already optimized; original will be kept.");
+  }catch(e){status.textContent="Could not estimate this image; it will still be checked during saving."}
+ });
  $("crSaveEdit").onclick=async()=>{
   const title=$("crTitle").value.trim(),author=$("crAuthor").value.trim(),category=$("crCategory").value.trim(),url=$("crBookUrl").value.trim(),pageRaw=$("crCurrentPage").value.trim(),totalRaw=$("crTotalPages").value.trim(),file=$("crCoverFile").files?.[0];
   if(!title){$("crEditStatus").textContent="Please enter the book title.";return}
