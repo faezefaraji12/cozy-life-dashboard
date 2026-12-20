@@ -166,38 +166,13 @@ body .wrap>[data-dashboard-page][hidden]{display:none!important}
 
 .wrap>[data-dashboard-page][hidden]{display:none!important}
 
-
-/* Lessons */
-.lesson-class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px;margin-top:16px}
-.lesson-class-card{border:1px solid #f0e5eb;border-radius:22px;background:rgba(255,253,251,.94);padding:11px;text-align:left;color:var(--ink);box-shadow:var(--shadow);cursor:pointer;transition:transform .18s}
-.lesson-class-card:hover{transform:translateY(-3px)}
-.lesson-class-card img,.lesson-cover-placeholder{width:100%;height:145px;object-fit:cover;border-radius:15px}
-.lesson-cover-placeholder,.lesson-course-placeholder{display:grid;place-items:center;background:linear-gradient(135deg,#f9e4ec,#eee8fa);font-size:42px}
-.lesson-class-card>span{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 5px 5px}
-.lesson-class-card strong{font-size:16px}.lesson-class-card small,.lesson-detail-head small{font-size:11px;color:var(--muted)}
-.lesson-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 15px}
-.lesson-detail-head h2{margin:0 0 3px;font-size:24px}
-.lesson-course-list{display:grid;gap:14px}
-.lesson-course{background:#ffffffdf;border:1px solid #f0e5eb;border-radius:22px;padding:16px;box-shadow:var(--shadow)}
-.lesson-course-head{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:13px}
-.lesson-course-head img,.lesson-course-placeholder{width:76px;height:76px;border-radius:15px;object-fit:cover}
-.lesson-course-head h3{margin:0 0 5px;font-size:16px}.lesson-course-head small{font-size:11px;color:var(--muted)}
-.lesson-progress{height:6px;border-radius:20px;background:#f0eaf1;overflow:hidden;margin-top:8px;max-width:230px}.lesson-progress i{display:block;height:100%;background:linear-gradient(90deg,#e8b8ce,#bba9df);border-radius:20px}
-.lesson-session-list{display:grid;gap:8px;margin-top:14px}
-.lesson-session{border:1px solid #f1e9ee;background:#fffdfc;border-radius:14px;padding:12px}
-.lesson-session label{display:flex;align-items:center;gap:9px;font-size:13px}.lesson-session input{accent-color:#b99acb;width:17px;height:17px}
-.lesson-session a{display:inline-block;margin:8px 0 0 26px;color:#9876a2;font-size:11px}
-.lesson-session p{margin:8px 0 0 26px;font-size:12px;line-height:1.6;color:#827486;white-space:pre-wrap}
-.lesson-sticky-note{margin:9px 0 0 26px;padding:12px 14px;max-width:520px;white-space:pre-wrap;background:#fff4b9;border-radius:3px 3px 12px 3px;color:#766b45;font-size:12px;line-height:1.8;box-shadow:2px 3px 8px #8d79521c;transform:rotate(-.3deg)}
-@media(max-width:560px){.lesson-course-head{grid-template-columns:58px minmax(0,1fr)}.lesson-course-head img,.lesson-course-placeholder{width:58px;height:58px}.lesson-course-head>.btn{grid-column:1/-1;justify-self:start}}
-
 /* Cozy left navigation */
 body{padding-left:0}
-.cozy-side-nav{position:fixed;z-index:50;left:18px;top:50%;transform:translateY(-50%);width:218px;min-height:0;padding:20px 13px;border:1px solid rgba(255,255,255,.9);border-radius:25px;background:rgba(255,251,249,.88);box-shadow:0 18px 48px rgba(111,75,99,.13);backdrop-filter:blur(16px)}
+.cozy-side-nav{position:fixed;z-index:50;left:18px;top:50%;transform:translateY(-50%);width:218px;padding:17px 13px;border:1px solid rgba(255,255,255,.9);border-radius:25px;background:rgba(255,251,249,.88);box-shadow:0 18px 48px rgba(111,75,99,.13);backdrop-filter:blur(16px)}
 .cozy-side-brand{display:flex;align-items:center;gap:9px;padding:5px 9px 16px;margin-bottom:9px;border-bottom:1px solid #f0e5e9;color:#72566c;font-size:13px;font-weight:800;letter-spacing:.2px}
 .cozy-side-brand span{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#f7dce7,#e9e1f6);font-size:18px}
 .cozy-side-label{padding:7px 10px 6px;color:#b29aa9;font-size:9px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
-.cozy-side-link{display:flex;align-items:center;gap:10px;width:100%;padding:11px 11px;margin:4px 0;border:0;border-radius:13px;background:transparent;color:#817181;text-align:left;text-decoration:none;font-size:12px;font-weight:650;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.cozy-side-link{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;margin:3px 0;border:0;border-radius:13px;background:transparent;color:#817181;text-align:left;text-decoration:none;font-size:12px;font-weight:650;cursor:pointer;transition:background .18s,color .18s,transform .18s}
 .cozy-side-link .nav-icon{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#f7edf2;font-size:14px}
 .cozy-side-link:hover{background:#fbf0f4;color:#78566c;transform:translateX(2px)}
 .cozy-side-link.active{background:linear-gradient(110deg,#f8e3eb,#eee8f8);color:#70536c;box-shadow:inset 0 0 0 1px rgba(224,195,215,.3)}
@@ -207,7 +182,7 @@ body{padding-left:0}
 .section[id]{scroll-margin-top:24px}
 @media(max-width:1050px){.cozy-side-nav{left:10px;width:185px}.wrap{margin-left:207px;margin-right:16px;padding-left:16px;padding-right:16px}}
 @media(max-width:760px){
- .cozy-side-nav{position:sticky;top:0;left:auto;transform:none;width:auto;margin:8px 10px 14px;padding:10px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;overflow:visible;white-space:normal}
+ .cozy-side-nav{position:sticky;top:0;left:auto;transform:none;width:auto;margin:8px 10px 14px;padding:9px;border-radius:18px;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap}
  .cozy-side-brand,.cozy-side-label,.cozy-side-foot{display:none}
  .cozy-side-link{width:auto;flex:0 0 auto;gap:6px;padding:8px 10px;margin:0;font-size:11px}
  .cozy-side-link .nav-icon{width:25px;height:25px;flex-basis:25px}
@@ -2501,7 +2476,6 @@ try{localStorage.setItem('cozy-fresh-start-xp-reset-local','1')}catch(e){}
 if(!data){let legacy=null;try{legacy=JSON.parse(localStorage.getItem('cozy-life-data'))}catch(e){};data=JSON.parse(JSON.stringify(seed));if(legacy){let migrated={habits:legacy.habits||{},quests:(legacy.quests||[]).map(q=>!!q.done)};data.days[todayKey()]=migrated;data.quests=legacy.quests||seed.quests}}
 data.days=data.days||{};data.quests=data.quests||seed.quests;data.notes=data.notes||{};data.moods=data.moods||{};data.notePhotos=data.notePhotos||{};data.photos=data.photos||{};data.gallery=data.gallery||[];data.littleNotes=typeof data.littleNotes==='string'?data.littleNotes:'';
 data.journalEntries=Array.isArray(data.journalEntries)?data.journalEntries:[];
-data.lessons=Array.isArray(data.lessons)?data.lessons:[{id:'class-python',name:'Python',type:'python',cover:'',courses:[]},{id:'class-ukulele',name:'Ukulele',type:'ukulele',cover:'',courses:[]}];
 if(!data.journalEntriesMigratedV1){
  const oldDates=[...new Set(Object.keys(data.notes).concat(Object.keys(data.notePhotos)))];
  oldDates.forEach(date=>{
@@ -3338,60 +3312,6 @@ document.addEventListener('drop',e=>{
 });
 
 
-
-/* Lessons workspace */
-(()=>{
- const main=document.querySelector('.wrap');if(!main)return;
- const page=document.createElement('section');page.id='lessonsWorkspace';page.dataset.dashboardPage='lessons';page.dataset.dashboardPages='lessons';page.style.margin='22px 0 40px';
- page.innerHTML='<div class="section" style="margin-top:0"><div><div class="eyebrow">LEARN & GROW</div><h3 style="font-size:27px;margin:5px 0">Lessons <span style="font-size:18px">✿</span></h3><small>Your own space for every class</small></div><button class="btn alt" id="lessonAddClass">＋ Add Class</button></div><div id="lessonClassGrid" class="lesson-class-grid"></div><div id="lessonDetail" hidden></div>';
- const navScriptAnchor=[...document.scripts].find(x=>x.textContent.includes('function buildCozySideNav'));
- main.appendChild(page);
- const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let activeClass=null;
- const persist=()=>{try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(e){alert('Storage is full. Your existing data has not been deleted.')}};
- const render=()=>{
-  const grid=$('lessonClassGrid'),detail=$('lessonDetail');if(!grid||!detail)return;
-  grid.innerHTML=(data.lessons||[]).map(c=>'<button class="lesson-class-card" data-open-class="'+esc(c.id)+'">'+(c.cover?'<img src="'+esc(c.cover)+'" alt="">':'<div class="lesson-cover-placeholder">'+(c.type==='ukulele'?'🎸':'🐍')+'</div>')+'<span><strong>'+esc(c.name)+'</strong><small>'+((c.courses||[]).length)+' courses</small></span></button>').join('')||'<div class="empty">Add your first class to get started ♡</div>';
-  if(!activeClass){detail.hidden=true;return}
-  const c=data.lessons.find(x=>x.id===activeClass);if(!c){activeClass=null;detail.hidden=true;return}
-  detail.hidden=false;
-  detail.innerHTML='<div class="lesson-detail-head"><button class="btn soft" data-back-lessons>← All classes</button><div><h2>'+esc(c.name)+'</h2><small>Independent class workspace</small></div><button class="btn alt" data-add-course>＋ Add New Course</button></div><div class="lesson-course-list">'+(c.courses||[]).map(course=>{
-   const sessions=course.sessions||[],done=sessions.filter(x=>x.done).length;
-   return '<article class="lesson-course"><div class="lesson-course-head">'+(course.cover?'<img src="'+esc(course.cover)+'" alt="">':'<div class="lesson-course-placeholder">📚</div>')+'<div><h3>'+esc(course.name)+'</h3><small>'+done+' / '+sessions.length+' sessions completed</small><div class="lesson-progress"><i style="width:'+(sessions.length?done/sessions.length*100:0)+'%"></i></div></div><button class="btn soft" data-add-session="'+esc(course.id)+'">＋ Session</button></div><div class="lesson-session-list">'+sessions.map((x,idx)=>'<div class="lesson-session"><label><input type="checkbox" data-session-done="'+esc(course.id)+'|'+idx+'" '+(x.done?'checked':'')+'> <strong>'+esc(x.name||('Session '+(idx+1)))+'</strong></label>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">Open lesson ↗</a>':'')+(x.exercise?'<p><b>Optional exercise:</b> '+esc(x.exercise)+'</p>':'')+(x.note?'<div class="lesson-sticky-note" dir="rtl">'+esc(x.note)+'</div>':'')+'</div>').join('')+'</div></article>'
-  }).join('')||'<div class="empty">No courses yet. Add your first course ♡</div>')+'</div>';
- };
- $('lessonAddClass').addEventListener('click',()=>{
-  const name=prompt('Class name (e.g. Python or Ukulele):');if(!name||!name.trim())return;
-  const type=name.toLowerCase().includes('ukulele')?'ukulele':name.toLowerCase().includes('python')?'python':'custom';
-  const cover=prompt('Cover image URL (optional):')||'';
-  data.lessons.push({id:'class-'+Date.now(),name:name.trim(),type,cover,courses:[]});persist();render();
- });
- page.addEventListener('click',e=>{
-  const open=e.target.closest('[data-open-class]');if(open){activeClass=open.dataset.openClass;render();return}
-  if(e.target.closest('[data-back-lessons]')){activeClass=null;render();return}
-  const addCourse=e.target.closest('[data-add-course]');if(addCourse){
-   const c=data.lessons.find(x=>x.id===activeClass);if(!c)return;
-   const name=prompt('Course name:');if(!name||!name.trim())return;
-   const cover=prompt('Course cover image URL (optional):')||'';
-   c.courses.push({id:'course-'+Date.now(),name:name.trim(),cover,sessions:[]});persist();render();return;
-  }
-  const addSession=e.target.closest('[data-add-session]');if(addSession){
-   const c=data.lessons.find(x=>x.id===activeClass),course=c?.courses.find(x=>x.id===addSession.dataset.addSession);if(!course)return;
-   const name=prompt('Session name:');if(!name||!name.trim())return;
-   const link=prompt('Lesson / song link (optional):')||'';
-   const exercise=prompt('Optional exercise for this session (leave blank if none):')||'';
-   const note=prompt('Yellow sticky note (optional):')||'';
-   course.sessions.push({id:'session-'+Date.now(),name:name.trim(),link,exercise,note,done:false});persist();render();
-  }
- });
- page.addEventListener('change',e=>{
-  const box=e.target.closest('[data-session-done]');if(!box)return;
-  const [courseId,index]=box.dataset.sessionDone.split('|'),c=data.lessons.find(x=>x.id===activeClass),course=c?.courses.find(x=>x.id===courseId);
-  if(course?.sessions[Number(index)]){course.sessions[Number(index)].done=box.checked;persist();render()}
- });
- render();
-})();
-
 function buildCozySideNav(){
  const config=[
   {icon:'🎄',label:'Overview',target:'overview'},
@@ -3403,8 +3323,6 @@ function buildCozySideNav(){
   {icon:'🏋️',label:'Workout',target:'body-measurements'},
   {icon:'🌿',label:'Health',target:'health'},
   {icon:'📦',label:'Post Tracker',target:'post-tracker'},
-  {icon:'📚',label:'Lessons',target:'lessons'},
-  {icon:'📚',label:'Lessons',target:'lessons'},
   
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
