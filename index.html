@@ -2747,12 +2747,12 @@ async function renderEarnedBadgesTop(records){
   const original=files[0]?.file?.url||files[0]?.external?.url||'';
   const image=readBadgeImageOverrides()[p.id]||original;
   const visual=image
-   ?'<img src="'+esc(image)+'" alt="" loading="lazy" style="width:92px;height:92px;object-fit:contain;display:block">'
+   ?'<img src="'+esc(image)+'" alt="" loading="lazy" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;max-width:none;object-fit:contain;display:block">'
    :'<span aria-hidden="true" style="font-size:38px;line-height:1">'+esc(emoji)+'</span>';
   const dateValue=recordProp(p,'Date Unlocked');
   const date=dateValue?.start||dateValue||'';
   return '<div data-ve-surface-key="badge-'+esc(p.id)+'" data-badge-image-id="'+esc(p.id)+'" style="min-width:94px;max-width:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:10px 8px;border:1px solid color-mix(in srgb,var(--season-accent,#c78caf) 34%,transparent);border-radius:16px;background:color-mix(in srgb,var(--season-card,#fffdfd) 54%,transparent);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);text-align:center;cursor:pointer">'+
-   '<div style="width:64px;height:64px;display:grid;place-items:center">'+visual+'</div>'+
+   '<div style="width:64px;height:64px;position:relative;display:grid;place-items:center;flex:0 0 64px">'+visual+'</div>'+
    '<strong style="font-size:11px;line-height:1.35;overflow-wrap:anywhere;color:#765d78">'+esc(title)+'</strong>'+
    (date?'<span style="font-size:9px;color:var(--muted)">'+esc(date)+'</span>':'')+
   '</div>';
