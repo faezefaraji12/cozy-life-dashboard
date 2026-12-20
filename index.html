@@ -2906,7 +2906,7 @@ function renderJournalArchive(){
  const grid=document.getElementById('journalArchiveGrid'),count=document.getElementById('journalArchiveCount');if(!grid||!count)return;
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-183);
  const entries=Object.keys(data.notes||{}).concat(Object.keys(data.moods||{}),Object.keys(data.notePhotos||{}));
- const keys=[...new Set(entries)].filter(k=>{const d=new Date(k+'T12:00:00');return !Number.isNaN(d.getTime())&&d>=cutoff&&d<=new Date()&&(String(data.notes[k]||'').trim()||data.moods[k]||data.notePhotos[k])}).sort((a,b)=>b.localeCompare(a));
+ const keys=[...new Set(entries)].filter(k=>{const d=new Date(k+'T12:00:00');return !Number.isNaN(d.getTime())&&d>=cutoff&&k<=todayKey()&&(String(data.notes[k]||'').trim()||data.moods[k]||data.notePhotos[k])}).sort((a,b)=>b.localeCompare(a));
  count.textContent=keys.length+' memories';
  grid.innerHTML=keys.length?keys.map(k=>{
   const date=new Date(k+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -2926,9 +2926,19 @@ document.getElementById('journalArchiveGrid').addEventListener('click',e=>{
  catch(_){alert('Could not update browser storage.')}
 });
 document.getElementById('saveJournalToday').addEventListener('click',()=>{
- const key=todayKey();data.notes[key]=document.getElementById('notes').value;
- try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderJournalArchive();const status=document.getElementById('journalSaveStatus');if(status)status.textContent='✓ Today’s note, mood, and photo are saved on this device.'}
- catch(_){const status=document.getElementById('journalSaveStatus');if(status)status.textContent='Could not save. Please export a backup and free some browser storage.'}
+ const key=todayKey(),note=document.getElementById('notes').value;
+ data.notes[key]=note;
+ try{
+  localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));
+  renderJournalArchive();
+  const status=document.getElementById('journalSaveStatus');
+  if(status)status.textContent='✓ Saved on this device.';
+  const button=document.getElementById('saveJournalToday');
+  if(button){button.textContent='✓ Saved';setTimeout(()=>{button.textContent='♡ Save today’s memory'},1800)}
+ }catch(error){
+  const status=document.getElementById('journalSaveStatus');
+  if(status)status.textContent='Save failed: '+(error&&error.message?error.message:'browser storage is unavailable');
+ }
 });
 document.getElementById('moodOptions').addEventListener('click',e=>{
  const btn=e.target.closest('[data-mood]');if(!btn)return;const key=todayKey(),mood=btn.dataset.mood;
