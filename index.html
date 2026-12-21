@@ -4025,6 +4025,10 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    });
    const dataSection=[...wrap.querySelectorAll('.section')].find(el=>/Your Data/i.test(el.textContent||''));
    if(dataSection){dataSection.hidden=false;const owner=dataSection.closest('[data-ve-movable="true"]');if(owner){owner.dataset.dashboardPages='settings';owner.dataset.dashboardPage='settings';owner.hidden=false;}}
+   /* Keep the Cloud Data connection card visible on Settings even when the Visual Editor wraps movable blocks. */
+   const cloudSection=[...wrap.querySelectorAll('.section')].find(el=>/Cloud Data/i.test(el.textContent||''));
+   const cloudCard=wrap.querySelector('#cloudSignIn')?.closest('.card');
+   [cloudSection,cloudCard].forEach(el=>{if(!el)return;el.hidden=false;const owner=el.closest('[data-ve-movable="true"]');if(owner){owner.dataset.dashboardPages='settings';owner.dataset.dashboardPage='settings';owner.hidden=false;}});
   }
   renderSectionManager();
  }
