@@ -5902,8 +5902,11 @@ scan();
 
 <style id="calendar-sticker-image-size-fix">
 /* Enlarge the uploaded artwork itself; keep the surrounding sticker frame unchanged. */
-#calendarStickerCorner.has-sticker #calendarMonthSticker{transform:scale(1.42);transform-origin:center center;padding:0!important;width:100%;height:100%;object-fit:contain;max-width:none}
-@media(max-width:600px){#calendarStickerCorner.has-sticker #calendarMonthSticker{transform:scale(1.42)}}
+#calendarStickerCorner.has-sticker{overflow:visible!important}
+#calendarStickerCorner.has-sticker #calendarMonthSticker{transform:scale(2.35);transform-origin:center center;padding:0!important;width:100%;height:100%;object-fit:contain;max-width:none;position:relative;z-index:2;pointer-events:none}
+#calendarStickerCorner.has-sticker .calendar-sticker-button{z-index:4}
+#calendarStickerCorner.has-sticker .calendar-sticker-remove{z-index:5}
+@media(max-width:600px){#calendarStickerCorner.has-sticker #calendarMonthSticker{transform:scale(2.35)}}
 </style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
