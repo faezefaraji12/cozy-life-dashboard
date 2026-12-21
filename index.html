@@ -5899,6 +5899,12 @@ const nav=document.querySelector(".cozy-side-nav");document.addEventListener("cl
 scan();
 })();
 </script>
+
+<style id="calendar-sticker-image-size-fix">
+/* Enlarge the uploaded artwork itself; keep the surrounding sticker frame unchanged. */
+#calendarStickerCorner.has-sticker #calendarMonthSticker{transform:scale(1.42);transform-origin:center center;padding:0!important;width:100%;height:100%;object-fit:contain;max-width:none}
+@media(max-width:600px){#calendarStickerCorner.has-sticker #calendarMonthSticker{transform:scale(1.42)}}
+</style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
