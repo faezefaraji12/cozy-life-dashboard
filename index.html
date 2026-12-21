@@ -6229,7 +6229,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
 .lessons-class-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(113,86,120,.11)}
 .lessons-class-cover{height:142px;width:100%;display:grid;place-items:center;object-fit:cover;background:linear-gradient(135deg,#f8e9ef,#eeeafa 60%,#e8f2f1);font-size:45px;color:#aa8eae}
 .lessons-class-info{padding:14px 15px 16px}.lessons-class-info strong{display:block;color:#715b78;font-size:16px}.lessons-class-info small{display:block;margin-top:5px;color:#a18fa5;font-size:11px}
-.lessons-card-delete{position:absolute;right:10px;top:10px;width:30px;height:30px;border:1px solid #ffffffb8;border-radius:50%;background:#fffaf0d9;color:#9e7184;cursor:pointer}
+.lessons-card-delete{position:absolute;right:10px;top:10px;width:30px;height:30px;border:1px solid #ffffffb8;border-radius:50%;background:#fffaf0d9;color:#9e7184;cursor:pointer}.lessons-card-edit{position:absolute;left:10px;top:10px;width:30px;height:30px;border:1px solid #ffffffb8;border-radius:50%;background:#fffaf0e8;color:#806b87;cursor:pointer;z-index:2}
 .lessons-form{margin-top:15px;padding:17px;border:1px solid #eee2ed;border-radius:19px;background:linear-gradient(135deg,#fffdfd,#faf6fc)}
 .lessons-form h3{margin:0 0 12px;color:#765f7c;font-size:15px}
 .lessons-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -6283,7 +6283,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   ];
  }
  state.classes=state.classes.filter(c=>c&&typeof c.id==="string").map(c=>({...c,courses:Array.isArray(c.courses)?c.courses.map(co=>({...co,sessions:Array.isArray(co.sessions)?co.sessions:[]})):[]}));
- let activeClassId=null,ui={classForm:false,courseForm:false,sessionCourseId:null,editSessionId:null,parsedSong:null};
+ let activeClassId=null,ui={classForm:false,editClassId:null,courseForm:false,sessionCourseId:null,editSessionId:null,parsedSong:null};
  let statusText="";
  const persist=()=>{
   try{
@@ -6337,7 +6337,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   if(!active)activeClassId=null;
   const classCards=state.classes.map(c=>{
    const count=c.courses.reduce((n,co)=>n+(co.mode==="checklist"?(co.items||[]).length:co.sessions.length),0);
-   return '<article class="lessons-class-card" data-open-class="'+esc(c.id)+'">'+(c.cover?'<img class="lessons-class-cover" src="'+esc(c.cover)+'" alt="">':'<div class="lessons-class-cover">'+classIcon(c)+'</div>')+'<button type="button" class="lessons-card-delete" data-delete-class="'+esc(c.id)+'" title="Remove class" aria-label="Remove class">×</button><div class="lessons-class-info"><strong>'+esc(c.name)+'</strong><small>'+count+' sessions · '+c.courses.length+' courses</small></div></article>';
+   return '<article class="lessons-class-card" data-open-class="'+esc(c.id)+'">'+(c.cover?'<img class="lessons-class-cover" src="'+esc(c.cover)+'" alt="">':'<div class="lessons-class-cover">'+classIcon(c)+'</div>')+'<button type="button" class="lessons-card-delete" data-delete-class="'+esc(c.id)+'" title="Remove class" aria-label="Remove class">×</button><button type="button" class="lessons-card-edit" data-edit-class="'+esc(c.id)+'" title="Edit class cover" aria-label="Edit class cover">✎</button><div class="lessons-class-info"><strong>'+esc(c.name)+'</strong><small>'+count+' sessions · '+c.courses.length+' courses</small></div></article>';
   }).join("");
   let workspace="";
   if(active){
@@ -6360,7 +6360,11 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
    }).join("");
    workspace='<div class="lessons-workspace"><div class="lessons-workspace-head"><button type="button" class="lessons-btn soft" data-back-classes>← Classes</button>'+(active.cover?'<img src="'+esc(active.cover)+'" alt="">':'<div class="lessons-class-symbol">'+classIcon(active)+'</div>')+'<div class="lessons-workspace-title"><h2>'+esc(active.name)+'</h2><small>'+classLabel(active)+'</small></div><button type="button" class="lessons-btn" data-add-course>＋ Add New Course</button></div>'+(ui.courseForm?renderCourseForm():"")+'<div class="lessons-course-list">'+(courses||'<div class="lessons-empty">No courses yet. Add your first course ♡</div>')+'</div></div>';
   }
-  page.innerHTML='<div class="lessons-hero"><div><div class="lessons-kicker">LEARN · PRACTICE · GROW</div><h2>Lessons ✿</h2><p>Your classes, courses and little learning milestones.</p></div><button type="button" class="lessons-btn" data-add-class>＋ Add Class</button></div>'+(ui.classForm?renderClassForm():"")+'<div class="lessons-class-grid" '+(active?'hidden':"")+'>'+(classCards||'<div class="lessons-empty">Add your first class to get started ♡</div>')+'</div>'+workspace+'<div class="lessons-status" id="lessonsStatus">'+esc(statusText||(window.cozyCloudSync?.ready?"✓ Cloud sync connected.":token()?"Cloud sync is connecting…":"Saved on this device · Sign in to Cloud Data to sync."))+'</div>';
+  page.innerHTML='<div class="lessons-hero"><div><div class="lessons-kicker">LEARN · PRACTICE · GROW</div><h2>Lessons ✿</h2><p>Your classes, courses and little learning milestones.</p></div><button type="button" class="lessons-btn" data-add-class>＋ Add Class</button></div>'+(ui.classForm?renderClassForm():"")+(ui.editClassId?renderClassEditForm():"")+'<div class="lessons-class-grid" '+(active?'hidden':"")+'>'+(classCards||'<div class="lessons-empty">Add your first class to get started ♡</div>')+'</div>'+workspace+'<div class="lessons-status" id="lessonsStatus">'+esc(statusText||(window.cozyCloudSync?.ready?"✓ Cloud sync connected.":token()?"Cloud sync is connecting…":"Saved on this device · Sign in to Cloud Data to sync."))+'</div>';
+ }
+ function renderClassEditForm(){
+  const c=state.classes.find(x=>x.id===ui.editClassId);if(!c)return "";
+  return '<form class="lessons-form" id="lessonsClassEditForm"><h3>✎ Edit '+esc(c.name)+' cover</h3>'+(c.cover?'<img src="'+esc(c.cover)+'" alt="Current class cover" style="display:block;width:100%;max-width:260px;max-height:150px;object-fit:cover;border-radius:14px;margin:0 0 12px">' : '<div class="lessons-muted">No cover image selected yet.</div>')+'<div class="lessons-field full"><label>Choose a cover image · under 350 KB</label><input type="file" name="cover" accept="image/*"></div><div class="lessons-field full"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="removeCover" style="width:auto"> Remove current cover</label></div><div class="lessons-form-actions"><button type="button" class="lessons-btn soft" data-cancel-class-edit>Cancel</button><button class="lessons-btn" type="submit">Save cover</button></div></form>';
  }
  function renderClassForm(){
   return '<form class="lessons-form" id="lessonsClassForm"><h3>＋ Create a class</h3><div class="lessons-form-grid"><div class="lessons-field"><label>Class name</label><input name="name" required maxlength="70" placeholder="Python, Ukulele…"></div><div class="lessons-field"><label>Workspace type</label><select name="type"><option value="python">Python</option><option value="ukulele">Ukulele</option><option value="custom">Other / Custom</option></select></div><div class="lessons-field full"><label>Cover image · optional · under 350 KB</label><input type="file" name="cover" accept="image/*"></div></div><div class="lessons-form-actions"><button type="button" class="lessons-btn soft" data-cancel-class>Cancel</button><button class="lessons-btn" type="submit">Create class</button></div></form>';
@@ -6424,6 +6428,8 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
  }
  document.addEventListener("change",e=>{const input=e.target;if(!input.matches?.("#cozyLessonsPage input[name=\"difficultyStars\"]"))return;const form=input.closest("form");const value=Number(input.value)||0;form?.querySelectorAll(".lessons-star-option").forEach(option=>{option.classList.toggle("active",Number(option.querySelector("input")?.value)<=value)});});
  page.addEventListener("click",async e=>{
+  const editClass=e.target.closest("[data-edit-class]");if(editClass){ui.editClassId=editClass.dataset.editClass;ui.classForm=false;render();return}
+  if(e.target.closest("[data-cancel-class-edit]")){ui.editClassId=null;render();return}
   const addClass=e.target.closest("[data-add-class]");if(addClass){ui.classForm=!ui.classForm;render();return}
   if(e.target.closest("[data-cancel-class]")){ui.classForm=false;render();return}
   if(e.target.closest("[data-add-course]")){ui.courseForm=!ui.courseForm;render();return}
@@ -6448,6 +6454,10 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
  page.addEventListener("submit",async e=>{
   e.preventDefault();const form=e.target;
   const outlineForm=form.closest("[data-outline-add]");if(outlineForm){const c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===outlineForm.dataset.outlineAdd),itemInput=outlineForm.elements.namedItem("item"),name=itemInput?.value.trim()||"";if(co&&name){co.items=Array.isArray(co.items)?co.items:[];co.items.push({id:uid("item"),name,done:false});if(persist())render()}return}
+  if(form.id==="lessonsClassEditForm"){
+   const c=state.classes.find(x=>x.id===ui.editClassId);if(!c)return;
+   try{const file=form.elements.cover.files?.[0],newCover=await readCover(form.elements.cover);if(form.elements.removeCover.checked)c.cover="";else if(file)c.cover=newCover;ui.editClassId=null;if(persist())render()}catch(error){const status=$("lessonsStatus");if(status)status.textContent=error.message}return;
+  }
   if(form.id==="lessonsClassForm"){
    const name=form.elements.name.value.trim();if(!name)return;
    try{const cover=await readCover(form.elements.cover);const type=form.elements.type.value;state.classes.push({id:uid("class"),name,type,cover,courses:[]});ui.classForm=false;if(persist())render()}catch(error){const status=$("lessonsStatus");if(status)status.textContent=error.message}return;
