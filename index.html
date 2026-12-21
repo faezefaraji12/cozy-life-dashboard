@@ -2422,6 +2422,14 @@ html body .chick-dock .pip-shadow{
   <button class="ve-mode" data-ve-mode="sticker" type="button">✿ Stickers</button>
   <button class="ve-mode" data-ve-mode="section" type="button">＋ Sections</button>
  </div>
+ <div class="ve-submenu" id="veCalendarStickerMenu">
+  <strong>🗓️ Calendar Sticker Studio</strong>
+  <p>Select a month in the calendar, then adjust that month’s sticker here. Drag the sliders to resize or reposition it.</p>
+  <div class="ve-control"><label for="veCalendarStickerSize">Sticker size · <span id="veCalendarStickerSizeValue">520</span> px</label><input id="veCalendarStickerSize" type="range" min="100" max="900" step="10" value="520"></div>
+  <div class="ve-control"><label for="veCalendarStickerX">Move left / right · <span id="veCalendarStickerXValue">0</span> px</label><input id="veCalendarStickerX" type="range" min="-350" max="350" step="5" value="0"></div>
+  <div class="ve-control"><label for="veCalendarStickerY">Move up / down · <span id="veCalendarStickerYValue">0</span> px</label><input id="veCalendarStickerY" type="range" min="-350" max="350" step="5" value="0"></div>
+  <div class="ve-mode-tip" id="veCalendarStickerHint">Choose a month that already has a sticker to customize it.</div>
+ </div>
  <div class="ve-submenu" id="veStickerMenu" hidden>
   <strong>✿ Sticker Studio</strong>
   <p>Upload an image or GIF, then drag it onto your dashboard.</p>
@@ -3576,7 +3584,7 @@ buildCozySideNav();
  };
  const CALENDAR_STICKERS_KEY='cozy-monthly-calendar-stickers-v1';
  function readCalendarStickers(){try{const v=JSON.parse(localStorage.getItem(CALENDAR_STICKERS_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch(_){return {}}}
- function renderCalendarSticker(){const stickers=readCalendarStickers(),src=stickers[String(shown.m)]||'';const img=$('calendarMonthSticker'),placeholder=$('calendarStickerPlaceholder'),remove=$('calendarStickerRemove'),corner=$('calendarStickerCorner'),choose=$('calendarStickerChoose');if(!img)return;img.hidden=!src;img.src=src||'';placeholder.hidden=!!src;remove.hidden=!src;corner.classList.remove('controls-open');corner.classList.toggle('has-sticker',!!src);choose.querySelector('span').textContent=src?'✎ Change':'＋ Sticker';choose.setAttribute('aria-label',src?'Change this month’s sticker':'Choose this month’s sticker')}
+ function renderCalendarSticker(){const stickers=readCalendarStickers(),src=stickers[String(shown.m)]||'',layouts=(()=>{try{return JSON.parse(localStorage.getItem('cozy-calendar-sticker-layout-v1')||'{}')}catch(_){return {}}})(),layout=layouts[String(shown.m)]||{size:520,x:0,y:0};const img=$('calendarMonthSticker'),placeholder=$('calendarStickerPlaceholder'),remove=$('calendarStickerRemove'),corner=$('calendarStickerCorner'),choose=$('calendarStickerChoose');if(!img)return;img.hidden=!src;img.src=src||'';placeholder.hidden=!!src;remove.hidden=!src;corner.classList.remove('controls-open');corner.classList.toggle('has-sticker',!!src);corner.dataset.stickerMonth=String(shown.m);img.style.width=layout.size+'px';img.style.height=layout.size+'px';img.style.transform='translate(calc(-50% + '+layout.x+'px),calc(-50% + '+layout.y+'px))';choose.querySelector('span').textContent=src?'✎ Change':'＋ Sticker';choose.setAttribute('aria-label',src?'Change this month’s sticker':'Choose this month’s sticker');document.dispatchEvent(new CustomEvent('cozy-calendar-sticker-month-change',{detail:{month:shown.m,hasSticker:!!src,layout}}))}
  $('calendarMonthSticker').onclick=()=>{$('calendarStickerCorner').classList.toggle('controls-open')};
  $('calendarStickerCorner').addEventListener('keydown',e=>{if(e.key==='Escape')$('calendarStickerCorner').classList.remove('controls-open')});
  // Native label + file input handles the sticker picker without scripted clicks.
@@ -4081,6 +4089,13 @@ $('veStickerInput').addEventListener('change',e=>{
   e.target.value='';
 });
  $('veStickerSize').addEventListener('input',e=>{if(selectedSticker===null)return;const item=state.stickers[selectedSticker];item.size=Number(e.target.value);const img=stickerLayer.querySelector('[data-sticker-index="'+selectedSticker+'"]');if(img)img.style.width=item.size+'px';save();});
+ const calendarStickerControls={size:$('veCalendarStickerSize'),x:$('veCalendarStickerX'),y:$('veCalendarStickerY')};
+ const readCalendarStickerLayout=month=>{try{const all=JSON.parse(localStorage.getItem('cozy-calendar-sticker-layout-v1')||'{}');return all[String(month)]||{size:520,x:0,y:0}}catch(_){return {size:520,x:0,y:0}}};
+ const syncCalendarStickerControls=detail=>{const month=detail?.month??Number(document.getElementById('calendarStickerCorner')?.dataset.stickerMonth||1),layout=detail?.layout||readCalendarStickerLayout(month),hasSticker=detail?.hasSticker??!!document.getElementById('calendarMonthSticker')?.src;calendarStickerControls.size.value=layout.size??520;calendarStickerControls.x.value=layout.x??0;calendarStickerControls.y.value=layout.y??0;$('veCalendarStickerSizeValue').textContent=calendarStickerControls.size.value;$('veCalendarStickerXValue').textContent=calendarStickerControls.x.value;$('veCalendarStickerYValue').textContent=calendarStickerControls.y.value;$('veCalendarStickerHint').textContent=hasSticker?'Adjust the selected month’s sticker. Changes save automatically.':'Upload a sticker for this month first.';Object.values(calendarStickerControls).forEach(control=>control.disabled=!hasSticker)};
+ document.addEventListener('cozy-calendar-sticker-month-change',e=>syncCalendarStickerControls(e.detail));
+ Object.entries(calendarStickerControls).forEach(([axis,control])=>control.addEventListener('input',()=>{const corner=document.getElementById('calendarStickerCorner'),month=corner?.dataset.stickerMonth||'1',layout=readCalendarStickerLayout(month);layout[axis]=Number(control.value);let all={};try{all=JSON.parse(localStorage.getItem('cozy-calendar-sticker-layout-v1')||'{}')}catch(_){}all[String(month)]=layout;localStorage.setItem('cozy-calendar-sticker-layout-v1',JSON.stringify(all));$('veCalendarStickerSizeValue').textContent=layout.size;$('veCalendarStickerXValue').textContent=layout.x;$('veCalendarStickerYValue').textContent=layout.y;const img=document.getElementById('calendarMonthSticker');if(img){img.style.width=layout.size+'px';img.style.height=layout.size+'px';img.style.transform='translate(calc(-50% + '+layout.x+'px),calc(-50% + '+layout.y+'px))'}}));
+ syncCalendarStickerControls({month:Number(document.getElementById('calendarStickerCorner')?.dataset.stickerMonth||1),hasSticker:!document.getElementById('calendarMonthSticker')?.hidden});
+
  $('veRemoveSticker').addEventListener('click',()=>{if(selectedSticker===null)return;state.stickers.splice(selectedSticker,1);selectedSticker=null;save();renderStickers();});
  let stickerDrag=null;
  stickerLayer.addEventListener('pointerdown',e=>{const img=e.target.closest('.ve-sticker');if(!img||!editOn)return;selectedSticker=Number(img.dataset.stickerIndex);$('veStickerSize').value=state.stickers[selectedSticker].size;renderStickers();stickerDrag={index:selectedSticker,x:e.clientX,y:e.clientY,left:state.stickers[selectedSticker].x,top:state.stickers[selectedSticker].y,scrollY:window.scrollY};e.preventDefault();});
@@ -5903,10 +5918,9 @@ scan();
 <style id="calendar-sticker-image-size-fix">
 /* Make the artwork itself dramatically larger without enlarging the sticker frame. */
 #calendarStickerCorner.has-sticker{overflow:visible!important}
-#calendarStickerCorner.has-sticker #calendarMonthSticker{position:absolute!important;left:50%!important;top:50%!important;width:340px!important;height:340px!important;max-width:none!important;max-height:none!important;padding:0!important;object-fit:contain!important;transform:translate(-50%,-50%) scale(1.25)!important;transform-origin:center!important;z-index:2!important;pointer-events:none!important}
+#calendarStickerCorner.has-sticker #calendarMonthSticker{position:absolute!important;left:50%!important;top:50%!important;width:520px;height:520px;max-width:none!important;max-height:none!important;padding:0!important;object-fit:contain!important;transform:translate(-50%,-50%)!important;transform-origin:center!important;z-index:2!important;pointer-events:none!important}
 #calendarStickerCorner.has-sticker .calendar-sticker-button{z-index:6!important}
 #calendarStickerCorner.has-sticker .calendar-sticker-remove{z-index:7!important}
-@media(max-width:600px){#calendarStickerCorner.has-sticker #calendarMonthSticker{width:260px!important;height:260px!important;transform:translate(-50%,-50%) scale(1.2)!important}}
 </style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
@@ -6373,6 +6387,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
    workspace='<div class="lessons-workspace"><div class="lessons-workspace-head"><button type="button" class="lessons-btn soft" data-back-classes>← Classes</button>'+(active.cover?'<img src="'+esc(active.cover)+'" alt="">':'<div class="lessons-class-symbol">'+classIcon(active)+'</div>')+'<div class="lessons-workspace-title"><h2>'+esc(active.name)+'</h2><small>'+classLabel(active)+'</small></div><button type="button" class="lessons-btn" data-add-course>＋ Add New Course</button></div>'+(ui.courseForm?renderCourseForm():"")+'<div class="lessons-course-list">'+(courses||'<div class="lessons-empty">No courses yet. Add your first course ♡</div>')+'</div></div>';
   }
   page.innerHTML='<div class="lessons-hero"><div><div class="lessons-kicker">LEARN · PRACTICE · GROW</div><h2>Lessons ✿</h2><p>Your classes, courses and little learning milestones.</p></div><button type="button" class="lessons-btn" data-add-class>＋ Add Class</button></div>'+(ui.classForm?renderClassForm():"")+(ui.editClassId?renderClassEditForm():"")+'<div class="lessons-class-grid" '+(active?'hidden':"")+'>'+(classCards||'<div class="lessons-empty">Add your first class to get started ♡</div>')+'</div>'+workspace+'<div class="lessons-status" id="lessonsStatus">'+esc(statusText||(window.cozyCloudSync?.ready?"✓ Cloud sync connected.":token()?"Cloud sync is connecting…":"Saved on this device · Sign in to Cloud Data to sync."))+'</div>';
+  page.querySelectorAll('[data-class-card]').forEach(card=>card.addEventListener('click',event=>{if(event.target.closest('button'))return;event.preventDefault();event.stopPropagation();selectedClassMenuId=selectedClassMenuId===card.dataset.classCard?null:card.dataset.classCard;render()}));
  }
  function renderClassEditForm(){
   const c=state.classes.find(x=>x.id===ui.editClassId);if(!c)return "";
