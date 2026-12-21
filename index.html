@@ -2458,7 +2458,7 @@ html body .chick-dock .pip-shadow{
   <div class="ve-control"><label for="veBgColor">Background color</label><input id="veBgColor" type="color" value="#fffaf0"></div>
   <div class="ve-control"><label for="veTextColor">Text color</label><input id="veTextColor" type="color" value="#514253"></div>
   <div class="ve-control"><label for="vePattern">Background pattern</label><select id="vePattern"><option value="plain">Plain</option><option value="paper">Soft paper</option><option value="stripes">Stripes</option><option value="gingham">Gingham</option></select></div>
-  <div class="ve-control" style="grid-column:1/-1"><label for="veTransparent" style="display:flex;align-items:center;gap:9px"><input id="veTransparent" type="checkbox" style="width:18px;height:18px;accent-color:#b77da5"> Transparent background</label></div>
+  <div class="ve-control" style="grid-column:1/-1"><label for="veTransparency">Background transparency <span id="veTransparencyValue">0</span>%</label><input id="veTransparency" type="range" min="0" max="100" step="1" value="0" style="width:100%"></div>
   <div class="ve-control"><label for="veRadius">Corner radius <span id="veRadiusValue">18</span></label><input id="veRadius" type="range" min="0" max="40" value="18"></div>
   <div class="ve-control" style="grid-column:1/-1"><label for="veFontSize">Text size <span id="veFontValue">16</span> px</label><input id="veFontSize" type="range" min="10" max="44" value="16"></div><div class="ve-control" style="grid-column:1/-1"><label for="veAlign">Text alignment</label><select id="veAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></div>
  </div>
@@ -3674,7 +3674,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  let editOn=false,mode='select',selected=null,dragBlock=null,pointerMove=null;
  const toggle=document.getElementById('cozyVisualEditToggle'),panel=document.getElementById('cozyVisualEditorPanel');
  const $=id=>document.getElementById(id);
- const bg=$('veBgColor'),textColor=$('veTextColor'),pattern=$('vePattern'),transparent=$('veTransparent'),radius=$('veRadius'),font=$('veFontSize'),align=$('veAlign');
+ const bg=$('veBgColor'),textColor=$('veTextColor'),pattern=$('vePattern'),transparency=$('veTransparency'),radius=$('veRadius'),font=$('veFontSize'),align=$('veAlign');
  const name=$('veSelectedName'),tip=$('veModeTip');
  const badgeEditButton=$('veChangeBadgeImage');
  if(badgeEditButton)badgeEditButton.addEventListener('click',()=>{const id=badgeEditButton.dataset.badgeId;if(id&&window.cozyOpenBadgeImageEditor)window.cozyOpenBadgeImageEditor(id)});
@@ -3766,6 +3766,22 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   if(pattern==='gingham')el.style.setProperty('background-size','28px 28px,28px 28px,auto','important');
   else el.style.removeProperty('background-size');
  }
+ function applyBackgroundTransparency(el,st){
+  const amount=Math.max(0,Math.min(100,Number(st.transparency)||0)),opacity=1-amount/100;
+  const hex=(st.bg||'#fffaf0').replace('#','');
+  const full=hex.length===3?hex.split('').map(x=>x+x).join(''):hex;
+  const r=parseInt(full.slice(0,2),16)||255,g=parseInt(full.slice(2,4),16)||250,b=parseInt(full.slice(4,6),16)||240;
+  const pattern=st.pattern||'plain';
+  const base='rgba('+r+','+g+','+b+','+opacity+')';
+  let value=base;
+  if(pattern==='paper')value='linear-gradient(135deg,rgba(255,255,255,'+(.48*opacity)+'),rgba(255,255,255,0)), '+base;
+  if(pattern==='stripes')value='repeating-linear-gradient(135deg,rgba(255,255,255,'+(.32*opacity)+') 0 9px,transparent 9px 18px), '+base;
+  if(pattern==='gingham')value='linear-gradient(90deg,rgba(255,255,255,'+(.25*opacity)+') 50%,transparent 50%),linear-gradient(rgba(255,255,255,'+(.25*opacity)+') 50%,transparent 50%), '+base;
+  if(st.image){el.style.setProperty('background','linear-gradient(rgba(255,255,255,'+(amount/100)+'),rgba(255,255,255,'+(amount/100)+')),url("'+st.image+'") center/cover no-repeat','important');return;}
+  el.style.setProperty('background',value,'important');
+  if(pattern==='gingham')el.style.setProperty('background-size','28px 28px,28px 28px,auto','important');
+  else el.style.removeProperty('background-size');
+ }
  function applyTextColor(el,color){
   el.style.setProperty('color',color,'important');
   el.querySelectorAll('h1,h2,h3,p,small,strong,span,label,.kicker,.metric,.sub,.hint').forEach(node=>node.style.setProperty('color',color,'important'));
@@ -3774,7 +3790,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   const key=el.dataset.veSurfaceKey||el.dataset.veTextKey,st=state.styles[key];
   if(!st)return;
   if(st.bg||st.image)applyBackground(el,st);
-  if(st.transparent)el.style.setProperty('background','transparent','important');
+  if(st.transparency!==undefined)applyBackgroundTransparency(el,st);
   if(st.text)applyTextColor(el,st.text);
   if(st.radius!==undefined)el.style.setProperty('border-radius',st.radius+'px','important');
   if(st.align)el.style.setProperty('text-align',st.align,'important');
@@ -3924,7 +3940,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   name.textContent='Selected: '+label.replace(/^surface-|^text-|^section-/,'').replace(/-/g,' ');
   const styleKey=selected.dataset.veTextKey||selected.dataset.veSurfaceKey;
   const st=state.styles[styleKey]||{};
-  bg.value=st.bg||'#fffaf0';textColor.value=st.text||'#514253';pattern.value=st.pattern||'plain';transparent.checked=!!st.transparent;
+  bg.value=st.bg||'#fffaf0';textColor.value=st.text||'#514253';pattern.value=st.pattern||'plain';transparency.value=st.transparency??0;$('veTransparencyValue').textContent=transparency.value;
   radius.value=st.radius??Math.min(40,Math.max(0,parseInt(getComputedStyle(selected).borderRadius)||18));
   font.value=st.fontSize??18;align.value=st.align||'center';
   $('veRadiusValue').textContent=radius.value;$('veFontValue').textContent=font.value;
@@ -4213,14 +4229,11 @@ $('veStickerInput').addEventListener('change',async e=>{
   location.reload();
  });
  bg.addEventListener('input',()=>{
-  const st=selectedStyle();if(!st)return;st.bg=bg.value;st.pattern=pattern.value;st.transparent=false;transparent.checked=false;delete st.image;applyBackground(selected,st);save();
+  const st=selectedStyle();if(!st)return;st.bg=bg.value;st.pattern=pattern.value;delete st.image;applyBackground(selected,st);applyBackgroundTransparency(selected,st);save();
  });
- transparent.addEventListener('change',()=>{
-  const st=selectedStyle();if(!st)return;st.transparent=transparent.checked;
-  if(st.transparent)selected.style.setProperty('background','transparent','important');
-  else if(st.bg||st.image)applyBackground(selected,st);
-  else selected.style.removeProperty('background');
-  save();
+ transparency.addEventListener('input',()=>{
+  $('veTransparencyValue').textContent=transparency.value;
+  const st=selectedStyle();if(!st)return;st.transparency=Number(transparency.value);applyBackgroundTransparency(selected,st);save();
  });
  pattern.addEventListener('change',()=>{
   const st=selectedStyle();if(!st)return;st.pattern=pattern.value;delete st.image;applyBackground(selected,st);save();
