@@ -213,13 +213,16 @@ body{padding-left:250px}
 .cozy-side-link{font-size:12px}
 .cozy-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:22px 0}
 .persian-calendar-card{min-height:480px;padding:26px 28px 22px;background:linear-gradient(145deg,#fffefd,#f8fbf6 60%,#f4f0fb);transition:background .35s,border-color .35s}
-.calendar-theme-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;min-height:118px}
+.calendar-theme-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;min-height:170px}
 .calendar-theme-kicker{font-size:9px;letter-spacing:2px;font-weight:850;color:#9b8998;margin:0 0 7px}
 .calendar-theme-name{display:inline-flex;align-items:center;gap:6px;margin-top:3px;padding:6px 11px;border-radius:20px;background:#ffffffa8;color:#806a7d;font-size:11px;font-weight:800}
-.calendar-sticker-corner{width:128px;height:118px;flex:0 0 128px;position:relative;display:grid;place-items:center;border:1px dashed #d9cbdc;border-radius:20px;background:#ffffff80;overflow:hidden}
-.calendar-sticker-corner img{width:100%;height:100%;object-fit:contain;padding:7px}
-.calendar-sticker-placeholder{font-size:42px;color:#c5a9c1;opacity:.8}
-.calendar-sticker-button,.calendar-sticker-remove{position:absolute!important;bottom:6px;right:6px;padding:5px 8px!important;border-radius:10px!important;font-size:9px!important;background:#fffF!important;box-shadow:0 2px 8px #72556b20}
+.calendar-sticker-corner{width:184px;height:170px;flex:0 0 184px;position:relative;display:grid;place-items:center;border:1px dashed #d9cbdc;border-radius:22px;background:#ffffff80;overflow:hidden}
+.calendar-sticker-corner img{width:100%;height:100%;object-fit:contain;padding:10px 10px 38px}
+.calendar-sticker-placeholder{font-size:66px;color:#c5a9c1;opacity:.8}
+.calendar-sticker-button,.calendar-sticker-remove{position:absolute!important;bottom:7px;right:7px;padding:7px 11px!important;border-radius:11px!important;font-size:10px!important;background:#fffF!important;box-shadow:0 2px 8px #72556b20;z-index:3}
+.calendar-sticker-button{display:grid;place-items:center;cursor:pointer;min-height:30px}
+.calendar-sticker-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:4}
+.calendar-sticker-remove{z-index:5}
 .calendar-sticker-remove{right:auto;left:6px;width:24px;padding:4px!important;color:#a66b7d!important}
 .persian-calendar-card .calendar-head{margin:12px 0 14px}
 .persian-calendar-card .calendar-head{direction:ltr}
@@ -2298,7 +2301,7 @@ html body .chick-dock .pip-shadow{
 <section id="cozy-tools" class="cozy-tools" aria-label="Persian calendar and focus timer">
  <div class="cozy-tool-card persian-calendar-card" id="persianCalendarCard" data-month-theme="nowruz">
   <div class="calendar-theme-heading"><div><h3 class="cozy-tool-title">🗓️ تقویم شمسی</h3><div class="cozy-tool-sub" id="calendarDualDate">Today’s date</div><div class="calendar-theme-name" id="calendarThemeName" aria-hidden="true" hidden></div></div>
-   <div class="calendar-sticker-corner" id="calendarStickerCorner"><img id="calendarMonthSticker" alt="Monthly sticker" hidden><div class="calendar-sticker-placeholder" id="calendarStickerPlaceholder">✿</div><button type="button" class="calendar-sticker-button" id="calendarStickerChoose" title="Choose this month's sticker">＋ Sticker</button><button type="button" class="calendar-sticker-remove" id="calendarStickerRemove" title="Remove this month's sticker" hidden>×</button><input id="calendarStickerInput" type="file" accept="image/png,image/gif,image/jpeg,image/webp" hidden></div>
+   <div class="calendar-sticker-corner" id="calendarStickerCorner"><img id="calendarMonthSticker" alt="Monthly sticker" hidden><div class="calendar-sticker-placeholder" id="calendarStickerPlaceholder">✿</div><label class="calendar-sticker-button" id="calendarStickerChoose" title="Choose this month's sticker"><span>＋ Sticker</span><input id="calendarStickerInput" type="file" accept="image/png,image/gif,image/jpeg,image/webp" aria-label="Choose calendar sticker"></label><button type="button" class="calendar-sticker-remove" id="calendarStickerRemove" title="Remove this month's sticker" hidden>×</button></div>
   </div>
   <div class="calendar-head"><button id="calendarPrev" aria-label="ماه بعد">›</button><strong id="calendarMonth"></strong><button id="calendarNext" aria-label="ماه قبل">‹</button></div>
   <div class="calendar-grid" id="calendarGrid"></div>
@@ -3573,20 +3576,10 @@ buildCozySideNav();
  };
  const CALENDAR_STICKERS_KEY='cozy-monthly-calendar-stickers-v1';
  function readCalendarStickers(){try{const v=JSON.parse(localStorage.getItem(CALENDAR_STICKERS_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch(_){return {}}}
- function renderCalendarSticker(){const stickers=readCalendarStickers(),src=stickers[String(shown.m)]||'';const img=$('calendarMonthSticker'),placeholder=$('calendarStickerPlaceholder'),remove=$('calendarStickerRemove'),corner=$('calendarStickerCorner'),choose=$('calendarStickerChoose');if(!img)return;img.hidden=!src;img.src=src||'';placeholder.hidden=!!src;remove.hidden=!src;corner.classList.remove('controls-open');corner.classList.toggle('has-sticker',!!src);choose.textContent=src?'✎':'＋ Sticker';choose.setAttribute('aria-label',src?'Change this month’s sticker':'Choose this month’s sticker')}
+ function renderCalendarSticker(){const stickers=readCalendarStickers(),src=stickers[String(shown.m)]||'';const img=$('calendarMonthSticker'),placeholder=$('calendarStickerPlaceholder'),remove=$('calendarStickerRemove'),corner=$('calendarStickerCorner'),choose=$('calendarStickerChoose');if(!img)return;img.hidden=!src;img.src=src||'';placeholder.hidden=!!src;remove.hidden=!src;corner.classList.remove('controls-open');corner.classList.toggle('has-sticker',!!src);choose.querySelector('span').textContent=src?'✎ Change':'＋ Sticker';choose.setAttribute('aria-label',src?'Change this month’s sticker':'Choose this month’s sticker')}
  $('calendarMonthSticker').onclick=()=>{$('calendarStickerCorner').classList.toggle('controls-open')};
  $('calendarStickerCorner').addEventListener('keydown',e=>{if(e.key==='Escape')$('calendarStickerCorner').classList.remove('controls-open')});
- $('calendarStickerChoose').onclick=e=>{
-  e.preventDefault();e.stopPropagation();
-  const input=$('calendarStickerInput');
-  if(!input)return;
-  try{
-   if(typeof input.showPicker==="function")input.showPicker();
-   else input.click();
-  }catch(_){
-   try{input.click()}catch(error){const note=$('calendarToday');if(note)note.textContent='برای انتخاب استیکر، مرورگر اجازه باز کردن فایل را نداد. صفحه را تازه‌سازی کن و دوباره امتحان کن.'}
-  }
- };
+ // Native label + file input handles the sticker picker without scripted clicks.
  $('calendarStickerRemove').onclick=()=>{const stickers=readCalendarStickers();delete stickers[String(shown.m)];localStorage.setItem(CALENDAR_STICKERS_KEY,JSON.stringify(stickers));renderCalendarSticker()};
  $('calendarStickerInput').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!/^image\/(png|gif|jpeg|webp)$/.test(file.type)){alert('Please choose a PNG, GIF, JPG or WebP image.');e.target.value='';return}if(file.size>2700000){alert('Please choose a sticker smaller than 2.7 MB so it can sync across your devices.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const stickers=readCalendarStickers();stickers[String(shown.m)]=reader.result;try{localStorage.setItem(CALENDAR_STICKERS_KEY,JSON.stringify(stickers));renderCalendarSticker()}catch(_){alert('Could not save this sticker. Please choose a smaller file.')}};reader.onerror=()=>alert('Could not read this image.');reader.readAsDataURL(file);e.target.value=''};
  function drawCalendar(){const start=monthStart(shown.y,shown.m),next=shown.m===12?monthStart(shown.y+1,1):monthStart(shown.y,shown.m+1),count=Math.round((next-start)/86400000),offset=(start.getDay()+1)%7;
