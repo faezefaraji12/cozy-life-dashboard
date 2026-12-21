@@ -3708,7 +3708,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  }
  state.customSections.forEach(makeCustomSection);
  const movable=[...wrap.querySelectorAll('[data-ve-movable="true"]')];
- function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Not enough browser storage. Please choose a smaller background image.');}}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Browser storage is full. Sticker images are optimized automatically; remove older photos or backgrounds only if this message continues. Your existing data has not been deleted.');}}
  function applyPageBackground(){
   let layer=document.getElementById('cozyPageBackgroundLayer');
   if(!layer){layer=document.createElement('div');layer.id='cozyPageBackgroundLayer';layer.setAttribute('aria-hidden','true');document.body.prepend(layer);}
@@ -4082,10 +4082,27 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   for(let i=0;i<fixed.length;i+=0x8000)out+=String.fromCharCode(...fixed.subarray(i,i+0x8000));
   return 'data:image/gif;base64,'+btoa(out);
  }
-$('veStickerInput').addEventListener('change',e=>{
+async function compressStickerDataUrl(dataUrl){
+  if(typeof dataUrl!=='string'||!/^data:image\/(png|jpeg|webp)/i.test(dataUrl))return dataUrl;
+  try{
+   const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=dataUrl});
+   const max=420,scale=Math.min(1,max/Math.max(image.width,image.height));
+   if(scale===1&&dataUrl.length<45000)return dataUrl;
+   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+   const compact=canvas.toDataURL('image/webp',.68);
+   return compact.length<dataUrl.length?compact:dataUrl;
+  }catch(_){return dataUrl}
+ }
+$('veStickerInput').addEventListener('change',async e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
   if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
-  const addSticker=dataUrl=>{state.stickers.push({src:dataUrl,page:window.cozyActivePage||'overview',x:42,y:(window.scrollY+innerHeight*.38)/innerHeight*100,size:100});selectedSticker=state.stickers.length-1;try{save();renderStickers();$('veStickerSize').value=100;}catch(_){alert('This image is too large. Please use a smaller sticker image.');}};
+  const addSticker=async dataUrl=>{
+   const optimized=await compressStickerDataUrl(dataUrl);
+   state.stickers.push({src:optimized,page:window.cozyActivePage||'overview',x:42,y:(window.scrollY+innerHeight*.38)/innerHeight*100,size:100});
+   selectedSticker=state.stickers.length-1;
+   save();renderStickers();$('veStickerSize').value=100;
+  };
   if(file.type==='image/gif'||/\.gif$/i.test(file.name)){
    const reader=new FileReader();reader.onload=()=>{try{const bytes=gifLoopForever(reader.result);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));addSticker('data:image/gif;base64,'+btoa(binary));}catch(_){alert('This GIF could not be processed.');}};reader.readAsArrayBuffer(file);
   }else{
@@ -4093,6 +4110,8 @@ $('veStickerInput').addEventListener('change',e=>{
   }
   e.target.value='';
 });
+ // Shrink older static stickers once, reclaiming space without changing their positions or sizes.
+ (async()=>{let changed=false;for(const item of state.stickers){if(item?.src&&/^data:image\/(png|jpeg|webp)/i.test(item.src)){const compact=await compressStickerDataUrl(item.src);if(compact.length<item.src.length){item.src=compact;changed=true;}}}if(changed){save();renderStickers();}})();
  $('veStickerSize').addEventListener('input',e=>{if(selectedSticker===null)return;const item=state.stickers[selectedSticker];item.size=Number(e.target.value);const img=stickerLayer.querySelector('[data-sticker-index="'+selectedSticker+'"]');if(img)img.style.width=item.size+'px';save();});
  const calendarStickerControls={size:$('veCalendarStickerSize'),x:$('veCalendarStickerX'),y:$('veCalendarStickerY')};
  const replaceCalendarStickerButton=$('veCalendarStickerReplace');
@@ -4115,7 +4134,13 @@ $('veStickerInput').addEventListener('change',e=>{
   const status=$('veModeTip');
   try{
    save();
-   localStorage.setItem('cozy-dashboard-visual-editor-default-v1',JSON.stringify(state));
+   const defaultSnapshot=JSON.parse(JSON.stringify(state));
+   // Keep large image payloads only in the live editor record, not duplicated in the reset snapshot.
+   defaultSnapshot.stickers=(defaultSnapshot.stickers||[]).map(({src,...item})=>item);
+   if(defaultSnapshot.pageBackground)defaultSnapshot.pageBackground={...defaultSnapshot.pageBackground,image:''};
+   Object.keys(defaultSnapshot.styles||{}).forEach(key=>{if(defaultSnapshot.styles[key])delete defaultSnapshot.styles[key].image;});
+   (defaultSnapshot.customSections||[]).forEach(item=>{if(item)delete item.image;});
+   localStorage.setItem('cozy-dashboard-visual-editor-default-v1',JSON.stringify(defaultSnapshot));
   }catch(error){alert('Could not save your default layout in this browser.');return;}
   if(window.cozyCloudSync?.ready){
    if(status)status.textContent='Saving your layout to Cloud…';
@@ -4165,7 +4190,14 @@ $('veStickerInput').addEventListener('change',e=>{
    ?'Restore your confirmed default dashboard layout? Changes made after the last Done will be reset. Your habits, goals, XP, badges, photos, and cloud data will not be deleted.'
    :'No confirmed default layout has been saved yet. Reset to the original dashboard layout? Your habits and cloud data will not be deleted.'))return;
   if(savedDefault&&typeof savedDefault==='object'){
-   try{localStorage.setItem(KEY,JSON.stringify(savedDefault))}catch(error){alert('Could not restore your saved default layout.');return;}
+   try{
+    // Reset layout settings while retaining the actual sticker/background image files.
+    savedDefault.stickers=state.stickers;
+    if(state.pageBackground)savedDefault.pageBackground=state.pageBackground;
+    Object.keys(state.styles||{}).forEach(key=>{if(state.styles[key]?.image){savedDefault.styles=savedDefault.styles||{};savedDefault.styles[key]={...(savedDefault.styles[key]||{}),image:state.styles[key].image};}});
+    (savedDefault.customSections||[]).forEach(item=>{const current=(state.customSections||[]).find(x=>x.id===item.id);if(current?.image)item.image=current.image;});
+    localStorage.setItem(KEY,JSON.stringify(savedDefault));
+   }catch(error){alert('Could not restore your saved default layout.');return;}
   }else localStorage.removeItem(KEY);
   location.reload();
  });
