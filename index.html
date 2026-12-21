@@ -3449,6 +3449,15 @@ function buildCozySideNav(){
   const valid=config.some(item=>item.target===id)?id:'overview';
   const pages=[...main.children];
   pages.forEach(el=>{const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');el.hidden=!(assigned.includes('shared')||assigned.includes(valid));});
+  // Keep the Overview badge and journey panels attached to Overview even when the Visual Editor wraps movable blocks.
+  if(valid==='overview'){
+   ['#earnedBadgesTop','#sixMonthJourney','#overviewAchievementCollection','#overviewMonthlyReport'].forEach(selector=>{
+    const panel=main.querySelector(selector);if(!panel)return;
+    const owner=panel.closest('[data-ve-movable="true"]');
+    if(owner){owner.dataset.dashboardPages='overview';owner.dataset.dashboardPage='overview';owner.hidden=false;}
+    panel.hidden=false;
+   });
+  }
   // Finance is a dedicated page: enforce its visibility after the generic page filter.
   const financeCard=main.querySelector('#financePage');
   const financeHeading=[...main.children].find(el=>el.classList.contains('section')&&el.querySelector('h3')?.textContent.includes('Finance'));
