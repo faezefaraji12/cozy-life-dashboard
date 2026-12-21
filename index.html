@@ -6229,7 +6229,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
 .lessons-class-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(113,86,120,.11)}
 .lessons-class-cover{height:142px;width:100%;display:grid;place-items:center;object-fit:cover;background:linear-gradient(135deg,#f8e9ef,#eeeafa 60%,#e8f2f1);font-size:45px;color:#aa8eae}
 .lessons-class-info{padding:14px 15px 16px}.lessons-class-info strong{display:block;color:#715b78;font-size:16px}.lessons-class-info small{display:block;margin-top:5px;color:#a18fa5;font-size:11px}
-.lessons-card-delete{position:absolute;right:10px;top:10px;width:30px;height:30px;border:1px solid #ffffffb8;border-radius:50%;background:#fffaf0d9;color:#9e7184;cursor:pointer}.lessons-card-edit{position:absolute;left:10px;top:10px;width:30px;height:30px;border:1px solid #ffffffb8;border-radius:50%;background:#fffaf0e8;color:#806b87;cursor:pointer;z-index:2}
+.lessons-class-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 13px}.lessons-class-actions .lessons-btn{padding:8px 10px;font-size:11px}
 .lessons-form{margin-top:15px;padding:17px;border:1px solid #eee2ed;border-radius:19px;background:linear-gradient(135deg,#fffdfd,#faf6fc)}
 .lessons-form h3{margin:0 0 12px;color:#765f7c;font-size:15px}
 .lessons-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -6283,7 +6283,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   ];
  }
  state.classes=state.classes.filter(c=>c&&typeof c.id==="string").map(c=>({...c,courses:Array.isArray(c.courses)?c.courses.map(co=>({...co,sessions:Array.isArray(co.sessions)?co.sessions:[]})):[]}));
- let activeClassId=null,ui={classForm:false,editClassId:null,courseForm:false,sessionCourseId:null,editSessionId:null,parsedSong:null};
+ let activeClassId=null,selectedClassMenuId=null,ui={classForm:false,editClassId:null,courseForm:false,sessionCourseId:null,editSessionId:null,parsedSong:null};
  let statusText="";
  const persist=()=>{
   try{
@@ -6337,7 +6337,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   if(!active)activeClassId=null;
   const classCards=state.classes.map(c=>{
    const count=c.courses.reduce((n,co)=>n+(co.mode==="checklist"?(co.items||[]).length:co.sessions.length),0);
-   return '<article class="lessons-class-card" data-open-class="'+esc(c.id)+'">'+(c.cover?'<img class="lessons-class-cover" src="'+esc(c.cover)+'" alt="">':'<div class="lessons-class-cover">'+classIcon(c)+'</div>')+'<button type="button" class="lessons-card-delete" data-delete-class="'+esc(c.id)+'" title="Remove class" aria-label="Remove class">×</button><button type="button" class="lessons-card-edit" data-edit-class="'+esc(c.id)+'" title="Edit class cover" aria-label="Edit class cover">✎</button><div class="lessons-class-info"><strong>'+esc(c.name)+'</strong><small>'+count+' sessions · '+c.courses.length+' courses</small></div></article>';
+   return '<article class="lessons-class-card" data-class-card="'+esc(c.id)+'" tabindex="0" role="button" aria-label="'+esc(c.name)+' options">'+(c.cover?'<img class="lessons-class-cover" src="'+esc(c.cover)+'" alt="">':'<div class="lessons-class-cover">'+classIcon(c)+'</div>')+'<div class="lessons-class-info"><strong>'+esc(c.name)+'</strong><small>'+count+' sessions · '+c.courses.length+' courses</small></div>'+(selectedClassMenuId===c.id?'<div class="lessons-class-actions"><button type="button" class="lessons-btn" data-open-class="'+esc(c.id)+'">Open Class ↗</button><button type="button" class="lessons-btn soft" data-edit-class="'+esc(c.id)+'">Edit Cover ✎</button><button type="button" class="lessons-btn danger" data-delete-class="'+esc(c.id)+'">Delete Class ×</button></div>':'')+'</article>';
   }).join("");
   let workspace="";
   if(active){
@@ -6428,7 +6428,8 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
  }
  document.addEventListener("change",e=>{const input=e.target;if(!input.matches?.("#cozyLessonsPage input[name=\"difficultyStars\"]"))return;const form=input.closest("form");const value=Number(input.value)||0;form?.querySelectorAll(".lessons-star-option").forEach(option=>{option.classList.toggle("active",Number(option.querySelector("input")?.value)<=value)});});
  page.addEventListener("click",async e=>{
-  const editClass=e.target.closest("[data-edit-class]");if(editClass){ui.editClassId=editClass.dataset.editClass;ui.classForm=false;render();return}
+  const card=e.target.closest("[data-class-card]");if(card&&!e.target.closest("button")){selectedClassMenuId=selectedClassMenuId===card.dataset.classCard?null:card.dataset.classCard;render();return}
+  const editClass=e.target.closest("[data-edit-class]");if(editClass){ui.editClassId=editClass.dataset.editClass;selectedClassMenuId=null;ui.classForm=false;render();return}
   if(e.target.closest("[data-cancel-class-edit]")){ui.editClassId=null;render();return}
   const addClass=e.target.closest("[data-add-class]");if(addClass){ui.classForm=!ui.classForm;render();return}
   if(e.target.closest("[data-cancel-class]")){ui.classForm=false;render();return}
@@ -6437,8 +6438,8 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   if(e.target.closest("[data-cancel-session]")){ui.sessionCourseId=null;ui.editSessionId=null;ui.parsedSong=null;render();return}
   if(e.target.closest("[data-back-classes]")){activeClassId=null;ui.courseForm=false;ui.sessionCourseId=null;ui.editSessionId=null;render();return}
   const parse=e.target.closest("[data-parse-ukutabs]");if(parse){const form=parse.closest("form");if(form)await parseSong(form);return}
-  const delClass=e.target.closest("[data-delete-class]");if(delClass){if(!confirm("Remove this class and all its courses and sessions?"))return;state.classes=state.classes.filter(c=>c.id!==delClass.dataset.deleteClass);if(activeClassId===delClass.dataset.deleteClass)activeClassId=null;if(persist())render();return}
-  const open=e.target.closest("[data-open-class]");if(open){activeClassId=open.dataset.openClass;ui.classForm=false;render();return}
+  const delClass=e.target.closest("[data-delete-class]");if(delClass){if(!confirm("Remove this class and all its courses and sessions?"))return;state.classes=state.classes.filter(c=>c.id!==delClass.dataset.deleteClass);if(activeClassId===delClass.dataset.deleteClass)activeClassId=null;selectedClassMenuId=null;if(persist())render();return}
+  const open=e.target.closest("[data-open-class]");if(open){activeClassId=open.dataset.openClass;selectedClassMenuId=null;ui.classForm=false;render();return}
   const addSession=e.target.closest("[data-add-session]");if(addSession){ui.sessionCourseId=addSession.dataset.addSession;ui.editSessionId=null;ui.parsedSong=null;render();return}
   const edit=e.target.closest("[data-edit-session]");if(edit){const [courseId,sessionId]=edit.dataset.editSession.split("|");ui.sessionCourseId=courseId;ui.editSessionId=sessionId;ui.parsedSong=null;render();return}
   const delSession=e.target.closest("[data-delete-session]");if(delSession){if(!confirm("Delete this session?"))return;const [courseId,sessionId]=delSession.dataset.deleteSession.split("|");const c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===courseId);if(co){co.sessions=co.sessions.filter(s=>s.id!==sessionId);if(persist())render()}return}
