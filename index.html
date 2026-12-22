@@ -6245,6 +6245,22 @@ html[data-cozy-theme] #cozyFloatingFocusTimer :is(strong,span){color:var(--seaso
 @media(prefers-reduced-motion:reduce){#overviewStats > .card{transition:none}#overviewStats > .card:hover{transform:none}}
 </style>
 
+
+<style id="cozy-overview-quests-card-color-fix-v2">
+#overviewStats > .card:has(#questCount){
+ --stat-wash:#e5edff !important;
+ --stat-ink:#607db8 !important;
+ --stat-border:#c9d8f6 !important;
+ background:linear-gradient(145deg,#dce8ff 0%,#f1f5ff 58%,rgba(255,255,255,.94) 100%) !important;
+ border:1px solid #c9d8f6 !important;
+}
+#overviewStats > .card:has(#questCount) .kicker,
+#overviewStats > .card:has(#questCount) .metric{color:#607db8 !important}
+#overviewStats > .card:has(#questCount) .sub{color:#647493 !important}
+#overviewStats > .card:has(#questCount)::before{background:rgba(96,125,184,.18) !important}
+#overviewStats > .card:has(#questCount)::after{background:#607db8 !important}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
