@@ -1151,7 +1151,10 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   if(!batch.length)return chain;
   chain=chain.then(async()=>{
    const token=getSession();if(!token)throw new Error("Cloud session expired. Sign in again.");
-   for(const [k,v] of batch){if(v===null)await remove(token,k);else await send(token,k,v)}
+   // Upload a few independent state records concurrently instead of waiting for every request serially.
+   for(let i=0;i<batch.length;i+=4){
+    await Promise.all(batch.slice(i,i+4).map(([k,v])=>v===null?remove(token,k):send(token,k,v)));
+   }
   }).then(()=>{
    retryAttempt=0;
    window.cozyCloudSync.lastError="";
