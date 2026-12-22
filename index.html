@@ -3552,6 +3552,7 @@ function buildCozySideNav(){
   const valid=config.some(item=>item.target===id)?id:'overview';
   const pages=[...main.children];
   pages.forEach(el=>{const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');el.hidden=!(assigned.includes('shared')||assigned.includes(valid));});
+  const occasionCalendar=main.querySelector('#persianCalendarCard');if(occasionCalendar)occasionCalendar.hidden=valid!=='overview';
   // Keep the Overview badge and journey panels attached to Overview even when the Visual Editor wraps movable blocks.
   if(valid==='overview'){
    ['#earnedBadgesTop','#sixMonthJourney','#overviewAchievementCollection','#overviewMonthlyReport'].forEach(selector=>{
@@ -4841,6 +4842,7 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  function showPage(id,updateHash){
   const valid=config.some(item=>item.target===id)?id:'overview';
   pages.forEach(el=>{const assigned=(el.dataset.dashboardPages||el.dataset.dashboardPage||'').split(',');el.hidden=!(assigned.includes('shared')||assigned.includes(valid));});
+  const occasionCalendar=main.querySelector('#persianCalendarCard');if(occasionCalendar)occasionCalendar.hidden=valid!=='overview';
   if(valid==='habit-garden'){
    const hideToolSection=(controlId)=>{
     const control=document.getElementById(controlId);
