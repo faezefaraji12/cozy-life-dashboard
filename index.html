@@ -4280,7 +4280,14 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   if(overviewAnchor&&overviewIntro.length)overviewIntro.forEach(el=>wrap.insertBefore(el,overviewAnchor));
  }
  const dailyOverviewRow=wrap.querySelector('.cozy-overview-top-row'),dashboardHeader=wrap.querySelector('header.top');
- if(dailyOverviewRow&&dashboardHeader)dashboardHeader.insertAdjacentElement('afterend',dailyOverviewRow);
+ const overviewLevelCard=wrap.querySelector('.hero'),overviewStatsCards=wrap.querySelector('#overviewStats');
+ /* Keep the main progress cards at the very top of Overview, directly below
+    the dashboard header. The events/fun-fact row belongs underneath them. */
+ if(dashboardHeader&&overviewLevelCard)dashboardHeader.insertAdjacentElement('afterend',overviewLevelCard);
+ if(overviewLevelCard&&overviewStatsCards)overviewLevelCard.insertAdjacentElement('afterend',overviewStatsCards);
+ if(overviewStatsCards&&dailyOverviewRow)overviewStatsCards.insertAdjacentElement('afterend',dailyOverviewRow);
+ const migrationBackup=wrap.querySelector('#migrationBackupCard');
+ if(dailyOverviewRow&&migrationBackup)dailyOverviewRow.insertAdjacentElement('afterend',migrationBackup);
  const factCardForActions=document.getElementById('cozyDailyFactCard');
  if(factCardForActions&&!factCardForActions.dataset.actionRevealBound){factCardForActions.dataset.actionRevealBound='1';factCardForActions.addEventListener('click',event=>{if(event.target.closest('.cozy-fact-banner-actions'))return;factCardForActions.classList.add('cozy-fact-actions-visible')});document.addEventListener('click',event=>{if(!factCardForActions.contains(event.target))factCardForActions.classList.remove('cozy-fact-actions-visible')});}
 
