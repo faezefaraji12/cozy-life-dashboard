@@ -1937,6 +1937,8 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 .cozy-todays-events .daily-occasion-copy strong{font-size:12px!important}
 .cozy-todays-events .daily-occasion-copy p{font-size:11px!important;margin:3px 0!important}
 .cozy-overview-top-row .cozy-daily-fact-card{width:100%!important;max-width:none!important;margin:0!important}
+/* Keep the original proportions after placing Fun Fact on the left */
+@media(min-width:701px){.cozy-overview-top-row{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important}}
 @media(max-width:700px){.cozy-overview-top-row{grid-template-columns:minmax(0,1fr);width:min(100%,420px)}.cozy-todays-events{order:1}.cozy-overview-top-row .cozy-daily-fact-card{order:2}}
 
 /* Fact typography and corner labels */
