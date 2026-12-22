@@ -469,6 +469,19 @@ export default {
         }
       }
 
+      if (path === "/api/visual-editor-images" && request.method === "GET") {
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_visual_editor_images (asset_id TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+        const rows = await db.prepare("SELECT asset_id,value FROM cozy_visual_editor_images").all();
+        const images = {}; for (const row of rows.results || []) images[row.asset_id] = row.value;
+        return response({ok:true,images},200,corsOrigin);
+      }
+      if (path === "/api/visual-editor-images" && request.method === "PUT") {
+        const body = await readJson(request), id = String(body.id || ""), value = body.value;
+        if (!/^[a-f0-9]{64}$/.test(id) || typeof value !== "string" || !value.startsWith("data:image/") || value.length > 4 * 1024 * 1024) return response({ok:false,error:"Invalid image asset. Each synced image must be an image under 4 MB."},400,corsOrigin);
+        await db.prepare("CREATE TABLE IF NOT EXISTS cozy_visual_editor_images (asset_id TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
+        await db.prepare("INSERT INTO cozy_visual_editor_images(asset_id,value,updated_at) VALUES(?,?,?) ON CONFLICT(asset_id) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(id,value,Date.now()).run();
+        return response({ok:true,saved:true},200,corsOrigin);
+      }
       if (path === "/api/state" && request.method === "GET") {
         const rows = await db.prepare("SELECT key,value,updated_at FROM app_state WHERE key LIKE 'cozy-%' ORDER BY key").all();
         const items = {};
