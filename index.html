@@ -1833,6 +1833,13 @@ html[data-cozy-theme] #cozyFloatingFocusTimer :is(strong,span){color:var(--seaso
 @media(max-width:640px){.daily-quests-card{padding:15px;border-radius:19px;margin-top:16px}.daily-quests-card>.calendar-card,.daily-quests-card>.memories-card{padding:13px;border-radius:17px;margin-top:16px}.calendar-card .mycal-main,.calendar-card .mycal-side{padding:10px}.life-section-heading{margin-bottom:13px}}
 </style>
 
+<style id="daily-quests-calendar-rtl-fix">
+/* Daily Quests calendar: Saturday on the right, Friday on the left. */
+#my-calendar-inline .mycal-grid{direction:rtl!important}
+#my-calendar-inline .mycal-weekday,
+#my-calendar-inline .mycal-day{direction:rtl}
+</style>
+
 <style id="cozy-life-three-independent-cards-v2">
 /* Daily quests, calendar and memories are three true sibling cards. */
 body .wrap>section.daily-quests-card,
