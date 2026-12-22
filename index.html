@@ -6711,3 +6711,55 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   #cozyReadingPage .cr-shelf-section{padding:11px}
 }
 </style>
+
+<style id="cozy-reading-active-theme-palette">
+/* My Reading follows the currently selected seasonal theme instead of a fixed lavender palette. */
+html[data-cozy-theme] #cozyReadingPage{
+ color:var(--season-text)!important;
+ background:color-mix(in srgb,var(--season-bg) 34%,transparent)!important;
+ border-color:color-mix(in srgb,var(--season-border) 62%,transparent)!important;
+}
+html[data-cozy-theme] #cozyReadingPage .cr-panel,
+html[data-cozy-theme] #cozyReadingPage .cr-shelf-section{
+ background:color-mix(in srgb,var(--season-surface) 68%,transparent)!important;
+ border-color:color-mix(in srgb,var(--season-border) 76%,transparent)!important;
+}
+html[data-cozy-theme] #cozyReadingPage .cr-shelf-card,
+html[data-cozy-theme] #cozyReadingPage .cr-book,
+html[data-cozy-theme] #cozyReadingPage .cr-editor,
+html[data-cozy-theme] #cozyReadingPage .cr-edit-panel,
+html[data-cozy-theme] #cozyReadingPage .cr-note,
+html[data-cozy-theme] #cozyReadingPage .cr-book-link{
+ background:color-mix(in srgb,var(--season-surface) 84%,transparent)!important;
+ border-color:var(--season-border)!important;
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] #cozyReadingPage .cr-title,
+html[data-cozy-theme] #cozyReadingPage .cr-shelf-heading h2,
+html[data-cozy-theme] #cozyReadingPage .cr-book-info>strong,
+html[data-cozy-theme] #cozyReadingPage .cr-shelf-title,
+html[data-cozy-theme] #cozyReadingPage .cr-editor h3,
+html[data-cozy-theme] #cozyReadingPage .cr-editor>label,
+html[data-cozy-theme] #cozyReadingPage .cr-reading-fields label,
+html[data-cozy-theme] #cozyReadingPage .cr-edit-panel>label,
+html[data-cozy-theme] #cozyReadingPage .cr-progress-edit label{
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] #cozyReadingPage .cr-kicker,
+html[data-cozy-theme] #cozyReadingPage .cr-sub,
+html[data-cozy-theme] #cozyReadingPage .cr-meta,
+html[data-cozy-theme] #cozyReadingPage .cr-book-meta,
+html[data-cozy-theme] #cozyReadingPage .cr-shelf-author,
+html[data-cozy-theme] #cozyReadingPage .cr-shelf-category,
+html[data-cozy-theme] #cozyReadingPage .cr-shelf-meta,
+html[data-cozy-theme] #cozyReadingPage .cr-book-hint,
+html[data-cozy-theme] #cozyReadingPage .cr-status,
+html[data-cozy-theme] #cozyReadingPage .cr-empty{
+ color:var(--season-text-muted)!important;
+}
+html[data-cozy-theme] #cozyReadingPage .cr-book-tags>span:first-child{
+ background:color-mix(in srgb,var(--season-soft) 82%,transparent)!important;
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] #cozyReadingPage .cr-shelf-heading{border-bottom-color:var(--season-border)!important}
+</style>
