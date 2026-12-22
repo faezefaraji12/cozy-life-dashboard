@@ -1962,7 +1962,23 @@ html body .chick-dock .pip-shadow{
   display:block!important;
 }
 </style>
-<style id="temporary-habits-style">.temp-habit-manager{margin:0 0 16px;padding:14px;border:1px solid #eee4ed;border-radius:17px;background:linear-gradient(135deg,#fff9fb,#f7f4fc)}.temp-habit-form{display:grid;grid-template-columns:minmax(0,1fr) 58px repeat(2,minmax(110px,.55fr));gap:8px;align-items:end;margin:10px 0}.temp-habit-form label{display:grid;gap:4px;color:#958398;font-size:10px;font-weight:700}.temp-habit-form button,.temp-habit-status{grid-column:1/-1}.temp-habit-status{font-size:11px;color:#987b91;min-height:14px}.temp-habit-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid #f0e7ef;font-size:12px}.temp-habit-name{flex:1}.temp-habit-row small{font-size:10px;color:#9c8b9b}.temp-habit-archive{margin-top:8px;font-size:11px}.temp-habit-archive summary{cursor:pointer}.temp-habit-divider{padding:10px 0 3px;border-top:1px dashed #e6d6e5;color:#a17e9a;font-size:10px;font-weight:850;letter-spacing:1px}@media(max-width:620px){.temp-habit-form{grid-template-columns:minmax(0,1fr) 54px}.temp-habit-form label{grid-column:span 1}}</style>
+<style id="temporary-habits-style">
+.temp-habit-manager{margin:16px 0 18px!important;padding:17px!important;border:1px solid var(--season-line,#eee4ed)!important;border-radius:20px!important;background:color-mix(in srgb,var(--season-card,#fffdfd) 68%,transparent)!important;color:var(--season-ink,#514b62)!important;box-shadow:0 10px 28px color-mix(in srgb,var(--season-ink,#514b62) 9%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--season-card) 66%,transparent)!important;border-color:var(--season-line)!important;color:var(--season-ink)!important}
+.temp-habit-manager>.kicker{color:var(--season-accent,#c78caf)}
+.temp-habit-manager>.sub{color:var(--season-muted,#918aa0)}
+.temp-habit-form{display:grid;grid-template-columns:minmax(0,1fr) 58px repeat(2,minmax(110px,.55fr));gap:8px;align-items:end;margin:12px 0}
+.temp-habit-form label{display:grid;gap:4px;color:var(--season-muted,#918aa0);font-size:10px;font-weight:700}
+.temp-habit-form button,.temp-habit-status{grid-column:1/-1}
+.temp-habit-status{font-size:11px;color:var(--season-accent,#987b91);min-height:14px}
+.temp-habit-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--season-line,#f0e7ef);font-size:12px;color:var(--season-ink,#514b62)}
+.temp-habit-name{flex:1}
+.temp-habit-row small{font-size:10px;color:var(--season-muted,#9c8b9b)}
+.temp-habit-archive{margin-top:8px;font-size:11px;color:var(--season-ink,#514b62)}
+.temp-habit-archive summary{cursor:pointer;color:var(--season-accent,#a17e9a)}
+.temp-habit-divider{padding:10px 0 3px;border-top:1px dashed var(--season-line,#e6d6e5);color:var(--season-accent,#a17e9a);font-size:10px;font-weight:850;letter-spacing:1px}
+@media(max-width:620px){.temp-habit-form{grid-template-columns:minmax(0,1fr) 54px}.temp-habit-form label{grid-column:span 1}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PERSONAL GROWTH</div></header>
@@ -2006,7 +2022,7 @@ html body .chick-dock .pip-shadow{
 
 
 
-<div class="columns"><section class="card"><div class="temp-habit-manager"><div class="kicker">⏳ TEMPORARY HABITS</div><div class="sub">Short-term routines · same XP and scoring rules as regular habits.</div><form id="temporaryHabitForm" class="temp-habit-form"><input class="field" name="name" maxlength="60" placeholder="e.g. Ginger shot" required><input class="field" name="icon" maxlength="8" value="⏳" aria-label="Emoji"><label>Start<input class="field" type="date" name="start" value="" required></label><label>End<input class="field" type="date" name="end" required></label><button class="btn alt" type="submit">＋ Add temporary habit</button><div id="temporaryHabitStatus" class="temp-habit-status"></div></form><div id="temporaryHabitsList"></div></div><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="actions" style="margin-top:12px"><button class="btn alt" id="saveHabits" type="button">Save today’s habits to cloud</button></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
+<div class="columns"><section class="card"><div id="habits"></div><div class="temp-habit-manager card"><div class="kicker">⏳ TEMPORARY HABITS</div><div class="sub">Short-term routines · same XP and scoring rules as regular habits.</div><form id="temporaryHabitForm" class="temp-habit-form"><input class="field" name="name" maxlength="60" placeholder="e.g. Ginger shot" required><input class="field" name="icon" maxlength="8" value="⏳" aria-label="Emoji"><label>Start<input class="field" type="date" name="start" value="" required></label><label>End<input class="field" type="date" name="end" required></label><button class="btn alt" type="submit">＋ Add temporary habit</button><div id="temporaryHabitStatus" class="temp-habit-status"></div></form><div id="temporaryHabitsList"></div></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="actions" style="margin-top:12px"><button class="btn alt" id="saveHabits" type="button">Save today’s habits to cloud</button></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
 <section class="card"><div class="kicker">🌷 WEEKLY BLOOM</div><h3 style="margin:5px 0 0">Your XP journey</h3><svg class="chart" id="chart" viewBox="0 0 420 180" preserveAspectRatio="none" aria-label="Weekly XP chart"></svg><div class="sub">Real XP earned each day · last 7 days</div></section></div>
 
 <section class="card cozy-sticky-notes" id="cozyStickyNotes" data-dashboard-pages="overview" data-dashboard-page="overview" data-ve-movable="true" data-ve-block-key="sticky-notes" data-ve-surface-key="sticky-notes-card" aria-label="Sticky Notes">
