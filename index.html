@@ -6056,6 +6056,59 @@ scan();
 </style>
 
 <style id="overview-sticker-space-style">.overview-sticker-space{height:112px;width:100%;margin-top:10px;pointer-events:none;background:transparent}</style>
+
+<style id="cozy-global-translucent-surfaces">
+/* One cohesive translucent finish for cards and interactive surfaces across every dashboard page. */
+html[data-cozy-theme] .wrap :is(
+ .card,.panel,.section-card,.content-card,.feature-card,.tracker-card,.journal-card,
+ .daily-quests-card,.mycal-main,.mycal-side,.mycal-event,.report-item,.gallery-card,
+ [class$="-card"],[class$="-panel"],[class$="-section"],[class$="-tile"]
+){
+ background:color-mix(in srgb,var(--season-surface, #fffafc) 70%,transparent)!important;
+ border-color:color-mix(in srgb,var(--season-border, #eadde8) 76%,transparent)!important;
+ box-shadow:0 10px 28px rgba(80,61,83,.075),inset 0 1px 0 rgba(255,255,255,.42)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(1.12);
+ backdrop-filter:blur(14px) saturate(1.12);
+}
+html[data-cozy-theme] .wrap :is(
+ .card:hover,.panel:hover,.section-card:hover,.content-card:hover,.feature-card:hover,
+ .tracker-card:hover,.gallery-card:hover,[class$="-card"]:hover
+){
+ box-shadow:0 14px 32px rgba(80,61,83,.11),inset 0 1px 0 rgba(255,255,255,.5)!important;
+}
+html[data-cozy-theme] .wrap :is(
+ .btn,button,.mini,.tag,.pill,.mycal-nav,.mycal-event-actions button,
+ [class$="-btn"],[class*="button"]
+){
+ border-color:color-mix(in srgb,var(--season-border, #eadde8) 78%,transparent);
+ box-shadow:0 4px 12px rgba(80,61,83,.055),inset 0 1px 0 rgba(255,255,255,.35);
+ -webkit-backdrop-filter:blur(10px);
+ backdrop-filter:blur(10px);
+}
+html[data-cozy-theme] .wrap :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select,.field){
+ background:color-mix(in srgb,var(--season-surface, #fffafc) 72%,transparent)!important;
+ border-color:color-mix(in srgb,var(--season-border, #eadde8) 82%,transparent)!important;
+ color:var(--season-text,#514253)!important;
+ box-shadow:inset 0 1px 3px rgba(80,61,83,.035)!important;
+ -webkit-backdrop-filter:blur(10px);
+ backdrop-filter:blur(10px);
+}
+html[data-cozy-theme] .wrap :is(input,textarea,select,.field)::placeholder{
+ color:var(--season-text-muted,#99899a)!important;opacity:.82;
+}
+html[data-cozy-theme] .wrap :is(.empty,.hint,.sub,.kicker,small){
+ text-shadow:0 1px 0 rgba(255,255,255,.22);
+}
+html[data-cozy-theme] .wrap :is(.card,.panel,.section-card,.content-card,.feature-card,.tracker-card,.journal-card,.daily-quests-card,[class$="-card"],[class$="-panel"],[class$="-section"]){
+ color:var(--season-text,#514253);
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-cozy-theme] .wrap :is(.card,.panel,.section-card,.content-card,.feature-card,.tracker-card,.gallery-card,[class$="-card"]){
+  transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .2s ease;
+ }
+}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
