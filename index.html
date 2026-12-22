@@ -2013,7 +2013,7 @@ html body .chick-dock .pip-shadow{
 </section>
 
 
-<section class="card daily-quests-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="daily-quests"><div class="life-section-heading"><div><div class="kicker">✿ YOUR DAILY SPACE</div><h3>Daily Quests</h3><p>Your little steps for today, one at a time.</p></div><span class="life-section-icon">🌼</span></div><div id="quests"></div><form id="questEditor" class="quest-editor" hidden data-open="" data-edit-index=""><div class="quest-editor-title">Add a quest</div><label class="quest-editor-label" for="questName">Quest name</label><input class="field" id="questName" name="questName" type="text" maxlength="120" required placeholder="What would you like to do?"><label class="quest-editor-label" for="questCategory">Quest type</label><select class="field" id="questCategory" name="questCategory"><option value="Life">Life</option><option value="Health">Health</option><option value="Work">Work</option><option value="Selfcare">Selfcare</option></select><div class="quest-editor-actions"><button class="btn" type="submit">Add quest</button><button class="btn alt" type="button" id="cancelQuest">Cancel</button></div></form><div class="actions"><button class="btn" id="addQuest" type="button">＋ Add a quest</button><button class="btn alt" id="resetDay" type="button">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section><section class="card calendar-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="overview-calendar"><div id="my-calendar-inline" class="my-calendar-page">
+<section class="card daily-quests-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="daily-quests"><div class="life-section-heading"><div><div class="kicker">✿ YOUR DAILY SPACE</div><h3>Daily Quests</h3><p>Your little steps for today, one at a time.</p></div><span class="life-section-icon">🌼</span></div><div id="quests"></div><div id="hobbyBadgeCollection" class="hobby-badge-collection" aria-live="polite"></div><form id="questEditor" class="quest-editor" hidden data-open="" data-edit-index=""><div class="quest-editor-title">Add a quest</div><label class="quest-editor-label" for="questName">Quest name</label><input class="field" id="questName" name="questName" type="text" maxlength="120" required placeholder="What would you like to do?"><label class="quest-editor-label" for="questCategory">Quest type</label><select class="field" id="questCategory" name="questCategory"><option value="Life">Life</option><option value="Health">Health</option><option value="Work">Work</option><option value="Selfcare">Selfcare</option><option value="Hobby">Hobby</option></select><div class="quest-editor-actions"><button class="btn" type="submit">Add quest</button><button class="btn alt" type="button" id="cancelQuest">Cancel</button></div></form><div class="actions"><button class="btn" id="addQuest" type="button">＋ Add a quest</button><button class="btn alt" id="resetDay" type="button">Reset today's check-ins</button></div><div class="photo-slot" id="questPhoto"><div class="photo-placeholder">🌼 Add a photo for today's quests</div><div class="photo-actions"><button class="mini" data-photo="quest">＋ Add / change</button></div></div></section><section class="card calendar-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="overview-calendar"><div id="my-calendar-inline" class="my-calendar-page">
  <div class="section"><h3>📅 Calendar</h3><small>Your plans, appointments & special days</small></div>
  <div class="mycal-layout"><div class="mycal-main">
   <div class="mycal-top"><button class="mycal-nav" id="mycalPrev" aria-label="Next month">›</button><div class="mycal-month" id="mycalMonth"></div><button class="mycal-nav" id="mycalNext" aria-label="Previous month">‹</button></div>
@@ -2506,6 +2506,25 @@ function dayXP(entry){return habitNames.filter(name=>entry.habits?.[name]===true
 function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
 function totals(){let d=day(),h=habitNames.filter(name=>d.habits[name]===true).length,q=d.quests.filter(Boolean).length;return {h,q,xp:h+q}}
 function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0)}
+const HOBBY_BADGE_TIERS=[5,10,20,35,50,70,100];
+function renderHobbyBadges(){
+ const host=document.getElementById('hobbyBadgeCollection');if(!host)return;
+ const xp=Math.max(0,Number(data.hobbyXP)||0),names=['Curious Beginner','Hobby Explorer','Creative Spark','Passion Keeper','Dedicated Maker','Master of Hobbies','Hobby Legend'];
+ host.innerHTML='<div class="hobby-badge-head"><div><div class="kicker">🎮 HOBBY BADGE COLLECTION</div><div class="sub">'+xp+' / 100 Hobby XP · every completed Hobby quest earns 1 XP</div></div><span class="hobby-badge-trophy">🏆</span></div><div class="hobby-badge-grid">'+HOBBY_BADGE_TIERS.map((threshold,i)=>{const unlocked=xp>=threshold;return '<div class="hobby-badge '+(unlocked?'unlocked':'locked')+'"><div class="hobby-badge-icon">'+(unlocked?['🌱','🧭','✨','🎨','🪡','💎','👑'][i]:'🔒')+'</div><strong>'+names[i]+'</strong><span>'+threshold+' XP</span><small>'+(unlocked?'Unlocked':'Locked')+'</small></div>'}).join('')+'</div>';
+}
+function addHobbyCompletion(task){
+ if(!task||task.cat!=='Hobby')return;
+ const key=todayKey()+'|'+String(task.name||'').trim().toLowerCase();
+ data.hobbyCompletionKeys=Array.isArray(data.hobbyCompletionKeys)?data.hobbyCompletionKeys:[];
+ if(data.hobbyCompletionKeys.includes(key))return;
+ data.hobbyCompletionKeys.push(key);data.hobbyXP=(Number(data.hobbyXP)||0)+1;
+}
+function mergeCloudHobbyXP(tasks){
+ const cloudCount=(Array.isArray(tasks)?tasks:[]).filter(p=>recordProp(p,'Category')==='Hobby'&&recordProp(p,'Done')===true).length;
+ data.hobbyXP=Math.max(Number(data.hobbyXP)||0,cloudCount);
+ try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}
+ renderHobbyBadges();
+}
 function last7(){const now=new Date(),start=new Date(now);start.setDate(now.getDate()-((now.getDay()+1)%7));start.setHours(12,0,0,0);let out=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out.push({key:k,label:d.toLocaleDateString('en-US',{weekday:'long'}),xp:data.days[k]?dayXP(data.days[k]):0})}return out}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function photoSlot(id){let p=data.photos[id],el=document.getElementById(id+'Photo');if(!el)return;let fallback={hero:'🌷 Add a photo that inspires you',habit:'🪴 Add a photo to your Habit Garden',chart:'🖼️ Add a photo beside your progress chart',quest:'🌼 Add a photo for today\'s quests'}[id];el.innerHTML=(p?'<img src="'+p+'" alt="Your '+id+' photo">':'<div class="photo-placeholder">'+fallback+'</div>')+'<div class="photo-actions">'+(p?'<button class="mini" data-photo="'+id+'">Change</button><button class="mini" data-remove-photo="'+id+'">Remove</button>':'<button class="mini" data-photo="'+id+'">＋ Add photo</button>')+'</div>'}
@@ -2791,7 +2810,8 @@ async function renderEarnedBadgesTop(records){
  host.style.display='block';
 }
 function cloudOverviewSummary(payload){
- const d=payload.data||{},monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
+ const d=payload.data||{};mergeCloudHobbyXP(d.tasks||[]);
+ const monthly=d.monthly||[],categories=d.categoryXP||[],levels=d.levels||[],badges=d.achievements||[],habits=d.habits||[];
  const current=[...monthly].sort((a,b)=>String(recordProp(b,'Start')||'').localeCompare(String(recordProp(a,'Start')||'')))[0];
  const overallCategory=categories.find(p=>recordProp(p,'Category')==='Overall XP');
   const cloudCategoryXP=Number(recordProp(overallCategory,'Lifetime XP'))||categories.filter(p=>!['Overall XP','Finance'].includes(String(recordProp(p,'Category')||'').trim())).reduce((sum,p)=>sum+(Number(recordProp(p,'Lifetime XP'))||0),0);
@@ -2912,6 +2932,7 @@ document.getElementById('totalXP').textContent=xp;document.getElementById('habit
 document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
 document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label>'+'<span class="xp">+1 XP</span>'+'</div>').join('');
  document.getElementById('quests').innerHTML=(d.questItems||[]).map((q,i)=>'<div class="quest quest-item"><input type="checkbox" data-quest="'+i+'" '+(d.quests[i]?'checked':'')+'><label>'+esc(q.name)+'</label><span class="tag">'+esc(q.cat||'Life')+'</span><div class="quest-actions"><button type="button" class="mini" data-edit-quest="'+i+'">Edit</button><button type="button" class="mini quest-delete" data-delete-quest="'+i+'">Delete</button></div></div>').join('')||'<div class="sub">No quests yet. Add one below when you need it.</div>';
+ renderHobbyBadges();
 document.querySelectorAll('#moodOptions .mood-chip').forEach(btn=>btn.classList.toggle('selected',data.moods[todayKey()]===btn.dataset.mood));
 renderJournalArchive();
 let week=last7();drawChart(week);document.getElementById('streak').innerHTML=week.map(x=>'<span class="'+(x.xp>0?'done':'')+'" title="'+x.label+': '+x.xp+' XP"></span>').join('');
@@ -2925,7 +2946,7 @@ async function syncTaskToCloud(task,done,dayKey=todayKey()){
  if(!token)throw new Error('Your cloud session has expired. Please sign in again.');
  const taskName=typeof task==='string'?task.trim():String(task?.name||'').trim();
  if(!taskName)throw new Error('Task name is missing in this browser. Please remove the empty task and add it again.');
- const category=['Life','Health','Work','Selfcare'].includes(task?.cat)?task.cat:'Life';
+ const category=['Life','Health','Work','Selfcare','Hobby'].includes(task?.cat)?task.cat:'Life';
  const validDay=/^\d{4}-\d{2}-\d{2}$/.test(String(dayKey))?String(dayKey):todayKey();
  const workerBase=base.endsWith('/')?base.slice(0,-1):base;
  const response=await fetch(workerBase+'/api/daily-task',{
@@ -2996,7 +3017,7 @@ document.addEventListener('change',async e=>{
  let d=day();
  if(e.target.dataset.habit){const name=e.target.dataset.habit;d.habits[name]=e.target.checked;if(journeyFlexibleHabits.includes(name)&&e.target.checked){d.flexPlanned=Array.isArray(d.flexPlanned)?d.flexPlanned:[];if(!d.flexPlanned.includes(name))d.flexPlanned.push(name)}save()}
  if(e.target.dataset.quest!==undefined){
-  let i=+e.target.dataset.quest;d.quests[i]=e.target.checked;save();
+  let i=+e.target.dataset.quest;const wasDone=!!d.quests[i];d.quests[i]=e.target.checked;if(e.target.checked&&!wasDone)addHobbyCompletion(d.questItems[i]);save();
   try{
    let task=d.questItems[i],result=await syncTaskToCloud(task,d.quests[i]);
    if(!result.skipped){await reloadCloudPanels();cloudStatus.textContent='✓ Task saved · XP and badges refreshed.'}
@@ -6395,6 +6416,16 @@ html body #overviewStats > .card::before{background:color-mix(in srgb,var(--stat
 html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 </style>
 
+
+<style id="cozy-hobby-badge-collection-v1">
+.hobby-badge-collection{margin:16px 0 8px;padding:16px;border:1px solid color-mix(in srgb,var(--season-line,#e8dce8) 78%,transparent);border-radius:19px;background:color-mix(in srgb,var(--season-card,#fff) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 22px color-mix(in srgb,var(--season-ink,#65566a) 7%,transparent)}
+.hobby-badge-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.hobby-badge-trophy{font-size:25px}
+.hobby-badge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.hobby-badge{display:flex;min-width:0;flex-direction:column;align-items:center;gap:4px;padding:11px 6px;border:1px solid color-mix(in srgb,var(--season-line,#e8dce8) 80%,transparent);border-radius:14px;background:color-mix(in srgb,var(--season-card,#fff) 82%,transparent);text-align:center}
+.hobby-badge-icon{font-size:24px;line-height:1.2}.hobby-badge strong{font-size:11px;line-height:1.35;color:var(--season-ink,#65566a)}.hobby-badge span{font-size:11px;font-weight:850;color:var(--season-accent,#9c7aa7)}.hobby-badge small{font-size:9px;color:var(--season-muted,#998da0)}
+.hobby-badge.locked{opacity:.55;filter:saturate(.55)}.hobby-badge.unlocked{border-color:color-mix(in srgb,var(--season-accent,#9c7aa7) 42%,var(--season-line,#e8dce8));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+@media(max-width:520px){.hobby-badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
