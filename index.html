@@ -6527,6 +6527,12 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 .focus-spotify iframe{display:block;max-width:100%;min-width:0}
 @media(max-width:600px){.focus-spotify{padding:9px;margin-top:12px}.focus-spotify iframe{height:152px}}
 </style>
+
+<style id="dashboard-hidden-page-spacing-fix">
+/* Hidden page cards must not keep their layout space, including under mobile !important rules. */
+#cozy-tools[hidden],
+#persianCalendarCard[hidden]{display:none!important;margin:0!important;padding:0!important;min-height:0!important;height:0!important;}
+</style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
