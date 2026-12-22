@@ -6261,6 +6261,29 @@ html[data-cozy-theme] #cozyFloatingFocusTimer :is(strong,span){color:var(--seaso
 #overviewStats > .card:has(#questCount)::after{background:#607db8 !important}
 </style>
 
+
+<style id="cozy-overview-quests-card-color-final-v3">
+html body #overviewStats > .card:nth-child(4),
+html body #overviewStats > .card:has(> .metric#questCount){
+  --stat-wash:#dff4ef !important;
+  --stat-ink:#397f76 !important;
+  --stat-border:#b9e2d9 !important;
+  background:linear-gradient(145deg,#d8f1eb 0%,#eaf8f4 55%,#fbfffd 100%) !important;
+  border:1px solid #b9e2d9 !important;
+  box-shadow:0 10px 26px rgba(57,127,118,.13),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+html body #overviewStats > .card:nth-child(4) .kicker,
+html body #overviewStats > .card:nth-child(4) .metric,
+html body #overviewStats > .card:has(> .metric#questCount) .kicker,
+html body #overviewStats > .card:has(> .metric#questCount) .metric{color:#397f76 !important}
+html body #overviewStats > .card:nth-child(4) .sub,
+html body #overviewStats > .card:has(> .metric#questCount) .sub{color:#527c75 !important}
+html body #overviewStats > .card:nth-child(4)::before,
+html body #overviewStats > .card:has(> .metric#questCount)::before{background:rgba(57,127,118,.18) !important}
+html body #overviewStats > .card:nth-child(4)::after,
+html body #overviewStats > .card:has(> .metric#questCount)::after{background:#397f76 !important}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
