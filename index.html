@@ -6730,7 +6730,41 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 </style>
 
 
-\n<style id="cozy-persian-calendar-holiday-tooltips-v2">\n.persian-calendar-card .calendar-day[data-detail]{position:relative;overflow:visible;z-index:1;cursor:help}\n.persian-calendar-card .calendar-day[data-detail]:hover,.persian-calendar-card .calendar-day[data-detail]:focus-visible{z-index:10001}\n.persian-calendar-card .calendar-day[data-detail]:hover:after,.persian-calendar-card .calendar-day[data-detail]:focus-visible:after{content:attr(data-detail);position:absolute;z-index:10002;right:50%;bottom:calc(100% + 9px);transform:translateX(50%);width:min(310px,78vw);max-height:min(230px,48vh);overflow-y:auto;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:linear-gradient(145deg,#514052,#3e3547);color:#fff9f2;font-size:11px;font-weight:550;line-height:1.9;white-space:pre-line;text-align:right;direction:rtl;box-shadow:0 10px 28px rgba(48,34,52,.28);pointer-events:none}\n</style>\n</body></html>
+\n<style id="cozy-persian-calendar-holiday-tooltips-v2">\n.persian-calendar-card .calendar-day[data-detail]{position:relative;overflow:visible;z-index:1;cursor:help}\n.persian-calendar-card .calendar-day[data-detail]:hover,.persian-calendar-card .calendar-day[data-detail]:focus-visible{z-index:10001}\n.persian-calendar-card .calendar-day[data-detail]:hover:after,.persian-calendar-card .calendar-day[data-detail]:focus-visible:after{content:attr(data-detail);position:absolute;z-index:10002;right:50%;bottom:calc(100% + 9px);transform:translateX(50%);width:min(310px,78vw);max-height:min(230px,48vh);overflow-y:auto;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:linear-gradient(145deg,#514052,#3e3547);color:#fff9f2;font-size:11px;font-weight:550;line-height:1.9;white-space:pre-line;text-align:right;direction:rtl;box-shadow:0 10px 28px rgba(48,34,52,.28);pointer-events:none}\n</style>\n
+<style id="cozy-overview-equal-cards-tooltip-layer-fix">
+/* Keep Fun Fact and Today's Events equal in size; let event details float above neighboring cards. */
+.cozy-overview-top-row{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  overflow:visible!important;
+}
+.cozy-overview-top-row>.cozy-daily-fact-card,
+.cozy-overview-top-row>.cozy-todays-events{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:100%!important;
+  min-height:0;
+  box-sizing:border-box!important;
+  align-self:stretch!important;
+}
+.cozy-overview-top-row>.cozy-daily-fact-card{position:relative!important;z-index:1!important}
+.cozy-overview-top-row>.cozy-todays-events{position:relative!important;z-index:20!important;overflow:visible!important}
+.cozy-overview-top-row .mycal-overview-list,
+.cozy-overview-top-row .mycal-overview-item{overflow:visible!important}
+.cozy-overview-top-row .mycal-overview-item[data-detail]{position:relative!important;z-index:1}
+.cozy-overview-top-row .mycal-overview-item[data-detail]:hover,
+.cozy-overview-top-row .mycal-overview-item[data-detail]:focus-visible{z-index:2147483000!important}
+.cozy-overview-top-row .mycal-overview-item[data-detail]:hover:after,
+.cozy-overview-top-row .mycal-overview-item[data-detail]:focus-visible:after{z-index:2147483001!important}
+@media(max-width:700px){
+ .cozy-overview-top-row{grid-template-columns:minmax(0,1fr)!important}
+ .cozy-overview-top-row>.cozy-todays-events,
+ .cozy-overview-top-row>.cozy-daily-fact-card{height:auto!important}
+}
+</style>
+
+</body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
 .mycal-main,.mycal-side{padding:25px}
