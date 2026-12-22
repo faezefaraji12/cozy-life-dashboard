@@ -1941,6 +1941,23 @@ body .wrap>section.memories-card[data-ve-block-key="little-memories"][hidden]{
 @media(min-width:701px){.cozy-overview-top-row{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important}}
 @media(max-width:700px){.cozy-overview-top-row{grid-template-columns:minmax(0,1fr);width:min(100%,420px)}.cozy-todays-events{order:1}.cozy-overview-top-row .cozy-daily-fact-card{order:2}}
 
+/* Fun Fact: compact landscape card with generous breathing room */
+@media(min-width:701px){
+ .cozy-overview-top-row .cozy-daily-fact-card{align-self:center!important}
+ .cozy-overview-top-row .cozy-daily-fact-card>.cozy-fact-single-bg{
+  aspect-ratio:1.8/1!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:190px!important;
+ }
+ .cozy-overview-top-row .cozy-fact-single-content{
+  width:82%!important;
+  max-width:440px!important;
+  margin:auto!important;
+  padding:38px 18px 22px!important;
+  gap:8px!important;
+ }
+}
 /* Fact typography and corner labels */
 .cozy-daily-fact-card>.cozy-fact-single-bg{position:relative!important;min-height:150px!important}
 .cozy-fact-single-content{box-sizing:border-box!important;justify-content:center!important;gap:7px!important;padding:38px 22px 22px!important}
