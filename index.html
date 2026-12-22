@@ -2340,6 +2340,10 @@ html body .chick-dock .pip-shadow{
    <div class="focus-presets"><button data-focus-min="25" class="selected">25 min</button><button data-focus-min="15">15 min</button><button data-focus-min="5">5 min</button></div>
    <div class="focus-actions"><button id="focusStart">▶ Start</button><button id="focusPause">Ⅱ Pause</button><button id="focusReset">↺ Reset</button></div>
    <div class="focus-status" id="focusStatus">A little progress is still progress ♡</div>
+   <div class="focus-spotify">
+    <div class="focus-spotify-heading"><span>♫</span><div><strong>INSTRUMENTAL DELIGHTS</strong><small>Neojazz · Indie · Cinematic · Instrumental</small></div></div>
+    <iframe title="Instrumental Delights Spotify playlist" src="https://open.spotify.com/embed/playlist/79iC7NQfQkgIbqv6kymiW2?utm_source=generator&theme=0" width="100%" height="152" style="border:0;border-radius:14px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+   </div>
   </div>
  </div>
 </section>
@@ -6499,6 +6503,17 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
     display: none !important;
   }
 }
+</style>
+
+<style id="focus-spotify-player-style">
+.focus-spotify{width:100%;max-width:100%;margin-top:16px;padding:12px;border:1px solid rgba(208,190,218,.65);border-radius:18px;background:rgba(255,255,255,.52);box-sizing:border-box;overflow:hidden}
+.focus-spotify-heading{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#806b87}
+.focus-spotify-heading>span{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:12px;background:#eee6f4;font-size:19px}
+.focus-spotify-heading strong,.focus-spotify-heading small{display:block}
+.focus-spotify-heading strong{font-size:10px;letter-spacing:.08em}
+.focus-spotify-heading small{margin-top:3px;font-size:10px;opacity:.78}
+.focus-spotify iframe{display:block;max-width:100%;min-width:0}
+@media(max-width:600px){.focus-spotify{padding:9px;margin-top:12px}.focus-spotify iframe{height:152px}}
 </style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
