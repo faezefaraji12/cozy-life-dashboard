@@ -6769,6 +6769,13 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 .cozy-overview-top-row{column-gap:150px!important;row-gap:18px!important}
 </style>
 
+<style id="cozy-overview-card-width-plus-30-v1">
+@media(min-width:701px){
+ .cozy-overview-top-row>.cozy-daily-fact-card,
+ .cozy-overview-top-row>.cozy-todays-events{width:calc(100% + 30px)!important;max-width:none!important;box-sizing:border-box!important}
+}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
