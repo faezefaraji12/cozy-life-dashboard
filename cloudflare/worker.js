@@ -577,7 +577,18 @@ export default {
         await saveSnapshot(db, snapshot);
         return response({ ok:true, action:"saved", page }, 200, corsOrigin);
       }
-      if (path === "/api/reset-day" && request.method === "POST") {
+      if (path === "/api/daily-task/delete" && request.method === "POST") {
+ const body = await readJson(request), snapshot = await loadSnapshot(db);
+ if (!snapshot || !snapshot.data) return response({ok:false,error:"Migration snapshot is missing."},404,corsOrigin);
+ const day = String(body.day || ""), task = String(body.task || "").trim();
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !task) return response({ok:false,error:"A valid day and task are required."},400,corsOrigin);
+ const tasks = snapshot.data.tasks = Array.isArray(snapshot.data.tasks) ? snapshot.data.tasks : [];
+ const before = tasks.length;
+ snapshot.data.tasks = tasks.filter(p => !(propText(p,"Task") === task && propText(p,"Date") === day));
+ await saveSnapshot(db,snapshot);
+ return response({ok:true,action:"deleted",deleted:before-snapshot.data.tasks.length},200,corsOrigin);
+}
+if (path === "/api/reset-day" && request.method === "POST") {
         const body = await readJson(request), snapshot = await loadSnapshot(db);
         if (!snapshot || !snapshot.data) return response({ ok:false, error:"Migration snapshot is missing." },404,corsOrigin);
         const day = String(body.day || "");
