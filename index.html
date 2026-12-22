@@ -6489,6 +6489,17 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 .cozy-todays-events .mycal-overview-item .mycal-overview-note{font-size:12px!important;line-height:1.6!important}
 .cozy-todays-events .mycal-overview-head{font-size:11px!important;margin-bottom:8px!important}
 </style>
+
+<style id="hide-calendar-month-images-on-mobile">
+/* Hide only the monthly decorative image in the Persian calendar on phones. */
+@media (max-width: 700px) {
+  #persianCalendarCard #calendarStickerCorner,
+  #persianCalendarCard .calendar-sticker-corner,
+  #calendarStickerCorner #calendarMonthSticker {
+    display: none !important;
+  }
+}
+</style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
