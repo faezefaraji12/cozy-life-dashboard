@@ -3964,7 +3964,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!align||!name||!tip){console.error('Visual editor markup is incomplete');return;}
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
  let state={styles:{},texts:{},moves:{},resizes:{},order:[],stickers:[],hiddenSections:{},customSections:[],pageBackground:null};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.resizes=state.resizes||{};state.order=Array.isArray(state.order)?state.order:[];state.stickers=Array.isArray(state.stickers)?state.stickers:[];state.hiddenSections=state.hiddenSections||{};state.customSections=Array.isArray(state.customSections)?state.customSections:[];state.pageBackground=state.pageBackground&&typeof state.pageBackground==="object"?state.pageBackground:null}catch(_){}
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.resizes=state.resizes||{};state.order=Array.isArray(state.order)?state.order:[];state.orderByPage=state.orderByPage&&typeof state.orderByPage==='object'?state.orderByPage:{};state.stickers=Array.isArray(state.stickers)?state.stickers:[];state.hiddenSections=state.hiddenSections||{};state.customSections=Array.isArray(state.customSections)?state.customSections:[];state.pageBackground=state.pageBackground&&typeof state.pageBackground==="object"?state.pageBackground:null}catch(_){}
  /* Put each section heading and its matching content in one movable group. */
  [...wrap.querySelectorAll('.section')].forEach((heading,index)=>{
   if(heading.parentElement.classList.contains('ve-section-block'))return;
@@ -4244,18 +4244,26 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   return state.styles[key];
  }
  function saveOrder(){
-  const seen=new Set();
-  state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey).filter(key=>key&&!seen.has(key)&&(seen.add(key),true));
+  const page=window.cozyActivePage||'overview',seen=new Set();
+  state.orderByPage=state.orderByPage||{};
+  state.orderByPage[page]=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')]
+   .filter(el=>blockBelongsToPage(el,page)).map(el=>el.dataset.veBlockKey)
+   .filter(key=>key&&!seen.has(key)&&(seen.add(key),true));
   save();
  }
  function restoreOrder(){
-  if(!state.order.length)return;
+  const page=window.cozyActivePage||'overview';
   const all=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')];
-  const map=new Map(all.map(el=>[el.dataset.veBlockKey,el]));
+  const pageBlocks=all.filter(el=>blockBelongsToPage(el,page));
+  const legacy=state.order.filter(key=>pageBlocks.some(el=>el.dataset.veBlockKey===key));
+  const saved=Array.isArray(state.orderByPage?.[page])?state.orderByPage[page]:legacy;
+  if(!saved.length)return;
+  const map=new Map(pageBlocks.map(el=>[el.dataset.veBlockKey,el]));
   const seen=new Set(),ordered=[];
-  state.order.forEach(key=>{const el=map.get(key);if(el&&!seen.has(el)){seen.add(el);ordered.push(el)}});
-  all.forEach(el=>{if(!seen.has(el)){seen.add(el);ordered.push(el)}});
-  ordered.forEach(el=>wrap.appendChild(el));
+  saved.forEach(key=>{const el=map.get(key);if(el&&!seen.has(el)){seen.add(el);ordered.push(el)}});
+  pageBlocks.forEach(el=>{if(!seen.has(el)){seen.add(el);ordered.push(el)}});
+  let slot=0;
+  all.forEach(el=>{if(blockBelongsToPage(el,page)){const next=ordered[slot++];if(next&&next!==el)wrap.insertBefore(next,el);}});
  }
  movable.forEach(el=>{
   el.classList.add('ve-movable');
@@ -4272,7 +4280,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
     saved a custom order, never force these blocks back to their default positions. */
  if(!state.order.length){
   const overviewAnchor=wrap.querySelector('.columns');
-  const overviewIntro=['.top','.hero','.grid','#earnedBadgesTop','#sixMonthJourney','#overviewAchievementCollection','#overviewMonthlyReport']
+  const overviewIntro=['.top','.grid','.hero','#earnedBadgesTop','#sixMonthJourney','#overviewAchievementCollection','#overviewMonthlyReport']
    .map(selector=>wrap.querySelector(selector)).filter(Boolean);
   const firstVisible=wrap.querySelector('#migrationBackupCard')||wrap.firstElementChild;
   if(firstVisible)overviewIntro.forEach(el=>wrap.insertBefore(el,firstVisible));
@@ -4283,9 +4291,9 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const overviewLevelCard=wrap.querySelector('.hero'),overviewStatsCards=wrap.querySelector('#overviewStats');
  /* Keep the main progress cards at the very top of Overview, directly below
     the dashboard header. The events/fun-fact row belongs underneath them. */
- if(dashboardHeader&&overviewLevelCard)dashboardHeader.insertAdjacentElement('afterend',overviewLevelCard);
- if(overviewLevelCard&&overviewStatsCards)overviewLevelCard.insertAdjacentElement('afterend',overviewStatsCards);
- if(overviewStatsCards&&dailyOverviewRow)overviewStatsCards.insertAdjacentElement('afterend',dailyOverviewRow);
+ if(dashboardHeader&&overviewStatsCards)dashboardHeader.insertAdjacentElement('afterend',overviewStatsCards);
+ if(overviewStatsCards&&overviewLevelCard)overviewStatsCards.insertAdjacentElement('afterend',overviewLevelCard);
+ if(overviewLevelCard&&dailyOverviewRow)overviewLevelCard.insertAdjacentElement('afterend',dailyOverviewRow);
  const migrationBackup=wrap.querySelector('#migrationBackupCard');
  if(dailyOverviewRow&&migrationBackup)dailyOverviewRow.insertAdjacentElement('afterend',migrationBackup);
  const factCardForActions=document.getElementById('cozyDailyFactCard');
@@ -4506,7 +4514,7 @@ $('veStickerInput').addEventListener('change',async e=>{
   const item={id,page:window.cozyActivePage||'overview',title,subtitle:'',text:body,image:''};
   state.customSections.push(item);
   const block=makeCustomSection(item);block.hidden=false;
-  state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey);
+  saveOrder();
   save();ensureResizeHandles();selectElement(block.querySelector('h3'));
   $('veNewSectionTitle').value='';$('veNewSectionText').value='';sectionMenu.hidden=true;
  });
@@ -4644,7 +4652,7 @@ $('veStickerInput').addEventListener('change',async e=>{
  });
  document.addEventListener('dragover',e=>{
   const target=e.target.closest('[data-ve-movable="true"]');
-  if(!editOn||!dragBlock||!target||target===dragBlock||target.parentElement!==dragBlock.parentElement)return;
+  if(!editOn||!dragBlock||!target||target===dragBlock||target.parentElement!==dragBlock.parentElement||!blockBelongsToPage(dragBlock,window.cozyActivePage||'overview')||!blockBelongsToPage(target,window.cozyActivePage||'overview'))return;
   e.preventDefault();document.querySelectorAll('.ve-drop-target').forEach(el=>el.classList.remove('ve-drop-target'));target.classList.add('ve-drop-target');
  });
  document.addEventListener('drop',e=>{
