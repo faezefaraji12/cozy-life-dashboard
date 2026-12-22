@@ -3489,6 +3489,11 @@ function buildCozySideNav(){
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
  const main=document.querySelector('.wrap');if(!main)return;
+  // The occasion calendar must be a direct page-level child; keeping it inside #cozy-tools
+  // makes it inherit that shared section's visibility on every page.
+  const occasionCalendarCard=main.querySelector('#persianCalendarCard');
+  const cozyToolsSection=main.querySelector('#cozy-tools');
+  if(occasionCalendarCard&&cozyToolsSection&&occasionCalendarCard.parentElement===cozyToolsSection){main.insertBefore(occasionCalendarCard,cozyToolsSection);}
  const header=main.querySelector('.top');if(header)header.id='overview';
  const titleTargets=[
   [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
@@ -4792,6 +4797,11 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
  const main=document.querySelector('.wrap');if(!main)return;
+  // The occasion calendar must be a direct page-level child; keeping it inside #cozy-tools
+  // makes it inherit that shared section's visibility on every page.
+  const occasionCalendarCard=main.querySelector('#persianCalendarCard');
+  const cozyToolsSection=main.querySelector('#cozy-tools');
+  if(occasionCalendarCard&&cozyToolsSection&&occasionCalendarCard.parentElement===cozyToolsSection){main.insertBefore(occasionCalendarCard,cozyToolsSection);}
  const header=main.querySelector('.top');if(header)header.id='overview';
  const titleTargets=[
   [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
