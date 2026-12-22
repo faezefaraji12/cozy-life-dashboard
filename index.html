@@ -6763,3 +6763,60 @@ html[data-cozy-theme] #cozyReadingPage .cr-book-tags>span:first-child{
 }
 html[data-cozy-theme] #cozyReadingPage .cr-shelf-heading{border-bottom-color:var(--season-border)!important}
 </style>
+
+<style id="cozy-theme-sync-workout-journal-quests">
+/* Extend the active seasonal palette to nested surfaces in Workout, Mood Journal and Daily Quests. */
+html[data-cozy-theme] #bodyTrackerPage :is(.body-tracker-intro,.body-baseline,.body-measure-card,.body-visual-card,.body-model-stage,.body-record-item,.body-record-values span,.body-model-tag,.workout-planner-section,.workout-planner-panel,.workout-plan-empty,.workout-video-empty,.workout-plan-item,.workout-video-card,.body-progress-section,.body-progress-card,.body-progress-item){
+ background:color-mix(in srgb,var(--season-surface) 82%,var(--season-surface-soft))!important;
+ border-color:var(--season-border)!important;
+ color:var(--season-text)!important;
+ box-shadow:var(--season-shadow)!important;
+}
+html[data-cozy-theme] #bodyTrackerPage :is(.body-tracker-intro h2,.body-baseline strong,.workout-planner-heading h3,.workout-panel-title,.workout-plan-copy strong,.workout-video-info a,.body-card-head h3,.body-model-caption,.body-model-tag){
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] #bodyTrackerPage :is(.body-tracker-intro p,.body-baseline span,.body-card-head p,.body-date-label,.body-model-legend,.workout-planner-heading p,.workout-month-label,.workout-panel-title small,.workout-plan-copy span,.workout-plan-copy small,.workout-planner-foot,.body-chart-note){
+ color:var(--season-text-muted)!important;
+}
+html[data-cozy-theme] #bodyTrackerPage :is(.body-record-item-head button,.workout-item-delete,.workout-month-tab,.workout-planner-note){
+ background:var(--season-surface-soft)!important;color:var(--season-text)!important;border-color:var(--season-border)!important;
+}
+html[data-cozy-theme] #little-notes.journal-card{
+ background:color-mix(in srgb,var(--season-surface) 80%,transparent)!important;
+ border-color:var(--season-border)!important;color:var(--season-text)!important;
+}
+html[data-cozy-theme] #little-notes :is(.journal-entry-composer,.journal-archive,.journal-memory,.journal-thumb,.journal-empty,.journal-archive-grid){
+ background:color-mix(in srgb,var(--season-surface) 84%,var(--season-surface-soft))!important;
+ border-color:var(--season-border)!important;color:var(--season-text)!important;
+}
+html[data-cozy-theme] #little-notes :is(.journal-label,.journal-archive summary,.journal-memory-head,.journal-memory p,.journal-archive summary span,.hint){
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] #little-notes :is(.mood-chip,.journal-photo-btn,.journal-save-btn,.journal-photo-remove){
+ background:var(--season-surface-soft)!important;color:var(--season-text)!important;border-color:var(--season-border)!important;
+}
+html[data-cozy-theme] #little-notes .mood-chip.selected{
+ background:color-mix(in srgb,var(--season-accent) 24%,var(--season-surface))!important;
+ border-color:var(--season-accent)!important;
+}
+html[data-cozy-theme] .daily-quests-card{
+ background:color-mix(in srgb,var(--season-surface) 76%,transparent)!important;
+ border-color:var(--season-border)!important;color:var(--season-text)!important;
+ box-shadow:var(--season-shadow)!important;
+}
+html[data-cozy-theme] .daily-quests-card :is(.life-section-heading,.quest-editor,.quest-item,.quest-actions .mini,.photo-slot,.photo-placeholder){
+ background:color-mix(in srgb,var(--season-surface) 84%,var(--season-surface-soft))!important;
+ border-color:var(--season-border)!important;color:var(--season-text)!important;
+}
+html[data-cozy-theme] .daily-quests-card :is(.life-section-heading h3,.life-section-heading p,.life-section-heading .kicker,.quest-editor-title,.quest-editor-label,.quest-item,.quest-delete,.photo-placeholder){
+ color:var(--season-text)!important;
+}
+html[data-cozy-theme] .daily-quests-card .life-section-heading{border-bottom-color:var(--season-border)!important}
+html[data-cozy-theme] .daily-quests-card .life-section-icon{
+ background:var(--season-surface-soft)!important;box-shadow:none!important;
+}
+html[data-cozy-theme] .daily-quests-card #quests>.sub{
+ background:var(--season-surface-soft)!important;color:var(--season-text-muted)!important;
+}
+html[data-cozy-theme] .daily-quests-card .photo-slot{background:var(--season-surface-soft)!important}
+</style>
