@@ -6109,6 +6109,111 @@ html[data-cozy-theme] .wrap :is(.card,.panel,.section-card,.content-card,.featur
 }
 </style>
 
+
+<style id="cozy-focus-studio-glass-theme-v2">
+/* Focus Studio: cohesive glass surfaces driven by the active seasonal palette. */
+html[data-cozy-theme] #focusStudioPage{
+ color:var(--season-ink)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-studio-hero,
+html[data-cozy-theme] #focusStudioPage .focus-studio-stat,
+html[data-cozy-theme] #focusStudioPage .focus-studio-panel,
+html[data-cozy-theme] #focusStudioPage .focus-studio-shortcut{
+ background:
+  radial-gradient(ellipse at 92% 4%,color-mix(in srgb,var(--season-accent) 13%,transparent),transparent 48%),
+  linear-gradient(135deg,color-mix(in srgb,var(--season-card) 74%,transparent),color-mix(in srgb,var(--season-soft) 62%,transparent))!important;
+ border:1px solid color-mix(in srgb,var(--season-line) 82%,transparent)!important;
+ color:var(--season-ink)!important;
+ box-shadow:0 12px 30px color-mix(in srgb,var(--season-ink) 9%,transparent),inset 0 1px 0 rgba(255,255,255,.55)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(1.18)!important;
+ backdrop-filter:blur(18px) saturate(1.18)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-studio-hero{
+ border-radius:28px!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-studio-stat{
+ background:color-mix(in srgb,var(--season-card) 64%,transparent)!important;
+ border-radius:20px!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-studio-panel{
+ border-radius:25px!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-studio-panel:has(#focusTimerMount),
+html[data-cozy-theme] #focusStudioPage .focus-studio-panel:has(#focusTimerMount) .compact-focus-card{
+ background:
+  radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--season-accent) 16%,transparent),transparent 56%),
+  color-mix(in srgb,var(--season-card) 58%,transparent)!important;
+ border-color:color-mix(in srgb,var(--season-accent) 24%,var(--season-line))!important;
+ box-shadow:0 16px 38px color-mix(in srgb,var(--season-ink) 10%,transparent),inset 0 1px 0 rgba(255,255,255,.58)!important;
+}
+html[data-cozy-theme] #focusStudioPage .compact-focus-card:before{
+ background:radial-gradient(circle,color-mix(in srgb,var(--season-accent) 18%,transparent),transparent 72%)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-center{
+ background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--season-card) 92%,transparent),color-mix(in srgb,var(--season-soft) 82%,transparent))!important;
+ border:1px solid color-mix(in srgb,var(--season-accent) 28%,var(--season-line))!important;
+ box-shadow:inset 0 3px 14px rgba(255,255,255,.35),0 7px 22px color-mix(in srgb,var(--season-ink) 9%,transparent)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-ring circle:first-child{stroke:color-mix(in srgb,var(--season-line) 88%,transparent)!important}
+html[data-cozy-theme] #focusStudioPage .focus-ring circle:last-child{stroke:var(--season-accent)!important}
+html[data-cozy-theme] #focusStudioPage :is(.focus-history-summary,.focus-history-row,.focus-song-card,.focus-song-player){
+ background:color-mix(in srgb,var(--season-card) 66%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--season-line) 86%,transparent)!important;
+ color:var(--season-ink)!important;
+ box-shadow:0 6px 18px color-mix(in srgb,var(--season-ink) 6%,transparent)!important;
+ -webkit-backdrop-filter:blur(13px) saturate(1.12)!important;
+ backdrop-filter:blur(13px) saturate(1.12)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-song-empty,
+html[data-cozy-theme] #focusStudioPage .focus-song-cover{
+ background:color-mix(in srgb,var(--season-soft) 72%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--season-line) 70%,transparent)!important;
+}
+html[data-cozy-theme] #focusStudioPage :is(.focus-studio-kicker,.focus-studio-hero p,.focus-studio-stat span,.focus-studio-panel-head p,.focus-history-row small,.focus-song-meta,.focus-status,.focus-song-top){
+ color:var(--season-muted)!important;
+}
+html[data-cozy-theme] #focusStudioPage :is(.focus-studio-hero h2,.focus-studio-stat strong,.focus-studio-panel-head h3,.focus-history-row strong,.focus-history-row b,.focus-song-title){
+ color:var(--season-ink)!important;
+}
+html[data-cozy-theme] #focusStudioPage :is(.focus-presets button,.focus-actions button,.focus-song-card button,.focus-song-input,.focus-song-title){
+ background:color-mix(in srgb,var(--season-card) 68%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--season-line) 90%,transparent)!important;
+ color:var(--season-ink)!important;
+ box-shadow:0 4px 12px color-mix(in srgb,var(--season-ink) 7%,transparent)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-presets button.selected,
+html[data-cozy-theme] #focusStudioPage .focus-actions button.primary{
+ background:var(--season-accent)!important;
+ border-color:var(--season-accent)!important;
+ color:#fff!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-song-play{
+ background:color-mix(in srgb,var(--season-accent) 18%,var(--season-card))!important;
+ color:var(--season-ink)!important;
+}
+html[data-cozy-theme] #focusStudioPage .focus-song-remove{
+ background:color-mix(in srgb,var(--season-soft) 65%,transparent)!important;
+ color:var(--season-ink)!important;
+}
+html[data-cozy-theme] #focusStudioPage :is(.focus-song-input,.focus-song-title):focus{
+ border-color:var(--season-accent)!important;
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--season-accent) 18%,transparent)!important;
+}
+html[data-cozy-theme] #cozyFloatingFocusTimer{
+ background:color-mix(in srgb,var(--season-card) 76%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--season-line) 88%,transparent)!important;
+ color:var(--season-ink)!important;
+ box-shadow:0 12px 28px color-mix(in srgb,var(--season-ink) 12%,transparent)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(1.15)!important;
+ backdrop-filter:blur(16px) saturate(1.15)!important;
+}
+html[data-cozy-theme] #cozyFloatingFocusTimer :is(strong,span){color:var(--season-ink)!important}
+@media(max-width:600px){
+ html[data-cozy-theme] #focusStudioPage .focus-studio-hero,
+ html[data-cozy-theme] #focusStudioPage .focus-studio-panel{border-radius:20px!important}
+}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
