@@ -6284,6 +6284,86 @@ html body #overviewStats > .card:nth-child(4)::after,
 html body #overviewStats > .card:has(> .metric#questCount)::after{background:#397f76 !important}
 </style>
 
+
+<style id="cozy-daily-quests-glass-seasonal-v2">
+/* Daily Quests: translucent surfaces that follow the currently selected season. */
+html[data-cozy-theme] body .wrap .daily-quests-card{
+ background:color-mix(in srgb,var(--season-card) 74%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--season-line) 82%,transparent)!important;
+ color:var(--season-ink)!important;
+ box-shadow:var(--season-shadow)!important;
+ backdrop-filter:blur(18px) saturate(1.12)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(1.12)!important;
+}
+html[data-cozy-theme] .daily-quests-card .life-section-heading{
+ border-bottom-color:color-mix(in srgb,var(--season-line) 78%,transparent)!important;
+}
+html[data-cozy-theme] .daily-quests-card .life-section-heading :is(h3,.kicker){color:var(--season-ink)!important}
+html[data-cozy-theme] .daily-quests-card .life-section-heading p{color:var(--season-muted)!important}
+html[data-cozy-theme] .daily-quests-card .life-section-icon{
+ background:color-mix(in srgb,var(--season-accent) 16%,var(--season-card))!important;
+ border:1px solid color-mix(in srgb,var(--season-accent) 24%,var(--season-line))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.62)!important;
+}
+html[data-cozy-theme] .daily-quests-card #quests .quest-item{
+ background:color-mix(in srgb,var(--season-card) 66%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--season-line) 86%,transparent)!important;
+ border-radius:15px!important;padding:11px 13px!important;margin:8px 0!important;
+ color:var(--season-ink)!important;
+ box-shadow:0 5px 16px color-mix(in srgb,var(--season-ink) 6%,transparent)!important;
+ backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+}
+html[data-cozy-theme] .daily-quests-card #quests .quest-item label{color:var(--season-ink)!important}
+html[data-cozy-theme] .daily-quests-card #quests .quest-item .tag{
+ background:color-mix(in srgb,var(--season-accent) 15%,var(--season-card))!important;
+ color:var(--season-ink)!important;border:1px solid color-mix(in srgb,var(--season-accent) 22%,var(--season-line))!important;
+ border-radius:999px!important;
+}
+html[data-cozy-theme] .daily-quests-card #quests .quest-item .xp{
+ color:var(--season-accent)!important;font-weight:800;
+}
+html[data-cozy-theme] .daily-quests-card .quest-editor{
+ background:color-mix(in srgb,var(--season-card) 70%,transparent)!important;
+ border:1px solid var(--season-line)!important;color:var(--season-ink)!important;
+ box-shadow:0 8px 22px color-mix(in srgb,var(--season-ink) 7%,transparent)!important;
+ backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+}
+html[data-cozy-theme] .daily-quests-card :is(.quest-editor-title,.quest-editor-label){color:var(--season-ink)!important}
+html[data-cozy-theme] .daily-quests-card :is(input.field,select.field){
+ background:color-mix(in srgb,var(--season-card) 78%,transparent)!important;
+ color:var(--season-ink)!important;border-color:var(--season-line)!important;
+}
+html[data-cozy-theme] .daily-quests-card :is(input.field,select.field)::placeholder{color:var(--season-muted)!important}
+html[data-cozy-theme] .daily-quests-card .quest-actions .mini{
+ background:color-mix(in srgb,var(--season-accent) 12%,var(--season-card))!important;
+ color:var(--season-ink)!important;border:1px solid var(--season-line)!important;
+}
+html[data-cozy-theme] .daily-quests-card .quest-actions .quest-delete{
+ background:color-mix(in srgb,#d98291 13%,var(--season-card))!important;
+ color:color-mix(in srgb,#a94f62 78%,var(--season-ink))!important;
+ border-color:color-mix(in srgb,#d98291 28%,var(--season-line))!important;
+}
+html[data-cozy-theme] .daily-quests-card #quests>.sub{
+ background:color-mix(in srgb,var(--season-soft) 72%,transparent)!important;
+ color:var(--season-muted)!important;border:1px dashed var(--season-line)!important;
+}
+html[data-cozy-theme] .daily-quests-card .actions .btn{
+ box-shadow:0 5px 14px color-mix(in srgb,var(--season-ink) 9%,transparent)!important;
+}
+html[data-cozy-theme] .daily-quests-card #questPhoto{
+ background:color-mix(in srgb,var(--season-card) 64%,transparent)!important;
+ border:1px solid var(--season-line)!important;
+ backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+}
+html[data-cozy-theme] .daily-quests-card #questPhoto .photo-placeholder{color:var(--season-muted)!important}
+html[data-cozy-theme] .daily-quests-card #questPhoto .photo-actions .mini{
+ background:var(--season-soft)!important;color:var(--season-ink)!important;border-color:var(--season-line)!important;
+}
+@media(max-width:600px){
+ html[data-cozy-theme] .daily-quests-card #quests .quest-item{padding:10px!important;border-radius:13px!important}
+}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
