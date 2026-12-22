@@ -6845,11 +6845,11 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 </style>
 
 <style id="journey-star-visibility-fix">
-#sixMonthJourney .journey-star-vessel .journey-jar-art{isolation:isolate}
-#sixMonthJourney .journey-star-vessel .journey-jar-fill{z-index:4!important;overflow:hidden!important;background:transparent!important}
-#sixMonthJourney .journey-star-vessel .journey-star-piece{position:absolute!important;display:block!important;z-index:5!important;width:var(--s,13px)!important;height:var(--s,13px)!important;left:var(--x)!important;bottom:var(--y)!important;top:auto!important;visibility:visible!important;opacity:1!important;filter:drop-shadow(0 1px 2px rgba(90,55,10,.65))!important}
+#sixMonthJourney .journey-star-vessel .journey-jar-art{isolation:isolate;position:relative}
+#sixMonthJourney .journey-star-vessel .journey-jar-fill{z-index:3!important;overflow:hidden!important;background:transparent!important}
+#sixMonthJourney .journey-star-vessel .journey-star-piece{position:absolute!important;display:block!important;z-index:4!important;width:var(--s,14px)!important;height:var(--s,14px)!important;left:var(--x)!important;bottom:var(--y)!important;top:auto!important;visibility:visible!important;opacity:1!important;filter:drop-shadow(0 1px 2px rgba(90,55,10,.65))!important}
 #sixMonthJourney .journey-star-vessel .journey-star-piece svg{position:static!important;display:block!important;width:100%!important;height:100%!important;inset:auto!important;overflow:visible!important}
-#sixMonthJourney .journey-star-vessel .journey-jar-art>svg{z-index:6!important;pointer-events:none!important}
+#sixMonthJourney .journey-star-vessel .journey-jar-art>svg{z-index:2!important;pointer-events:none!important}
 </style>
 <style id="journey-score-cell-fill-fix">
 /* Keep the established month palettes, but paint the full day cell instead of an offset outer ring. */
