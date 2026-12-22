@@ -4263,15 +4263,17 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   }
  });
  restoreOrder();
- /* Keep the Overview introduction, stats, badges and six-month journey in the intended order,
-    even when an older Visual Editor layout has a previously saved section order. */
- const overviewAnchor=wrap.querySelector('.columns');
- const overviewIntro=['.top','.hero','.grid','#earnedBadgesTop','#sixMonthJourney','#overviewAchievementCollection','#overviewMonthlyReport']
-  .map(selector=>wrap.querySelector(selector)).filter(Boolean);
- const firstVisible=wrap.querySelector('#migrationBackupCard')||wrap.firstElementChild;
- if(firstVisible)overviewIntro.forEach(el=>wrap.insertBefore(el,firstVisible));
- else overviewIntro.forEach(el=>wrap.appendChild(el));
- if(overviewAnchor&&overviewIntro.length)overviewIntro.forEach(el=>wrap.insertBefore(el,overviewAnchor));
+ /* Apply the original Overview order only on a fresh layout. Once the user has
+    saved a custom order, never force these blocks back to their default positions. */
+ if(!state.order.length){
+  const overviewAnchor=wrap.querySelector('.columns');
+  const overviewIntro=['.top','.hero','.grid','#earnedBadgesTop','#sixMonthJourney','#overviewAchievementCollection','#overviewMonthlyReport']
+   .map(selector=>wrap.querySelector(selector)).filter(Boolean);
+  const firstVisible=wrap.querySelector('#migrationBackupCard')||wrap.firstElementChild;
+  if(firstVisible)overviewIntro.forEach(el=>wrap.insertBefore(el,firstVisible));
+  else overviewIntro.forEach(el=>wrap.appendChild(el));
+  if(overviewAnchor&&overviewIntro.length)overviewIntro.forEach(el=>wrap.insertBefore(el,overviewAnchor));
+ }
  const dailyOverviewRow=wrap.querySelector('.cozy-overview-top-row'),dashboardHeader=wrap.querySelector('header.top');
  if(dailyOverviewRow&&dashboardHeader)dashboardHeader.insertAdjacentElement('afterend',dailyOverviewRow);
  const factCardForActions=document.getElementById('cozyDailyFactCard');
