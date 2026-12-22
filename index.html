@@ -4244,15 +4244,17 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   return state.styles[key];
  }
  function saveOrder(){
-  state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey);
+  const seen=new Set();
+  state.order=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')].map(el=>el.dataset.veBlockKey).filter(key=>key&&!seen.has(key)&&(seen.add(key),true));
   save();
  }
  function restoreOrder(){
   if(!state.order.length)return;
   const all=[...wrap.querySelectorAll(':scope > [data-ve-movable="true"]')];
   const map=new Map(all.map(el=>[el.dataset.veBlockKey,el]));
-  const ordered=state.order.map(key=>map.get(key)).filter(Boolean);
-  all.forEach(el=>{if(!ordered.includes(el))ordered.push(el)});
+  const seen=new Set(),ordered=[];
+  state.order.forEach(key=>{const el=map.get(key);if(el&&!seen.has(el)){seen.add(el);ordered.push(el)}});
+  all.forEach(el=>{if(!seen.has(el)){seen.add(el);ordered.push(el)}});
   ordered.forEach(el=>wrap.appendChild(el));
  }
  movable.forEach(el=>{
