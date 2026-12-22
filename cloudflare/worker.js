@@ -471,7 +471,10 @@ export default {
 
       if (path === "/api/visual-editor-images" && request.method === "GET") {
         await db.prepare("CREATE TABLE IF NOT EXISTS cozy_visual_editor_images (asset_id TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at INTEGER NOT NULL)").run();
-        const rows = await db.prepare("SELECT asset_id,value FROM cozy_visual_editor_images").all();
+        const requested = (url.searchParams.get("ids") || "").split(",").filter(id => /^[a-f0-9]{64}$/.test(id)).slice(0,200);
+        const rows = requested.length
+          ? await db.prepare("SELECT asset_id,value FROM cozy_visual_editor_images WHERE asset_id IN ("+requested.map(()=>"?").join(",")+")").bind(...requested).all()
+          : await db.prepare("SELECT asset_id,value FROM cozy_visual_editor_images").all();
         const images = {}; for (const row of rows.results || []) images[row.asset_id] = row.value;
         return response({ok:true,images},200,corsOrigin);
       }
