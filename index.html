@@ -3656,7 +3656,7 @@ function buildCozySideNav(){
   {icon:'💰',label:'Finance',target:'finance'},
   {icon:'🏋️',label:'Workout',target:'body-measurements'},
   {icon:'🌿',label:'Health',target:'health'},
-  {icon:'📦',label:'Post Tracker',target:'post-tracker'},
+  {icon:'💻',label:'Work Place',target:'post-tracker'},
   
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
@@ -3671,7 +3671,7 @@ function buildCozySideNav(){
   [/your habit garden/i,'habit-garden'],[/daily quests/i,'daily-quests'],
   [/goals & projects/i,'goals-projects'],[/daily mood journal|mood journal/i,'little-notes'],[/little notes/i,'little-notes'],
   [/my cozy gallery/i,'cozy-gallery'],[/body tracker|اندازه.?گیری بدن/i,'body-measurements'],[/finance/i,'finance'],[/cloud data/i,'settings'],
-  [/your data/i,'settings'],[/health/i,'health'],[/post tracker/i,'post-tracker']
+  [/your data/i,'settings'],[/health/i,'health'],[/work place|post tracker/i,'post-tracker']
  ];
  let current='habit-garden';
  [...main.children].forEach(el=>{
@@ -4988,7 +4988,7 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   {icon:'📝',label:'Mood Journal',target:'little-notes'},
   {icon:'💰',label:'Finance',target:'finance'},
   {icon:'🏋️',label:'Workout',target:'body-measurements'},
-  {icon:'📦',label:'Post Tracker',target:'post-tracker'},
+  {icon:'💻',label:'Work Place',target:'post-tracker'},
   {icon:'⚙️',label:'Settings',target:'settings'}
  ];
  const main=document.querySelector('.wrap');if(!main)return;
