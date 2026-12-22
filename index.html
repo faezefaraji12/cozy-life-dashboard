@@ -2492,6 +2492,7 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
 <section id="postTrackerPage" class="section post-tracker-section" data-dashboard-pages="post-tracker" data-dashboard-page="post-tracker">
  <div class="post-tracker-head"><div><div class="post-tracker-kicker">PROJECT CONTENT · UPLOAD LOG</div><h2>💻 Post Tracker</h2><p>Keep every project post in one place and track its upload date.</p></div><div class="post-tracker-summary"><div class="post-tracker-stat"><strong id="ptProjectCount">0</strong> projects</div><div class="post-tracker-stat"><strong id="ptUploadedCount">0</strong> uploaded</div><div class="post-tracker-stat"><strong id="ptTotalCount">0</strong> total posts</div><div class="post-tracker-stat"><strong id="ptEarned">0</strong> earned</div><div class="post-tracker-stat"><strong id="ptPaid">0</strong> paid</div><div class="post-tracker-stat"><strong id="ptDue">0</strong> unpaid</div></div></div>
  <form id="ptProjectForm" class="post-tracker-add"><input id="ptProjectTitle" maxlength="120" placeholder="Enter project title..." required><input id="ptProjectAmount" type="number" min="0" step="1000" inputmode="numeric" placeholder="Fee per completed post (Toman)" required><button class="post-tracker-btn" type="submit">＋ Add Project</button></form>
+ <div id="ptDebugStatus" role="status" style="display:block;margin:10px 0;padding:10px 12px;border:1px solid #e8c9a8;border-radius:10px;background:#fff8ee;color:#765a3a;font-size:12px;direction:ltr;text-align:left">Diagnostic v2 loaded. Click Add Project to test.</div>
  <div id="ptProjectsList"></div><div class="post-tracker-foot">Upload dates are recorded automatically when you tick Uploaded. Dates are shown in the Persian calendar and saved in this browser.</div>
 </section>
 
@@ -2518,30 +2519,15 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
 </style>
 \n</main>
 
-<div id="ptDebugStatus" role="status" style="display:none;margin:10px 0;padding:10px 12px;border:1px solid #e8c9a8;border-radius:10px;background:#fff8ee;color:#765a3a;font-size:12px;direction:ltr;text-align:left"></div>
+
+
 <script id="postTrackerRuntimeDiagnostic">
 (()=>{
  const status=document.getElementById('ptDebugStatus');
- const show=message=>{if(status){status.style.display='block';status.textContent='Post Tracker diagnostic: '+message;}};
- window.addEventListener('error',event=>{
-  const target=event.target;
-  if(target&&target!==window)return;
-  show('JavaScript error: '+(event.message||'Unknown error')+(event.lineno?' · line '+event.lineno:''));
- });
- window.addEventListener('unhandledrejection',event=>{
-  const reason=event.reason;
-  show('Unhandled error: '+String(reason&&reason.message||reason||'Unknown error'));
- });
- document.addEventListener('click',event=>{
-  const button=event.target.closest('#ptProjectForm button[type="submit"]');
-  if(button)show('Add Project click reached the page. Checking the project handler…');
- },true);
- document.addEventListener('DOMContentLoaded',()=>{
-  const ids=['ptProjectForm','ptProjectTitle','ptProjectAmount','ptProjectsList','ptProjectCount'];
-  const missing=ids.filter(id=>!document.getElementById(id));
-  if(missing.length)show('Missing page elements: '+missing.join(', '));
-  else show('Page elements found. Waiting for Add Project click.');
- });
+ const show=message=>{if(status)status.textContent='Diagnostic v2: '+message;};
+ window.addEventListener('error',event=>{if(event.target&&event.target!==window)return;show('JavaScript error: '+(event.message||'Unknown error')+(event.lineno?' · line '+event.lineno:''));});
+ window.addEventListener('unhandledrejection',event=>show('Unhandled error: '+String(event.reason&&event.reason.message||event.reason||'Unknown error')));
+ document.addEventListener('click',event=>{const button=event.target.closest('#ptProjectForm button[type="submit"]');if(button)show('Click detected by page.');},true);
 })();
 </script>
 <script>
