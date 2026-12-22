@@ -2000,7 +2000,7 @@ html body .chick-dock .pip-shadow{
  <div class="journey-foot">Daily score uses only the 8 fixed habits, planned flexible habits, and that day’s Daily Tasks. Goals & Projects XP is excluded.</div>
 </section>
 <section class="card" id="overviewAchievementCollection" data-dashboard-pages="overview" data-dashboard-page="overview" style="margin:14px 0;padding:18px"><div id="overviewAchievementCollectionContent"></div></section>
-<section class="card" id="overviewMonthlyReport" data-dashboard-pages="overview" data-dashboard-page="overview" style="margin:14px 0;padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><div><div class="kicker">🎧 YOUR PERSONAL RECAP</div><h3 style="margin:3px 0">Your six-month story</h3></div><button type="button" class="btn alt" id="testSixMonthRecap" style="border-radius:14px;padding:10px 15px">✨ Test Recap</button></div><div id="overviewMonthlyReportContent"><div class="empty">Loading your monthly report…</div></div></section>
+<section class="card" id="overviewMonthlyReport" data-dashboard-pages="overview" data-dashboard-page="overview" style="margin:14px 0;padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><div><div class="kicker">🎧 YOUR PERSONAL RECAP</div><h3 style="margin:3px 0">Your six-month story</h3></div></div><div id="overviewMonthlyReportContent"><div class="empty">Loading your monthly report…</div></div></section>
 
 
 
@@ -6534,74 +6534,7 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 #persianCalendarCard[hidden]{display:none!important;margin:0!important;padding:0!important;min-height:0!important;height:0!important;}
 </style>
 
-<style id="six-month-recap-preview-style">
-#sixMonthRecapModal{position:fixed;inset:0;z-index:10050;background:#302637a8;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(7px)}
-#sixMonthRecapModal.open{display:flex}
-#sixMonthRecapModal .recap-sheet{width:min(900px,100%);max-height:90vh;overflow:auto;border:1px solid #eadce9;border-radius:26px;padding:clamp(18px,4vw,34px);background:linear-gradient(145deg,#fffdf9,#fbf3f8 55%,#f0f3fb);color:#695a6c;box-shadow:0 24px 80px #21172b55}
-#sixMonthRecapModal .recap-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#sixMonthRecapModal .recap-close{border:0;border-radius:50%;width:38px;height:38px;background:#fff;color:#806b83;font-size:22px;cursor:pointer}
-#sixMonthRecapModal .recap-hero{text-align:center;padding:26px 8px 20px}
-#sixMonthRecapModal .recap-hero h2{font:700 clamp(28px,6vw,48px) Georgia,serif;margin:8px 0;color:#745c78}
-#sixMonthRecapModal .recap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#sixMonthRecapModal .recap-stat,#sixMonthRecapModal .recap-section{background:#ffffffb8;border:1px solid #eee2ed;border-radius:18px;padding:16px;min-width:0}
-#sixMonthRecapModal .recap-stat strong{display:block;font:700 28px Georgia,serif;color:#98799c}
-#sixMonthRecapModal .recap-section{margin-top:12px}
-#sixMonthRecapModal .recap-section h3{margin:0 0 7px;font-size:15px;color:#806783}
-#sixMonthRecapModal .recap-muted{font-size:12px;color:#9c8d9f;line-height:1.7}
-#sixMonthRecapModal .recap-letter{font:italic 16px/1.9 Georgia,serif;color:#79647e}
-@media(max-width:560px){#sixMonthRecapModal{padding:8px}#sixMonthRecapModal .recap-sheet{max-height:95vh;border-radius:20px;padding:15px}#sixMonthRecapModal .recap-grid{grid-template-columns:1fr}}
-</style>
-<div id="sixMonthRecapModal" role="dialog" aria-modal="true" aria-labelledby="sixMonthRecapTitle">
- <div class="recap-sheet"><div class="recap-top"><span class="kicker">✦ PRIVATE PREVIEW · DOES NOT CHANGE YOUR DATA</span><button type="button" class="recap-close" id="closeSixMonthRecap" aria-label="Close">×</button></div><div id="sixMonthRecapContent"></div></div>
-</div>
-<script id="six-month-recap-preview-script">
-(()=>{
- const button=document.getElementById('testSixMonthRecap'),modal=document.getElementById('sixMonthRecapModal'),content=document.getElementById('sixMonthRecapContent');
- if(!button||!modal||!content)return;
- const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(_){return fallback}};
- const open=()=>{
-  const life=read('cozy-life-data-v2',{days:{}}),days=life.days&&typeof life.days==='object'?life.days:{};
-  const rows=Object.entries(days).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object').sort((a,b)=>a[0].localeCompare(b[0]));
-  const habitCounts={},habitTotals={};let completedTasks=0,totalXP=0,activeDays=0;
-  rows.forEach(([date,d])=>{
-   const habits=d.habits||{};let hasActivity=false;
-   Object.entries(habits).forEach(([name,done])=>{if(done===true){habitCounts[name]=(habitCounts[name]||0)+1;hasActivity=true}});
-   const quests=Array.isArray(d.quests)?d.quests:[];quests.forEach((done,i)=>{if(done){completedTasks++;hasActivity=true}});
-   totalXP+=Object.entries(habits).filter(([,v])=>v===true).length+quests.reduce((n,done,i)=>n+(done?Math.max(0,Number(d.questItems?.[i]?.xp)||1):0),0);
-   if(hasActivity)activeDays++;
-  });
-  const booksData=read('cozy-reading-v1',{books:[]}),books=Array.isArray(booksData?.books)?booksData.books:[];
-  const finished=books.filter(b=>b&&(b.status==='completed'||(Number(b.total)>0&&Number(b.page)>=Number(b.total))));
-  const pages=finished.reduce((n,b)=>n+Math.max(0,Number(b.total)||0),0);
-  const topHabits=Object.entries(habitCounts).sort((a,b)=>b[1]-a[1]);
-  const firstHalf=rows.slice(0,Math.ceil(rows.length/2)),secondHalf=rows.slice(Math.ceil(rows.length/2));
-  const score=arr=>arr.reduce((n,[,d])=>n+Object.values(d.habits||{}).filter(v=>v===true).length+(d.quests||[]).filter(Boolean).length,0);
-  const bestMonth=(()=>{const m={};rows.forEach(([k,d])=>{const key=k.slice(0,7);m[key]=(m[key]||0)+Object.values(d.habits||{}).filter(Boolean).length+(d.quests||[]).filter(Boolean).length});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]})();
-  const stat=(value,label)=>'<div class="recap-stat"><strong>'+esc(value)+'</strong><span class="recap-muted">'+esc(label)+'</span></div>';
-  const topText=topHabits.length?topHabits.slice(0,3).map(([n,c])=>esc(n)+' · '+c+' check-ins').join('<br>'):'Not enough habit history yet.';
-  const dateRange=rows.length?rows[0][0]+' → '+rows[rows.length-1][0]:'No daily records yet';
-  content.innerHTML='<div class="recap-hero"><div class="kicker">YOUR LIFE · IN REVIEW</div><h2 id="sixMonthRecapTitle">Look how far you came. ✨</h2><p class="recap-muted">A live test preview using the information currently saved in this dashboard.<br>'+esc(dateRange)+'</p></div>'+
-   '<div class="recap-grid">'+stat(finished.length,'Books completed')+stat(pages.toLocaleString(),'Pages in completed books')+stat(activeDays,'Days with recorded activity')+stat(completedTasks,'Daily tasks completed')+stat(totalXP.toLocaleString(),'Habit & daily-task XP')+stat(rows.length,'Days with saved records')+'</div>'+
-   '<div class="recap-section"><h3>📚 Your Reading Story</h3><p class="recap-muted">'+(finished.length?finished.map(b=>esc(b.title||'Untitled book')).join(' · '):'No completed books recorded yet.')+'<br>Page count is calculated from the total pages of completed books.</p></div>'+
-   '<div class="recap-section"><h3>🌱 Your Growth</h3><p class="recap-muted">Python project history is not currently available as a reliable completed-project count in this preview, so I won’t invent one.</p></div>'+
-   '<div class="recap-section"><h3>⏳ Your Focus Era</h3><p class="recap-muted">Historical focus-session duration is not being stored yet. This section will stay unscored rather than guessing.</p></div>'+
-   '<div class="recap-section"><h3>🌷 Your Habit Personality</h3><p class="recap-muted">'+topText+'</p></div>'+
-   '<div class="recap-section"><h3>🏆 Your Biggest Wins</h3><p class="recap-muted">'+completedTasks+' daily tasks completed and '+finished.length+' books finished in the records available to this preview.</p></div>'+
-   '<div class="recap-section"><h3>🪄 Your Unexpected Comeback</h3><p class="recap-muted">Not enough dated history to identify a genuine comeback yet.</p></div>'+
-   '<div class="recap-section"><h3>🌟 Your Most Productive Month</h3><p class="recap-muted">'+(bestMonth?esc(bestMonth[0])+' · '+bestMonth[1]+' completed habit/task actions':'Not enough monthly records yet')+'</p></div>'+
-   '<div class="recap-section"><h3>🔢 Your Life in Numbers</h3><p class="recap-muted">'+activeDays+' active days · '+completedTasks+' completed tasks · '+totalXP+' tracked XP.</p></div>'+
-   '<div class="recap-section"><h3>🌗 Then vs Now</h3><p class="recap-muted">First half: '+score(firstHalf)+' completed habit/task actions · Second half: '+score(secondHalf)+'. This comparison uses the first and second halves of your saved daily records.</p></div>'+
-   '<div class="recap-section"><h3>💌 A Letter to Your Future Self</h3><p class="recap-letter">Dear future me, remember that progress is not a perfect streak. Every small promise you kept is proof that you can begin again. Keep building a life that feels like yours. ♡</p></div>'+
-   '<p class="recap-muted" style="text-align:center;margin:18px 0 2px">Preview only · Your official recap reveal remains 1 Tir 1406.</p>';
-  modal.classList.add('open');document.body.style.overflow='hidden';
- };
- const close=()=>{modal.classList.remove('open');document.body.style.overflow=''};
- button.addEventListener('click',open);document.getElementById('closeSixMonthRecap')?.addEventListener('click',close);
- modal.addEventListener('click',e=>{if(e.target===modal)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close()});
-})();
-</script>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
