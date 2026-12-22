@@ -5893,11 +5893,14 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  const page=document.createElement("section");page.id="cozyReadingPage";page.className="cozy-reading-page";page.dataset.dashboardPage="reading";page.dataset.dashboardPages="reading";page.hidden=true;
  page.innerHTML=`
  <header class="cr-head"><div><div class="cr-kicker">YOUR LITTLE READING CORNER</div><h1 class="cr-title">My Reading 📚</h1><div class="cr-sub">Your personal bookshelf and reading progress.</div></div><button class="cr-btn" id="crAddBook" type="button">＋ Add a book</button></header>
- <div class="cr-books-grid" id="crBooksGrid"></div>
+ <div class="cr-shelf-section" data-shelf="reading"><div class="cr-shelf-heading"><h2>Currently Reading</h2><span>🌿</span></div><div class="cr-books-grid" id="crReadingGrid"></div></div>
+ <div class="cr-shelf-section" data-shelf="tbr"><div class="cr-shelf-heading"><h2>To Be Read</h2><span>☁️</span></div><div class="cr-books-grid" id="crTbrGrid"></div></div>
+ <div class="cr-shelf-section" data-shelf="completed"><div class="cr-shelf-heading"><h2>Completed</h2><span>✨</span></div><div class="cr-books-grid" id="crCompletedGrid"></div></div>
  <section class="cr-panel cr-editor" id="crEditPanel" hidden><h3 id="crEditorTitle">Edit book</h3>
  <label>Book title<input id="crTitle" type="text" placeholder="Book title"></label>
  <label>Author<input id="crAuthor" type="text" placeholder="Author"></label>
  <label>Category<input id="crCategory" type="text" placeholder="Category (optional)"></label>
+ <div class="cr-reading-fields"><label>Reading status<select id="crStatus"><option value="tbr">To Be Read</option><option value="reading">Currently Reading</option><option value="completed">Completed</option></select></label><label>Format<select id="crFormat"><option value="digital">Digital</option><option value="physical">Physical</option></select></label></div>
  <label>BookFusion link<input id="crBookUrl" type="url" placeholder="Paste the BookFusion link (optional)"></label>
  <label>Cover image<input id="crCoverFile" type="file" accept="image/*"><small id="crCoverEstimate" class="cr-meta" role="status" aria-live="polite">A cover is automatically resized and compressed before saving.</small></label>
  <div class="cr-progress-edit"><label>Current page<input id="crCurrentPage" type="number" min="0" step="1" placeholder="e.g. 35"></label><label>Total pages<input id="crTotalPages" type="number" min="1" step="1" placeholder="e.g. 380"></label></div>
@@ -5905,19 +5908,28 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  main.appendChild(page);
  const $=id=>document.getElementById(id);let editingId=null;
  function persist(){localStorage.setItem(KEY,JSON.stringify({books}))}
+ function bookStatus(book){
+  if(["reading","tbr","completed"].includes(book.status))return book.status;
+  if(book.total&&Number(book.page||0)>=Number(book.total))return "completed";
+  if(Number(book.page||0)>0)return "reading";
+  return "tbr";
+ }
  function render(){
-  $("crBooksGrid").innerHTML=books.map(book=>{
-   const pct=book.total?Math.min(100,Math.round((book.page||0)/book.total*100)):0,done=!!book.total&&book.page>=book.total;
+  const shelves={reading:[],tbr:[],completed:[]};books.forEach(book=>shelves[bookStatus(book)].push(book));
+  const renderCards=items=>items.map(book=>{
+   const pct=book.total?Math.min(100,Math.round((book.page||0)/book.total*100)):0,done=bookStatus(book)==="completed";
    const cover=book.cover?'<img class="cr-shelf-cover" src="'+esc(book.cover)+'" alt="Cover of '+esc(book.title)+'">':'<div class="cr-shelf-cover cr-shelf-placeholder">📚</div>';
-   return '<article class="cr-shelf-card" data-book-id="'+esc(book.id)+'">'+cover+'<strong class="cr-shelf-title">'+esc(book.title)+'</strong><div class="cr-shelf-author">'+esc(book.author||"")+'</div><div class="cr-shelf-category">'+esc(book.category||"")+'</div><div class="cr-progress"><span style="width:'+pct+'%"></span></div><div class="cr-shelf-meta">'+(book.total?(book.page||0)+' / '+book.total+' pages · '+pct+'%':"Progress not set")+(done?' · <span class="cr-reading-done">DONE ✓</span>':'')+'</div><div class="cr-shelf-actions">'+(book.url?'<a class="cr-btn" href="'+esc(book.url)+'" target="_blank" rel="noopener noreferrer">Continue ↗</a>':'')+'<button class="cr-btn secondary" type="button" data-edit-book="'+esc(book.id)+'">Edit</button></div></article>';
-  }).join("")||'<div class="cr-empty">Your bookshelf is waiting for its first book. ☕</div>';
-  $("crBooksGrid").querySelectorAll("[data-edit-book]").forEach(btn=>btn.addEventListener("click",()=>openEditor(btn.dataset.editBook)));
+   const format=book.format==="physical"?"📖 Physical":"📱 Digital";
+   return '<article class="cr-shelf-card" data-book-id="'+esc(book.id)+'">'+cover+'<strong class="cr-shelf-title">'+esc(book.title)+'</strong><div class="cr-shelf-author">'+esc(book.author||"")+'</div><div class="cr-shelf-category">'+esc(book.category||"")+'</div><div class="cr-book-tags"><span>'+format+'</span>'+(done?'<span class="cr-reading-done">DONE ✓</span>':'')+'</div><div class="cr-progress"><span style="width:'+pct+'%"></span></div><div class="cr-shelf-meta">'+(book.total?(book.page||0)+' / '+book.total+' pages · '+pct+'%':"Progress not set")+'</div><div class="cr-shelf-actions">'+(book.url?'<a class="cr-btn" href="'+esc(book.url)+'" target="_blank" rel="noopener noreferrer">Continue ↗</a>':'')+'<button class="cr-btn secondary" type="button" data-edit-book="'+esc(book.id)+'">Edit</button></div></article>';
+  }).join("")||'<div class="cr-empty">No books here yet. ☕</div>';
+  $("crReadingGrid").innerHTML=renderCards(shelves.reading);$("crTbrGrid").innerHTML=renderCards(shelves.tbr);$("crCompletedGrid").innerHTML=renderCards(shelves.completed);
+  page.querySelectorAll("[data-edit-book]").forEach(btn=>btn.addEventListener("click",()=>openEditor(btn.dataset.editBook)));
  }
  function openEditor(id){
   editingId=id||null;const book=books.find(x=>x.id===id)||{title:"",author:"",category:"",url:"",page:"",total:"",cover:""};
   $("crEditorTitle").textContent=id?"Edit book":"Add a book";
   $("crTitle").value=book.title||"";$("crAuthor").value=book.author||"";$("crCategory").value=book.category||"";$("crBookUrl").value=book.url||"";
-  $("crCurrentPage").value=book.page||"";$("crTotalPages").value=book.total||"";$("crCoverFile").value="";$("crEditStatus").textContent="";
+  $("crCurrentPage").value=book.page||"";$("crTotalPages").value=book.total||"";$("crStatus").value=bookStatus(book);$("crFormat").value=book.format==="physical"?"physical":"digital";$("crCoverFile").value="";$("crEditStatus").textContent="";
   $("crEditPanel").hidden=false;$("crEditPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
  }
  $("crAddBook").onclick=()=>openEditor(null);
@@ -5944,7 +5956,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   try{
    let old=books.find(x=>x.id===editingId),cover=old?.cover||"";
    if(file){const raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read that image."));reader.onabort=()=>reject(new Error("Image reading was cancelled."));reader.readAsDataURL(file)});cover=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{const scale=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL("image/jpeg",.78);resolve(compressed.length<raw.length?compressed:raw)}catch(e){reject(e)}};img.onerror=()=>reject(new Error("Could not process that cover image."));img.src=raw})}
-   const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover};
+   const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover,status:$("crStatus").value,format:$("crFormat").value};
    const nextBooks=books.slice(),index=nextBooks.findIndex(x=>x.id===editingId);
    if(editingId&&index>=0)nextBooks[index]=item;else nextBooks.push(item);
    localStorage.setItem(KEY,JSON.stringify({books:nextBooks}));
@@ -5974,6 +5986,8 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
 .cr-editor>label{display:block;font-size:12px;color:#806d82;font-weight:650;margin:10px 0}
 .cr-editor input{display:block;width:100%;box-sizing:border-box;border:1px solid #e8dce9;border-radius:9px;padding:10px;margin-top:5px;background:#fff}
 .cr-editor h3{margin:0 0 12px;color:#705b73}
+ .cr-shelf-section{margin:22px 0 30px}.cr-shelf-heading{display:flex;align-items:center;gap:10px;margin:0 0 13px;padding-bottom:9px;border-bottom:1px solid #eadfea}.cr-shelf-heading h2{margin:0;color:#705d73;font:700 19px Georgia,serif}.cr-shelf-heading span{font-size:16px}.cr-reading-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cr-reading-fields label{font-size:12px;color:#806d82;font-weight:650}.cr-reading-fields select{display:block;width:100%;box-sizing:border-box;border:1px solid #e8dce9;border-radius:9px;padding:10px;margin-top:5px;background:#fff;color:#554b58}.cr-book-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cr-book-tags>span:first-child{display:inline-block;padding:3px 8px;border-radius:20px;background:#f1ebf5;color:#806d88;font-size:10px;font-weight:700}.cr-reading-done{margin-left:0}
+ @media(max-width:520px){.cr-reading-fields{grid-template-columns:1fr}}
 @media(max-width:520px){.cr-books-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cr-shelf-card{padding:8px}.cr-shelf-title{font-size:12px}}
 </style>
 <style id="cozy-sidebar-position-tweak">
