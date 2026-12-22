@@ -1979,7 +1979,7 @@ html body .chick-dock .pip-shadow{
  </section>
 </section>
 
-<section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="photo-slot" id="heroPhoto"><div class="photo-placeholder">🌷 Add a photo that inspires you</div><div class="photo-actions"><button class="mini" data-photo="hero">＋ Add / change</button></div></div></div><div class="level"><div class="level-heading"><div class="level-emblem">✿</div><div class="level-title-group"><div class="level-caption">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong></div></div><div class="level-progress-head"><span class="level-progress-label">XP PROGRESS</span><span class="level-xp-value"><span id="xpText">0 XP</span> <span class="level-next">to next bloom</span></span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="level-streak-head"><span class="level-progress-label">LAST 7 DAYS</span><span class="level-streak-note">Your consistency</span></div><div class="streak" id="streak" aria-label="Recent activity"></div></div></section>
+<section class="hero"><div><h2>A little progress is still progress. ♡</h2><p>Show up gently, collect your tiny wins, and let your habits bloom one day at a time.</p><div class="overview-sticker-slot" id="overviewStickerSlot"><div class="overview-sticker-copy"><span>✿</span><div><strong>A little sticker corner</strong><small>Add a cute sticker to decorate your overview.</small></div></div><button class="mini overview-sticker-add" type="button" onclick="window.cozyActivePage='overview';document.getElementById('veStickerInput').click()">＋ Add sticker</button></div></div><div class="level"><div class="level-heading"><div class="level-emblem">✿</div><div class="level-title-group"><div class="level-caption">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong></div></div><div class="level-progress-head"><span class="level-progress-label">XP PROGRESS</span><span class="level-xp-value"><span id="xpText">0 XP</span> <span class="level-next">to next bloom</span></span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="level-streak-head"><span class="level-progress-label">LAST 7 DAYS</span><span class="level-streak-note">Your consistency</span></div><div class="streak" id="streak" aria-label="Recent activity"></div></div></section>
 <section class="grid" id="overviewStats">
 <div class="card"><div class="kicker">✨ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">all-time little wins</div></div>
 <div class="card"><div class="kicker">🌱 HABITS TODAY</div><div class="metric" id="habitCount">0/12</div><div class="sub">today's tiny promises</div></div>
@@ -6029,10 +6029,13 @@ scan();
 #calendarStickerCorner.has-sticker .calendar-sticker-remove{z-index:7!important}
 </style>
 
-<style id="overview-photo-tap-controls">
-#heroPhoto.has-photo .photo-actions{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}
-#heroPhoto.has-photo.photo-controls-open .photo-actions{opacity:1;visibility:visible;pointer-events:auto}
-#heroPhoto.has-photo img{cursor:pointer}
+<style id="overview-sticker-slot-style">
+.overview-sticker-slot{margin-top:16px;padding:13px 15px;border:1px dashed #d9cce4;border-radius:18px;background:linear-gradient(120deg,#fff8fc,#f7f5ff);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.overview-sticker-copy{display:flex;align-items:center;gap:10px;min-width:0;color:var(--ink,#655b7a)}
+.overview-sticker-copy>span{font-size:25px;color:#c58eae}
+.overview-sticker-copy strong{display:block;font-size:12px}
+.overview-sticker-copy small{display:block;margin-top:3px;font-size:10px;color:var(--muted,#9b8eaa)}
+.overview-sticker-add{position:static!important;white-space:nowrap}
 </style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
