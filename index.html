@@ -1979,6 +1979,26 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
 .temp-date-field,.temp-count-field,.temp-mode-field{position:relative}.temp-date-display{cursor:pointer;text-align:center;direction:rtl}.temp-date-picker{position:relative;z-index:5;max-width:360px;margin:6px 0 15px auto;padding:13px;border:1px solid var(--season-line);border-radius:18px;background:color-mix(in srgb,var(--season-card) 92%,transparent);box-shadow:0 14px 34px color-mix(in srgb,var(--season-ink) 14%,transparent);backdrop-filter:blur(16px)}.temp-date-picker[hidden],.temp-count-field[hidden],.temp-date-field[hidden]{display:none}.temp-date-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.temp-date-picker-head strong{font-size:13px;color:var(--season-ink)}.temp-date-picker-head button{width:30px;height:30px;border:1px solid var(--season-line);border-radius:10px;background:var(--season-soft);color:var(--season-ink);cursor:pointer}.temp-date-weekdays,.temp-date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;direction:rtl}.temp-date-weekdays span{text-align:center;padding:5px 0;font-size:10px;color:var(--season-muted);font-weight:750}.temp-date-day{min-height:33px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--season-ink);cursor:pointer;font-size:11px}.temp-date-day:hover{background:var(--season-soft)}.temp-date-day.in-range{background:color-mix(in srgb,var(--season-accent) 24%,var(--season-soft));border-color:color-mix(in srgb,var(--season-accent) 28%,transparent)}.temp-date-day.range-start,.temp-date-day.range-end{background:var(--season-accent);color:white;border-color:var(--season-accent);font-weight:850}.temp-date-day.today{font-weight:900;text-decoration:underline;text-underline-offset:3px}.temp-date-day.empty{visibility:hidden}.temp-date-hint{margin-top:9px;text-align:center;color:var(--season-muted);font-size:10px}.temp-habit-report{margin:12px 0 16px;padding:12px;border:1px solid var(--season-line);border-radius:15px;background:color-mix(in srgb,var(--season-soft) 42%,transparent)}.temp-habit-report-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--season-ink)}.temp-habit-report-head span{font-size:10px;color:var(--season-muted)}.temp-habit-report-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.temp-habit-report-stats>div{display:grid;gap:3px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--season-card) 75%,transparent);text-align:center}.temp-habit-report-stats strong{font-size:18px;color:var(--season-accent)}.temp-habit-report-stats small{font-size:9px;color:var(--season-muted)}.temp-habit-report-list{display:grid;gap:5px;margin-top:9px}.temp-habit-report-list>div{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--season-ink)}.temp-habit-report-list strong{color:var(--season-accent)}.temp-report-empty{display:block;margin-top:9px;color:var(--season-muted);font-size:10px}.temp-habit-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 2px;border-top:1px solid var(--season-line,#f0e7ef);font-size:12px;color:var(--season-ink,#514b62)}.temp-habit-name{flex:1}.temp-habit-row small{font-size:10px;color:var(--season-muted,#9c8b9b)}.temp-habit-row.is-done .temp-habit-name{text-decoration:line-through;opacity:.62}.temp-done-tag{background:#e5f2e7;color:#64866b}.temp-habit-actions{display:flex;gap:5px;margin-left:auto}.temp-habit-group-title,.temp-habit-done-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:7px 2px;color:var(--season-accent,#a17e9a);font-size:11px;font-weight:850}.temp-habit-done-head{border-top:1px dashed var(--season-line,#e6d6e5)}.temp-habit-archive{margin-top:8px;font-size:11px;color:var(--season-ink,#514b62)}.temp-habit-archive summary{cursor:pointer;color:var(--season-accent,#a17e9a)}.temp-habit-divider{padding:10px 0 3px;border-top:1px dashed var(--season-line,#e6d6e5);color:var(--season-accent,#a17e9a);font-size:10px;font-weight:850;letter-spacing:1px}
 @media(max-width:620px){.temp-habit-form{grid-template-columns:minmax(0,1fr) 54px}.temp-habit-form label{grid-column:span 1}.temp-date-picker{max-width:100%}}
 </style>
+<style id="six-month-journey-rtl-fix">
+/* Persian-first layout for the six-month journey */
+#sixMonthJourney .journey-months{
+ direction:rtl;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#sixMonthJourney .journey-month,
+#sixMonthJourney .journey-month-title,
+#sixMonthJourney .journey-weekdays,
+#sixMonthJourney .journey-days{direction:rtl}
+#sixMonthJourney .journey-month-title{ text-align:right }
+#sixMonthJourney .journey-weekdays,
+#sixMonthJourney .journey-days{direction:rtl}
+@media(max-width:700px){
+ #sixMonthJourney .journey-months{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sixMonthJourney .journey-month{padding:7px}
+ #sixMonthJourney .journey-day{font-size:8px}
+ #sixMonthJourney .journey-month-title{font-size:10px}
+}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div><div class="eyebrow">your gentle life system ✿</div><h1>🌷 Cozy Life Dashboard</h1><div class="date" id="today"></div></div><div class="pill">PERSONAL GROWTH</div></header>
