@@ -2491,11 +2491,32 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
 </section>
 <section id="postTrackerPage" class="section post-tracker-section" data-dashboard-pages="post-tracker" data-dashboard-page="post-tracker">
  <div class="post-tracker-head"><div><div class="post-tracker-kicker">PROJECT CONTENT · UPLOAD LOG</div><h2>💻 Post Tracker</h2><p>Keep every project post in one place and track its upload date.</p></div><div class="post-tracker-summary"><div class="post-tracker-stat"><strong id="ptProjectCount">0</strong> projects</div><div class="post-tracker-stat"><strong id="ptUploadedCount">0</strong> uploaded</div><div class="post-tracker-stat"><strong id="ptTotalCount">0</strong> total posts</div><div class="post-tracker-stat"><strong id="ptEarned">0</strong> earned</div><div class="post-tracker-stat"><strong id="ptPaid">0</strong> paid</div><div class="post-tracker-stat"><strong id="ptDue">0</strong> unpaid</div></div></div>
- <form id="ptProjectForm" class="post-tracker-add"><input id="ptProjectTitle" maxlength="120" placeholder="Enter project title..." required><button class="post-tracker-btn" type="submit">＋ Add Project</button></form>
+ <form id="ptProjectForm" class="post-tracker-add"><input id="ptProjectTitle" maxlength="120" placeholder="Enter project title..." required><input id="ptProjectAmount" type="number" min="0" step="1000" inputmode="numeric" placeholder="Fee per completed post (Toman)" required><button class="post-tracker-btn" type="submit">＋ Add Project</button></form>
  <div id="ptProjectsList"></div><div class="post-tracker-foot">Upload dates are recorded automatically when you tick Uploaded. Dates are shown in the Persian calendar and saved in this browser.</div>
 </section>
 
-<style id="postTrackerMoneyStyles">\n#postTrackerPage .post-tracker-post-add{display:grid!important;width:100%!important;max-width:100%!important;grid-template-columns:minmax(150px,1fr) minmax(130px,.55fr) auto!important;gap:9px!important;align-items:center!important}\n#postTrackerPage .post-tracker-post-add input{width:100%!important;min-width:0!important}\n#postTrackerPage .post-tracker-paid-label{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#8b7b91;white-space:nowrap}\n#postTrackerPage .post-tracker-table{min-width:760px}\n#postTrackerPage .post-tracker-project{overflow-x:auto}\n@media(max-width:620px){#postTrackerPage .post-tracker-post-add{grid-template-columns:1fr!important}#postTrackerPage .post-tracker-post-add .post-tracker-btn{width:100%}}\n</style>\n</main>
+<style id="postTrackerMoneyLayoutFix">
+#postTrackerPage #ptProjectForm{grid-template-columns:minmax(0,1fr) minmax(190px,.65fr) auto!important}
+#postTrackerPage #ptProjectForm input{min-width:0;width:100%}
+#postTrackerPage .pt-post-list{width:100%;margin-top:12px}
+#postTrackerPage .pt-post-row{display:grid;grid-template-columns:minmax(130px,2fr) 52px minmax(110px,1.15fr) minmax(110px,1fr) 30px;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #f0e9f1;color:#786b80;font-size:12px}
+#postTrackerPage .pt-post-header{border-top:0;border-bottom:1px solid #e9deeb;color:#9b879f;font-size:11px;font-weight:800}
+#postTrackerPage .pt-post-title{min-width:0;overflow-wrap:anywhere}
+#postTrackerPage .pt-post-row.is-done .pt-post-title{text-decoration:line-through;color:#b2a8b5}
+#postTrackerPage .pt-post-row .post-tracker-check{margin:0}
+#postTrackerPage .pt-post-row .post-tracker-paid-label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#postTrackerPage .post-tracker-post-add{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;width:100%!important;max-width:440px!important}
+#postTrackerPage .post-tracker-post-add input{min-width:0;width:100%}
+#postTrackerPage .post-tracker-project{overflow:visible}
+@media(max-width:620px){
+ #postTrackerPage #ptProjectForm{grid-template-columns:1fr!important}
+ #postTrackerPage .pt-post-row{grid-template-columns:minmax(90px,1.5fr) 38px minmax(88px,1fr) 85px 24px;gap:5px;padding:9px 3px;font-size:10px}
+ #postTrackerPage .pt-post-header{font-size:9px}
+ #postTrackerPage .pt-post-row .post-tracker-paid-label{gap:3px}
+ #postTrackerPage .post-tracker-post-add{grid-template-columns:1fr auto!important}
+}
+</style>
+\n</main>
 
 <script>
 (()=>{
@@ -2508,17 +2529,16 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
  const dateText=value=>value?dateFmt.format(new Date(value)):'—';
  const amountText=value=>moneyFmt.format(Math.max(0,Number(value)||0))+' تومان';
  function render(){
-  const allPosts=projects.flatMap(p=>p.posts||[]);
+  const allPosts=projects.flatMap(p=>(p.posts||[]).map(post=>({...post,projectFee:Number(p.amount)||0})));
   const total=allPosts.length,uploaded=allPosts.filter(x=>x.uploadedAt).length;
-  const earned=allPosts.filter(x=>x.uploadedAt).reduce((n,x)=>n+(Number(x.amount)||0),0);
-  const paid=allPosts.filter(x=>x.uploadedAt&&x.paid).reduce((n,x)=>n+(Number(x.amount)||0),0);
-  const due=earned-paid;
+  const earned=allPosts.filter(x=>x.uploadedAt).reduce((n,x)=>n+x.projectFee,0);
+  const paid=allPosts.filter(x=>x.uploadedAt&&x.paid).reduce((n,x)=>n+x.projectFee,0);
   $('ptProjectCount').textContent=projects.length;$('ptUploadedCount').textContent=uploaded;$('ptTotalCount').textContent=total;
-  $('ptEarned').textContent=amountText(earned);$('ptPaid').textContent=amountText(paid);$('ptDue').textContent=amountText(due);
-  $('ptProjectsList').innerHTML=projects.length?projects.map(p=>'<article class="post-tracker-project"><div class="post-tracker-project-head"><div class="post-tracker-project-title-row"><h3>📁 '+esc(p.title)+'</h3><button type="button" class="post-tracker-delete post-tracker-delete-project" aria-label="Delete project" title="Delete project" data-delete-project="'+esc(p.id)+'">×</button></div><div><span class="post-tracker-project-meta">'+(p.posts||[]).filter(x=>x.uploadedAt).length+'/'+(p.posts||[]).length+' uploaded</span></div></div><table class="post-tracker-table"><thead><tr><th>Post title</th><th>Amount</th><th>Done</th><th>Upload date</th><th>Payment received</th><th></th></tr></thead><tbody>'+(p.posts||[]).map(post=>'<tr class="'+(post.uploadedAt?'post-tracker-done':'')+'"><td class="post-tracker-post-name">'+esc(post.title)+'</td><td>'+amountText(post.amount)+'</td><td><input class="post-tracker-check" type="checkbox" aria-label="Mark as done" data-toggle-post="'+esc(p.id)+'" data-post="'+esc(post.id)+'" '+(post.uploadedAt?'checked':'')+'></td><td class="post-tracker-date">'+(post.uploadedAt?esc(dateText(post.uploadedAt)):'Not done')+'</td><td><label class="post-tracker-paid-label"><input class="post-tracker-check" type="checkbox" aria-label="Payment received" data-toggle-paid="'+esc(p.id)+'" data-post="'+esc(post.id)+'" '+(post.paid?'checked':'')+' '+(!post.uploadedAt?'disabled':'')+'> Paid</label></td><td><button type="button" class="post-tracker-delete" data-delete-post="'+esc(p.id)+'" data-post="'+esc(post.id)+'">×</button></td></tr>').join('')+'</tbody></table><form class="post-tracker-post-add" data-add-post="'+esc(p.id)+'" style="margin:14px 0 0"><input name="postName" maxlength="180" placeholder="Post title..." required><input name="postAmount" type="number" min="0" step="1000" inputmode="numeric" placeholder="Amount (Toman)" required><button class="post-tracker-btn" type="submit">＋ Add Post</button></form></article>').join(''):'<div class="post-tracker-empty">Your projects will appear here. Add your first project above ✿</div>';
+  $('ptEarned').textContent=amountText(earned);$('ptPaid').textContent=amountText(paid);$('ptDue').textContent=amountText(earned-paid);
+  $('ptProjectsList').innerHTML=projects.length?projects.map(p=>'<article class="post-tracker-project"><div class="post-tracker-project-head"><div class="post-tracker-project-title-row"><h3>📁 '+esc(p.title)+'</h3><button type="button" class="post-tracker-delete post-tracker-delete-project" aria-label="Delete project" title="Delete project" data-delete-project="'+esc(p.id)+'">×</button></div><div class="post-tracker-project-meta">Fee per completed post: <strong>'+amountText(p.amount)+'</strong> · '+(p.posts||[]).filter(x=>x.uploadedAt).length+'/'+(p.posts||[]).length+' done</div></div><div class="pt-post-list"><div class="pt-post-row pt-post-header"><span>Post</span><span>Done</span><span>Upload date</span><span>Payment</span><span></span></div>'+(p.posts||[]).map(post=>'<div class="pt-post-row '+(post.uploadedAt?'is-done':'')+'"><span class="pt-post-title">'+esc(post.title)+'</span><span><input class="post-tracker-check" type="checkbox" aria-label="Done" data-toggle-post="'+esc(p.id)+'" data-post="'+esc(post.id)+'" '+(post.uploadedAt?'checked':'')+'></span><span class="post-tracker-date">'+(post.uploadedAt?esc(dateText(post.uploadedAt)):'Not done')+'</span><label class="post-tracker-paid-label"><input class="post-tracker-check" type="checkbox" aria-label="Payment received" data-toggle-paid="'+esc(p.id)+'" data-post="'+esc(post.id)+'" '+(post.paid?'checked':'')+' '+(!post.uploadedAt?'disabled':'')+'> <span>Paid</span></label><span><button type="button" class="post-tracker-delete" aria-label="Delete post" data-delete-post="'+esc(p.id)+'" data-post="'+esc(post.id)+'">×</button></span></div>').join('')+'</div><form class="post-tracker-post-add" data-add-post="'+esc(p.id)+'" style="margin:14px 0 0"><input name="postName" maxlength="180" placeholder="Post title..." required><button class="post-tracker-btn" type="submit">＋ Add Post</button></form></article>').join(''):'<div class="post-tracker-empty">Your projects will appear here. Add your first project above ✿</div>';
  }
- $('ptProjectForm').addEventListener('submit',e=>{e.preventDefault();const title=$('ptProjectTitle').value.trim();if(!title)return;projects.push({id:Date.now().toString()+Math.random().toString(36).slice(2),title,posts:[]});$('ptProjectTitle').value='';save();render();});
- $('ptProjectsList').addEventListener('submit',e=>{const form=e.target.closest('form[data-add-post]');if(!form)return;e.preventDefault();const p=projects.find(x=>x.id===form.dataset.addPost),title=form.elements.postName.value.trim(),amount=Number(form.elements.postAmount.value);if(!p||!title||!Number.isFinite(amount)||amount<0)return;p.posts=p.posts||[];p.posts.push({id:Date.now().toString()+Math.random().toString(36).slice(2),title,amount,uploadedAt:null,paid:false});save();render();});
+ $('ptProjectForm').addEventListener('submit',e=>{e.preventDefault();const title=$('ptProjectTitle').value.trim(),amount=Number($('ptProjectAmount').value);if(!title||!Number.isFinite(amount)||amount<0)return;projects.push({id:Date.now().toString()+Math.random().toString(36).slice(2),title,amount,posts:[]});$('ptProjectTitle').value='';$('ptProjectAmount').value='';save();render();});
+ $('ptProjectsList').addEventListener('submit',e=>{const form=e.target.closest('form[data-add-post]');if(!form)return;e.preventDefault();const p=projects.find(x=>x.id===form.dataset.addPost),title=form.elements.postName.value.trim();if(!p||!title)return;p.posts=p.posts||[];p.posts.push({id:Date.now().toString()+Math.random().toString(36).slice(2),title,uploadedAt:null,paid:false});save();render();});
  $('ptProjectsList').addEventListener('change',e=>{
   const box=e.target.closest('[data-toggle-post],[data-toggle-paid]');if(!box)return;
   const p=projects.find(x=>x.id===(box.dataset.togglePost||box.dataset.togglePaid)),post=p?.posts?.find(x=>x.id===box.dataset.post);if(!post)return;
