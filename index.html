@@ -2513,7 +2513,10 @@ function renderPageHeroPhoto(){
  const page=window.cozyActivePage||'overview',key=activeHeroPhotoKey();
  const photo=data.photos[key]||(page==='overview'?data.photos.hero:null);
  const fallback='🌷 Add a photo that inspires you';
- el.innerHTML=(photo?'<img src="'+photo+'" alt="Your '+esc(page)+' page photo">':'<div class="photo-placeholder">'+fallback+'</div>')+'<div class="photo-actions">'+(photo?'<button class="mini" data-photo="hero">Change</button><button class="mini" data-remove-photo="hero">Remove</button>':'<button class="mini" data-photo="hero">＋ Add photo</button>')+'</div>';
+ el.classList.toggle('has-photo',!!photo);el.classList.remove('photo-controls-open');
+ el.innerHTML=(photo?'<img src="'+photo+'" alt="Your '+esc(page)+' page photo" role="button" tabindex="0" aria-label="Show photo options">':'<div class="photo-placeholder">'+fallback+'</div>')+'<div class="photo-actions">'+(photo?'<button class="mini" data-photo="hero">Change</button><button class="mini" data-remove-photo="hero">Remove</button>':'<button class="mini" data-photo="hero">＋ Add photo</button>')+'</div>';
+ el.onclick=e=>{if(!el.classList.contains('has-photo')||e.target.closest('.photo-actions'))return;if(e.target.closest('img'))el.classList.toggle('photo-controls-open')};
+ const img=el.querySelector('img');if(img)img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.classList.toggle('photo-controls-open')}};
 }
 document.addEventListener('cozy-dashboard-page-change',renderPageHeroPhoto);
 
@@ -6024,6 +6027,12 @@ scan();
 #calendarStickerCorner.has-sticker #calendarMonthSticker{position:absolute!important;left:50%!important;top:50%!important;width:520px;height:520px;max-width:none!important;max-height:none!important;padding:0!important;object-fit:contain!important;transform-origin:center!important;z-index:2!important;pointer-events:none!important}
 #calendarStickerCorner.has-sticker .calendar-sticker-button{z-index:6!important}
 #calendarStickerCorner.has-sticker .calendar-sticker-remove{z-index:7!important}
+</style>
+
+<style id="overview-photo-tap-controls">
+#heroPhoto.has-photo .photo-actions{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}
+#heroPhoto.has-photo.photo-controls-open .photo-actions{opacity:1;visibility:visible;pointer-events:auto}
+#heroPhoto.has-photo img{cursor:pointer}
 </style>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
