@@ -1203,9 +1203,26 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   if(Object.keys(conflicts).length){
    let previous={};
    try{previous=JSON.parse(localStorage.getItem(BACKUP_KEY)||"{}")}catch(_){}
-   const backup={...previous,createdAt:new Date().toISOString(),items:{...(previous.items||{}),...conflicts}};
+   const cloudConflicts={};
+   for(const key of Object.keys(conflicts)){
+    const item=cloud[key];
+    if(typeof item?.value==="string")cloudConflicts[key]=item.value;
+   }
+   const snapshot={createdAt:new Date().toISOString(),localItems:{...conflicts},cloudItems:cloudConflicts};
+   const snapshots=Array.isArray(previous.conflictSnapshots)?previous.conflictSnapshots.slice():[];
+   snapshots.push(snapshot);
+   const backup={
+    ...previous,
+    createdAt:snapshot.createdAt,
+    items:{...(previous.items||{}),...conflicts},
+    cloudItems:{...(previous.cloudItems||{}),...cloudConflicts},
+    conflictSnapshots:snapshots.slice(-5)
+   };
    try{nativeSet.call(localStorage,BACKUP_KEY,JSON.stringify(backup))}
-   catch(_){throw new Error("There is not enough free browser storage to protect this phone's existing data. Nothing was replaced; free some storage and try again.")}
+   catch(_){throw new Error("Sync paused: browser storage is too full to safely back up both versions. Nothing was replaced. Free browser storage before syncing again.")}
+   window.cozyCloudSync.ready=false;
+   const names=Object.keys(conflicts).join(", ");
+   throw new Error("Sync paused to protect your data. Local and cloud versions differ for: "+names+". Both versions were backed up on this device; neither was overwritten. Resolve this conflict before syncing again.");
   }
   let changed=0;
   for(const [key,item] of Object.entries(cloud)){
