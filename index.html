@@ -2065,6 +2065,19 @@ html body .chick-dock .pip-shadow{
  </div>
 </section>
 
+<section class="card" id="thoughtsBehindMind" style="margin-top:16px">
+ <div><div class="kicker">🧠 THOUGHTS BEHIND MY MIND</div><h3 style="margin:5px 0">فکرهای پس ذهن</h3><p class="sub">فکرهای بزرگ را به قدم‌های کوچک تبدیل کن؛ فکرهای کوچک را هم همین‌جا نگه دار.</p></div>
+ <div style="margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:16px">
+  <div class="kicker">🌱 MAIN THOUGHTS · فکرهای اصلی</div><div class="sub" style="margin:5px 0 10px">XP بین کارهای انجام‌نشده مساوی تقسیم می‌شود.</div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px"><input class="field" id="mainThoughtTitle" maxlength="120" placeholder="عنوان فکر اصلی"><input class="field" id="mainThoughtXP" type="number" min="1" max="10000" value="100" aria-label="Thought XP"></div>
+  <button class="btn" type="button" id="addMainThought" style="margin-top:8px">＋ Add main thought</button><div id="mainThoughtList" style="margin-top:12px"></div>
+ </div>
+ <div style="margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px">
+  <div class="kicker">💭 SIDE THOUGHTS · فکرهای فرعی</div><div class="sub" style="margin:5px 0 10px">یادداشت‌های کوچک؛ هرکدام را خواستی به کوئست روزانه تبدیل کن.</div>
+  <textarea class="field" id="sideThoughtText" rows="2" maxlength="500" placeholder="یه فکر کوچیک که نمی‌خوام یادم بره..."></textarea><button class="btn" type="button" id="addSideThought" style="margin-top:8px">＋ Save side thought</button><div id="sideThoughtList" style="margin-top:12px"></div>
+ </div><div class="hint" id="thoughtsStatus" role="status" style="margin-top:10px">Thoughts are saved with your dashboard data.</div>
+</section>
+
 <section class="card future-memories-card" id="futureMemoriesCard" data-dashboard-pages="little-notes" data-dashboard-page="little-notes" data-ve-movable="true" data-ve-block-key="future-memories" data-ve-surface-key="future-memories-card">
  <div class="future-memories-block" id="futureMemories">
   <div class="future-memories-heading"><div><div class="kicker" data-ve-text-key="future-memory-kicker">✦ A LETTER TO YOUR FUTURE SELF</div><h3 data-ve-text-key="future-memory-title">🔐 Future Memories</h3><p data-ve-text-key="future-memory-description">Write something for a future day. Your words stay locked until the date you choose.</p></div></div>
@@ -2502,7 +2515,7 @@ if(!data.journalEntriesMigratedV1){
  data.journalEntriesMigratedV1=true;
 }
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[],questItems:[]};let entry=data.days[k];if(!entry||typeof entry!=='object')entry=data.days[k]={};entry.habits=entry.habits&&typeof entry.habits==='object'?entry.habits:{};entry.quests=Array.isArray(entry.quests)?entry.quests:[];if(!Array.isArray(entry.questItems)){entry.questItems=(k===todayKey()?(data.quests||[]):[]).map(q=>typeof q==='string'?{name:q,cat:'Life'}:{name:q.name,cat:q.cat||'Life'}).filter(q=>q.name);entry.quests=entry.questItems.map((_,i)=>!!entry.quests[i]);}habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});return entry}
-function dayXP(entry){return habitNames.filter(name=>entry.habits?.[name]===true).length+(entry.quests||[]).filter(Boolean).length}
+function dayXP(entry){return habitNames.filter(name=>entry.habits?.[name]===true).length+(entry.quests||[]).reduce((sum,done,i)=>sum+(done?(Math.max(0,Number(entry.questItems?.[i]?.xp)||1)):0),0)}
 function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
 function totals(){let d=day(),h=habitNames.filter(name=>d.habits[name]===true).length,q=d.quests.filter(Boolean).length;return {h,q,xp:h+q}}
 function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0)}
@@ -2586,6 +2599,24 @@ function renderGoals(goals){
   return groupDivider+'<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" data-goal-done="'+esc(p.id)+'" '+(isDone?'checked':'')+' aria-label="Mark '+esc(title)+' complete" style="width:18px;height:18px;accent-color:#c58bb2;flex-shrink:0"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:650;'+(isDone?'text-decoration:line-through;opacity:.65':'')+'">'+esc(title)+'</div><div class="sub">'+esc(category)+(target>0?' · '+current+'/'+target+' ('+progress+'%)':'')+'</div></div><span class="tag">'+(isDone?'✓ +'+reward+' XP':reward+' XP')+'</span><button type="button" class="mini" data-goal-delete="'+esc(p.id)+'" aria-label="Remove '+esc(title)+'" title="Remove goal">✕</button></div>';
  }).join(''):'<div class="empty">No goals yet. Add your first little milestone above. ♡</div>';
 }
+
+function thoughtId(){return 'th-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}
+function thoughts(){data.mainThoughts=Array.isArray(data.mainThoughts)?data.mainThoughts:[];data.sideThoughts=Array.isArray(data.sideThoughts)?data.sideThoughts:[];return data}
+function thoughtTaskXP(th,task){const tasks=Array.isArray(th.tasks)?th.tasks:[],earned=tasks.filter(t=>t.done).reduce((n,t)=>n+Math.max(0,Number(t.earnedXP)||0),0),remaining=tasks.filter(t=>!t.done).length;return task.done?Math.max(0,Number(task.earnedXP)||0):(remaining?Math.max(0,(Math.max(0,Number(th.xp)||0)-earned)/remaining):0)}
+function setMainThoughtTaskDone(tid,qid,done){const th=thoughts().mainThoughts.find(x=>x.id===tid);if(!th)return;const task=(th.tasks||[]).find(x=>x.id===qid);if(!task)return;if(done&&!task.done){task.earnedXP=thoughtTaskXP(th,task);task.done=true}else if(!done){task.done=false;delete task.earnedXP}if((th.tasks||[]).length&&(th.tasks||[]).every(x=>x.done))th.badgeEarned=true;try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}}
+function renderThoughts(){const mh=document.getElementById('mainThoughtList'),sh=document.getElementById('sideThoughtList');if(!mh||!sh)return;const st=thoughts(),overrides=typeof readBadgeImageOverrides==='function'?readBadgeImageOverrides():{};
+ mh.innerHTML=st.mainThoughts.length?st.mainThoughts.map(th=>{const ts=th.tasks||[],earned=ts.reduce((n,t)=>n+(t.done?Number(t.earnedXP)||0:0),0),done=ts.filter(t=>t.done).length,pct=ts.length?Math.round(done/ts.length*100):0,bid='thought-'+th.id,img=overrides[bid];return '<article style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><strong>'+esc(th.title)+'</strong><div class="sub">'+earned.toFixed(1)+' / '+Number(th.xp)+' XP · '+done+'/'+ts.length+' tasks</div><div class="bar" style="margin-top:7px"><span style="width:'+pct+'%"></span></div></div><button type="button" class="mini" data-thought-delete="'+esc(th.id)+'">✕</button></div>'+(th.badgeEarned?'<div style="display:flex;align-items:center;gap:10px;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:12px"><div data-ve-surface-key="badge-'+bid+'" data-badge-image-id="'+bid+'" style="cursor:pointer" title="Customize this thought badge">'+(img?'<img src="'+esc(img)+'" style="width:54px;height:54px;object-fit:contain">':'<span style="font-size:38px">🏅</span>')+'</div><strong>Thought badge unlocked</strong></div>':'')+'<div style="margin:9px 0 7px">'+ts.map(t=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" data-thought-task-done="'+esc(th.id)+'|'+esc(t.id)+'" '+(t.done?'checked':'')+'><span style="flex:1;font-size:12px;'+(t.done?'text-decoration:line-through;opacity:.65':'')+'">'+esc(t.title)+'</span><span class="tag">'+thoughtTaskXP(th,t).toFixed(1)+' XP</span><button type="button" class="mini" data-thought-task-delete="'+esc(th.id)+'|'+esc(t.id)+'">×</button><button type="button" class="mini" data-thought-task-quest="'+esc(th.id)+'|'+esc(t.id)+'">＋ Daily</button></div>').join('')+'</div><div style="display:flex;gap:7px;flex-wrap:wrap"><input class="field" data-thought-new-task="'+esc(th.id)+'" maxlength="140" placeholder="Add a task to this thought" style="flex:1;min-width:150px"><button class="btn soft" type="button" data-thought-add-task="'+esc(th.id)+'">＋ Add task</button></div></article>'}).join(''):'<div class="empty">هنوز فکر اصلی‌ای ثبت نکردی. ♡</div>';
+ sh.innerHTML=st.sideThoughts.length?st.sideThoughts.map(th=>'<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0;font-size:12px;white-space:pre-wrap">'+esc(th.text)+'</div>'+(th.converted?'<span class="tag">Added</span>':'<button type="button" class="mini" data-side-to-quest="'+esc(th.id)+'">＋ Daily · 1 XP</button>')+'<button type="button" class="mini" data-side-delete="'+esc(th.id)+'">×</button></div>').join(''):'<div class="empty">فکرهای کوچیکت اینجا جمع می‌شن. ♡</div>'}
+async function persistThoughts(){localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));if(window.cozyCloudSync?.flush)await window.cozyCloudSync.flush();renderThoughts()}
+document.getElementById('addMainThought').addEventListener('click',()=>{const title=document.getElementById('mainThoughtTitle').value.trim(),xp=Number(document.getElementById('mainThoughtXP').value);if(!title||!Number.isFinite(xp)||xp<1||xp>10000){alert('عنوان فکر و XP بین 1 تا 10000 را وارد کن.');return}thoughts().mainThoughts.push({id:thoughtId(),title,xp,tasks:[],badgeEarned:false});document.getElementById('mainThoughtTitle').value='';persistThoughts().catch(e=>document.getElementById('thoughtsStatus').textContent='Cloud sync needs attention: '+e.message);renderThoughts()});
+document.getElementById('addSideThought').addEventListener('click',()=>{const f=document.getElementById('sideThoughtText'),v=f.value.trim();if(!v)return;thoughts().sideThoughts.unshift({id:thoughtId(),text:v,converted:false});f.value='';persistThoughts().catch(e=>document.getElementById('thoughtsStatus').textContent='Cloud sync needs attention: '+e.message);renderThoughts()});
+document.getElementById('mainThoughtList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const st=thoughts();if(b.dataset.thoughtDelete){if(!confirm('Delete this main thought and its task links?'))return;st.mainThoughts=st.mainThoughts.filter(x=>x.id!==b.dataset.thoughtDelete);await persistThoughts();return}
+ if(b.dataset.thoughtAddTask){const id=b.dataset.thoughtAddTask,f=document.querySelector('[data-thought-new-task="'+id+'"]'),title=f?.value.trim(),th=st.mainThoughts.find(x=>x.id===id);if(!title||!th)return;th.tasks=Array.isArray(th.tasks)?th.tasks:[];th.tasks.push({id:thoughtId(),title,done:false});await persistThoughts();return}
+ if(b.dataset.thoughtTaskDelete){const [tid,qid]=b.dataset.thoughtTaskDelete.split('|'),th=st.mainThoughts.find(x=>x.id===tid);if(!th)return;const t=th.tasks.find(x=>x.id===qid);if(t?.questDate===todayKey()){const d=day(),i=d.questItems.findIndex(q=>q.thoughtTaskId===qid);if(i>=0){d.questItems.splice(i,1);d.quests.splice(i,1);try{await deleteTaskFromCloud(t.title)}catch(_){}}}th.tasks=th.tasks.filter(x=>x.id!==qid);await persistThoughts();return}
+ if(b.dataset.thoughtTaskQuest){const [tid,qid]=b.dataset.thoughtTaskQuest.split('|'),th=st.mainThoughts.find(x=>x.id===tid),t=th?.tasks.find(x=>x.id===qid);if(!th||!t)return;const d=day();if(d.questItems.some(q=>q.thoughtTaskId===qid)){document.getElementById('thoughtsStatus').textContent='This task is already in today’s Daily Quests.';return}const q={name:t.title,cat:'Life',xp:thoughtTaskXP(th,t),thoughtId:tid,thoughtTaskId:qid,thoughtType:'main'};d.questItems.push(q);d.quests.push(!!t.done);t.questDate=todayKey();await syncTaskToCloud(q,!!t.done);save();await persistThoughts();document.getElementById('thoughtsStatus').textContent='✓ Added to today’s Daily Quests with its assigned XP.';return}});
+document.getElementById('mainThoughtList').addEventListener('change',async e=>{const raw=e.target.dataset.thoughtTaskDone;if(!raw)return;const [tid,qid]=raw.split('|');setMainThoughtTaskDone(tid,qid,e.target.checked);const th=thoughts().mainThoughts.find(x=>x.id===tid),t=th?.tasks.find(x=>x.id===qid);if(t?.questDate===todayKey()){const d=day(),i=d.questItems.findIndex(q=>q.thoughtTaskId===qid);if(i>=0){d.quests[i]=e.target.checked;await syncTaskToCloud(d.questItems[i],e.target.checked)}}save();await persistThoughts()});
+document.getElementById('sideThoughtList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const st=thoughts();if(b.dataset.sideDelete){st.sideThoughts=st.sideThoughts.filter(x=>x.id!==b.dataset.sideDelete);await persistThoughts();return}if(b.dataset.sideToQuest){const t=st.sideThoughts.find(x=>x.id===b.dataset.sideToQuest);if(!t||t.converted)return;const q={name:t.text,cat:'Life',xp:1,thoughtType:'side',sideThoughtId:t.id};const d=day();d.questItems.push(q);d.quests.push(false);t.converted=true;await syncTaskToCloud(q,false);save();await persistThoughts();document.getElementById('thoughtsStatus').textContent='✓ Added as a 1 XP Life quest.'}});
+
 function renderCloudOverview(result){
  const live=document.getElementById('cloudOverview');live.innerHTML=cloudOverviewSummary(result);live.style.display='block';
  /* The complete badge collection belongs on Overview, not inside Settings > Cloud Data. */
@@ -2940,8 +2971,9 @@ const todayDate=new Date(),gregorianDate=new Intl.DateTimeFormat(undefined,{week
 document.getElementById('totalXP').textContent=xp;document.getElementById('habitCount').textContent=t.h+'/'+all;document.getElementById('progress').textContent=p+'%';document.getElementById('questCount').textContent=t.q;
 document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
 document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label>'+'<span class="xp">+1 XP</span>'+'</div>').join('');
- document.getElementById('quests').innerHTML=(d.questItems||[]).map((q,i)=>'<div class="quest quest-item"><input type="checkbox" data-quest="'+i+'" '+(d.quests[i]?'checked':'')+'><label>'+esc(q.name)+'</label><span class="tag">'+esc(q.cat||'Life')+'</span><div class="quest-actions"><button type="button" class="mini" data-edit-quest="'+i+'">Edit</button><button type="button" class="mini quest-delete" data-delete-quest="'+i+'">Delete</button></div></div>').join('')||'<div class="sub">No quests yet. Add one below when you need it.</div>';
+ document.getElementById('quests').innerHTML=(d.questItems||[]).map((q,i)=>'<div class="quest quest-item"><input type="checkbox" data-quest="'+i+'" '+(d.quests[i]?'checked':'')+'><label>'+esc(q.name)+'</label><span class="tag">'+esc(q.cat||'Life')+' · '+(Math.max(0,Number(q.xp)||1))+' XP</span><div class="quest-actions"><button type="button" class="mini" data-edit-quest="'+i+'">Edit</button><button type="button" class="mini quest-delete" data-delete-quest="'+i+'">Delete</button></div></div>').join('')||'<div class="sub">No quests yet. Add one below when you need it.</div>';
  renderHobbyBadges();
+renderThoughts();
 document.querySelectorAll('#moodOptions .mood-chip').forEach(btn=>btn.classList.toggle('selected',data.moods[todayKey()]===btn.dataset.mood));
 renderJournalArchive();
 let week=last7();drawChart(week);document.getElementById('streak').innerHTML=week.map(x=>'<span class="'+(x.xp>0?'done':'')+'" title="'+x.label+': '+x.xp+' XP"></span>').join('');
@@ -2961,7 +2993,7 @@ async function syncTaskToCloud(task,done,dayKey=todayKey()){
  const response=await fetch(workerBase+'/api/daily-task',{
   method:'POST',
   headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},
-  body:JSON.stringify({day:validDay,task:taskName,category,done:!!done})
+  body:JSON.stringify({day:validDay,task:taskName,category,done:!!done,xp:Math.max(0,Number(task?.xp)||1),thoughtId:task?.thoughtId||'',thoughtTaskId:task?.thoughtTaskId||'',thoughtType:task?.thoughtType||''})
  });
  const result=await response.json();
  if(!response.ok||!result.ok)throw new Error(result.details?.message||result.message||result.error||('HTTP '+response.status));
@@ -2993,10 +3025,11 @@ function applyCloudTasks(pages){
  (pages||[]).forEach(page=>{
   const task=recordProp(page,'Task'),date=recordProp(page,'Date');
   if(!task||String(date||'').slice(0,10)!==today)return;
-  const done=recordProp(page,'Done')===true,category=recordProp(page,'Category')||'Life';
+  const done=recordProp(page,'Done')===true,category=recordProp(page,'Category')||'Life',xp=Math.max(0,Number(recordProp(page,'Base XP'))||1),thoughtId=recordProp(page,'Thought ID')||'',thoughtTaskId=recordProp(page,'Thought Task ID')||'',thoughtType=recordProp(page,'Thought Type')||'';
   let index=d.questItems.findIndex(q=>q.name===task);
-  if(index<0){d.questItems.push({name:task,cat:category});index=d.questItems.length-1;}
-  else d.questItems[index]={...d.questItems[index],cat:category};
+  const cloudTask={name:task,cat:category,xp,thoughtId,thoughtTaskId,thoughtType};
+  if(index<0){d.questItems.push(cloudTask);index=d.questItems.length-1;}
+  else d.questItems[index]={...d.questItems[index],...cloudTask};
   d.quests[index]=done;
  });
  try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}
@@ -3026,7 +3059,7 @@ document.addEventListener('change',async e=>{
  let d=day();
  if(e.target.dataset.habit){const name=e.target.dataset.habit;d.habits[name]=e.target.checked;if(journeyFlexibleHabits.includes(name)&&e.target.checked){d.flexPlanned=Array.isArray(d.flexPlanned)?d.flexPlanned:[];if(!d.flexPlanned.includes(name))d.flexPlanned.push(name)}save()}
  if(e.target.dataset.quest!==undefined){
-  let i=+e.target.dataset.quest;const wasDone=!!d.quests[i];d.quests[i]=e.target.checked;if(e.target.checked&&!wasDone)addHobbyCompletion(d.questItems[i]);save();
+  let i=+e.target.dataset.quest;const wasDone=!!d.quests[i],task=d.questItems[i];d.quests[i]=e.target.checked;if(e.target.checked&&!wasDone)addHobbyCompletion(task);if(task?.thoughtType==='main')setMainThoughtTaskDone(task.thoughtId,task.thoughtTaskId,e.target.checked);save();
   try{
    let task=d.questItems[i],result=await syncTaskToCloud(task,d.quests[i]);
    if(!result.skipped){await reloadCloudPanels();cloudStatus.textContent='✓ Task saved · XP and badges refreshed.'}
