@@ -2518,6 +2518,32 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
 </style>
 \n</main>
 
+<div id="ptDebugStatus" role="status" style="display:none;margin:10px 0;padding:10px 12px;border:1px solid #e8c9a8;border-radius:10px;background:#fff8ee;color:#765a3a;font-size:12px;direction:ltr;text-align:left"></div>
+<script id="postTrackerRuntimeDiagnostic">
+(()=>{
+ const status=document.getElementById('ptDebugStatus');
+ const show=message=>{if(status){status.style.display='block';status.textContent='Post Tracker diagnostic: '+message;}};
+ window.addEventListener('error',event=>{
+  const target=event.target;
+  if(target&&target!==window)return;
+  show('JavaScript error: '+(event.message||'Unknown error')+(event.lineno?' · line '+event.lineno:''));
+ });
+ window.addEventListener('unhandledrejection',event=>{
+  const reason=event.reason;
+  show('Unhandled error: '+String(reason&&reason.message||reason||'Unknown error'));
+ });
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('#ptProjectForm button[type="submit"]');
+  if(button)show('Add Project click reached the page. Checking the project handler…');
+ },true);
+ document.addEventListener('DOMContentLoaded',()=>{
+  const ids=['ptProjectForm','ptProjectTitle','ptProjectAmount','ptProjectsList','ptProjectCount'];
+  const missing=ids.filter(id=>!document.getElementById(id));
+  if(missing.length)show('Missing page elements: '+missing.join(', '));
+  else show('Page elements found. Waiting for Add Project click.');
+ });
+})();
+</script>
 <script>
 (()=>{
  const KEY='cozy-post-tracker-v1', $=id=>document.getElementById(id);
