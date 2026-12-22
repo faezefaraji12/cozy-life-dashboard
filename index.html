@@ -2218,7 +2218,7 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
    <div style="font-size:19px">📦</div><strong>Export backup</strong><p class="sub" style="margin:5px 0 11px">Download all local dashboard data, including habits, photos, finance, health, calendar, themes, and editor settings. Cloud account records stay separate.</p><button class="btn" id="export" type="button">↓ Export full backup</button>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
-   <div style="font-size:19px">☁️</div><strong>Cloud safety backup</strong><p class="sub" style="margin:5px 0 11px">Create and verify a private server-side copy of all Cloudflare dashboard records before maintenance.</p><button class="btn" id="createCloudSafetyBackup" type="button">☁ Create cloud backup</button><button class="btn alt" id="previewFreshStart" type="button" style="margin-top:7px">Review old progress</button><button class="btn soft" id="applyFreshStart" type="button" style="margin-top:7px">Start fresh from 1 Dey</button><div class="sub" id="cloudSafetyBackupResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No cloud safety backup created in this session.</div><div class="sub" id="freshStartPreview" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere"></div>
+   <div style="font-size:19px">☁️</div><strong>Cloud safety backup</strong><p class="sub" style="margin:5px 0 11px">Create and verify a private server-side copy of all Cloudflare dashboard records before maintenance.</p><button class="btn" id="createCloudSafetyBackup" type="button">☁ Create cloud backup</button><button class="btn alt" id="useLaptopCloudVersions" type="button" style="margin-top:7px">Use laptop versions for protected conflicts</button><div class="sub" id="laptopCloudResolveStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Available after a verified cloud safety backup.</div><button class="btn alt" id="previewFreshStart" type="button" style="margin-top:7px">Review old progress</button><button class="btn soft" id="applyFreshStart" type="button" style="margin-top:7px">Start fresh from 1 Dey</button><div class="sub" id="cloudSafetyBackupResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No cloud safety backup created in this session.</div><div class="sub" id="freshStartPreview" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere"></div>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
    <div style="font-size:19px">♻️</div><strong>Restore backup</strong><p class="sub" style="margin:5px 0 11px">Preview a full backup before restoring all local dashboard sections.</p><label class="btn alt" for="importFile" style="display:inline-block;cursor:pointer">↑ Choose backup</label><input id="importFile" type="file" accept="application/json" hidden>
@@ -3322,6 +3322,39 @@ document.getElementById('createCloudSafetyBackup').onclick=async()=>{
   result.textContent='✓ Verified cloud backup · '+payload.rowCount+' records · '+(payload.byteCount/1024).toFixed(1)+' KB · ID: '+payload.backupId+'. Keep this backup; no data was deleted.';
   button.textContent='✓ Cloud backup verified';
  }catch(error){result.textContent='Backup failed: '+error.message+'. No dashboard data was changed.';button.disabled=false;button.textContent='☁ Create cloud backup'}
+};
+document.getElementById('useLaptopCloudVersions').onclick=async()=>{
+ const button=document.getElementById('useLaptopCloudVersions'),status=document.getElementById('laptopCloudResolveStatus');
+ const token=localStorage.getItem('cozy-cloud-session'),backupId=localStorage.getItem('cozy-cloud-maintenance-backup-id');
+ const keys=['cozy-dashboard-visual-editor-v1','cozy-life-data-v2','cozy-health-planner-v1','cozy-my-calendar-events-v1','cozy-monthly-workout-days-v1','cozy-dashboard-visual-editor-default-v1'];
+ if(!token){status.textContent='Cloud session missing. Nothing was changed.';return}
+ if(!backupId){status.textContent='No verified cloud safety backup ID found in this browser. Create/verify a cloud backup first. Nothing was changed.';return}
+ const values={};
+ for(const key of keys){
+  const value=localStorage.getItem(key);
+  if(typeof value!=='string'){status.textContent='Laptop copy is missing '+key+'. Nothing was changed.';return}
+  values[key]=value;
+ }
+ if(!confirm('This will replace the six conflicting cloud records with the versions currently saved on this laptop. The verified cloud backup ('+backupId+') remains available as a safety copy. Laptop data will not be changed. Continue?'))return;
+ button.disabled=true;button.textContent='Safely updating cloud…';status.textContent='Uploading the six laptop versions. Do not close this page.';
+ try{
+  for(const key of keys){
+   const response=await fetch('https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,value:values[key]})});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||!payload.ok)throw new Error((payload.error||('HTTP '+response.status))+' ('+key+')');
+  }
+  const verifyResponse=await fetch('https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev/api/state',{headers:{'Authorization':'Bearer '+token}});
+  const verify=await verifyResponse.json().catch(()=>({}));
+  if(!verifyResponse.ok||!verify.ok)throw new Error(verify.error||('Verification HTTP '+verifyResponse.status));
+  const failed=keys.filter(key=>verify.items?.[key]?.value!==values[key]);
+  if(failed.length)throw new Error('Verification did not match: '+failed.join(', '));
+  status.textContent='✓ All six laptop versions were uploaded and verified. Cloud safety backup '+backupId+' was preserved. Reloading to reconnect sync…';
+  button.textContent='✓ Laptop versions verified';
+  setTimeout(()=>location.reload(),900);
+ }catch(error){
+  status.textContent='Upload/verification stopped: '+error.message+'. The cloud safety backup remains available; retry after checking the connection.';
+  button.disabled=false;button.textContent='Retry laptop-to-cloud transfer';
+ }
 };
 document.getElementById('importFile').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
