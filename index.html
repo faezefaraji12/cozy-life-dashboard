@@ -6124,6 +6124,11 @@ scan();
 #calendarStickerCorner.has-sticker .calendar-sticker-button{z-index:6!important}
 #calendarStickerCorner.has-sticker .calendar-sticker-remove{z-index:7!important}
 </style>
+/* Hide decorative monthly calendar artwork on phones; keep the calendar itself intact. */
+@media (max-width: 700px){
+  #persianCalendarCard .calendar-sticker-corner{display:none!important}
+}
+
 
 <style id="overview-sticker-space-style">.overview-sticker-space{height:112px;width:100%;margin-top:10px;pointer-events:none;background:transparent}</style>
 
