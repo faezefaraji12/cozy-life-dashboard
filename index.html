@@ -6364,6 +6364,37 @@ html[data-cozy-theme] .daily-quests-card #questPhoto .photo-actions .mini{
 }
 </style>
 
+
+
+<style id="cozy-overview-four-distinct-colors-v4">
+/* Four overview stats: cream, orange, blue-green, and soft pink. */
+html body #overviewStats > .card:nth-child(1){
+ --stat-wash:#f5eddf!important;--stat-ink:#927451!important;--stat-border:#e7d8c2!important;
+ background:linear-gradient(145deg,#f3eadb 0%,#fbf7ef 58%,#fffdfa 100%)!important;
+ border:1px solid #e7d8c2!important;
+}
+html body #overviewStats > .card:nth-child(2){
+ --stat-wash:#ffead8!important;--stat-ink:#b86e39!important;--stat-border:#f3cfb2!important;
+ background:linear-gradient(145deg,#ffe4cc 0%,#fff0e3 58%,#fffaf5 100%)!important;
+ border:1px solid #f3cfb2!important;
+}
+html body #overviewStats > .card:nth-child(3){
+ --stat-wash:#dff1ed!important;--stat-ink:#397f76!important;--stat-border:#b9dfd7!important;
+ background:linear-gradient(145deg,#d9eee9 0%,#eaf7f4 58%,#fbfffd 100%)!important;
+ border:1px solid #b9dfd7!important;
+}
+html body #overviewStats > .card:nth-child(4){
+ --stat-wash:#f8e3eb!important;--stat-ink:#ad6682!important;--stat-border:#edc8d7!important;
+ background:linear-gradient(145deg,#f6dfe8 0%,#fbedf2 58%,#fffafd 100%)!important;
+ border:1px solid #edc8d7!important;
+}
+html body #overviewStats > .card .kicker,
+html body #overviewStats > .card .metric{color:var(--stat-ink)!important}
+html body #overviewStats > .card .sub{color:color-mix(in srgb,var(--stat-ink) 76%,#625b60)!important}
+html body #overviewStats > .card::before{background:color-mix(in srgb,var(--stat-ink) 16%,transparent)!important}
+html body #overviewStats > .card::after{background:var(--stat-ink)!important}
+</style>
+
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
