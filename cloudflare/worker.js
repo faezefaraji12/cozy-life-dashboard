@@ -587,7 +587,7 @@ export default {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !task) return response({ ok: false, error: "A valid day and task are required." }, 400, corsOrigin);
         data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
         let page = data.tasks.find(p => propText(p,"Task") === task && propText(p,"Date") === day);
-        const props = { Task: { type:"title", title:textTitle(task) }, Date:{type:"date",date:{start:day,end:null,time_zone:null}}, Done:{type:"checkbox",checkbox:!!body.done}, Category:{type:"select",select:{name:["Life","Health","Work","Selfcare"].includes(body.category)?body.category:"Life"}}, "Base XP":{type:"number",number:1} };
+        const props = { Task: { type:"title", title:textTitle(task) }, Date:{type:"date",date:{start:day,end:null,time_zone:null}}, Done:{type:"checkbox",checkbox:!!body.done}, Category:{type:"select",select:{name:["Life","Health","Work","Selfcare","Hobby"].includes(body.category)?body.category:"Life"}}, "Base XP":{type:"number",number:1} };
         if (page) { page.properties = { ...(page.properties||{}), ...props }; page.last_edited_time = new Date().toISOString(); }
         else { page = basePage(data.tasks[0] && data.tasks[0].parent, props); data.tasks.push(page); }
         await saveSnapshot(db, snapshot);
