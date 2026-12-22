@@ -5687,7 +5687,6 @@ body .wrap #cozy-tools .compact-focus-card .focus-status{
  page.innerHTML='<div class="focus-studio-hero"><div class="focus-studio-kicker">YOUR LITTLE PRODUCTIVITY SANCTUARY</div><h2>✦ Focus Studio</h2><p>A calm place for deep work, little wins and lovely background music.</p></div><div class="focus-studio-stats"><div class="focus-studio-stat"><span>COMPLETED SESSIONS · TODAY</span><strong id="focusTodaySessions">0</strong></div><div class="focus-studio-stat"><span>FOCUS TIME · TODAY</span><strong id="focusTodayMinutes">0 min</strong></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>🌷 Focus Timer</h3><p>Settle in, take a breath and begin.</p></div></div><div id="focusTimerMount"></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>♡ Focus history</h3><p>Your completed sessions, saved for weekly reviews.</p></div></div><div id="focusWeeklySummary" class="focus-history-summary">This week · 0 sessions · 0 min</div><div id="focusHistoryList" class="focus-history-list"></div></div><div class="focus-studio-panel"><div class="focus-studio-panel-head"><div><h3>🎧 Instrumental library</h3><p>Save up to 20 YouTube videos. Music plays independently from the timer.</p></div></div><div id="focusMusicGrid" class="focus-music-grid"></div><div id="focusMusicPlayer" class="focus-song-player" hidden></div></div>';
  tools.insertAdjacentElement('afterend',page);
  const mount=page.querySelector('#focusTimerMount');mount.appendChild(focusCard);
- const spotifyMini=focusCard.querySelector('.focus-spotify');if(spotifyMini){spotifyMini.classList.add('focus-spotify-floating');document.body.appendChild(spotifyMini);}
  const settingsLink=nav.querySelector('[data-nav-target="settings"]');
  const link=document.createElement('a');link.className='cozy-side-link';link.href='#focus-studio';link.dataset.navTarget='focus-studio';link.innerHTML='<span class="nav-icon">✦</span><span>Focus Studio</span>';
  if(settingsLink)nav.insertBefore(link,settingsLink);else nav.appendChild(link);
@@ -6535,13 +6534,7 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 .focus-spotify-heading strong{font-size:10px;letter-spacing:.08em}
 .focus-spotify-heading small{margin-top:3px;font-size:10px;opacity:.78}
 .focus-spotify iframe{display:block;max-width:100%;min-width:0}
-.focus-spotify-floating{position:fixed;top:18px;right:18px;z-index:1200;width:min(330px,calc(100vw - 36px));margin:0;padding:10px;border:1px solid rgba(190,169,205,.8);border-radius:17px;background:rgba(255,252,255,.96);box-shadow:0 12px 34px rgba(72,49,82,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.focus-spotify-floating .focus-spotify-heading{gap:8px;margin-bottom:7px}
-.focus-spotify-floating .focus-spotify-heading>span{width:29px;height:29px;flex-basis:29px;font-size:16px}
-.focus-spotify-floating .focus-spotify-heading strong{font-size:9px}
-.focus-spotify-floating .focus-spotify-heading small{font-size:9px}
-.focus-spotify-floating iframe{height:152px!important}
-@media(max-width:600px){.focus-spotify{padding:9px;margin-top:12px}.focus-spotify iframe{height:152px}.focus-spotify-floating{top:10px;right:10px;width:min(300px,calc(100vw - 20px));padding:8px}.focus-spotify-floating iframe{height:152px!important}}
+@media(max-width:600px){.focus-spotify{padding:9px;margin-top:12px}.focus-spotify iframe{height:152px}}
 </style>
 
 <style id="dashboard-hidden-page-spacing-fix">
