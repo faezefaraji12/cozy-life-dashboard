@@ -4247,6 +4247,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   }
   document.querySelectorAll('.grid>.card,.columns>.card,.gallery-card').forEach(el=>el.draggable=editOn);
   ensureResizeHandles();
+  renderStickers();
  }
  function finishTextEditing(){
   wrap.querySelectorAll('[contenteditable="true"]').forEach(el=>{el.contentEditable='false';saveText(el)});
