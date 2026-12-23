@@ -2585,6 +2585,7 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
  <div class="ve-mode-row">
   <button class="ve-mode active" data-ve-mode="select" type="button">Edit all</button>
   <button class="ve-mode" data-ve-mode="sticker" type="button">✿ Stickers</button>
+  <button class="ve-mode" data-ve-mode="sticky" type="button">📝 Sticky Notes</button>
   <button class="ve-mode" data-ve-mode="section" type="button">＋ Sections</button>
  </div>
  <div class="ve-submenu" id="veCalendarStickerMenu">
@@ -2603,6 +2604,13 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
   <input id="veStickerInput" type="file" accept="image/*" hidden>
   <div class="ve-control"><label for="veStickerSize">Sticker size</label><input id="veStickerSize" type="range" min="32" max="240" value="100"></div>
   <button id="veRemoveSticker" type="button">Remove selected sticker</button>
+ </div>
+ <div class="ve-submenu" id="veStickyMenu" hidden>
+  <strong>📝 Sticky Note Studio</strong>
+  <p>کاغذت را بساز، روی صفحه بکش و از گوشه‌اش اندازه‌اش را تغییر بده.</p>
+  <button id="veAddSticky" type="button">＋ New sticky note</button>
+  <button id="veRemoveSticky" type="button">Remove selected note</button>
+  <div class="ve-mode-tip" id="veStickyHint">یک نوت را انتخاب کن تا رنگ و چینش آن را تغییر بدهی.</div>
  </div>
  <div class="ve-submenu" id="veSectionMenu" hidden>
   <strong>＋ Section Studio</strong>
@@ -4033,8 +4041,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  const wordText=$('veWordText'),wordEmoji=$('veWordEmoji'),applyText=$('veApplyText');
  if(!toggle||!panel||!bg||!textColor||!pattern||!radius||!font||!align||!name||!tip){console.error('Visual editor markup is incomplete');return;}
  toggle.addEventListener('click',()=>{editOn=!editOn;updateModeUI()});
- let state={styles:{},texts:{},moves:{},resizes:{},order:[],stickers:[],hiddenSections:{},customSections:[],pageBackground:null};
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.resizes=state.resizes||{};state.order=Array.isArray(state.order)?state.order:[];state.orderByPage=state.orderByPage&&typeof state.orderByPage==='object'?state.orderByPage:{};state.stickers=Array.isArray(state.stickers)?state.stickers:[];state.hiddenSections=state.hiddenSections||{};state.customSections=Array.isArray(state.customSections)?state.customSections:[];state.pageBackground=state.pageBackground&&typeof state.pageBackground==="object"?state.pageBackground:null}catch(_){}
+ let state={styles:{},texts:{},moves:{},resizes:{},order:[],stickers:[],stickyNotes:[],hiddenSections:{},customSections:[],pageBackground:null};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved};state.styles=state.styles||{};state.texts=state.texts||{};state.moves=state.moves||{};state.resizes=state.resizes||{};state.order=Array.isArray(state.order)?state.order:[];state.orderByPage=state.orderByPage&&typeof state.orderByPage==='object'?state.orderByPage:{};state.stickers=Array.isArray(state.stickers)?state.stickers:[];state.stickyNotes=Array.isArray(state.stickyNotes)?state.stickyNotes:[];if(!state.stickyNotesMigrated){try{const old=JSON.parse(localStorage.getItem('cozy-sticky-notes-v1')||'[]');if(Array.isArray(old)){const palette={pink:'#fff0f4',yellow:'#fff8d9',blue:'#eaf5ff',green:'#edf8ed',lilac:'#f3edff'};old.forEach((n,i)=>{if(n&&typeof n.id==='string')state.stickyNotes.push({id:'migrated-'+n.id,page:'overview',x:8+(i%3)*23,y:18+Math.floor(i/3)*22,width:220,height:190,color:palette[n.color]||'#fff0f4',align:['right','left','center'].includes(n.align)?n.align:'right',text:String(n.text||'')});});}}catch(_){}state.stickyNotesMigrated=true;}state.hiddenSections=state.hiddenSections||{};state.customSections=Array.isArray(state.customSections)?state.customSections:[];state.pageBackground=state.pageBackground&&typeof state.pageBackground==="object"?state.pageBackground:null}catch(_){}
  /* Put each section heading and its matching content in one movable group. */
  [...wrap.querySelectorAll('.section')].forEach((heading,index)=>{
   if(heading.parentElement.classList.contains('ve-section-block'))return;
@@ -4111,8 +4119,8 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   wrap.querySelectorAll('[data-ve-movable=true]').forEach((block,i)=>{const key='section-'+(block.dataset.veBlockKey||i);if(!block.querySelector(':scope > .ve-section-resize')){const h=makeResizeHandle(key,'section');h.classList.add('ve-section-resize');block.appendChild(h);}applyResize(block,key);});
  }
  let activeResize=null;
- document.addEventListener('pointerdown',e=>{const h=e.target.closest('.ve-resize-handle');if(!h||!editOn)return;const kind=h.dataset.resizeKind,key=h.dataset.resizeKey;const stickerIndex=kind==='sticker'?Number(h.dataset.stickerIndex):null;if(kind==='sticker')selectedSticker=stickerIndex;const target=kind==='section'?h.parentElement:kind==='sticker'?stickerLayer.querySelector('.ve-sticker[data-sticker-index=\"'+stickerIndex+'\"]'):h.parentElement.querySelector('img');if(!target)return;const r=target.getBoundingClientRect();activeResize={kind,key,target,x:e.clientX,y:e.clientY,w:r.width,h:r.height,stickerIndex};e.preventDefault();e.stopPropagation();});
- document.addEventListener('pointermove',e=>{if(!activeResize)return;const w=Math.max(45,Math.min(1400,activeResize.w+e.clientX-activeResize.x));const ht=Math.max(40,Math.min(1600,activeResize.h+e.clientY-activeResize.y));if(activeResize.kind==='sticker'){const item=state.stickers[activeResize.stickerIndex];if(item){item.size=Math.round(w);activeResize.target.style.width=item.size+'px';const grip=stickerLayer.querySelector('[data-sticker-index=\"'+activeResize.stickerIndex+'\"].ve-sticker-resize');if(grip){grip.style.left=(activeResize.target.offsetLeft+activeResize.target.offsetWidth-12)+'px';grip.style.top=(activeResize.target.offsetTop+activeResize.target.offsetHeight-12)+'px';}}return;}const s=state.resizes[activeResize.key]||{};s.width=Math.round(w);if(activeResize.kind==='section'){s.height=Math.round(ht);activeResize.target.style.minHeight=s.height+'px';}else{activeResize.target.style.height='auto';}activeResize.target.style.width=s.width+'px';if(activeResize.kind==='section')syncOverviewWidth(activeResize.target,activeResize.key,s.width);state.resizes[activeResize.key]=s;});
+ document.addEventListener('pointerdown',e=>{const h=e.target.closest('.ve-resize-handle');if(!h||!editOn)return;const kind=h.dataset.resizeKind,key=h.dataset.resizeKey;const stickerIndex=(kind==='sticker'||kind==='sticky-note')?Number(h.dataset.stickerIndex):null;if(kind==='sticker')selectedSticker=stickerIndex;if(kind==='sticky-note')selectedSticky=stickerIndex;const target=kind==='section'?h.parentElement:kind==='sticker'?stickerLayer.querySelector('.ve-sticker[data-sticker-index="'+stickerIndex+'"]'):kind==='sticky-note'?stickerLayer.querySelector('.ve-floating-sticky[data-sticky-index="'+stickerIndex+'"]'):h.parentElement.querySelector('img');if(!target)return;const r=target.getBoundingClientRect();activeResize={kind,key,target,x:e.clientX,y:e.clientY,w:r.width,h:r.height,stickerIndex};e.preventDefault();e.stopPropagation();});
+ document.addEventListener('pointermove',e=>{if(!activeResize)return;const w=Math.max(45,Math.min(1400,activeResize.w+e.clientX-activeResize.x));const ht=Math.max(40,Math.min(1600,activeResize.h+e.clientY-activeResize.y));if(activeResize.kind==='sticky-note'){const note=state.stickyNotes[activeResize.stickerIndex];if(note){note.width=Math.round(w);note.height=Math.round(ht);activeResize.target.style.width=note.width+'px';activeResize.target.style.height=note.height+'px';}return;}if(activeResize.kind==='sticker'){const item=state.stickers[activeResize.stickerIndex];if(item){item.size=Math.round(w);activeResize.target.style.width=item.size+'px';const grip=stickerLayer.querySelector('[data-sticker-index=\"'+activeResize.stickerIndex+'\"].ve-sticker-resize');if(grip){grip.style.left=(activeResize.target.offsetLeft+activeResize.target.offsetWidth-12)+'px';grip.style.top=(activeResize.target.offsetTop+activeResize.target.offsetHeight-12)+'px';}}return;}const s=state.resizes[activeResize.key]||{};s.width=Math.round(w);if(activeResize.kind==='section'){s.height=Math.round(ht);activeResize.target.style.minHeight=s.height+'px';}else{activeResize.target.style.height='auto';}activeResize.target.style.width=s.width+'px';if(activeResize.kind==='section')syncOverviewWidth(activeResize.target,activeResize.key,s.width);state.resizes[activeResize.key]=s;});
  document.addEventListener('pointerup',()=>{if(activeResize){save();activeResize=null;}});
  function applyBackground(el,st){
   if(st.image){
@@ -4393,7 +4401,24 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  
  const stickerLayer=document.createElement('div');stickerLayer.className='ve-sticker-layer';stickerLayer.id='veStickerLayer';document.body.appendChild(stickerLayer);
  let selectedSticker=null;
- function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';let normalized=false;const page=window.cozyActivePage||'overview';state.stickers.forEach((item,index)=>{if(!item.page){item.page=page;normalized=true;}const legacyPages={'cozy-gallery':'shared','gallery':'shared'};if(legacyPages[item.page]){item.page='overview';normalized=true;}if(item.page!==page)return;const fixed=gifDataUrlWithInfiniteLoop(item.src);if(fixed!==item.src){item.src=fixed;normalized=true;}const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);if(editOn){const grip=makeResizeHandle('sticker-'+index,'sticker');grip.dataset.stickerIndex=index;grip.classList.add('ve-sticker-resize');stickerLayer.appendChild(grip);requestAnimationFrame(()=>{grip.style.left=(img.offsetLeft+img.offsetWidth-12)+'px';grip.style.top=(img.offsetTop+img.offsetHeight-12)+'px';});}});if(selectedSticker!==null&&!state.stickers[selectedSticker])selectedSticker=null;if(normalized){try{save();}catch(_){}}}
+ function renderStickers(){stickerLayer.style.height=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)+'px';stickerLayer.innerHTML='';let normalized=false;const page=window.cozyActivePage||'overview';state.stickers.forEach((item,index)=>{if(!item.page){item.page=page;normalized=true;}const legacyPages={'cozy-gallery':'shared','gallery':'shared'};if(legacyPages[item.page]){item.page='overview';normalized=true;}if(item.page!==page)return;const fixed=gifDataUrlWithInfiniteLoop(item.src);if(fixed!==item.src){item.src=fixed;normalized=true;}const img=document.createElement('img');img.className='ve-sticker'+(selectedSticker===index?' ve-sticker-selected':'');img.src=item.src;img.alt='Dashboard sticker';img.draggable=false;img.style.left=item.x+'%';img.style.top=(item.y/100*innerHeight)+'px';img.style.width=item.size+'px';img.dataset.stickerIndex=index;stickerLayer.appendChild(img);if(editOn){const grip=makeResizeHandle('sticker-'+index,'sticker');grip.dataset.stickerIndex=index;grip.classList.add('ve-sticker-resize');stickerLayer.appendChild(grip);requestAnimationFrame(()=>{grip.style.left=(img.offsetLeft+img.offsetWidth-12)+'px';grip.style.top=(img.offsetTop+img.offsetHeight-12)+'px';});}});if(selectedSticker!==null&&!state.stickers[selectedSticker])selectedSticker=null;if(normalized){try{save();}catch(_){}}renderStickyNotes();
+
+ let selectedSticky=null,stickyDrag=null;
+ function renderStickyNotes(){
+  const page=window.cozyActivePage||'overview';
+  state.stickyNotes.forEach((note,index)=>{
+   if(!note.page)note.page=page;if(note.page!==page)return;
+   const el=document.createElement('article');el.className='ve-floating-sticky'+(selectedSticky===index?' is-selected':'');el.dataset.stickyIndex=index;
+   el.style.left=(Number(note.x)||12)+'%';el.style.top=(Number(note.y)||18)+'vh';el.style.width=(Number(note.width)||220)+'px';el.style.height=(Number(note.height)||190)+'px';el.style.setProperty('--sticky-paper',note.color||'#fff0f4');
+   const tape=document.createElement('div');tape.className='ve-floating-sticky-tape';tape.title='Drag note';tape.textContent='✦';el.appendChild(tape);
+   const area=document.createElement('textarea');area.value=note.text||'';area.placeholder='Write something lovely…';area.setAttribute('aria-label','Sticky note text');area.style.textAlign=note.align||'right';el.appendChild(area);
+   const tools=document.createElement('div');tools.className='ve-floating-sticky-tools';
+   [['right','⇥','راست‌چین'],['center','≡','وسط‌چین'],['left','⇤','چپ‌چین']].forEach(([a,g,label])=>{const b=document.createElement('button');b.type='button';b.textContent=g;b.title=label;b.dataset.stickyAlign=a;b.setAttribute('aria-pressed',String((note.align||'right')===a));tools.appendChild(b)});
+   const color=document.createElement('input');color.type='color';color.value=note.color||'#fff0f4';color.title='Note color';color.dataset.stickyColor='';tools.appendChild(color);
+   const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Delete note';del.dataset.stickyDelete='';tools.appendChild(del);el.appendChild(tools);
+   stickerLayer.appendChild(el);if(editOn){const grip=makeResizeHandle('sticky-'+index,'sticky-note');grip.dataset.stickerIndex=index;grip.classList.add('ve-sticky-resize');el.appendChild(grip);}
+  });
+ }
  // Restore sticker image payloads from IndexedDB after the compact layout metadata has loaded.
  hydrateVeStickerImages();
  function applyCustomSectionPage(){
@@ -4443,11 +4468,19 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   }
   renderSectionManager();
  }
- document.addEventListener('cozy-dashboard-page-change',()=>{selectedSticker=null;renderStickers();applyCustomSectionPage();});
+ document.addEventListener('cozy-dashboard-page-change',()=>{selectedSticker=null;selectedSticky=null;renderStickers();applyCustomSectionPage();});
 
  renderStickers();
  applyCustomSectionPage();
  $('veAddSticker').addEventListener('click',()=>$('veStickerInput').click());
+ $('veAddSticky').addEventListener('click',()=>{const n={id:'sticky-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),page:window.cozyActivePage||'overview',x:12,y:Math.max(8,Math.min(78,window.scrollY/innerHeight*100+18)),width:220,height:190,color:'#fff0f4',align:'right',text:''};state.stickyNotes.push(n);selectedSticky=state.stickyNotes.length-1;save();renderStickers();});
+ $('veRemoveSticky').addEventListener('click',()=>{if(selectedSticky===null)return;state.stickyNotes.splice(selectedSticky,1);selectedSticky=null;save();renderStickers();});
+ stickerLayer.addEventListener('input',e=>{const el=e.target.closest('.ve-floating-sticky');if(!el)return;const n=state.stickyNotes[Number(el.dataset.stickyIndex)];if(n&&e.target.tagName==='TEXTAREA'){n.text=e.target.value;save();}});
+ stickerLayer.addEventListener('change',e=>{const el=e.target.closest('.ve-floating-sticky');if(!el)return;const n=state.stickyNotes[Number(el.dataset.stickyIndex)];if(n&&e.target.matches('[data-sticky-color]')){n.color=e.target.value;el.style.setProperty('--sticky-paper',n.color);save();}});
+ stickerLayer.addEventListener('click',e=>{const el=e.target.closest('.ve-floating-sticky');if(!el)return;const idx=Number(el.dataset.stickyIndex);if(e.target.closest('[data-sticky-delete]')){state.stickyNotes.splice(idx,1);selectedSticky=null;save();renderStickers();return;}const b=e.target.closest('[data-sticky-align]');if(b){const n=state.stickyNotes[idx];n.align=b.dataset.stickyAlign;el.querySelector('textarea').style.textAlign=n.align;el.querySelectorAll('[data-sticky-align]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();return;}selectedSticky=idx;stickerLayer.querySelectorAll('.ve-floating-sticky').forEach(x=>x.classList.toggle('is-selected',x===el));});
+ stickerLayer.addEventListener('pointerdown',e=>{const el=e.target.closest('.ve-floating-sticky');if(!el||!editOn||e.target.closest('textarea,button,input,.ve-resize-handle'))return;const idx=Number(el.dataset.stickyIndex);selectedSticky=idx;stickyDrag={index:idx,x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop};e.preventDefault();});
+ document.addEventListener('pointermove',e=>{if(!stickyDrag)return;const n=state.stickyNotes[stickyDrag.index],el=stickerLayer.querySelector('.ve-floating-sticky[data-sticky-index="'+stickyDrag.index+'"]');if(!n||!el)return;const left=Math.max(0,Math.min(innerWidth-el.offsetWidth,stickyDrag.left+e.clientX-stickyDrag.x)),top=Math.max(0,stickyDrag.top+e.clientY-stickyDrag.y);n.x=left/innerWidth*100;n.y=top/innerHeight*100;el.style.left=n.x+'%';el.style.top=n.y+'vh';});
+ document.addEventListener('pointerup',()=>{if(stickyDrag){save();stickyDrag=null;}});
  function gifLoopForever(buffer){
   const src=new Uint8Array(buffer);
   if(src.length<13||String.fromCharCode(src[0],src[1],src[2])!=='GIF')return src;
@@ -4568,12 +4601,13 @@ $('veStickerInput').addEventListener('change',async e=>{
   }
   editOn=false;updateModeUI();
  });
- const stickerMenu=$('veStickerMenu'),sectionMenu=$('veSectionMenu');
- function closeEditorMenus(){stickerMenu.hidden=true;sectionMenu.hidden=true;}
+ const stickerMenu=$('veStickerMenu'),sectionMenu=$('veSectionMenu'),stickyMenu=$('veStickyMenu');
+ function closeEditorMenus(){stickerMenu.hidden=true;sectionMenu.hidden=true;if(stickyMenu)stickyMenu.hidden=true;}
  document.querySelectorAll('.ve-mode').forEach(btn=>btn.addEventListener('click',()=>{
   const action=btn.dataset.veMode;
   document.querySelectorAll('.ve-mode').forEach(item=>item.classList.toggle('active',item===btn));
   if(action==='sticker'){const opening=stickerMenu.hidden;setMode(opening?'sticker':'select');sectionMenu.hidden=true;stickerMenu.hidden=!opening;tip.textContent=opening?'Sticker Studio: add, resize, move, or remove stickers on this page.':'Edit all: select any section or text to customize its appearance.';return;}
+  if(action==='sticky'){const opening=stickyMenu.hidden;setMode(opening?'sticky':'select');stickerMenu.hidden=true;sectionMenu.hidden=true;stickyMenu.hidden=!opening;tip.textContent=opening?'Sticky Notes: add, move, resize and edit your paper notes.':'Edit all: select any section or text to customize its appearance.';return;}
   if(action==='section'){const opening=sectionMenu.hidden;setMode(opening?'section':'select');stickerMenu.hidden=true;sectionMenu.hidden=!opening;tip.textContent=opening?'Section Studio: create a new custom section on this page.':'Edit all: select any section or text to customize its appearance.';return;}
   closeEditorMenus();setMode('select');tip.textContent='Edit all: select any section or text to customize its appearance. Double-click text to edit its words. Use ⠿ to move sections.';
  }));
@@ -4987,6 +5021,20 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  grid.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-day][data-link]')){e.preventDefault();e.target.blur()}});
  render();
 })();</script>
+<style id="ve-floating-sticky-styles">
+#cozyStickyNotes{display:none!important}
+.ve-floating-sticky{position:absolute;z-index:31;box-sizing:border-box;min-width:145px;padding:17px 12px 10px;background:var(--sticky-paper,#fff0f4);border:1px solid #c8aebb;border-radius:3px 3px 10px 10px;box-shadow:0 5px 16px #57445b24,0 1px 3px #57445b18;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+body:not(.visual-editing) .ve-floating-sticky{pointer-events:none}
+.ve-floating-sticky.is-selected{outline:2px dashed #9b7c9c;outline-offset:3px}
+.ve-floating-sticky-tape{position:absolute;top:-8px;left:calc(50% - 27px);width:54px;height:17px;background:#e8cfdcbb;color:#987b8d;text-align:center;font-size:10px;line-height:17px;cursor:grab;z-index:2}
+.ve-floating-sticky textarea{position:relative;display:block;width:100%;min-height:110px;flex:1;resize:none;border:0;outline:0;background:transparent;color:#665968;font-family:inherit;font-size:13px;line-height:1.75;padding:5px 3px;box-sizing:border-box}
+.ve-floating-sticky-tools{display:flex;justify-content:space-between;align-items:center;gap:4px;padding-top:7px;border-top:1px dashed #a98b9c66}
+.ve-floating-sticky-tools button{border:0;background:#ffffff88;border-radius:6px;color:#806d82;padding:3px 7px;cursor:pointer}
+.ve-floating-sticky-tools button[aria-pressed=true]{background:#fff;color:#57445b;box-shadow:0 1px 4px #78627b25}
+.ve-floating-sticky-tools input[type=color]{width:24px;height:22px;border:0;padding:0;background:transparent}
+.ve-sticky-resize{z-index:4}
+@media(max-width:600px){.ve-floating-sticky{max-width:calc(100vw - 24px)}}
+</style>
 <style id="workout-cover-thumbnail-styles">
 .workout-day-card{overflow:hidden;padding:0 0 11px;gap:9px}
 .workout-day-cover{height:92px;width:100%;overflow:hidden;background:linear-gradient(135deg,#f8eaf2,#eeeafa 55%,#e8f4ef);position:relative}
