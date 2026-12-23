@@ -3244,7 +3244,7 @@ let week=last7();drawChart(week);document.getElementById('streak').innerHTML=wee
 renderSixMonthTracker();renderSmartPlanner();
 }
 function drawChart(vals){let max=Math.max(20,...vals.map(x=>x.xp)),xAt=i=>30+i*60,pts=vals.map((v,i)=>xAt(i)+','+(145-v.xp/max*115)).join(' ');document.getElementById('chart').innerHTML='<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#efbfd4"/><stop offset="1" stop-color="#a9d8e9"/></linearGradient></defs><path d="M'+xAt(0)+' 145 L'+pts.split(' ').slice(1).join(' L')+' L'+xAt(6)+' 145 Z" fill="#eadff4" opacity=".65"/><polyline points="'+pts+'" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+vals.map((v,i)=>'<circle cx="'+xAt(i)+'" cy="'+(145-v.xp/max*115)+'" r="5" fill="#b69bcf"/>').join('')+'<g fill="#a59cad" font-size="8">'+vals.map((v,i)=>'<text x="'+xAt(i)+'" y="168" text-anchor="middle">'+v.label+'</text>').join('')+'</g>'}
-function spToMinutes(value){const m=/^(\\d{2}):(\\d{2})$/.exec(String(value||''));return m?Number(m[1])*60+Number(m[2]):null}
+function spToMinutes(value){const m=/^(\d{2}):(\d{2})$/.exec(String(value||''));return m&&Number(m[1])<24&&Number(m[2])<60?Number(m[1])*60+Number(m[2]):null}
 function spClock(value){const n=((Math.round(value)%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function spDuration(value){const n=Math.max(0,Number(value)||0);return n>=60?Math.floor(n/60)+'h'+(n%60?' '+n%60+'m':''):n+'m'}
 function renderSmartPlanner(){
