@@ -2540,7 +2540,7 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
  let projects=[];try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');projects=Array.isArray(saved)?saved:[]}catch(e){}
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const save=()=>localStorage.setItem(KEY,JSON.stringify(projects));
- const dateText=value=>value?dateFmt.format(new Date(value)):'—';
+ const dateText=value=>{if(!value)return '—';const parts=Object.fromEntries(dateFmt.formatToParts(new Date(value)).map(part=>[part.type,part.value]));return parts.day+' '+parts.month+' '+parts.year;};
  const amountText=value=>new Intl.NumberFormat('en-US').format(Math.max(0,Number(value)||0))+' T';
  const parseMoney=value=>Number(String(value??'').replace(/[^0-9]/g,''));
  const formatMoneyInput=value=>{const digits=String(value??'').replace(/[^0-9]/g,'');return digits?new Intl.NumberFormat('en-US').format(Number(digits)):'';};
