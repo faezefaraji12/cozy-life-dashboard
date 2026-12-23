@@ -2610,7 +2610,7 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
   <p>Create a note, drag it around the page, and resize it from the corner.</p>
   <button id="veAddSticky" type="button">＋ New Sticky Note</button>
   <button id="veRemoveSticky" type="button">Remove Selected Note</button>
-  <div class="ve-mode-tip" id="veStickyHint">Select a note to change its color and text alignment.</div>
+  <div class="ve-mode-tip" id="veStickyHint">Note colors are assigned automatically · choose text alignment here.</div>
  </div>
  <div class="ve-submenu" id="veSectionMenu" hidden>
   <strong>＋ Section Studio</strong>
@@ -4416,7 +4416,6 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
    const area=document.createElement('textarea');area.value=note.text||'';area.placeholder='Write something lovely…';area.setAttribute('aria-label','Sticky note text');area.style.textAlign=note.align||'right';el.appendChild(area);
    const tools=document.createElement('div');tools.className='ve-floating-sticky-tools';
    [['right','⇥','راست‌چین'],['center','≡','وسط‌چین'],['left','⇤','چپ‌چین']].forEach(([a,g,label])=>{const b=document.createElement('button');b.type='button';b.textContent=g;b.title=label;b.dataset.stickyAlign=a;b.setAttribute('aria-pressed',String((note.align||'right')===a));tools.appendChild(b)});
-   const color=document.createElement('input');color.type='color';color.value=note.color||'#fff0f4';color.title='Note color';color.dataset.stickyColor='';tools.appendChild(color);
    const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Delete note';del.dataset.stickyDelete='';tools.appendChild(del);el.appendChild(tools);
    stickerLayer.appendChild(el);if(editOn){const grip=makeResizeHandle('sticky-'+index,'sticky-note');grip.dataset.stickerIndex=index;grip.classList.add('ve-sticky-resize');el.appendChild(grip);}
   });
@@ -4475,10 +4474,12 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  renderStickers();
  applyCustomSectionPage();
  $('veAddSticker').addEventListener('click',()=>$('veStickerInput').click());
- $('veAddSticky').addEventListener('click',()=>{const n={id:'sticky-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),page:window.cozyActivePage||'overview',x:12,y:Math.max(8,Math.min(78,window.scrollY/innerHeight*100+18)),width:220,height:190,color:'#fff0f4',align:'right',text:''};state.stickyNotes.push(n);selectedSticky=state.stickyNotes.length-1;save();renderStickers();});
+ const stickyNotePalette=['#fff0e6','#e8f3ff','#ffeadb','#dff3ef'];
+ if(!Number.isInteger(state.stickyNoteColorCursor)||state.stickyNoteColorCursor<0)state.stickyNoteColorCursor=state.stickyNotes.length;
+ $('veAddSticky').addEventListener('click',()=>{const color=stickyNotePalette[state.stickyNoteColorCursor%stickyNotePalette.length];state.stickyNoteColorCursor++;const n={id:'sticky-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),page:window.cozyActivePage||'overview',x:12,y:Math.max(8,Math.min(78,window.scrollY/innerHeight*100+18)),width:220,height:190,color,align:'right',text:''};state.stickyNotes.push(n);selectedSticky=state.stickyNotes.length-1;save();renderStickers();});
  $('veRemoveSticky').addEventListener('click',()=>{if(selectedSticky===null)return;state.stickyNotes.splice(selectedSticky,1);selectedSticky=null;save();renderStickers();});
  stickerLayer.addEventListener('input',e=>{const el=e.target.closest('.ve-floating-sticky');if(!el)return;const n=state.stickyNotes[Number(el.dataset.stickyIndex)];if(n&&e.target.tagName==='TEXTAREA'){n.text=e.target.value;save();}});
- stickerLayer.addEventListener('change',e=>{const el=e.target.closest('.ve-floating-sticky');if(!el)return;const n=state.stickyNotes[Number(el.dataset.stickyIndex)];if(n&&e.target.matches('[data-sticky-color]')){n.color=e.target.value;el.style.setProperty('--sticky-paper',n.color);save();}});
+
  stickerLayer.addEventListener('click',e=>{const el=e.target.closest('.ve-floating-sticky');if(!el)return;const idx=Number(el.dataset.stickyIndex);if(e.target.closest('[data-sticky-delete]')){state.stickyNotes.splice(idx,1);selectedSticky=null;save();renderStickers();return;}const b=e.target.closest('[data-sticky-align]');if(b){const n=state.stickyNotes[idx];n.align=b.dataset.stickyAlign;el.querySelector('textarea').style.textAlign=n.align;el.querySelectorAll('[data-sticky-align]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();return;}selectedSticky=idx;stickerLayer.querySelectorAll('.ve-floating-sticky').forEach(x=>x.classList.toggle('is-selected',x===el));});
  stickerLayer.addEventListener('pointerdown',e=>{const el=e.target.closest('.ve-floating-sticky');if(!el||!editOn||e.target.closest('textarea,button,input,.ve-resize-handle'))return;const idx=Number(el.dataset.stickyIndex);selectedSticky=idx;stickyDrag={index:idx,x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop};e.preventDefault();});
  document.addEventListener('pointermove',e=>{if(!stickyDrag)return;const n=state.stickyNotes[stickyDrag.index],el=stickerLayer.querySelector('.ve-floating-sticky[data-sticky-index="'+stickyDrag.index+'"]');if(!n||!el)return;const left=Math.max(0,Math.min(innerWidth-el.offsetWidth,stickyDrag.left+e.clientX-stickyDrag.x)),top=Math.max(0,stickyDrag.top+e.clientY-stickyDrag.y);n.x=left/innerWidth*100;n.y=top/innerHeight*100;el.style.left=n.x+'%';el.style.top=n.y+'vh';});
