@@ -3942,7 +3942,8 @@ buildCozySideNav();
   const religiousOfficial=!!holidayName&&/(امام|پیامبر|فطر|قربان|غدیر|تاسوعا|عاشورا|اربعین|مبعث|شعبان|فاطمه|حسینی|صادق|رضا|عسکری|علی)/.test(holidayName);
   if(holidayName&&!a.some(e=>e.holiday)){const shortHoliday=['پیروزی انقلاب اسلامی','روز ملی شدن صنعت نفت ایران','روز جمهوری اسلامی ایران'].includes(holidayName);a.push({title:holidayName,note:'تعطیل رسمی',detail:shortHoliday?'':religiousOfficial?holidayName+' · تعطیل رسمی':holidayName+' · تعطیل رسمی\\nاین مناسبت در تقویم رسمی ایران ثبت شده است. عنوان آن به یک رویداد ملی یا مذهبی مشخص اشاره دارد و تعطیلی رسمی آن فرصتی برای بزرگداشت، یادآوری تاریخی یا برگزاری آیین‌های مرتبط فراهم می‌کند: '+holidayName+'.',icon:'🇮🇷',kind:'holiday',holiday:true,religiousOfficial});}
  }
- mourning.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
+ if(p.y===1406&&p.m===1&&p.d===14&&!a.some(e=>e.holiday)){a.push({title:'شهادت امام جعفر صادق (ع)',note:'تعطیل رسمی',detail:'شهادت امام جعفر صادق (ع) · تعطیل رسمی',icon:'🕯️',kind:'holiday',holiday:true,religiousOfficial:true});}
+  mourning.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
  if(g===5&&gd===nth(y,5,0,2).getDate())a.push({title:'روز مادر (جهانی)',note:'قدردانی از مادرها؛ تاریخ جهانی در دومین یکشنبه ماه مه.',icon:'💐',kind:'global'});
  if(g===6&&gd===nth(y,6,0,3).getDate())a.push({title:'روز پدر (جهانی)',note:'قدردانی از پدرها؛ سومین یکشنبه ماه ژوئن.',icon:'👔',kind:'global'});
  if(g===10&&gd===nth(y,10,5,1).getDate())a.push({title:'روز جهانی لبخند',note:'اولین جمعه اکتبر؛ امروز بیشتر لبخند بزن.',icon:'😊',kind:'fun'});
