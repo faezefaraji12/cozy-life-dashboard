@@ -2648,6 +2648,23 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
  <div class="ve-mode-tip" id="veModeTip">Select section: click a card, header, or title to customize it. Drag the ⠿ handle to move a whole section.</div>
 </aside>
 
+<script id="cozy-visual-init-diagnostics">
+(function(){
+ window.cozyVisualInitErrors=[];
+ window.addEventListener('error',function(event){
+  const detail=(event.message||'Script error')+' · line '+(event.lineno||'?');
+  window.cozyVisualInitErrors.push(detail);
+  const status=document.getElementById('visualAssetRecoveryStatus');
+  if(status)status.textContent='Dashboard initialization error: '+detail+'. No dashboard data has been changed.';
+ });
+ window.addEventListener('unhandledrejection',function(event){
+  const reason=event.reason&&event.reason.message?event.reason.message:String(event.reason||'Unknown rejection');
+  window.cozyVisualInitErrors.push('Async: '+reason);
+  const status=document.getElementById('visualAssetRecoveryStatus');
+  if(status)status.textContent='Dashboard initialization error: '+reason+'. No dashboard data has been changed.';
+ });
+})();
+</script>
 <script>
 const habitNames=['Skincare','Reading','Mindful scrolling','Sleep routine','Nutrition','Movement','Tidy space','Brush teeth','Vitamins','Ukulele','Python','1500 Calories'];
 const TEMP_HABITS_KEY='cozy-temporary-habits-v1';
@@ -7763,7 +7780,9 @@ html[data-cozy-theme] .daily-quests-card .photo-slot{background:var(--season-sur
   const ok=window.confirm('Repair the visual layout, card order and sizes, styles, background, and stickers using the saved visual recovery snapshot? A safety copy of current visual settings will be saved first. Your habits, tasks, finance, Work Place, calendar events, and other dashboard records will not be overwritten.');
   if(!ok)return;
   if(typeof window.cozyVisualRepairEngineReady!=='boolean'||!window.cozyVisualRepairEngineReady){
-   if(status)status.textContent='The repair engine did not finish loading. Your dashboard data has not been changed. Reload the page once; if this message remains, the editor script needs a separate initialization fix.';
+   const errors=Array.isArray(window.cozyVisualInitErrors)?window.cozyVisualInitErrors:[];
+   const detail=errors.length?' Last captured error: '+errors[errors.length-1]: ' No JavaScript error was captured; the visual editor initialization stopped before registering its repair handler.';
+   if(status)status.textContent='Repair engine unavailable; no dashboard data was changed.'+detail;
    return;
   }
   window.dispatchEvent(new Event('cozy-repair-everything'));
