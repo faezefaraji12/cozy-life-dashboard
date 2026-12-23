@@ -3951,7 +3951,7 @@ buildCozySideNav();
  if(cny[y]&&g===cny[y][0]&&gd===cny[y][1])a.push({title:'Chinese New Year',note:'آغاز سال نوی قمری چینی؛ جشن بهار، خانواده و نمادهای خوش‌یمنی.',icon:'🧧',kind:'chinese'});
  if(p.m===12&&p.d===9)a.push({title:'کشته شد',note:'',icon:'🎉',kind:'celebration'});
  if(p.m===12){const endOfEsfand=new Date(monthStart(p.y+1,1));endOfEsfand.setDate(endOfEsfand.getDate()-1);const chaharshanbe=new Date(endOfEsfand);chaharshanbe.setDate(endOfEsfand.getDate()-((endOfEsfand.getDay()-2+7)%7));if(key(chaharshanbe)===key(d))a.push({title:'چهارشنبه‌سوری',note:'جشن آتش و استقبال از نوروز؛ سه‌شنبه شبِ آخرین چهارشنبه سال.',detail:ancientDetails['چهارشنبه‌سوری'],icon:'🔥',kind:'ancient'})}
- a.forEach(e=>{if(e.holiday&&!e.detail){const holidayName=e.title||'تعطیل رسمی';e.detail=holidayName+' · تعطیل رسمی\nاین مناسبت در تقویم رسمی ایران ثبت شده است و تعطیلی آن فرصتی برای بزرگداشت یا یادآوری تاریخی فراهم می‌کند: '+holidayName+'.'}});
+ a.forEach(e=>{if(e.holiday&&!e.detail){const holidayName=e.title||'تعطیل رسمی';if(['روز پیروزی انقلاب','روز ملی شدن صنعت نفت','روز جمهوری اسلامی'].includes(holidayName))e.detail='';else e.detail=holidayName+' · تعطیل رسمی\nاین مناسبت در تقویم رسمی ایران ثبت شده است و تعطیلی آن فرصتی برای بزرگداشت یا یادآوری تاریخی فراهم می‌کند: '+holidayName+'.'}});
  return a}
  window.cozyGetCalendarOccasions=(dateKey)=>{try{const d=new Date(String(dateKey)+'T12:00:00');return events(d)}catch(_){return []}};window.cozyGetCalendarOccasionIcon=(title,dateKey)=>window.cozyGetCalendarOccasions(dateKey).find(e=>e.title===title)?.icon||'';
  let shown=pp(now),selectedKey=key(now);
