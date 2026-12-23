@@ -3911,7 +3911,7 @@ buildCozySideNav();
  [12,5,'سپندارمذگان','جشن عشق، مهرورزی و بزرگداشت زمین و زنان در فرهنگ ایرانی.','🌸','ancient'],
  [6,1,'روز پزشک','در ایران، یکم شهریور روز بزرگداشت ابوعلی سینا و روز پزشک است.','🩺','global'],
  [12,5,'روز مهندس','پنجم اسفند در تقویم ایران به نام روز مهندس شناخته می‌شود.','📐','global'],
- [12,22,'روز پیروزی انقلاب','تعطیل رسمی در تقویم ایران.','🇮🇷','holiday',1],
+
  [12,29,'روز ملی شدن صنعت نفت','تعطیل رسمی و روز ملی شدن صنعت نفت ایران.','🛢️','holiday',1]];
  const global=[
  [1,1,'New Year’s Day','آغاز سال نو میلادی.','🎆','newyear'],[2,9,'روز جهانی پیتزا','بهانه‌ای خوشمزه برای یک برش پیتزا!','🍕','fun'],[2,14,'Valentine’s Day','روز عشق و محبت؛ با قلب‌های کوچولوی قرمز.','❤️','valentine'],
@@ -3940,7 +3940,7 @@ buildCozySideNav();
   };
   const holidayName=officialHolidays[p.m+'-'+p.d];
   const religiousOfficial=!!holidayName&&/(امام|پیامبر|فطر|قربان|غدیر|تاسوعا|عاشورا|اربعین|مبعث|شعبان|فاطمه|حسینی|صادق|رضا|عسکری|علی)/.test(holidayName);
-  if(holidayName&&!a.some(e=>e.holiday))a.push({title:holidayName,note:religiousOfficial?'تعطیل رسمی':'تعطیل رسمی بر اساس تقویم رسمی کشور سال ۱۴۰۵.',detail:religiousOfficial?holidayName+' · تعطیل رسمی':holidayName+' · تعطیل رسمی\nاین مناسبت در تقویم رسمی ایران ثبت شده است. عنوان آن به یک رویداد ملی یا مذهبی مشخص اشاره دارد و تعطیلی رسمی آن فرصتی برای بزرگداشت، یادآوری تاریخی یا برگزاری آیین‌های مرتبط فراهم می‌کند: '+holidayName+'.',icon:'🇮🇷',kind:'holiday',holiday:true,religiousOfficial});
+  if(holidayName&&!a.some(e=>e.holiday)){const shortHoliday=['پیروزی انقلاب اسلامی','روز ملی شدن صنعت نفت ایران','روز جمهوری اسلامی ایران'].includes(holidayName);a.push({title:holidayName,note:'تعطیل رسمی',detail:shortHoliday?'':religiousOfficial?holidayName+' · تعطیل رسمی':holidayName+' · تعطیل رسمی\\nاین مناسبت در تقویم رسمی ایران ثبت شده است. عنوان آن به یک رویداد ملی یا مذهبی مشخص اشاره دارد و تعطیلی رسمی آن فرصتی برای بزرگداشت، یادآوری تاریخی یا برگزاری آیین‌های مرتبط فراهم می‌کند: '+holidayName+'.',icon:'🇮🇷',kind:'holiday',holiday:true,religiousOfficial});}
  }
  mourning.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
  if(g===5&&gd===nth(y,5,0,2).getDate())a.push({title:'روز مادر (جهانی)',note:'قدردانی از مادرها؛ تاریخ جهانی در دومین یکشنبه ماه مه.',icon:'💐',kind:'global'});
