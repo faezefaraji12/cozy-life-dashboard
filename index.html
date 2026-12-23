@@ -2128,7 +2128,7 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
  <div id="spScheduleStatus" class="smart-planner-status" role="status" aria-live="polite">Add your tasks, choose your time window, then build your schedule.</div>
  <div id="spTimeline" class="smart-planner-timeline"></div>
 </section>
-<div class="actions"><button class="btn" id="addQuest" type="button">＋ Add a quest</button><button class="btn alt" id="resetDay" type="button">Reset today's check-ins</button></div></section><section class="card calendar-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="overview-calendar"><div id="my-calendar-inline" class="my-calendar-page">
+</section><section class="card calendar-card" data-dashboard-pages="daily-quests" data-dashboard-page="daily-quests" data-ve-movable="true" data-ve-block-key="overview-calendar"><div id="my-calendar-inline" class="my-calendar-page">
  <div class="section"><h3>📅 Calendar</h3><small>Your plans, appointments & special days</small></div>
  <div class="mycal-layout"><div class="mycal-main">
   <div class="mycal-top"><button class="mycal-nav" id="mycalPrev" aria-label="Next month">›</button><div class="mycal-month" id="mycalMonth"></div><button class="mycal-nav" id="mycalNext" aria-label="Previous month">‹</button></div>
@@ -3454,17 +3454,7 @@ document.addEventListener('drop',e=>{
  const moved=p.tasks.splice(from,1)[0];p.tasks.splice(to,0,moved);p.tasks.forEach((task,index)=>{task.order=index});
  p.customOrder=true;save();
 },true);
-document.getElementById('resetDay').onclick=async()=>{
- if(!confirm("Reset today's habit check-ins and remove today's tasks from your cloud dashboard?"))return;
- const button=document.getElementById('resetDay');button.disabled=true;
- try{
-  const result=await resetTodayInCloud(todayKey());
-  let d=day();Object.keys(d.habits).forEach(k=>d.habits[k]=false);d.questItems.forEach(q=>{if(q?.thoughtType==='main'){const th=thoughts().mainThoughts.find(x=>x.id===q.thoughtId),task=th?.tasks.find(x=>x.id===q.thoughtTaskId);if(task){task.done=false;delete task.earnedXP;delete task.questDate}}});d.quests=[];d.questItems=[];save();await persistThoughts();
-  if(!result.skipped){await reloadCloudPanels();cloudStatus.textContent='✓ Today reset · cloud tasks cleared.'}
-  else cloudStatus.textContent='✓ Today reset in this browser.';
- }catch(error){cloudStatus.textContent='Reset failed: '+error.message}
- finally{button.disabled=false}
-};
+
 let pendingJournalPhoto='';
 function renderJournalEntryPhoto(){
  const host=document.getElementById('journalEntryPhotoPreview');
