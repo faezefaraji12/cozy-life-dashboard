@@ -2755,7 +2755,7 @@ function addTemporaryHabit(name,icon,mode,start,end,countDays,editingId=null){
  if(!existing)a.push(record);
  data.temporaryHabits=a;persistTemporaryHabits();
 }
-const todayKey=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const get=t=>Number(parts.find(p=>p.type===t)?.value||0);const shifted=new Date(Date.UTC(get('year'),get('month')-1,get('day'),get('hour')-4));return shifted.getUTCFullYear()+'-'+String(shifted.getUTCMonth()+1).padStart(2,'0')+'-'+String(shifted.getUTCDate()).padStart(2,'0')};
+const todayKey=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const get=t=>Number(parts.find(p=>p.type===t)?.value||0);const y=get('year'),m=get('month'),d=get('day'),h=get('hour');const iranDay=new Date(Date.UTC(y,m-1,d-(h<4?1:0)));return iranDay.getUTCFullYear()+'-'+String(iranDay.getUTCMonth()+1).padStart(2,'0')+'-'+String(iranDay.getUTCDate()).padStart(2,'0')};
 const seed={days:{},quests:[{name:'Plan tomorrow',cat:'Life',done:false},{name:'Read for 20 minutes',cat:'Selfcare',done:false},{name:'Practice Python',cat:'Work',done:false}],notes:{},moods:{},notePhotos:{},photos:{},gallery:[]};
 let data;try{data=JSON.parse(localStorage.getItem('cozy-life-data-v2'))}catch(e){data=null}
 let cloudLifetimeXP=0;
