@@ -2535,12 +2535,12 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
  const __ptStage=message=>{const status=document.getElementById('ptDebugStatus');if(status)status.textContent='Diagnostic v3: '+message;};
  __ptStage('Post Tracker script started.');
  const KEY='cozy-post-tracker-v1', $=id=>document.getElementById(id);
- const dateFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric'});
+ const dateFmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'});
  const moneyFmt=new Intl.NumberFormat('fa-IR');
  let projects=[];try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');projects=Array.isArray(saved)?saved:[]}catch(e){}
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const save=()=>localStorage.setItem(KEY,JSON.stringify(projects));
- const dateText=value=>{if(!value)return '—';const parts=Object.fromEntries(dateFmt.formatToParts(new Date(value)).map(part=>[part.type,part.value]));return parts.day+' '+parts.month+' '+parts.year;};
+ const dateText=value=>{if(!value)return '—';const parts=Object.fromEntries(dateFmt.formatToParts(new Date(value)).map(part=>[part.type,part.value]));return parts.year+'/'+parts.month+'/'+parts.day;};
  const amountText=value=>new Intl.NumberFormat('en-US').format(Math.max(0,Number(value)||0))+' T';
  const parseMoney=value=>Number(String(value??'').replace(/[^0-9]/g,''));
  const formatMoneyInput=value=>{const digits=String(value??'').replace(/[^0-9]/g,'');return digits?new Intl.NumberFormat('en-US').format(Number(digits)):'';};
