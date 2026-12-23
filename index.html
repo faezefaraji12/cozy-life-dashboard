@@ -3278,7 +3278,7 @@ function buildSmartSchedule(){
   }
   if(remaining>0)unscheduled.push(task.id);
  }
- p.schedule=events;p.unscheduled=unscheduled;save();
+ p.tasks.forEach(task=>{const count=segmentCounts[task.id]||0;if(!Array.isArray(task.doneSegments))task.doneSegments=Array(count).fill(!!task.done);else if(task.done&&task.doneSegments.length<count)task.doneSegments=Array(count).fill(true);else if(task.doneSegments.length>count)task.doneSegments=task.doneSegments.slice(0,count)});p.schedule=events;p.unscheduled=unscheduled;save();
 }
 async function syncTaskToCloud(task,done,dayKey=todayKey()){
  const token=localStorage.getItem('cozy-cloud-session');
@@ -3409,7 +3409,7 @@ document.getElementById('smartDayPlanner').addEventListener('change',async e=>{
   const index=Number(e.target.dataset.spSegmentIndex)||0;
   task.doneSegments=Array.isArray(task.doneSegments)?task.doneSegments:[];
   task.doneSegments[index]=!!e.target.checked;
-  task.done=segments.length>0&&segments.every(x=>!!task.doneSegments[Number(x.segmentIndex)||0]);
+  task.done=segments.length>0&&!(p.unscheduled||[]).includes(id)&&segments.every(x=>!!task.doneSegments[Number(x.segmentIndex)||0]);
  }
  await syncPlannerDoneToQuest(task);save();
 });
