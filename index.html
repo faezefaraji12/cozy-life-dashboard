@@ -4234,6 +4234,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   const tips={
    select:'Edit all: select any section or text to customize its appearance. Double-click text to edit its words. Use ⠿ to move sections.',
    sticker:'Add sticker: choose an image or GIF from your device, then drag it anywhere on the page.',
+   sticky:'Sticky Notes: add a paper note, drag it by its tape, resize it from the corner, and edit its text.',
    section:'Add section: create a new custom section on the current page.'
   };
   tip.textContent=tips[mode];
@@ -4410,7 +4411,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
   state.stickyNotes.forEach((note,index)=>{
    if(!note.page)note.page=page;if(note.page!==page)return;
    const el=document.createElement('article');el.className='ve-floating-sticky'+(selectedSticky===index?' is-selected':'');el.dataset.stickyIndex=index;
-   el.style.left=(Number(note.x)||12)+'%';el.style.top=(Number(note.y)||18)+'vh';el.style.width=(Number(note.width)||220)+'px';el.style.height=(Number(note.height)||190)+'px';el.style.setProperty('--sticky-paper',note.color||'#fff0f4');
+   el.style.left=(Number.isFinite(Number(note.x))?Number(note.x):12)+'%';el.style.top=(Number.isFinite(Number(note.y))?Number(note.y):18)+'vh';el.style.width=(Number(note.width)||220)+'px';el.style.height=(Number(note.height)||190)+'px';el.style.setProperty('--sticky-paper',note.color||'#fff0f4');
    const tape=document.createElement('div');tape.className='ve-floating-sticky-tape';tape.title='Drag note';tape.textContent='✦';el.appendChild(tape);
    const area=document.createElement('textarea');area.value=note.text||'';area.placeholder='Write something lovely…';area.setAttribute('aria-label','Sticky note text');area.style.textAlign=note.align||'right';el.appendChild(area);
    const tools=document.createElement('div');tools.className='ve-floating-sticky-tools';
