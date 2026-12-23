@@ -2050,6 +2050,42 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
 .smart-planner-task-list-wrap{margin-top:14px}.smart-planner-task-list{display:grid;gap:7px}.sp-task-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid rgba(205,190,215,.3);border-radius:11px;background:rgba(255,255,255,.7)}.sp-task-main{min-width:0}.sp-task-main strong{display:block;color:#61566a;font-size:12px;overflow-wrap:anywhere}.sp-task-meta{margin-top:3px;color:#9a8da0;font-size:10px}.sp-task-row button{flex:0 0 auto}.sp-sent-tag{color:#648e7a;font-size:10px;font-weight:800}
 .smart-planner-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.smart-planner-status{margin-top:10px;color:#92859a;font-size:11px}.smart-planner-timeline{display:grid;gap:7px;margin-top:12px}.sp-time-row{display:grid;grid-template-columns:88px minmax(0,1fr);gap:9px;align-items:stretch}.sp-time-range{padding:10px 7px;border-radius:10px;background:#eeeaf4;color:#766a80;text-align:center;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}.sp-time-content{min-width:0;padding:9px 11px;border:1px solid rgba(205,190,215,.35);border-radius:11px;background:rgba(255,255,255,.78)}.sp-time-content strong{display:block;color:#5e5367;font-size:11px}.sp-time-content small{display:block;margin-top:3px;color:#978b9c;font-size:10px}.sp-time-content .mini{margin-top:7px}.sp-time-row.meal .sp-time-range{background:#f8eadc;color:#987553}.sp-time-row.break .sp-time-range{background:#e5f1ed;color:#668b7d}.sp-time-row.task .sp-time-range{background:#eae5f5;color:#78658e}.sp-unscheduled{color:#a46b55!important}
 @media(max-width:700px){.smart-planner-card{padding:13px}.smart-planner-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.smart-planner-task-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.smart-planner-task-fields .sp-task-name{grid-column:1/-1}.sp-time-row{grid-template-columns:76px minmax(0,1fr)}}
+/* Theme-aware translucent glass treatment for Smart Day Planner */
+.smart-planner-card{
+ --sp-glass:rgba(244,239,250,.48);--sp-glass-soft:rgba(255,255,255,.34);
+ --sp-glass-line:rgba(183,163,199,.34);--sp-accent:rgba(186,163,211,.20);
+ background:linear-gradient(135deg,var(--sp-glass),var(--sp-glass-soft))!important;
+ border:1px solid var(--sp-glass-line)!important;
+ box-shadow:0 10px 28px rgba(80,65,95,.055),inset 0 1px 0 rgba(255,255,255,.48)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);
+}
+.smart-planner-card .smart-planner-icon{background:var(--sp-accent)!important;border:1px solid var(--sp-glass-line)}
+.smart-planner-card .smart-planner-settings,.smart-planner-card .smart-planner-task-entry{background:var(--sp-glass-soft)!important;border:1px solid var(--sp-glass-line)}
+.smart-planner-card .sp-task-row,.smart-planner-card .sp-time-content{background:rgba(255,255,255,.34)!important;border-color:var(--sp-glass-line)!important}
+.smart-planner-card .sp-time-range{background:var(--sp-accent)!important;color:var(--ink,#55485d)!important}
+.smart-planner-card .sp-time-row.meal .sp-time-range,.smart-planner-card .sp-time-row.break .sp-time-range,.smart-planner-card .sp-time-row.task .sp-time-range{background:var(--sp-accent)!important;color:var(--ink,#55485d)!important}
+.smart-planner-card .sp-split-option input{accent-color:var(--ink,#817287)}
+html[data-cozy-theme^="christmas"] .smart-planner-card{--sp-glass:rgba(226,241,233,.48);--sp-accent:rgba(185,70,83,.12);--sp-glass-line:rgba(143,181,160,.35)}
+html[data-cozy-theme^="winter"] .smart-planner-card{--sp-glass:rgba(222,237,250,.50);--sp-accent:rgba(133,177,218,.17);--sp-glass-line:rgba(142,178,211,.36)}
+html[data-cozy-theme^="valentine"] .smart-planner-card{--sp-glass:rgba(247,224,235,.48);--sp-accent:rgba(206,111,145,.14);--sp-glass-line:rgba(207,151,174,.36)}
+html[data-cozy-theme^="nowruz"] .smart-planner-card{--sp-glass:rgba(226,241,224,.50);--sp-accent:rgba(119,168,122,.15);--sp-glass-line:rgba(149,184,143,.38)}
+html[data-cozy-theme^="spring"] .smart-planner-card{--sp-glass:rgba(234,242,226,.48);--sp-accent:rgba(154,187,133,.16);--sp-glass-line:rgba(165,190,151,.36)}
+html[data-cozy-theme^="summer"] .smart-planner-card{--sp-glass:rgba(255,239,211,.48);--sp-accent:rgba(232,176,91,.16);--sp-glass-line:rgba(218,184,132,.38)}
+html[data-cozy-theme^="birthday"] .smart-planner-card{--sp-glass:rgba(249,226,240,.49);--sp-accent:rgba(206,142,195,.17);--sp-glass-line:rgba(202,157,196,.38)}
+html[data-cozy-theme^="halloween"] .smart-planner-card{--sp-glass:rgba(246,230,210,.48);--sp-accent:rgba(205,128,65,.16);--sp-glass-line:rgba(194,151,111,.38)}
+html[data-cozy-theme^="autumn"] .smart-planner-card{--sp-glass:rgba(246,232,211,.50);--sp-accent:rgba(190,126,69,.15);--sp-glass-line:rgba(194,157,119,.38)}
+html[data-cozy-theme^="night"] .smart-planner-card{--sp-glass:rgba(52,55,83,.56);--sp-glass-soft:rgba(70,71,104,.34);--sp-accent:rgba(166,151,220,.19);--sp-glass-line:rgba(180,170,220,.25);--ink:#f1eafa;--muted:#c0b6d2}
+html[data-cozy-theme^="night"] .smart-planner-card .smart-planner-head h3,
+html[data-cozy-theme^="night"] .smart-planner-card .sp-task-main strong,
+html[data-cozy-theme^="night"] .smart-planner-card .sp-time-content strong{color:#f1eafa}
+html[data-cozy-theme^="night"] .smart-planner-card .smart-planner-settings label,
+html[data-cozy-theme^="night"] .smart-planner-card .smart-planner-task-fields label,
+html[data-cozy-theme^="night"] .smart-planner-card .smart-planner-subtitle,
+html[data-cozy-theme^="night"] .smart-planner-card .sp-time-content small,
+html[data-cozy-theme^="night"] .smart-planner-card .sp-task-meta{color:#c8bfd8}
+html[data-cozy-theme^="night"] .smart-planner-card .field{background:rgba(30,31,53,.42);color:#f4eefb;border-color:rgba(190,180,220,.25)}
+html[data-cozy-theme="original"] .smart-planner-card{--sp-glass:rgba(239,231,247,.47);--sp-accent:rgba(177,151,204,.16)}
+
 </style>
 <style id="cozy-smart-planner-time-range-v1">.sp-range-trigger{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;border:1px solid #e8dce9;border-radius:16px;background:linear-gradient(135deg,#fff9f4,#f8f2ff);color:inherit;text-align:left;cursor:pointer}.sp-clock-icon{font-size:27px;color:#9877ad}.sp-range-trigger span:nth-child(2){display:grid;gap:3px;flex:1}.sp-range-trigger small{font-size:11px;opacity:.7}.sp-range-trigger strong{font-size:17px;letter-spacing:.04em}.sp-range-edit{font-size:11px;opacity:.7}.sp-range-dialog{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:#241b2b66}.sp-range-dialog[hidden]{display:none!important}.sp-range-panel{width:min(420px,100%);padding:22px;border-radius:22px;background:#fffaf7;box-shadow:0 18px 60px #241b2b40;color:#493b4e}.sp-range-title{display:flex;align-items:center;gap:10px;font-size:19px}.sp-range-title span{font-size:25px;color:#9877ad}.sp-range-panel p{font-size:13px;opacity:.72;margin:8px 0 18px}.sp-range-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sp-range-fields label{display:grid;gap:6px;font-size:12px}.sp-range-fields input{text-align:center;font-size:18px;letter-spacing:.06em}.sp-range-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}@media(max-width:480px){.sp-range-actions>*{flex:1}}</style><style id="cozy-smart-planner-done-move-v2">.sp-task-row[data-sp-drag-task]{cursor:grab;user-select:none}.sp-task-row[data-sp-drag-task]:active{cursor:grabbing}.sp-task-row.sp-dragging{opacity:.42;border:1px dashed var(--season-accent,#bd91ad)}.sp-task-row.sp-drop-target{outline:2px solid #b99bc8;outline-offset:2px}.sp-drag-grip{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:30px;border-radius:8px;color:var(--muted,#9877ad);font-size:20px;cursor:grab;touch-action:none}.sp-row-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.sp-done-label{display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}.sp-done-label input{accent-color:#8fbd9e;width:16px;height:16px}.sp-task-row{display:flex;align-items:center;gap:8px}.sp-task-main{flex:1;min-width:0}</style><style id="cozy-smart-planner-progress-v1">.sp-task-progress{display:inline-block;font-size:11px;color:var(--muted);margin-top:5px}</style></head>
 <body><main class="wrap">
