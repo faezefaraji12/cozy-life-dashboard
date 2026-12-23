@@ -4474,7 +4474,7 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  renderStickers();
  applyCustomSectionPage();
  $('veAddSticker').addEventListener('click',()=>$('veStickerInput').click());
- const stickyNotePalette=['#fff0e6','#e8f3ff','#ffeadb','#dff3ef'];
+ const stickyNotePalette=['#fff0e6','#e8f3ff','#ffeadb','#dff3ef','#ffe6f0'];
  if(!Number.isInteger(state.stickyNoteColorCursor)||state.stickyNoteColorCursor<0)state.stickyNoteColorCursor=state.stickyNotes.length;
  $('veAddSticky').addEventListener('click',()=>{const color=stickyNotePalette[state.stickyNoteColorCursor%stickyNotePalette.length];state.stickyNoteColorCursor++;const n={id:'sticky-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),page:window.cozyActivePage||'overview',x:12,y:Math.max(8,Math.min(78,window.scrollY/innerHeight*100+18)),width:220,height:190,color,align:'right',text:''};state.stickyNotes.push(n);selectedSticky=state.stickyNotes.length-1;save();renderStickers();});
  $('veRemoveSticky').addEventListener('click',()=>{if(selectedSticky===null)return;state.stickyNotes.splice(selectedSticky,1);selectedSticky=null;save();renderStickers();});
