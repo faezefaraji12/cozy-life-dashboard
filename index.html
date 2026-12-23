@@ -6659,7 +6659,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  <label>BookFusion link<input id="crBookUrl" type="url" placeholder="Paste the BookFusion link (optional)"></label>
  <label>Cover image<input id="crCoverFile" type="file" accept="image/*"><small id="crCoverEstimate" class="cr-meta" role="status" aria-live="polite">A cover is automatically resized and compressed before saving.</small></label>
  <div class="cr-progress-edit"><label>Current page<input id="crCurrentPage" type="number" min="0" step="1" placeholder="e.g. 35"></label><label>Total pages<input id="crTotalPages" type="number" min="1" step="1" placeholder="e.g. 380"></label></div>
- <div class="cr-edit-actions"><button class="cr-btn" id="crSaveEdit" type="button">Save</button><button class="cr-btn secondary" id="crCancelEdit" type="button">Cancel</button></div><div id="crEditStatus" class="cr-meta" role="status"></div></section>`;
+ <div class="cr-edit-actions"><button class="cr-btn" id="crSaveEdit" type="button">Save</button><button class="cr-btn secondary" id="crCancelEdit" type="button">Cancel</button><button class="cr-btn secondary" id="crDeleteBook" type="button" hidden>Delete book</button></div><div id="crEditStatus" class="cr-meta" role="status"></div></section>`;
  main.appendChild(page);
  const $=id=>document.getElementById(id);let editingId=null;
  function persist(){localStorage.setItem(KEY,JSON.stringify({books}))}
@@ -6682,7 +6682,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  }
  function openEditor(id){
   editingId=id||null;const book=books.find(x=>x.id===id)||{title:"",author:"",category:"",url:"",page:"",total:"",cover:""};
-  $("crEditorTitle").textContent=id?"Edit book":"Add a book";
+  $("crEditorTitle").textContent=id?"Edit book":"Add a book";$("crDeleteBook").hidden=!id;
   $("crTitle").value=book.title||"";$("crAuthor").value=book.author||"";$("crCategory").value=book.category||"";$("crBookUrl").value=book.url||"";
   $("crCurrentPage").value=book.page||"";$("crTotalPages").value=book.total||"";$("crStatus").value=bookStatus(book);$("crFormat").value=book.format==="physical"?"physical":"digital";$("crCoverFile").value="";$("crEditStatus").textContent="";
   $("crEditPanel").hidden=false;$("crEditPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -6721,6 +6721,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
    $("crEditStatus").textContent=msg;
   }finally{saveButton.disabled=false}
  };
+ $("crDeleteBook").onclick=()=>{if(!editingId)return;const book=books.find(x=>x.id===editingId);if(!book)return;if(!confirm('Delete "'+(book.title||"this book")+'" from My Reading? This cannot be undone.'))return;books=books.filter(x=>x.id!==editingId);persist();editingId=null;$("crEditPanel").hidden=true;render();};
  $("crCancelEdit").onclick=()=>{$("crEditPanel").hidden=true};
  render();
  function show(push){[...main.children].forEach(el=>{const p=(el.dataset.dashboardPages||el.dataset.dashboardPage||"").split(",");el.hidden=!(p.includes("shared")||p.includes("reading"))});page.hidden=false;nav.querySelectorAll("[data-nav-target]").forEach(a=>a.classList.toggle("active",a===link));window.cozyActivePage="reading";document.dispatchEvent(new CustomEvent("cozy-dashboard-page-change",{detail:{page:"reading"}}));if(push)history.pushState(null,"","#reading");window.scrollTo({top:0,behavior:"instant"})}
