@@ -3943,6 +3943,7 @@ buildCozySideNav();
   if(holidayName&&!a.some(e=>e.holiday)){const shortHoliday=['پیروزی انقلاب اسلامی','روز ملی شدن صنعت نفت ایران','روز جمهوری اسلامی ایران'].includes(holidayName);a.push({title:holidayName,note:'تعطیل رسمی',detail:shortHoliday?'':religiousOfficial?holidayName+' · تعطیل رسمی':holidayName+' · تعطیل رسمی\\nاین مناسبت در تقویم رسمی ایران ثبت شده است. عنوان آن به یک رویداد ملی یا مذهبی مشخص اشاره دارد و تعطیلی رسمی آن فرصتی برای بزرگداشت، یادآوری تاریخی یا برگزاری آیین‌های مرتبط فراهم می‌کند: '+holidayName+'.',icon:'🇮🇷',kind:'holiday',holiday:true,religiousOfficial});}
  }
  if(p.y===1406&&p.m===1&&p.d===14&&!a.some(e=>e.holiday)){a.push({title:'شهادت امام جعفر صادق (ع)',note:'تعطیل رسمی',detail:'شهادت امام جعفر صادق (ع) · تعطیل رسمی',icon:'🕯️',kind:'holiday',holiday:true,religiousOfficial:true});}
+  if(p.y===1406&&p.m===3&&p.d===6&&!a.some(e=>e.holiday)){a.push({title:'عید سعید قربان',note:'تعطیل رسمی',detail:'عید سعید قربان · تعطیل رسمی',icon:'🌙',kind:'holiday',holiday:true,religiousOfficial:true});}
   if(p.y===1406&&p.m===3&&p.d===15&&!a.some(e=>e.holiday)){a.push({title:'قیام ۱۵ خرداد',note:'تعطیل رسمی',detail:'قیام ۱۵ خرداد · تعطیل رسمی',icon:'🇮🇷',kind:'holiday',holiday:true,religiousOfficial:false});}
   mourning.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);personal.filter(x=>x[0]===p.m&&x[1]===p.d).forEach(add);global.filter(x=>x[0]===g&&x[1]===gd).forEach(add);
  if(g===5&&gd===nth(y,5,0,2).getDate())a.push({title:'روز مادر (جهانی)',note:'قدردانی از مادرها؛ تاریخ جهانی در دومین یکشنبه ماه مه.',icon:'💐',kind:'global'});
