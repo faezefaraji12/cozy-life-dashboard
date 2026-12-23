@@ -3249,6 +3249,24 @@ function spClock(value){const n=((Math.round(value)%1440)+1440)%1440;return Stri
 function spDuration(value){const n=Math.max(0,Number(value)||0);return n>=60?Math.floor(n/60)+'h'+(n%60?' '+n%60+'m':''):n+'m'}
 function renderSmartPlanner(){
  const p=data.smartPlanner;if(!p)return;
+ // Migrate older schedules: every timeline block gets its own per-task checkbox index.
+ let plannerMigrationChanged=false;const segmentCounters={};
+ [...(p.schedule||[])].filter(x=>x.type==='task').sort((a,b)=>a.start-b.start).forEach(event=>{
+  const id=event.taskId,index=segmentCounters[id]||0;
+  if(event.segmentIndex!==index){event.segmentIndex=index;plannerMigrationChanged=true}
+  segmentCounters[id]=index+1;
+ });
+ p.tasks.forEach(task=>{
+  const count=segmentCounters[task.id]||0,previous=Array.isArray(task.doneSegments)?task.doneSegments:[];
+  let next=previous;
+  if(!Array.isArray(task.doneSegments))next=Array(count).fill(!!task.done);
+  else if(task.done&&previous.length<count)next=Array(count).fill(true);
+  else if(previous.length!==count)next=Array.from({length:count},(_,i)=>!!previous[i]);
+  if(next!==previous){task.doneSegments=next;plannerMigrationChanged=true}
+  const complete=count>0&&!(p.unscheduled||[]).includes(task.id)&&next.length===count&&next.every(Boolean);
+  if(task.done!==complete){task.done=complete;plannerMigrationChanged=true}
+ });
+ if(plannerMigrationChanged){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}}
  const rangeLabel=document.getElementById('spRangeLabel');if(rangeLabel)rangeLabel.textContent=(p.start||'13:00')+' – '+(p.end||'00:00');
  const ids={spStart:p.start||'13:00',spEnd:p.end||'00:00',spLunchAt:p.lunchAt||'15:00',spLunchMinutes:p.lunchMinutes??45,spDinnerAt:p.dinnerAt||'20:00',spDinnerMinutes:p.dinnerMinutes??45,spRestEvery:p.restEvery??90,spRestMinutes:p.restMinutes??10};
  Object.entries(ids).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=value});
@@ -3256,7 +3274,7 @@ function renderSmartPlanner(){
  list.innerHTML=p.tasks.length?p.tasks.map(t=>'<div class="sp-task-row" draggable="true" data-sp-drag-task="'+esc(t.id)+'"><div class="sp-task-main"><strong>'+esc(t.name)+'</strong><div class="sp-task-meta">'+spDuration(t.duration)+' · '+({1:'Low',2:'Normal',3:'High'}[t.priority]||'Normal')+' priority'+(t.deadline?' · Finish by '+esc(t.deadline):'')+(t.split?' · Can be split':' · One block')+'</div>'+(p.schedule.some(x=>x.type==='task'&&x.taskId===t.id)?'<span class="sp-task-progress">'+p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id&&!!(t.doneSegments||[])[Number(x.segmentIndex)||0]).length+' / '+p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id).length+' parts done</span>':'<span class="sp-task-progress">Build schedule to track parts</span>')+'</div><div>'+(t.sentToQuest?'<span class="sp-sent-tag">✓ In Daily Quests</span>':'<button type="button" class="mini" data-sp-add="'+esc(t.id)+'">＋ 1 XP Quest</button>')+' <button type="button" class="mini quest-delete" data-sp-remove="'+esc(t.id)+'">×</button></div></div>').join(''):'<div class="sub">No tasks added yet. Add the things you need to get done.</div>';
  if(!p.schedule.length){timeline.innerHTML='';status.textContent=p.tasks.length?'Your tasks are ready. Build your schedule when you are ready.':'Add your tasks, choose your time window, then build your schedule.';return}
  const items=[...p.schedule].sort((a,b)=>a.start-b.start);
- timeline.innerHTML=items.map((e,i)=>{const task=e.type==='task'?p.tasks.find(t=>t.id===e.taskId):null;return '<div class="sp-time-row '+e.type+'" '+(task?'draggable="true" data-sp-drag-task="'+esc(task.id)+'"':'')+'><div class="sp-time-range">'+spClock(e.start)+'<br>—<br>'+spClock(e.end)+'</div><div class="sp-time-content"><strong>'+esc(e.title)+'</strong><small>'+spDuration(e.end-e.start)+(e.deadlineLate?' · <span class="sp-unscheduled">Past deadline</span>':'')+'</small>'+(task?'<div class="sp-row-tools"><label class="sp-done-label"><input type="checkbox" data-sp-segment-done="'+esc(task.id)+'" data-sp-segment-index="'+Number(e.segmentIndex||0)+'" '+((task.doneSegments||[])[Number(e.segmentIndex||0)]?'checked':'')+'> Done</label><span class="sp-move-hint">↕ Drag to move</span>'+(e.firstSegment&&!task.sentToQuest?'<button type="button" class="mini" data-sp-add="'+esc(task.id)+'">＋ Add to Daily Quests · 1 XP</button>':'')+'</div>':'')+'</div></div>'}).join('');
+ timeline.innerHTML=items.map((e,i)=>{const task=e.type==='task'?p.tasks.find(t=>t.id===e.taskId):null;return '<div class="sp-time-row '+e.type+'"><div class="sp-time-range">'+spClock(e.start)+'<br>—<br>'+spClock(e.end)+'</div><div class="sp-time-content"><strong>'+esc(e.title)+'</strong><small>'+spDuration(e.end-e.start)+(e.deadlineLate?' · <span class="sp-unscheduled">Past deadline</span>':'')+'</small>'+(task?'<div class="sp-row-tools"><label class="sp-done-label"><input type="checkbox" data-sp-segment-done="'+esc(task.id)+'" data-sp-segment-index="'+Number(e.segmentIndex||0)+'" '+((task.doneSegments||[])[Number(e.segmentIndex||0)]?'checked':'')+'> Done</label><span class="sp-move-hint">Parts are checked independently</span>'+(e.firstSegment&&!task.sentToQuest?'<button type="button" class="mini" data-sp-add="'+esc(task.id)+'">＋ Add to Daily Quests · 1 XP</button>':'')+'</div>':'')+'</div></div>'}).join('');
  const unscheduled=(p.unscheduled||[]).map(id=>p.tasks.find(t=>t.id===id)).filter(Boolean);
  status.textContent=(p.schedule.length?'✓ Schedule built · ':'')+(unscheduled.length?unscheduled.length+' task(s) could not fit in the selected time window. Increase the window, shorten tasks or allow splitting.':'All tasks fit in your day.');
 }
@@ -3415,7 +3433,7 @@ document.getElementById('smartDayPlanner').addEventListener('change',async e=>{
 });
 let spDraggedTaskId=null,spDraggedRow=null;
 document.addEventListener('dragstart',e=>{
- const row=e.target.closest('#smartDayPlanner [data-sp-drag-task]');if(!row)return;
+ const row=e.target.closest('#spTaskList [data-sp-drag-task]');if(!row)return;
  spDraggedTaskId=row.dataset.spDragTask;spDraggedRow=row;
  if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',spDraggedTaskId);e.dataTransfer.setDragImage(row,Math.min(40,row.offsetWidth/3),18)}
  e.stopPropagation();
@@ -3424,16 +3442,16 @@ document.addEventListener('dragstart',e=>{
 document.addEventListener('dragend',e=>{if(spDraggedRow)spDraggedRow.classList.remove('sp-dragging');document.querySelectorAll('#smartDayPlanner .sp-drop-target').forEach(x=>x.classList.remove('sp-drop-target'));spDraggedTaskId=null;spDraggedRow=null},true);
 document.addEventListener('dragover',e=>{
  if(!spDraggedTaskId)return;
- const target=e.target.closest('#smartDayPlanner [data-sp-drag-task]');
+ const target=e.target.closest('#spTaskList [data-sp-drag-task]');
  if(target&&target.dataset.spDragTask!==spDraggedTaskId){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';document.querySelectorAll('#smartDayPlanner .sp-drop-target').forEach(x=>x.classList.remove('sp-drop-target'));target.classList.add('sp-drop-target')}
 },true);
 document.addEventListener('drop',e=>{
- const target=e.target.closest('#smartDayPlanner [data-sp-drag-task]');if(!target||!spDraggedTaskId||target.dataset.spDragTask===spDraggedTaskId)return;
+ const target=e.target.closest('#spTaskList [data-sp-drag-task]');if(!target||!spDraggedTaskId||target.dataset.spDragTask===spDraggedTaskId)return;
  e.preventDefault();e.stopPropagation();
- const p=data.smartPlanner,ids=p.tasks.map(t=>t.id),from=ids.indexOf(spDraggedTaskId),to=ids.indexOf(target.dataset.spDragTask);
+ const p=data.smartPlanner,from=p.tasks.findIndex(t=>t.id===spDraggedTaskId),to=p.tasks.findIndex(t=>t.id===target.dataset.spDragTask);
  if(from<0||to<0)return;
- ids.splice(to,0,ids.splice(from,1)[0]);ids.forEach((id,index)=>{const t=p.tasks.find(x=>x.id===id);if(t)t.order=index});
- p.customOrder=true;p.schedule=[];p.unscheduled=[];buildSmartSchedule();save();
+ const moved=p.tasks.splice(from,1)[0];p.tasks.splice(to,0,moved);p.tasks.forEach((task,index)=>{task.order=index});
+ p.customOrder=true;save();
 },true);
 document.getElementById('resetDay').onclick=async()=>{
  if(!confirm("Reset today's habit check-ins and remove today's tasks from your cloud dashboard?"))return;
