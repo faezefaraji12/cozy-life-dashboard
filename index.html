@@ -3454,7 +3454,7 @@ document.getElementById('createCloudSafetyBackup').onclick=async()=>{
 document.getElementById('useLaptopCloudVersions').onclick=async()=>{
  const button=document.getElementById('useLaptopCloudVersions'),status=document.getElementById('laptopCloudResolveStatus');
  const token=localStorage.getItem('cozy-cloud-session'),backupId=localStorage.getItem('cozy-cloud-maintenance-backup-id');
- const keys=['cozy-post-tracker-v1'];
+ const keys=['cozy-post-tracker-v1','cozy-dashboard-visual-editor-v1','cozy-dashboard-visual-editor-default-v1'];
  if(!token){status.textContent='Cloud session missing. Nothing was changed.';return}
  if(!backupId){status.textContent='No verified cloud safety backup ID found in this browser. Create/verify a cloud backup first. Nothing was changed.';return}
  const values={};
@@ -3463,8 +3463,8 @@ document.getElementById('useLaptopCloudVersions').onclick=async()=>{
   if(typeof value!=='string'){status.textContent='Laptop copy is missing '+key+'. Nothing was changed.';return}
   values[key]=value;
  }
- if(!confirm('This will replace only the conflicting Work Place cloud record with the version saved on this device. The verified cloud backup ( The verified cloud backup ('+backupId+') remains available as a safety copy. Laptop data will not be changed. Continue?'))return;
- button.disabled=true;button.textContent='Safely updating cloud…';status.textContent='Uploading the Work Place version. Do not close this page.';
+ if(!confirm('This will replace only these three cloud records with the versions saved on this laptop: Work Place, Visual Editor settings, and Visual Editor default layout. Your verified cloud backup ('+backupId+') remains available as a safety copy. No other cloud records or laptop data will be changed. Continue?'))return;
+ button.disabled=true;button.textContent='Safely updating cloud…';status.textContent='Uploading only the three selected laptop versions. Do not close this page.';
  try{
   for(const key of keys){
    const response=await fetch('https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,value:values[key]})});
@@ -3476,12 +3476,12 @@ document.getElementById('useLaptopCloudVersions').onclick=async()=>{
   if(!verifyResponse.ok||!verify.ok)throw new Error(verify.error||('Verification HTTP '+verifyResponse.status));
   const failed=keys.filter(key=>verify.items?.[key]?.value!==values[key]);
   if(failed.length)throw new Error('Verification did not match: '+failed.join(', '));
-  status.textContent='✓ The Work Place version was uploaded and verified. Cloud safety backup '+backupId+' was preserved. Reloading to reconnect sync…';
-  button.textContent='✓ Work Place verified';
+  status.textContent='✓ Work Place and both Visual Editor records were uploaded and verified. Cloud safety backup '+backupId+' was preserved. Reloading to reconnect sync…';
+  button.textContent='✓ Selected conflicts verified';
   setTimeout(()=>location.reload(),900);
  }catch(error){
   status.textContent='Upload/verification stopped: '+error.message+'. The cloud safety backup remains available; retry after checking the connection.';
-  button.disabled=false;button.textContent='Retry Work Place transfer';
+  button.disabled=false;button.textContent='Retry selected conflict transfer';
  }
 };
 document.getElementById('importFile').onchange=e=>{
