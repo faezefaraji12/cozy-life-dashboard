@@ -4116,8 +4116,22 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
     (currentState.stickers||[]).forEach(item=>{if(item&&item.src&&!stickerSeen.has(item.src)){repaired.stickers.push(item);stickerSeen.add(item.src);}});
     if(!repaired.pageBackground?.image&&currentState.pageBackground?.image)repaired.pageBackground=currentState.pageBackground;
     state=repaired;
+    /* Re-apply the restored visual state to the live DOM, not just localStorage. */
+    restoreOrder();
+    applyCustomSectionPage();
+    wrap.querySelectorAll('[data-ve-text-key]').forEach(el=>{
+     const move=state.moves[el.dataset.veTextKey];
+     if(move){el.style.position='relative';el.style.transform='translate('+Number(move.x||0)+'px,'+Number(move.y||0)+'px)';}
+     applyStyle(el);
+    });
+    wrap.querySelectorAll('[data-ve-surface-key]').forEach(el=>applyStyle(el));
+    applyPageBackground();
+    ensureResizeHandles();
+    wrap.querySelectorAll('[data-ve-movable="true"]').forEach((el,i)=>applyResize(el,'section-'+(el.dataset.veBlockKey||i)));
+    wrap.querySelectorAll('.ve-resize-image').forEach(holder=>{const img=holder.querySelector('img');if(img)applyResize(img,holder.dataset.resizeKey);});
+    renderStickers();
     localStorage.setItem(KEY,JSON.stringify(repaired));
-    if(status)status.textContent='Saved layout restored. Checking saved sticker images against this device and your cloud account…';
+    if(status)status.textContent='Restored layout applied to the page. Checking saved sticker images on this device and in your cloud account…';
     const imageReport=await hydrateVeStickerImages();
     await save();
     if(status)status.textContent='Repair saved · card order, positions, sizes, styles, and background restored · '+imageReport.total+' sticker references · '+imageReport.local+' local · '+imageReport.cloud+' restored from cloud · '+imageReport.missing+' still missing'+(imageReport.error?' · '+imageReport.error:'')+'. A safety copy of the previous visual settings is stored on this device.';
