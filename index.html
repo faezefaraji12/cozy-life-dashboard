@@ -4089,7 +4089,17 @@ try{render()}catch(error){console.error('Dashboard render error:',error)}
  async function uploadVeImage(id,value){const token=localStorage.getItem('cozy-cloud-session');if(!token||uploadedStickerAssets.has(id)||value.length>4*1024*1024)return false;const response=await fetch(VE_CLOUD_API+'/api/visual-editor-images',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id,value})});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||('HTTP '+response.status));uploadedStickerAssets.add(id);return true;}
  async function prepareVeImageState(snapshot){for(const item of snapshot.stickers||[]){if(typeof item?.src!=='string'||!item.src.startsWith('data:image/'))continue;const value=item.src,id=await veImageHash(value);if(!savedStickerAssets.has(id)){await veImagePut(id,value);savedStickerAssets.add(id);}item.src='idb:'+id;uploadVeImage(id,value).catch(error=>console.warn('Visual editor image cloud sync is pending:',error.message));}}
  async function hydrateVeStickerImages(){const refs=(state.stickers||[]).filter(item=>typeof item?.src==='string'&&item.src.startsWith('idb:'));const report={total:refs.length,local:0,cloud:0,missing:0,error:''};if(!refs.length){applyPageBackground();renderStickers();return report;}try{const missingIds=[];for(const item of refs){const id=item.src.slice(4),local=await veImageGet(id);if(local){item.src=local;report.local++;}else if(!missingIds.includes(id))missingIds.push(id);}if(missingIds.length){const token=localStorage.getItem('cozy-cloud-session');if(token){const response=await fetch(VE_CLOUD_API+'/api/visual-editor-images?ids='+encodeURIComponent(missingIds.join(',')),{headers:{'Authorization':'Bearer '+token}});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||result.message||('Cloud image lookup failed (HTTP '+response.status+').'));const remote=result.images||{};for(const id of missingIds){if(typeof remote[id]==='string'){await veImagePut(id,remote[id]);savedStickerAssets.add(id);for(const target of refs){if(target.src==='idb:'+id){target.src=remote[id];report.cloud++;}}}}}else report.error='Cloud session is not available in this browser.';}report.missing=refs.filter(item=>typeof item?.src==='string'&&item.src.startsWith('idb:')).length;}catch(error){report.error=error?.message||String(error);report.missing=refs.filter(item=>typeof item?.src==='string'&&item.src.startsWith('idb:')).length;console.warn('Visual editor image restore is pending:',error);}applyPageBackground();Object.keys(state.styles||{}).forEach(key=>{const el=wrap.querySelector('[data-ve-surface-key="'+CSS.escape(key)+'"],[data-ve-text-key="'+CSS.escape(key)+'"]');if(el)applyStyle(el);});renderStickers();return report;}
- window.cozyRecoverVisualAssets=hydrateVeStickerImages;window.dispatchEvent(new Event("cozy-visual-editor-ready"));
+ window.cozyRecoverVisualAssets=hydrateVeStickerImages;
+ const recoveryButton=document.getElementById('recoverVisualAssets'),recoveryStatus=document.getElementById('visualAssetRecoveryStatus');
+ if(recoveryButton&&recoveryStatus){
+  recoveryButton.disabled=false;
+  recoveryButton.addEventListener('click',async()=>{
+   recoveryButton.disabled=true;const old=recoveryButton.textContent;recoveryButton.textContent='Checking…';recoveryStatus.textContent='Checking saved sticker images in this browser, then looking for missing copies in your cloud account…';
+   try{const r=await hydrateVeStickerImages();recoveryStatus.textContent='Check complete · '+r.total+' sticker references · '+r.local+' found on this device · '+r.cloud+' restored from cloud · '+r.missing+' still missing'+(r.error?' · '+r.error:'')+'. Your layout and other data were not overwritten.';}
+   catch(error){recoveryStatus.textContent='Image check failed: '+(error?.message||String(error))+'. No dashboard records were overwritten.';}
+   finally{recoveryButton.disabled=false;recoveryButton.textContent=old;}
+  });
+ }
  function save(){const snapshot=JSON.parse(JSON.stringify(state));veSaveChain=veSaveChain.then(async()=>{await prepareVeImageState(snapshot);localStorage.setItem(KEY,JSON.stringify(snapshot));}).catch(error=>{console.error('Visual editor save failed:',error);alert('Could not save the layout safely. Your existing data has not been deleted. Keep this page open and try again.');});return veSaveChain;}
  function applyPageBackground(){
   let layer=document.getElementById('cozyPageBackgroundLayer');
@@ -5089,21 +5099,7 @@ body:not(.visual-editing) .ve-floating-sticky{pointer-events:none}
  });
 })();
 </script>
-<script id="cozy-visual-asset-recovery-control">
-(()=>{
- const button=document.getElementById('recoverVisualAssets'),status=document.getElementById('visualAssetRecoveryStatus');
- if(!button||!status)return;
- button.disabled=typeof window.cozyRecoverVisualAssets!=='function';
- window.addEventListener('cozy-visual-editor-ready',()=>{button.disabled=false;status.textContent='Visual editor ready. You can safely check and recover missing sticker images.';},{once:true});
- button.addEventListener('click',async()=>{
-  if(typeof window.cozyRecoverVisualAssets!=='function'){status.textContent='The visual editor is still loading. Wait a moment, then try again.';return;}
-  button.disabled=true;const old=button.textContent;button.textContent='Checking…';status.textContent='Checking saved sticker images in this browser, then looking for missing copies in your cloud account…';
-  try{const r=await window.cozyRecoverVisualAssets();status.textContent='Check complete · '+r.total+' sticker references · '+r.local+' found on this device · '+r.cloud+' restored from cloud · '+r.missing+' still missing'+(r.error?' · '+r.error:'')+'. Your layout and other data were not overwritten.';}
-  catch(error){status.textContent='Image check failed: '+(error?.message||String(error))+'. No dashboard records were overwritten.';}
-  finally{button.disabled=false;button.textContent=old;}
- });
-})();
-</script>
+
 
 <script id="cozy-side-nav-recovery">
 (function(){
