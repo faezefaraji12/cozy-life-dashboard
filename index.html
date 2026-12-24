@@ -3613,6 +3613,30 @@ document.getElementById('temporaryHabitForm')?.addEventListener('submit',e=>{e.p
 document.getElementById('tempHabitCancelEdit')?.addEventListener('click',cancelTemporaryHabitEdit);
 document.getElementById('temporaryHabitsList')?.addEventListener('click',e=>{const edit=e.target.closest('[data-temp-edit]');if(edit){beginTemporaryHabitEdit(edit.dataset.tempEdit);return}const del=e.target.closest('[data-temp-delete]');if(del){const h=temporaryHabits().find(x=>x.id===del.dataset.tempDelete);if(!h)return;if(!confirm('Remove "'+h.name+'" from Temporary Habits? Its earned XP and check-in history will be preserved.'))return;data.temporaryHabitArchive=temporaryHabitArchive().concat([{...h,archivedAt:todayKey(),deleted:true}]);data.temporaryHabits=temporaryHabits().filter(x=>x.id!==h.id);if(tempEditingId===h.id)cancelTemporaryHabitEdit();persistTemporaryHabits();render()}});
 document.addEventListener('change',async e=>{
+ if(e.target.matches('[data-sp-segment-done]')){
+  const taskId=e.target.dataset.spSegmentDone,index=Number(e.target.dataset.spSegmentIndex)||0;
+  const task=data.smartPlanner?.tasks.find(t=>t.id===taskId);
+  if(!task)return;
+  task.doneSegments=Array.isArray(task.doneSegments)?task.doneSegments:[];
+  task.doneSegments[index]=e.target.checked;
+  const count=data.smartPlanner.schedule.filter(x=>x.type==='task'&&x.taskId===taskId).length;
+  task.done=count>0&&task.doneSegments.length>=count&&task.doneSegments.slice(0,count).every(Boolean);
+  save();
+  if(task.done)await syncPlannerDoneToQuest(task);
+  if(e.target.checked){
+   const next=spTimerEvents()[0]||null;
+   spTimerSetEvent(next,!!next);
+   spTimerState.notice=next?'✓ Completed · Next: '+(next.type==='task'?(data.smartPlanner.tasks.find(t=>t.id===next.taskId)?.name||'Task'):next.title):'✓ Schedule completed. Well done!';
+   spTimerSave();spTimerRender();
+  }else if(spTimerFind(spTimerState.eventKey)?.taskId===taskId){
+   const current=spTimerFind(spTimerState.eventKey);
+   spTimerState.running=false;spTimerState.endsAt=0;spTimerState.expired=false;spTimerState.mode='countdown';
+   spTimerState.remainingMs=Math.max(1,(current.end-current.start)*60000);
+   spTimerSave();spTimerRender();
+  }
+  renderSmartPlanner();
+  return;
+ }
  if(e.target.dataset.flexPlan){const key=e.target.dataset.date,name=e.target.dataset.flexPlan;if(!data.days[key])data.days[key]={habits:{},quests:[],questItems:[]};const entry=data.days[key];entry.flexPlanned=Array.isArray(entry.flexPlanned)?entry.flexPlanned:[];if(e.target.checked&&!entry.flexPlanned.includes(name))entry.flexPlanned.push(name);if(!e.target.checked)entry.flexPlanned=entry.flexPlanned.filter(x=>x!==name);try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderSixMonthTracker()}catch(_){alert('Could not save this day.')}return}
  let d=day();
  if(e.target.dataset.habit){const name=e.target.dataset.habit;d.habits[name]=e.target.checked;if(journeyFlexibleHabits.includes(name)&&e.target.checked){d.flexPlanned=Array.isArray(d.flexPlanned)?d.flexPlanned:[];if(!d.flexPlanned.includes(name))d.flexPlanned.push(name)}save()}
