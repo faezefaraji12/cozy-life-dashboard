@@ -4414,8 +4414,8 @@ function buildCozySideNav(){
  [financeHeading,financePage].forEach(el=>{if(el){el.dataset.dashboardPages='finance';el.dataset.dashboardPage='finance';}});
 
  const dataSection=findSection('Your Data'),cloudSection=findSection('Cloud Data'),migrationCard=main.querySelector('#migrationBackupCard');
- const themeHeading=main.querySelector('#cozyThemeHeading'),themeStudio=main.querySelector('#cozyThemeStudio');
- [themeHeading,themeStudio].forEach(el=>{if(el){el.dataset.dashboardPages='settings';el.dataset.dashboardPage='settings';}});
+ const themeHeading=main.querySelector('#cozyThemeHeading'),themeStudio=main.querySelector('#cozyThemeStudio'),levelBadgeStudio=main.querySelector('#levelBadgeStudio');
+ [themeHeading,themeStudio,levelBadgeStudio].forEach(el=>{if(el){el.dataset.dashboardPages='settings';el.dataset.dashboardPage='settings';}});
  if(dataSection){dataSection.dataset.dashboardPages='settings';dataSection.dataset.dashboardPage='settings';}
  if(cloudSection){cloudSection.dataset.dashboardPages='settings';cloudSection.dataset.dashboardPage='settings';}
  if(migrationCard){migrationCard.dataset.dashboardPages='settings';migrationCard.dataset.dashboardPage='settings';}
