@@ -3182,10 +3182,10 @@ async function unlockEligibleAchievements(data,base,password){
   const latest=await latestResponse.json();
   if(!latestResponse.ok||!latest.ok)throw new Error(latest.error||latest.message||'Could not refresh badge data');
   const badges=latest.data?.achievements||[],goals=latest.data?.goals||[],categories=latest.data?.categoryXP||[];
-  const today=todayKey(),categoryXPByName=new Map(categories.map(p=>[String(recordProp(p,'Category')||'').trim().toLowerCase(),Math.max(0,Number(recordProp(p,'Lifetime XP'))||0)]));
+  const today=todayKey(),normalizeBadgeCategory=value=>{const key=String(value||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'');if(key.includes('python'))return 'python';if(key.includes('ukulele'))return 'ukulele';if(key.includes('reading'))return 'reading';if(key.includes('bodymeasurement'))return 'body measurements';return key;},categoryXPByName=new Map(categories.map(p=>[normalizeBadgeCategory(recordProp(p,'Category')),Math.max(0,Number(recordProp(p,'Lifetime XP'))||0)]));
   const changed={unlocked:0,relocked:0};
   for(const badge of badges){
-   const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
+   const category=normalizeBadgeCategory(recordProp(badge,'Category')||'Other');
    const threshold=Number(recordProp(badge,'XP Threshold')),unlocked=recordProp(badge,'Unlocked')===true;
    const earned=(category==='reading'||category==='python'||category==='ukulele'||category==='body measurements')?(categoryXPByName.get(category)||0):goals.reduce((sum,goal)=>{
     const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
@@ -8422,7 +8422,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   const pending=state.classes.filter(isUkuleleClass).flatMap(c=>c.courses||[]).flatMap(course=>course.sessions||[]).filter(s=>s.newSong===true&&s.done===true&&Number(s.xpAwardedValue||0)<10);
   if(!pending.length)return 0;const session=token();if(!session)return 0;
   const response=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),payload=await response.json();if(!response.ok||!payload.ok)throw new Error(payload.error||payload.message||"Could not load Ukulele XP category");
-  const category=(payload.data?.categoryXP||[]).find(p=>String(recordProp(p,"Category")||"").trim().toLowerCase()==="ukulele");if(!category)throw new Error("Ukulele XP category record was not found.");
+  const category=(payload.data?.categoryXP||[]).find(p=>String(recordProp(p,"Category")||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"").includes("ukulele"));if(!category)throw new Error("Ukulele XP category record was not found.");
   const current=Math.max(0,Number(recordProp(category,"Lifetime XP"))||0),addition=pending.reduce((sum,s)=>sum+(Number(s.xpAwardedValue||0)>0?Math.max(0,10-Number(s.xpAwardedValue)):10),0);
   const update=await fetch(API+"/api/dashboard-records",{method:"PATCH",headers:{"Authorization":"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({pageId:category.id,properties:{"Lifetime XP":{type:"number",number:current+addition}}})});const result=await update.json();if(!update.ok||!result.ok)throw new Error(result.error||result.message||"Could not award Ukulele XP");
   const ids=new Set(pending.map(s=>s.id));state.classes.forEach(c=>{if(isUkuleleClass(c))c.courses=(c.courses||[]).map(course=>({...course,sessions:(course.sessions||[]).map(s=>ids.has(s.id)?{...s,xpAwardedValue:10}:s)}))});persist();if(window.cozyCloudSync?.flush)await window.cozyCloudSync.flush();
@@ -8436,8 +8436,9 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
    const response=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),payload=await response.json();
    if(!response.ok||!payload.ok)throw new Error(payload.error||payload.message||"Could not load lesson XP categories");
    const categories=payload.data?.categoryXP||[];
-   const python=categories.find(p=>String(recordProp(p,"Category")||"").trim().toLowerCase()==="python");
-   const ukulele=categories.find(p=>String(recordProp(p,"Category")||"").trim().toLowerCase()==="ukulele");
+   const categoryKey=value=>{const key=String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");return key.includes("python")?"python":key.includes("ukulele")?"ukulele":key};
+   const python=categories.find(p=>categoryKey(recordProp(p,"Category"))==="python");
+   const ukulele=categories.find(p=>categoryKey(recordProp(p,"Category"))==="ukulele");
    if(!python||!ukulele)throw new Error("Python or Ukulele XP category record was not found.");
    // These two categories are derived only from currently completed eligible items.
    // Recompute absolute totals, so deleting or un-completing an item revokes its XP too.
@@ -8467,7 +8468,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   const session=token();if(!session)return 0;
   const response=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),payload=await response.json();
   if(!response.ok||!payload.ok)throw new Error(payload.error||payload.message||"Could not load Python XP category");
-  const categories=payload.data?.categoryXP||[],category=categories.find(p=>String(recordProp(p,"Category")||"").trim().toLowerCase()==="python");
+  const categories=payload.data?.categoryXP||[],category=categories.find(p=>String(recordProp(p,"Category")||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"").includes("python"));
   if(!category)throw new Error("Python XP category record was not found.");
   const current=Math.max(0,Number(recordProp(category,"Lifetime XP"))||0),addition=pending.reduce((sum,p)=>sum+(Number(p.xpAwardedValue||0)>0?Math.max(0,15-Number(p.xpAwardedValue)):15),0);
   const update=await fetch(API+"/api/dashboard-records",{method:"PATCH",headers:{"Authorization":"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({pageId:category.id,properties:{"Lifetime XP":{type:"number",number:current+addition}}})});
