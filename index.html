@@ -1188,14 +1188,25 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   window.cozyCloudSync.flush=flush;
  }
  async function syncWithToken(token){
+  // Snapshot local state before the network request. This prevents page initialization
+  // or user edits during the request from being mistaken for a stable local version.
+  const snapshot={};
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);if(!isStateKey(key))continue;
+   const value=localStorage.getItem(key);if(typeof value==="string")snapshot[key]=value;
+  }
   const response=await fetch(API+"/api/state",{headers:{"Authorization":"Bearer "+token}});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
   const cloud=result.items||{},localOnly={},conflicts={};
+  // If a key changed while the cloud read was in flight, preserve it as a conflict.
   for(let i=0;i<localStorage.length;i++){
    const key=localStorage.key(i);if(!isStateKey(key))continue;
-   const value=localStorage.getItem(key);
-   if(typeof value!=="string")continue;
+   const current=localStorage.getItem(key);
+   if(typeof current==="string"&&snapshot[key]!==current)conflicts[key]=current;
+  }
+  for(const [key,value] of Object.entries(snapshot)){
+   if(Object.prototype.hasOwnProperty.call(conflicts,key))continue;
    if(Object.prototype.hasOwnProperty.call(cloud,key)){
     if(cloud[key]?.value!==value)conflicts[key]=value;
    }else localOnly[key]=value;
@@ -1254,7 +1265,11 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
    /* Retry initial reconciliation after connectivity returns. */
   }
  }
- start();
+ // The sync code is in the document head, before body scripts initialize local records.
+ // Wait for the complete page load and a short hydration window before comparing copies.
+ const launchStart=()=>window.setTimeout(start,1200);
+ if(document.readyState==="complete")launchStart();
+ else window.addEventListener("load",launchStart,{once:true});
 })();
 </script>
 <script id="cozy-full-sync-diagnostics">
