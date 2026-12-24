@@ -7196,23 +7196,23 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   }
  }catch(_){books=[{...defaults}];pagesReadTotal=0}
  async function syncPendingReadingCompletionXP(){
-  const pending=books.filter(book=>bookStatus(book)==="completed"&&book.readingXpAwarded!==true);
-  const revoked=books.filter(book=>bookStatus(book)!=="completed"&&book.readingXpAwarded===true);
-  if(!pending.length&&!revoked.length)return 0;
   const password=localStorage.getItem("cozy-cloud-session");if(!password)return 0;
   const base=window.CLOUD_API||"https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev";
   const response=await fetch(base+"/api/dashboard-data",{headers:{Authorization:"Bearer "+password}}),result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.error||result.message||"Could not load Reading XP category");
   const category=(result.data?.categoryXP||[]).find(item=>String(recordProp(item,"Category")||"").trim().toLowerCase()==="reading");
   if(!category)throw new Error("Reading XP category was not found in the cloud.");
-  const delta=(pending.length-revoked.length)*10;
+  // Reading XP is derived exclusively from the current set of completed books.
+  // This repairs stale awards from older page-based logic or missed status reversals.
+  const completedBooks=books.filter(book=>bookStatus(book)==="completed");
+  const targetXP=completedBooks.length*10;
+  const currentXP=Math.max(0,Number(recordProp(category,"Lifetime XP"))||0);
+  const delta=targetXP-currentXP;
   if(delta!==0){
-   const current=Math.max(0,Number(recordProp(category,"Lifetime XP"))||0),next=Math.max(0,current+delta);
-   const update=await fetch(base+"/api/dashboard-records",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+password},body:JSON.stringify({pageId:category.id,properties:{"Lifetime XP":{type:"number",number:next}}})});
-   const saved=await update.json();if(!update.ok||!saved.ok)throw new Error(saved.error||saved.message||"Could not update Reading XP");
+   const update=await fetch(base+"/api/dashboard-records",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+password},body:JSON.stringify({pageId:category.id,properties:{"Lifetime XP":{type:"number",number:targetXP}}})});
+   const saved=await update.json();if(!update.ok||!saved.ok)throw new Error(saved.error||saved.message||"Could not reconcile Reading XP");
   }
-  const pendingIds=new Set(pending.map(book=>book.id)),revokedIds=new Set(revoked.map(book=>book.id));
-  books=books.map(book=>pendingIds.has(book.id)?{...book,readingXpAwarded:true}:revokedIds.has(book.id)?{...book,readingXpAwarded:false}:book);persist();
+  books=books.map(book=>({...book,readingXpAwarded:bookStatus(book)==="completed"}));persist();
   await unlockEligibleAchievements(result,base,password);
   return delta;
  }
