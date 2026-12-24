@@ -5169,6 +5169,7 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  const financeJalaliFmt=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'});
  const financeJalaliParts=iso=>{const p=Object.fromEntries(financeJalaliFmt.formatToParts(new Date(iso+'T12:00:00Z')).map(x=>[x.type,x.value]));return {year:Number(p.year),month:Number(p.month),day:Number(p.day)}};
  const financeMonthKey=iso=>{const p=financeJalaliParts(iso);return String(p.year)+'-'+String(p.month).padStart(2,'0')};
+ const financeJalaliMonthNames=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
  const financeMonthLabel=key=>{const [y,m]=key.split('-').map(Number);return financeJalaliMonthNames[m-1]+' '+new Intl.NumberFormat('fa-IR').format(y)};
  let state={transactions:[],debts:[],openingBalance:0,baseMonth:thisMonth()};
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...saved,transactions:Array.isArray(saved.transactions)?saved.transactions:[],debts:Array.isArray(saved.debts)?saved.debts:[]};if(!state.baseMonth)state.baseMonth=thisMonth();if(!Number.isFinite(Number(state.openingBalance)))state.openingBalance=0}catch(_){}
