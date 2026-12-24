@@ -7307,7 +7307,23 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  $("crDeleteBook").onclick=()=>{if(!editingId)return;const book=books.find(x=>x.id===editingId);if(!book)return;if(!confirm('Delete "'+(book.title||"this book")+'" from My Reading? This cannot be undone.'))return;books=books.filter(x=>x.id!==editingId);persist();editingId=null;$("crEditPanel").hidden=true;render();};
  $("crCancelEdit").onclick=()=>{$("crEditPanel").hidden=true};
  render();
- if(localStorage.getItem("cozy-cloud-session"))syncPendingReadingCompletionXP().then(async delta=>{if(delta&&typeof reloadCloudPanels==="function")await reloadCloudPanels()}).catch(error=>console.warn("Reading XP reconciliation will retry:",error));
+ if(localStorage.getItem("cozy-cloud-session")){
+  let readingXPRetryCount=0;
+  const reconcileReadingXPAfterCloudReady=async()=>{
+   if(!window.cozyCloudSync?.ready){
+    if(++readingXPRetryCount<120)setTimeout(reconcileReadingXPAfterCloudReady,500);
+    return;
+   }
+   try{
+    const stored=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(Array.isArray(stored?.books))books=stored.books;
+    if(Number.isFinite(Number(stored?.pagesReadTotal)))pagesReadTotal=Math.max(0,Number(stored.pagesReadTotal));
+    const delta=await syncPendingReadingCompletionXP();
+    if(delta&&typeof reloadCloudPanels==="function")await reloadCloudPanels();
+   }catch(error){console.warn("Reading XP reconciliation will retry:",error)}
+  };
+  reconcileReadingXPAfterCloudReady();
+ }
 
  function show(push){[...main.children].forEach(el=>{const p=(el.dataset.dashboardPages||el.dataset.dashboardPage||"").split(",");el.hidden=!(p.includes("shared")||p.includes("reading"))});page.hidden=false;nav.querySelectorAll("[data-nav-target]").forEach(a=>a.classList.toggle("active",a===link));window.cozyActivePage="reading";document.dispatchEvent(new CustomEvent("cozy-dashboard-page-change",{detail:{page:"reading"}}));if(push)history.pushState(null,"","#reading");window.scrollTo({top:0,behavior:"instant"})}
  link.addEventListener("click",e=>{e.preventDefault();show(true)});document.addEventListener("cozy-dashboard-page-change",e=>{if(e.detail?.page!=="reading")page.hidden=true});window.addEventListener("popstate",()=>{if(location.hash==="#reading")show(false);else page.hidden=true});
