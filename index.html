@@ -8426,7 +8426,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   const current=Math.max(0,Number(recordProp(category,"Lifetime XP"))||0),addition=pending.reduce((sum,s)=>sum+(Number(s.xpAwardedValue||0)>0?Math.max(0,10-Number(s.xpAwardedValue)):10),0);
   const update=await fetch(API+"/api/dashboard-records",{method:"PATCH",headers:{"Authorization":"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({pageId:category.id,properties:{"Lifetime XP":{type:"number",number:current+addition}}})});const result=await update.json();if(!update.ok||!result.ok)throw new Error(result.error||result.message||"Could not award Ukulele XP");
   const ids=new Set(pending.map(s=>s.id));state.classes.forEach(c=>{if(isUkuleleClass(c))c.courses=(c.courses||[]).map(course=>({...course,sessions:(course.sessions||[]).map(s=>ids.has(s.id)?{...s,xpAwardedValue:10}:s)}))});persist();if(window.cozyCloudSync?.flush)await window.cozyCloudSync.flush();
-  try{const fresh=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),latest=await fresh.json();if(fresh.ok&&latest.ok&&typeof unlockEligibleAchievements==="function"){await unlockEligibleAchievements(latest,API,session);if(typeof renderEarnedBadgesTop==="function")await renderEarnedBadgesTop(latest.data?.achievements||[])}}catch(error){console.warn("Ukulele badge refresh will retry on next cloud refresh",error)}return addition;
+  try{await reconcileLessonCategoryXP()}catch(error){console.warn("Ukulele XP/badge reconciliation will retry on next cloud refresh",error)}return addition;
  }
  let lessonXPReconcileQueue=Promise.resolve();
  async function reconcileLessonCategoryXP(){
@@ -8471,7 +8471,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   const result=await update.json();if(!update.ok||!result.ok)throw new Error(result.error||result.message||"Could not award Python XP");
   const ids=new Set(pending.map(p=>p.id));state.classes.forEach(c=>{if(c.type==="python")c.projects=(c.projects||[]).map(p=>ids.has(p.id)?{...p,xpAwarded:true,xpAwardedValue:15}:p)});persist();
   if(window.cozyCloudSync?.flush)await window.cozyCloudSync.flush();
-  try{const fresh=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),latest=await fresh.json();if(fresh.ok&&latest.ok&&typeof unlockEligibleAchievements==="function"){await unlockEligibleAchievements(latest,API,session);if(typeof renderEarnedBadgesTop==="function")await renderEarnedBadgesTop(latest.data?.achievements||[])}}catch(error){console.warn("Python badge refresh will retry on next cloud refresh",error)}
+  try{await reconcileLessonCategoryXP()}catch(error){console.warn("Python XP/badge reconciliation will retry on next cloud refresh",error)}
   return addition;
  }
  const fileData=file=>new Promise((resolve,reject)=>{
