@@ -8453,6 +8453,9 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
    const latestResponse=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),latest=await latestResponse.json();
    if(!latestResponse.ok||!latest.ok)throw new Error(latest.error||latest.message||"Could not refresh badges after XP reconciliation");
    await unlockEligibleAchievements(latest,API,session);
+   // Refresh the full Overview achievement collection after the cloud badge flags change.
+   // Updating only the compact earned-badges strip leaves stale unlocked cards visible.
+   if(typeof renderCloudOverview==="function")renderCloudOverview(latest);
    if(typeof renderEarnedBadgesTop==="function")await renderEarnedBadgesTop(latest.data?.achievements||[]);
    return {python:pythonTarget,ukulele:ukuleleTarget};
   };
