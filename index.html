@@ -3445,7 +3445,8 @@ function spTimerFinish(){
  }
  if(extra)spTimerRebalance(event,extra);
  save();
- const next=spTimerEvents().find(e=>e.start>=event.start&&spTimerEventKey(e)!==spTimerEventKey(event))||null;
+ const next=spTimerEvents()[0]||null;
+ // DONE always advances to the earliest unfinished block and starts its countdown immediately.
  spTimerSetEvent(next,!!next);
  if(next)spTimerState.notice=(extra?'Extra time used: '+extra+' min · ':'')+'Next: '+(next.type==='task'?(data.smartPlanner.tasks.find(t=>t.id===next.taskId)?.name||'Task'):next.title);
  else spTimerState.notice='✓ Schedule completed. Well done!';
