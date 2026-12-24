@@ -2562,6 +2562,17 @@ html[data-cozy-theme="original"] .smart-planner-card{--sp-glass:rgba(239,231,247
  </div>
 </section>
 <section id="postTrackerPage" class="section post-tracker-section" data-dashboard-pages="post-tracker" data-dashboard-page="post-tracker">
+
+ <section class="work-tools-panel" id="workToolsPanel" aria-labelledby="workToolsTitle">
+  <div class="work-tools-head"><div><div class="work-tools-kicker">YOUR DIGITAL TOOLBOX</div><h3 id="workToolsTitle">♡ My Work Tools</h3><p>Your favorite websites, one click away.</p></div><button type="button" class="work-tools-add" id="workToolsAdd">＋ Add a tool</button></div>
+  <div class="work-tools-grid" id="workToolsGrid"><div class="work-tools-empty">No tools yet. Add the websites you use for work ✿</div></div>
+  <form class="work-tools-form" id="workToolsForm" hidden>
+   <div class="work-tools-form-head"><strong id="workToolsFormTitle">Add a new tool</strong><button type="button" id="workToolsCancel" aria-label="Close">×</button></div>
+   <div class="work-tools-fields"><label>Website URL<input id="workToolUrl" type="url" placeholder="https://example.com" required></label><label>Display name <span>(optional)</span><input id="workToolName" maxlength="60" placeholder="e.g. Notion"></label><label>Custom logo URL <span>(optional)</span><input id="workToolLogo" type="url" placeholder="https://example.com/logo.png"></label></div>
+   <div class="work-tools-form-actions"><button type="button" class="work-tools-cancel" id="workToolsCancelBottom">Cancel</button><button type="submit" class="work-tools-save">Save tool ↗</button></div>
+   <input type="hidden" id="workToolEditingId">
+  </form>
+ </section>
  <div class="post-tracker-head"><div><div class="post-tracker-kicker">PROJECT CONTENT · UPLOAD LOG</div><h2>💻 Post Tracker</h2><p>Keep every project post in one place and track its upload date.</p></div><div class="post-tracker-summary"><div class="post-tracker-stat"><strong id="ptProjectCount">0</strong> projects</div><div class="post-tracker-stat"><strong id="ptUploadedCount">0</strong> uploaded</div><div class="post-tracker-stat"><strong id="ptTotalCount">0</strong> total posts</div></div></div>
  <form id="ptProjectForm" class="post-tracker-add"><input id="ptProjectTitle" maxlength="120" placeholder="Enter project title..." required><input id="ptProjectAmount" type="text" inputmode="numeric" placeholder="Amount per post · 1,000,000 T" aria-label="Amount per post in Toman" required><button class="post-tracker-btn" type="submit">＋ Add Project</button></form>
  
@@ -7313,6 +7324,82 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
 #postTrackerPage .pt-jalali-weekdays,#postTrackerPage .pt-jalali-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}#postTrackerPage .pt-jalali-weekdays{margin-bottom:5px;color:#a18da7;font-size:10px;font-weight:800}
 #postTrackerPage .pt-jalali-days button{border:0;border-radius:9px;min-height:34px;background:#faf7fc;color:#766a7d;font:inherit;font-size:11px;cursor:pointer}#postTrackerPage .pt-jalali-days button:hover{background:#eee5f4}#postTrackerPage .pt-jalali-days button.selected{background:#a98bb6;color:white}#postTrackerPage .pt-jalali-days button:disabled{opacity:.25;cursor:not-allowed}
 </style>
+
+<style id="workToolsStyles">
+#postTrackerPage .work-tools-panel{margin:18px 0 22px;padding:20px;border:1px solid rgba(222,190,190,.48);border-radius:22px;background:linear-gradient(145deg,rgba(255,253,248,.88),rgba(250,232,228,.72) 55%,rgba(231,241,234,.72));box-shadow:0 10px 28px rgba(153,119,112,.07);color:#796c73}
+#postTrackerPage .work-tools-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+#postTrackerPage .work-tools-kicker{font-size:9px;letter-spacing:1.6px;font-weight:850;color:#b18a8c}
+#postTrackerPage .work-tools-head h3{margin:4px 0;color:#806b70;font-size:20px}
+#postTrackerPage .work-tools-head p{margin:0;color:#a18d8d;font-size:11px}
+#postTrackerPage .work-tools-add,#postTrackerPage .work-tools-save{border:0;border-radius:12px;padding:10px 15px;background:linear-gradient(120deg,#efd0ce,#e4e6d9);color:#765f66;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+#postTrackerPage .work-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:11px}
+#postTrackerPage .work-tool-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:14px 9px 11px;border:1px solid rgba(231,215,210,.9);border-radius:17px;background:rgba(255,255,255,.78);text-decoration:none;color:#796b72;transition:transform .18s,box-shadow .18s;cursor:grab}
+#postTrackerPage .work-tool-card:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(153,119,112,.12)}
+#postTrackerPage .work-tool-logo{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:#f8f0ed;color:#9b7d80;font-size:22px;font-weight:850}
+#postTrackerPage .work-tool-logo img{width:100%;height:100%;object-fit:contain;padding:7px;box-sizing:border-box}
+#postTrackerPage .work-tool-name{max-width:100%;font-size:11px;font-weight:800;text-align:center;overflow-wrap:anywhere}
+#postTrackerPage .work-tool-domain{max-width:100%;font-size:9px;color:#a89596;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#postTrackerPage .work-tool-actions{display:flex;gap:6px;margin-top:2px}
+#postTrackerPage .work-tool-actions button{border:1px solid #eee3e1;border-radius:8px;background:#fff9f7;color:#9b8184;padding:4px 8px;font:inherit;font-size:9px;cursor:pointer}
+#postTrackerPage .work-tools-empty{grid-column:1/-1;padding:20px;border:1px dashed #e6d6d2;border-radius:15px;text-align:center;color:#a18d8d;font-size:11px}
+#postTrackerPage .work-tools-form{margin-top:15px;padding:15px;border:1px solid #eadbd7;border-radius:16px;background:rgba(255,255,255,.82)}
+#postTrackerPage .work-tools-form[hidden]{display:none!important}
+#postTrackerPage .work-tools-form-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#806b70;font-size:13px}
+#postTrackerPage .work-tools-form-head button{border:0;background:transparent;color:#a98c8e;font-size:22px;cursor:pointer}
+#postTrackerPage .work-tools-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#postTrackerPage .work-tools-fields label{display:grid;gap:5px;color:#8e7c80;font-size:10px;font-weight:750}
+#postTrackerPage .work-tools-fields label span{font-weight:400;color:#ae9b9b}
+#postTrackerPage .work-tools-fields input{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #eadfdd;border-radius:10px;background:#fff;color:#75677c;font:inherit;font-size:11px}
+#postTrackerPage .work-tools-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#postTrackerPage .work-tools-cancel{border:1px solid #eadfdd;border-radius:10px;background:#fff;padding:9px 13px;color:#927f82;font:inherit;font-size:10px;cursor:pointer}
+@media(max-width:620px){#postTrackerPage .work-tools-panel{padding:14px}#postTrackerPage .work-tools-fields{grid-template-columns:1fr}#postTrackerPage .work-tools-grid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}}
+</style>
+
+<script id="workToolsScript">
+(()=>{
+ const KEY='cozy-work-tools-v1',byId=id=>document.getElementById(id);
+ const panel=byId('workToolsPanel');if(!panel||panel.dataset.initialized)return;panel.dataset.initialized='1';
+ const grid=byId('workToolsGrid'),form=byId('workToolsForm'),urlInput=byId('workToolUrl'),nameInput=byId('workToolName'),logoInput=byId('workToolLogo'),editingInput=byId('workToolEditingId');
+ let tools=[];try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');tools=Array.isArray(saved)?saved:[]}catch(_){}
+ const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const save=()=>localStorage.setItem(KEY,JSON.stringify(tools));
+ const normalizedUrl=value=>{const parsed=new URL(value);if(!['http:','https:'].includes(parsed.protocol))throw new Error('Only http and https websites are supported.');return parsed.href};
+ const domain=value=>{try{return new URL(value).hostname.replace(/^www\./,'')}catch(_){return value}};
+ const favicon=value=>'https://www.google.com/s2/favicons?domain_url='+encodeURIComponent(value)+'&sz=128';
+ function render(){
+  if(!tools.length){grid.innerHTML='<div class="work-tools-empty">No tools yet. Add the websites you use for work ✿</div>';return}
+  grid.innerHTML=tools.map((tool,index)=>'<div class="work-tool-card" draggable="true" data-tool-card="'+esc(tool.id)+'"><div class="work-tool-logo">'+(tool.logo?'<img src="'+esc(tool.logo)+'" alt="" loading="lazy" onerror="this.remove();this.parentElement.textContent=\'✿\'">':'<img src="'+favicon(tool.url)+'" alt="" loading="lazy" onerror="this.remove();this.parentElement.textContent=\'✿\'">')+'</div><div class="work-tool-name">'+esc(tool.name||domain(tool.url))+'</div><div class="work-tool-domain">'+esc(domain(tool.url))+'</div><div class="work-tool-actions"><button type="button" data-tool-edit="'+esc(tool.id)+'">Edit</button><button type="button" data-tool-delete="'+esc(tool.id)+'">Delete</button></div></div>').join('');
+ }
+ function closeForm(){form.hidden=true;form.reset();editingInput.value='';byId('workToolsFormTitle').textContent='Add a new tool'}
+ function openForm(tool){form.hidden=false;editingInput.value=tool?.id||'';urlInput.value=tool?.url||'';nameInput.value=tool?.name||'';logoInput.value=tool?.logo||'';byId('workToolsFormTitle').textContent=tool?'Edit tool':'Add a new tool';urlInput.focus()}
+ byId('workToolsAdd').addEventListener('click',()=>openForm(null));
+ byId('workToolsCancel').addEventListener('click',closeForm);byId('workToolsCancelBottom').addEventListener('click',closeForm);
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  try{
+   const url=normalizedUrl(urlInput.value.trim()),name=nameInput.value.trim(),logo=logoInput.value.trim()?normalizedUrl(logoInput.value.trim()):'';
+   const id=editingInput.value,existing=tools.find(item=>item.id===id);
+   if(existing){existing.url=url;existing.name=name;existing.logo=logo}
+   else tools.push({id:'tool-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),url,name,logo});
+   save();render();closeForm();
+  }catch(error){alert(error.message||'Please enter a valid website URL.')}
+ });
+ grid.addEventListener('click',event=>{
+  const edit=event.target.closest('[data-tool-edit]');if(edit){const item=tools.find(tool=>tool.id===edit.dataset.toolEdit);if(item)openForm(item);return}
+  const del=event.target.closest('[data-tool-delete]');if(del){const item=tools.find(tool=>tool.id===del.dataset.toolDelete);if(item&&confirm('Delete '+(item.name||domain(item.url))+' from My Work Tools?')){tools=tools.filter(tool=>tool.id!==item.id);save();render()}}
+ });
+ let draggedId=null;
+ grid.addEventListener('dragstart',event=>{const card=event.target.closest('[data-tool-card]');if(!card)return;draggedId=card.dataset.toolCard;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',draggedId);card.style.opacity='.45'});
+ grid.addEventListener('dragend',event=>{const card=event.target.closest('[data-tool-card]');if(card)card.style.opacity='';draggedId=null});
+ grid.addEventListener('dragover',event=>{if(draggedId&&event.target.closest('[data-tool-card]'))event.preventDefault()});
+ grid.addEventListener('drop',event=>{
+  const target=event.target.closest('[data-tool-card]');if(!target||!draggedId)return;event.preventDefault();
+  const from=tools.findIndex(item=>item.id===draggedId),to=tools.findIndex(item=>item.id===target.dataset.toolCard);if(from<0||to<0||from===to)return;
+  const [moved]=tools.splice(from,1);tools.splice(to,0,moved);save();render();
+ });
+ render();
+})();
+</script>
 </body></html>
 <style id="mycal-persian-overrides">/* Persian calendar refinements */
 .mycal-layout{grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);gap:20px}
