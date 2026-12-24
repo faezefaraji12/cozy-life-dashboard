@@ -3184,18 +3184,37 @@ async function unlockEligibleAchievements(data,base,password){
   if(!latestResponse.ok||!latest.ok)throw new Error(latest.error||latest.message||'Could not refresh badge data');
   const badges=latest.data?.achievements||[];
   const goals=latest.data?.goals||[];
-  const today=todayKey();
-  const changed={unlocked:0,relocked:0};
-  for(const badge of badges){
-   const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
-   const threshold=Number(recordProp(badge,'XP Threshold'));
-   const earned=goals.reduce((sum,goal)=>{
-    const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
-    return sum+(goalCategory===category&&recordProp(goal,'Done')===true?goalReward(recordProp(goal,'Category')||'Other'):0);
-   },0);
-   const unlocked=recordProp(badge,'Unlocked')===true;
-   const ready=Number.isFinite(threshold)&&threshold>0&&earned>=threshold;
-   if(ready===unlocked)continue;
+ const today=todayKey();
+ let readingPages=null;
+ if(badges.some(b=>String(recordProp(b,'Category')||'').trim().toLowerCase()==='reading')){
+  try{
+   const stateResponse=await fetch(base+'/api/state',{headers:{'Authorization':'Bearer '+password}});
+   const stateResult=await stateResponse.json();
+   if(!stateResponse.ok||!stateResult.ok)throw new Error(stateResult.error||'Could not load reading progress');
+   const raw=stateResult.items?.['cozy-reading-v1']?.value;
+   const readingState=raw?JSON.parse(raw):null;
+   if(readingState&&Array.isArray(readingState.books)){
+    const savedTotal=Number(readingState.pagesReadTotal);
+    readingPages=Number.isFinite(savedTotal)&&savedTotal>=0?savedTotal:readingState.books.reduce((sum,book)=>sum+Math.max(0,Number(book.page)||0),0);
+   }else readingPages=0;
+  }catch(error){console.warn('Reading badge progress could not be loaded; existing Reading badges were preserved.',error)}
+ }
+ const changed={unlocked:0,relocked:0};
+ for(const badge of badges){
+  const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
+  const threshold=Number(recordProp(badge,'XP Threshold'));
+  const unlocked=recordProp(badge,'Unlocked')===true;
+  const earned=category==='reading'
+   ? readingPages
+   : goals.reduce((sum,goal)=>{
+     const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
+     return sum+(goalCategory===category&&recordProp(goal,'Done')===true?goalReward(recordProp(goal,'Category')||'Other'):0);
+    },0);
+  // Reading badges are driven by cumulative pages, never by Goals. Preserve previously earned badges.
+  const ready=category==='reading'
+   ? (unlocked||(readingPages!==null&&Number.isFinite(threshold)&&threshold>0&&readingPages>=threshold))
+   : Number.isFinite(threshold)&&threshold>0&&earned>=threshold;
+  if(ready===unlocked)continue;
    const properties={Unlocked:{checkbox:ready},'Date Unlocked':{date:ready?{start:today}:null}};
    const response=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+password},body:JSON.stringify({pageId:badge.id,properties})});
    const result=await response.json();
@@ -7087,12 +7106,21 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const defaults={id:"braiding-sweetgrass",title:"Braiding Sweetgrass",author:"Robin Wall Kimmerer",category:"Nature · Ecology · Nonfiction",page:0,total:0,url:"",cover:""};
  let books=[];
+ let pagesReadTotal=0;
  try{
   const x=JSON.parse(localStorage.getItem(KEY)||"null");
   if(Array.isArray(x?.books))books=x.books;
   else if(x?.book)books=[{...defaults,...x.book}];
   else books=[{...defaults}];
- }catch(_){books=[{...defaults}]}
+  if(Number.isFinite(Number(x?.pagesReadTotal))&&Number(x.pagesReadTotal)>=0){
+   pagesReadTotal=Number(x.pagesReadTotal);
+   books=books.map(book=>({...book,pagesCountedTo:Math.max(0,Number(book.pagesCountedTo)||0)}));
+  }else{
+   pagesReadTotal=books.reduce((sum,book)=>sum+Math.max(0,Number(book.page)||0),0);
+   books=books.map(book=>({...book,pagesCountedTo:Math.max(0,Number(book.page)||0)}));
+   localStorage.setItem(KEY,JSON.stringify({books,pagesReadTotal}));
+  }
+ }catch(_){books=[{...defaults}];pagesReadTotal=0}
  const link=document.createElement("a");link.className="cozy-side-link";link.href="#reading";link.dataset.navTarget="reading";link.innerHTML='<span class="nav-icon">📖</span><span>My Reading</span>';
  const lessons=nav.querySelector('[data-nav-target="lessons"]'),settings=nav.querySelector('[data-nav-target="settings"]');if(lessons)nav.insertBefore(link,lessons.nextSibling);else if(settings)nav.insertBefore(link,settings);else nav.appendChild(link);
  const page=document.createElement("section");page.id="cozyReadingPage";page.className="cozy-reading-page";page.dataset.dashboardPage="reading";page.dataset.dashboardPages="reading";page.hidden=true;
@@ -7112,7 +7140,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  <div class="cr-edit-actions"><button class="cr-btn" id="crSaveEdit" type="button">Save</button><button class="cr-btn secondary" id="crCancelEdit" type="button">Cancel</button><button class="cr-btn secondary" id="crDeleteBook" type="button" hidden>Delete book</button></div><div id="crEditStatus" class="cr-meta" role="status"></div></section>`;
  main.appendChild(page);
  const $=id=>document.getElementById(id);let editingId=null;
- function persist(){localStorage.setItem(KEY,JSON.stringify({books}))}
+ function persist(){localStorage.setItem(KEY,JSON.stringify({books,pagesReadTotal}))}
  function bookStatus(book){
   if(["reading","tbr","completed"].includes(book.status))return book.status;
   if(book.total&&Number(book.page||0)>=Number(book.total))return "completed";
@@ -7162,11 +7190,19 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
    let old=books.find(x=>x.id===editingId),cover=old?.cover||"";
    if(file){const raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read that image."));reader.onabort=()=>reject(new Error("Image reading was cancelled."));reader.readAsDataURL(file)});cover=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{const scale=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL("image/jpeg",.78);resolve(compressed.length<raw.length?compressed:raw)}catch(e){reject(e)}};img.onerror=()=>reject(new Error("Could not process that cover image."));img.src=raw})}
    const selectedStatus=$("crStatus").value,nextStatus=selectedStatus==="completed"&&(!total||pageNo<total)?"reading":selectedStatus;
-   const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover,status:nextStatus,format:$("crFormat").value};
    const nextBooks=books.slice(),index=nextBooks.findIndex(x=>x.id===editingId);
+   const previous=index>=0?nextBooks[index]:null;
+   const countedBefore=Math.max(0,Number(previous?.pagesCountedTo)||0);
+   const countedAfter=Math.max(countedBefore,pageNo);
+   pagesReadTotal+=Math.max(0,countedAfter-countedBefore);
+   const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover,status:nextStatus,format:$("crFormat").value,pagesCountedTo:countedAfter};
    if(editingId&&index>=0)nextBooks[index]=item;else nextBooks.push(item);
-   localStorage.setItem(KEY,JSON.stringify({books:nextBooks}));
-   books=nextBooks;$("crEditPanel").hidden=true;render();
+   books=nextBooks;persist();$("crEditPanel").hidden=true;render();
+   const badgeStatus=$("crEditStatus");
+   if(localStorage.getItem("cozy-cloud-session")&&typeof reloadCloudPanels==="function"){
+    try{if(window.cozyCloudSync?.flush)await window.cozyCloudSync.flush();await reloadCloudPanels();badgeStatus.textContent="Saved · reading pages and badges synced."}
+    catch(syncError){badgeStatus.textContent="Saved on this device · cloud badge sync will retry.";console.warn("Reading badge sync:",syncError)}
+   }else badgeStatus.textContent="Saved · "+pagesReadTotal.toLocaleString()+" total pages read.";
   }catch(error){
    const msg=String(error?.name||"")==="QuotaExceededError"?"Browser storage is full. Try a smaller cover image.":"Could not save this book: "+(error?.message||"Please try again.");
    $("crEditStatus").textContent=msg;
