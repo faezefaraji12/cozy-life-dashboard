@@ -3434,6 +3434,7 @@ function spTimerRebalance(current,extraMinutes){
 }
 function spTimerFinish(){
  const event=spTimerFind(spTimerState.eventKey);if(!event)return;
+ if(spTimerState.mode==='overtime'&&spTimerState.running)spTimerState.overtimeMs=Math.max(0,Date.now()-spTimerState.overtimeStartedAt);
  const extra=spTimerState.mode==='overtime'?Math.max(0,Math.ceil((spTimerState.overtimeMs||0)/60000)):0;
  if(event.type==='task'){
   const task=data.smartPlanner.tasks.find(t=>t.id===event.taskId);
@@ -3443,7 +3444,7 @@ function spTimerFinish(){
   if(!spTimerState.completedKeys.includes(spTimerEventKey(event)))spTimerState.completedKeys.push(spTimerEventKey(event));
  }
  if(extra)spTimerRebalance(event,extra);
- try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}
+ save();
  const next=spTimerEvents().find(e=>e.start>=event.start&&spTimerEventKey(e)!==spTimerEventKey(event))||null;
  spTimerSetEvent(next,!!next);
  if(next)spTimerState.notice=(extra?'Extra time used: '+extra+' min · ':'')+'Next: '+(next.type==='task'?(data.smartPlanner.tasks.find(t=>t.id===next.taskId)?.name||'Task'):next.title);
