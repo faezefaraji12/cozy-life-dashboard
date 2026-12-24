@@ -3187,7 +3187,7 @@ async function unlockEligibleAchievements(data,base,password){
   for(const badge of badges){
    const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
    const threshold=Number(recordProp(badge,'XP Threshold')),unlocked=recordProp(badge,'Unlocked')===true;
-   const earned=(category==='reading'||category==='python')?(categoryXPByName.get(category)||0):goals.reduce((sum,goal)=>{
+   const earned=(category==='reading'||category==='python'||category==='ukulele')?(categoryXPByName.get(category)||0):goals.reduce((sum,goal)=>{
     const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
     return sum+(goalCategory===category&&recordProp(goal,'Done')===true?goalReward(recordProp(goal,'Category')||'Other'):0);
    },0);
