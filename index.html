@@ -8682,7 +8682,7 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
  });
  window.cozyRenderLessons=()=>render();
  render();
- if(token()){let reconcileAttempts=0;const reconcileLessonsAfterCloudReady=()=>{if(!window.cozyCloudSync?.ready){if(++reconcileAttempts<120)setTimeout(reconcileLessonsAfterCloudReady,500);return}reconcileLessonCategoryXP().catch(error=>console.warn("Lesson XP reconciliation will retry on next cloud refresh",error))};reconcileLessonsAfterCloudReady();}
+ if(token()){let reconcileAttempts=0;const reconcileLessonsAfterCloudReady=()=>{if(!window.cozyCloudSync?.ready){if(++reconcileAttempts<120)setTimeout(reconcileLessonsAfterCloudReady,500);return}try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.classes)){state=saved;state.classes=state.classes.filter(c=>c&&typeof c.id==="string").map(c=>({...c,projects:Array.isArray(c.projects)?c.projects:[],courses:Array.isArray(c.courses)?c.courses.map(co=>({...co,sessions:Array.isArray(co.sessions)?co.sessions:[]})):[]}))}}catch(error){console.warn("Could not reload synced Lessons state before XP reconciliation",error)}reconcileLessonCategoryXP().catch(error=>console.warn("Lesson XP reconciliation will retry on next cloud refresh",error))};reconcileLessonsAfterCloudReady();}
  if(location.hash==="#lessons")showLessons(false);
 })();
 </script>
