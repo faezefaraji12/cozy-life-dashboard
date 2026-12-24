@@ -3388,7 +3388,7 @@ function renderLevelBadgeStudio(){
  }).join('');
 }
 async function saveLevelBadgeImage(level,file){
- if(!file||!/^image\\/(png|webp|jpeg)$/.test(file.type)){alert('Choose a PNG, WEBP, or JPG image.');return;}
+ if(!file||!['image/png','image/webp','image/jpeg'].includes(file.type)){alert('Choose a PNG, WEBP, or JPG image.');return;}
  if(file.size>8*1024*1024){alert('Please choose an image smaller than 8 MB.');return;}
  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read this image.'));reader.readAsDataURL(file)});
  const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('This image could not be opened.'));img.src=dataUrl});
