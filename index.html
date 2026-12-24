@@ -3385,18 +3385,14 @@ function spTimerFormat(ms){let n=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(n/3
 function spTimerSave(){try{localStorage.setItem('sp-day-planner-timer-v1',JSON.stringify(spTimerState))}catch(_){}}
 function spTimerReset(){spTimerState={eventKey:null,remainingMs:0,endsAt:0,running:false,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,completedKeys:[],notice:''};spTimerSave();spTimerRender()}
 function spTimerSetEvent(event,run){
+ const completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
  const task=event&&data.smartPlanner.tasks.find(t=>t.id===event.taskId);
- if(!event){spTimerState={...spTimerState,eventKey:null,remainingMs:0,endsAt:0,running:false,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,notice:'You reached the end of your schedule.'};spTimerSave();spTimerRender();return}
+ if(!event){spTimerState={...spTimerState,eventKey:null,remainingMs:0,endsAt:0,running:false,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,completedKeys,notice:'You reached the end of your schedule.'};spTimerSave();spTimerRender();return}
  const duration=Math.max(1,(Number(event.end)-Number(event.start))*60000);
- spTimerState={...spTimerState,eventKey:spTimerEventKey(event),remainingMs:duration,endsAt:run?Date.now()+duration:0,running:!!run,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,notice:''};
+ spTimerState={...spTimerState,eventKey:spTimerEventKey(event),remainingMs:duration,endsAt:run?Date.now()+duration:0,running:!!run,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,completedKeys,notice:''};
  spTimerSave();spTimerRender();
 }
-function spTimerNext(){
- const events=spTimerEvents(),current=spTimerFind(spTimerState.eventKey),idx=current?events.findIndex(e=>spTimerEventKey(e)===spTimerState.eventKey):-1;
- const next=events[idx+1]||events[0]&&(!current?events[0]:null);
- if(next)spTimerSetEvent(next,spTimerState.running);
- else spTimerSetEvent(null,false);
-}
+function spTimerNext(){if(spTimerFind(spTimerState.eventKey)){spTimerFinish();return}const events=spTimerEvents();if(events.length)spTimerSetEvent(events[0],true);else spTimerSetEvent(null,false)}
 function spTimerToggle(){
  const events=spTimerEvents();if(!events.length){spTimerState.notice='Build a schedule with at least one task.';spTimerRender();return}
  if(spTimerState.expired){spTimerRender();return}
@@ -3477,11 +3473,11 @@ function spTimerRender(){
  if(!state||!clock||!name||!notice||!toggle)return;
  state.textContent=spTimerState.expired?'TIME IS UP':spTimerState.mode==='overtime'?'EXTRA TIME':spTimerState.running?'FOCUS SESSION':event?'READY TO FOCUS':'PLANNER TIMER';
  clock.textContent=event?spTimerFormat(remaining):'00:00';name.textContent=task?task.name:(event?.title||'All scheduled blocks completed');name.title=name.textContent;
- toggle.textContent=spTimerState.running?'Ⅱ Pause':'▶ Start';toggle.disabled=!event||spTimerState.expired||spTimerState.mode==='overtime';
+ toggle.textContent=spTimerState.running?'Ⅱ Pause':'▶ Start';toggle.disabled=!event||spTimerState.expired;
  if(next)next.disabled=!events.length||events.length<2;
  reset.disabled=!event&&!spTimerState.running&&!spTimerState.remainingMs;
  if(more)more.hidden=!spTimerState.expired;
- if(done)done.hidden=!(spTimerState.expired||spTimerState.mode==='overtime'&&!spTimerState.running);
+ if(done)done.hidden=!(spTimerState.expired||spTimerState.mode==='overtime');
  notice.textContent=spTimerState.notice||(event?(event.type==='task'?'Task':'Meal / break')+' · '+spDuration(event.end-event.start):'Build your schedule first');
 }
 if(!window.__spGlobalTimerInterval)window.__spGlobalTimerInterval=window.setInterval(spTimerTick,1000);
