@@ -7197,18 +7197,24 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  }catch(_){books=[{...defaults}];pagesReadTotal=0}
  async function syncPendingReadingCompletionXP(){
   const pending=books.filter(book=>bookStatus(book)==="completed"&&book.readingXpAwarded!==true);
-  if(!pending.length)return 0;
+  const revoked=books.filter(book=>bookStatus(book)!=="completed"&&book.readingXpAwarded===true);
+  if(!pending.length&&!revoked.length)return 0;
   const password=localStorage.getItem("cozy-cloud-session");if(!password)return 0;
   const base=window.CLOUD_API||"https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev";
   const response=await fetch(base+"/api/dashboard-data",{headers:{Authorization:"Bearer "+password}}),result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.error||result.message||"Could not load Reading XP category");
   const category=(result.data?.categoryXP||[]).find(item=>String(recordProp(item,"Category")||"").trim().toLowerCase()==="reading");
   if(!category)throw new Error("Reading XP category was not found in the cloud.");
-  const current=Math.max(0,Number(recordProp(category,"Lifetime XP"))||0),addition=pending.length*10;
-  const update=await fetch(base+"/api/dashboard-records",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+password},body:JSON.stringify({pageId:category.id,properties:{"Lifetime XP":{type:"number",number:current+addition}}})});
-  const saved=await update.json();if(!update.ok||!saved.ok)throw new Error(saved.error||saved.message||"Could not save Reading XP");
-  const awarded=new Set(pending.map(book=>book.id));books=books.map(book=>awarded.has(book.id)?{...book,readingXpAwarded:true}:book);persist();
-  return addition;
+  const delta=(pending.length-revoked.length)*10;
+  if(delta!==0){
+   const current=Math.max(0,Number(recordProp(category,"Lifetime XP"))||0),next=Math.max(0,current+delta);
+   const update=await fetch(base+"/api/dashboard-records",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+password},body:JSON.stringify({pageId:category.id,properties:{"Lifetime XP":{type:"number",number:next}}})});
+   const saved=await update.json();if(!update.ok||!saved.ok)throw new Error(saved.error||saved.message||"Could not update Reading XP");
+  }
+  const pendingIds=new Set(pending.map(book=>book.id)),revokedIds=new Set(revoked.map(book=>book.id));
+  books=books.map(book=>pendingIds.has(book.id)?{...book,readingXpAwarded:true}:revokedIds.has(book.id)?{...book,readingXpAwarded:false}:book);persist();
+  await unlockEligibleAchievements(result,base,password);
+  return delta;
  }
  const link=document.createElement("a");link.className="cozy-side-link";link.href="#reading";link.dataset.navTarget="reading";link.innerHTML='<span class="nav-icon">📖</span><span>My Reading</span>';
  const lessons=nav.querySelector('[data-nav-target="lessons"]'),settings=nav.querySelector('[data-nav-target="settings"]');if(lessons)nav.insertBefore(link,lessons.nextSibling);else if(settings)nav.insertBefore(link,settings);else nav.appendChild(link);
@@ -7288,7 +7294,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
    if(editingId&&index>=0)nextBooks[index]=item;else nextBooks.push(item);
    books=nextBooks;persist();$("crEditPanel").hidden=true;render();
    const badgeStatus=$("crEditStatus");
-   try{const awarded=await syncPendingReadingCompletionXP();if(awarded&&typeof reloadCloudPanels==="function")await reloadCloudPanels();if(awarded)badgeStatus.textContent="Saved · +"+awarded+" Reading XP · badges synced.";}catch(xpError){badgeStatus.textContent="Book saved · Reading XP sync will retry: "+xpError.message;console.warn("Reading completion XP:",xpError)}
+   try{const xpDelta=await syncPendingReadingCompletionXP();if(xpDelta&&typeof reloadCloudPanels==="function")await reloadCloudPanels();if(xpDelta)badgeStatus.textContent="Saved · "+(xpDelta>0?"+":"")+xpDelta+" Reading XP · badges synced.";}catch(xpError){badgeStatus.textContent="Book saved · Reading XP sync will retry: "+xpError.message;console.warn("Reading completion XP:",xpError)}
    if(localStorage.getItem("cozy-cloud-session")&&typeof reloadCloudPanels==="function"){
     try{if(window.cozyCloudSync?.flush)await window.cozyCloudSync.flush();await reloadCloudPanels();if(!badgeStatus.textContent.includes("Reading XP"))badgeStatus.textContent="Saved · cloud data synced."}
     catch(syncError){badgeStatus.textContent="Saved on this device · cloud badge sync will retry.";console.warn("Reading badge sync:",syncError)}
@@ -7301,7 +7307,7 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
  $("crDeleteBook").onclick=()=>{if(!editingId)return;const book=books.find(x=>x.id===editingId);if(!book)return;if(!confirm('Delete "'+(book.title||"this book")+'" from My Reading? This cannot be undone.'))return;books=books.filter(x=>x.id!==editingId);persist();editingId=null;$("crEditPanel").hidden=true;render();};
  $("crCancelEdit").onclick=()=>{$("crEditPanel").hidden=true};
  render();
- if(localStorage.getItem("cozy-cloud-session"))syncPendingReadingCompletionXP().then(async amount=>{if(amount&&typeof reloadCloudPanels==="function")await reloadCloudPanels()}).catch(error=>console.warn("Existing completed-book XP sync will retry:",error));
+ if(localStorage.getItem("cozy-cloud-session"))syncPendingReadingCompletionXP().then(async delta=>{if(delta&&typeof reloadCloudPanels==="function")await reloadCloudPanels()}).catch(error=>console.warn("Reading XP reconciliation will retry:",error));
 
  function show(push){[...main.children].forEach(el=>{const p=(el.dataset.dashboardPages||el.dataset.dashboardPage||"").split(",");el.hidden=!(p.includes("shared")||p.includes("reading"))});page.hidden=false;nav.querySelectorAll("[data-nav-target]").forEach(a=>a.classList.toggle("active",a===link));window.cozyActivePage="reading";document.dispatchEvent(new CustomEvent("cozy-dashboard-page-change",{detail:{page:"reading"}}));if(push)history.pushState(null,"","#reading");window.scrollTo({top:0,behavior:"instant"})}
  link.addEventListener("click",e=>{e.preventDefault();show(true)});document.addEventListener("cozy-dashboard-page-change",e=>{if(e.detail?.page!=="reading")page.hidden=true});window.addEventListener("popstate",()=>{if(location.hash==="#reading")show(false);else page.hidden=true});
