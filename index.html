@@ -2148,7 +2148,7 @@ html[data-cozy-theme^="night"] .sp-timer-clock,html[data-cozy-theme^="night"] .s
   <div class="cozy-fact-banner-actions"><button type="button" class="mini" data-photo="funFactBanner">＋ Change image</button><button type="button" class="mini" data-remove-photo="funFactBanner">Remove image</button></div>
  </div>
  </section>
-</div><div class="level"><div class="level-heading"><div class="level-emblem">✿</div><div class="level-title-group"><div class="level-caption">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong></div></div><div class="level-progress-head"><span class="level-progress-label">XP PROGRESS</span><span class="level-xp-value"><span id="xpText">0 XP</span> <span class="level-next">to next bloom</span></span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="level-streak-head"><span class="level-progress-label">LAST 7 DAYS</span><span class="level-streak-note">Your consistency</span></div><div class="streak" id="streak" aria-label="Recent activity"></div></div></section>
+</div><div class="level"><div class="level-heading"><div class="level-emblem" id="currentLevelEmblem">✿</div><div class="level-title-group"><div class="level-caption">YOUR CURRENT LEVEL</div><strong id="level">Level 1 · Little Seed</strong></div></div><div class="level-progress-head"><span class="level-progress-label">XP PROGRESS</span><span class="level-xp-value"><span id="xpText">0 XP</span> <span class="level-next">to next bloom</span></span></div><div class="track"><div class="fill" id="levelFill"></div></div><div class="level-streak-head"><span class="level-progress-label">LAST 7 DAYS</span><span class="level-streak-note">Your consistency</span></div><div class="streak" id="streak" aria-label="Recent activity"></div></div></section>
 <section class="grid" id="overviewStats">
 <div class="card"><div class="kicker">✨ TOTAL XP</div><div class="metric" id="totalXP">0</div><div class="sub">all-time little wins</div></div>
 <div class="card"><div class="kicker">🌱 HABITS TODAY</div><div class="metric" id="habitCount">0/12</div><div class="sub">today's tiny promises</div></div>
@@ -2352,6 +2352,13 @@ html[data-cozy-theme^="night"] .sp-timer-clock,html[data-cozy-theme^="night"] .s
    <div class="ve-control" style="margin-top:10px"><label for="vePageBackgroundWash">Soft overlay <span id="vePageBackgroundWashValue">42</span>%</label><input id="vePageBackgroundWash" type="range" min="15" max="80" value="42" style="width:100%"></div>
    <small style="display:block;margin-top:8px;color:var(--season-muted);font-size:10px">Tip: choose a calm image so your cards and text remain easy to read.</small>
   </div>
+</section>
+<section class="card" id="levelBadgeStudio" style="margin:18px 0;padding:18px">
+ <div class="kicker">🏅 LEVEL BADGE STUDIO</div>
+ <h3 style="margin:5px 0 7px">Your level-up collection</h3>
+ <p class="sub" style="margin:0 0 14px">Upload a small image for each level. Your badge appears beside your current level and is saved with your dashboard data.</p>
+ <div id="levelBadgeStudioList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px"></div>
+ <div class="hint" style="margin-top:10px">Recommended: square PNG or WEBP. Images are resized automatically. If you remove a picture, the default flower emblem returns.</div>
 </section>
 <div class="section"><h3>☁️ Cloud Data</h3><small>Your dashboard is connected to its own secure cloud database</small></div>
 <section class="card">
@@ -3367,13 +3374,49 @@ let cozyFactLastDate=new Date().toDateString();
 function refreshCozyFactIfNewDay(){const current=new Date().toDateString();if(current!==cozyFactLastDate){cozyFactLastDate=current;renderCozyDailyFact()}}
 setInterval(refreshCozyFactIfNewDay,60000);
 document.addEventListener('visibilitychange',refreshCozyFactIfNewDay);
+const levelBadgeDefaults=['✿','🌷','🦋','🍓','🌼','🌙','👑'];
+function renderLevelBadgeStudio(){
+ const host=document.getElementById('levelBadgeStudioList');if(!host)return;
+ const images=data.levelBadgeImages&&typeof data.levelBadgeImages==='object'?data.levelBadgeImages:(data.levelBadgeImages={});
+ host.innerHTML=levelBadgeDefaults.map((fallback,i)=>{
+  const src=images[String(i+1)]||'';
+  return '<div style="display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--line);border-radius:15px;background:var(--white);min-width:0">'+
+   '<div style="width:54px;height:54px;flex:0 0 54px;border-radius:14px;background:var(--soft);display:grid;place-items:center;overflow:hidden;font-size:27px">'+(src?'<img src="'+src+'" alt="Level '+(i+1)+' badge" style="width:100%;height:100%;object-fit:contain">':fallback)+'</div>'+
+   '<div style="flex:1;min-width:0"><strong style="display:block;font-size:12px;color:var(--ink)">Level '+(i+1)+'</strong><label style="display:inline-block;margin-top:6px;font-size:11px;color:var(--muted);cursor:pointer">＋ '+(src?'Change image':'Upload badge')+'<input type="file" accept="image/png,image/webp,image/jpeg" data-level-badge-upload="'+(i+1)+'" style="display:block;max-width:100%;margin-top:5px;font-size:10px"></label></div>'+
+   (src?'<button type="button" class="btn soft" data-level-badge-remove="'+(i+1)+'" style="padding:7px 9px;font-size:10px">Remove</button>':'')+
+  '</div>';
+ }).join('');
+}
+async function saveLevelBadgeImage(level,file){
+ if(!file||!/^image\\/(png|webp|jpeg)$/.test(file.type)){alert('Choose a PNG, WEBP, or JPG image.');return;}
+ if(file.size>8*1024*1024){alert('Please choose an image smaller than 8 MB.');return;}
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read this image.'));reader.readAsDataURL(file)});
+ const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('This image could not be opened.'));img.src=dataUrl});
+ const canvas=document.createElement('canvas');canvas.width=160;canvas.height=160;const ctx=canvas.getContext('2d');
+ const scale=Math.min(160/image.width,160/image.height),w=image.width*scale,h=image.height*scale;
+ ctx.clearRect(0,0,160,160);ctx.drawImage(image,(160-w)/2,(160-h)/2,w,h);
+ const compressed=canvas.toDataURL('image/webp',.84);
+ data.levelBadgeImages=data.levelBadgeImages||{};data.levelBadgeImages[String(level)]=compressed;
+ save();
+}
+document.addEventListener('change',async e=>{
+ const input=e.target.closest('[data-level-badge-upload]');if(!input)return;
+ const level=Number(input.dataset.levelBadgeUpload),file=input.files&&input.files[0];if(!file)return;
+ try{await saveLevelBadgeImage(level,file)}catch(error){alert('Could not save this badge: '+error.message)}
+});
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-level-badge-remove]');if(!button)return;
+ const level=String(button.dataset.levelBadgeRemove);
+ if(!confirm('Remove the custom image for Level '+level+'?'))return;
+ if(data.levelBadgeImages)delete data.levelBadgeImages[level];save();
+});
 function render(){
 restoreQuestSubtaskBackup();
 renderCozyDailyFact();renderCozyFactBanner();
 let d=day(),t=totals(),all=dayHabitNames(todayKey()).length,p=Math.round(t.h/all*100),xp=(cloudLifetimeXP===null?totalXP():cloudLifetimeXP+(totalXP()-(cloudLocalXPBaseline??totalXP())))+cloudGoalXP,thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
 const todayDate=new Date(todayKey()+'T12:00:00'),gregorianDate=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(todayDate),persianDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(todayDate);document.getElementById('today').innerHTML='<span class="today-gregorian">'+gregorianDate+'</span><span class="today-date-star" aria-hidden="true">✦</span><span class="today-persian" lang="fa" dir="rtl">'+persianDate+'</span>';
 document.getElementById('totalXP').textContent=xp;document.getElementById('habitCount').textContent=t.h+'/'+all;document.getElementById('progress').textContent=p+'%';document.getElementById('questCount').textContent=t.q;
-document.getElementById('level').textContent='Level '+lvl;document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
+document.getElementById('level').textContent='Level '+lvl;const currentBadge=(data.levelBadgeImages||{})[String(Math.min(7,Math.max(1,lvl)))],emblem=document.getElementById('currentLevelEmblem');if(emblem)emblem.innerHTML=currentBadge?'<img src="'+currentBadge+'" alt="Current level badge" style="width:100%;height:100%;object-fit:contain">':levelBadgeDefaults[Math.min(6,Math.max(0,lvl-1))];renderLevelBadgeStudio();document.getElementById('xpText').textContent=xp>=1000?'1000+ XP · Max level':rem+'/'+span+' XP';document.getElementById('levelFill').style.width=fill+'%';document.getElementById('habitBar').style.width=p+'%';
 const activeTemporary=tempHabitsForDay(todayKey());document.getElementById('habits').innerHTML=habitNames.map(n=>'<div class="habit"><input type="checkbox" data-habit="'+esc(n)+'" '+(d.habits[n]?'checked':'')+'><label>'+esc(n)+'</label><span class="xp">+1 XP</span></div>').join('')+(activeTemporary.length?'<div class="temp-habit-divider">⏳ TEMPORARY HABITS</div>'+activeTemporary.map(h=>'<div class="habit"><input type="checkbox" data-habit="'+esc(h.name)+'" '+(d.habits[h.name]?'checked':'')+'><label>'+esc(h.icon||'⏳')+' '+esc(h.name)+'</label><span class="tag">'+(h.mode==='count'?tempHabitCheckins(h)+'/'+h.countDays+' times':'Temporary Habit')+'</span><span class="xp">+1 XP</span></div>').join(''):'');
  document.getElementById('quests').innerHTML=(d.questItems||[]).map((q,i)=>{q.subtasks=Array.isArray(q.subtasks)?q.subtasks:[];const done=q.subtasks.filter(t=>t.done).length;return '<div class="quest quest-item"><input type="checkbox" data-quest="'+i+'" '+(d.quests[i]?'checked':'')+'><label>'+esc(q.name)+'</label><span class="tag">'+esc(q.cat||'Life')+' · '+(Math.max(0,Number(q.xp)||1))+' XP</span><div class="quest-actions"><button type="button" class="mini" data-toggle-subtasks="'+i+'">☷ Checklist '+(q.subtasks.length?'· '+done+'/'+q.subtasks.length:'')+'</button><button type="button" class="mini" data-edit-quest="'+i+'">Edit</button><button type="button" class="mini quest-delete" data-delete-quest="'+i+'">Delete</button></div><div class="quest-subtasks" '+(q.subtasksOpen?'':'hidden')+'><div class="quest-subtasks-head"><strong>♡ '+esc(q.name)+' · To-do list</strong><span>'+done+'/'+q.subtasks.length+' completed</span></div>'+(q.subtasks.length?'<div class="quest-subtask-list">'+q.subtasks.map((t,j)=>'<div class="quest-subtask-row"><label><input type="checkbox" data-subtask-toggle="'+i+'" data-subtask-index="'+j+'" '+(t.done?'checked':'')+'><span class="'+(t.done?'is-done':'')+'">'+esc(t.text)+'</span></label><button type="button" class="mini" data-subtask-delete="'+i+'" data-subtask-index="'+j+'" aria-label="Delete subtask">×</button></div>').join('')+'</div>':'<p class="sub">No steps yet. Add the first little step ♡</p>')+'<form class="quest-subtask-form" data-subtask-add="'+i+'"><input class="field" name="subtaskText" maxlength="160" placeholder="Add a small step..." required><button class="btn alt" type="submit">＋ Add</button></form></div></div>'}).join('')||'';
  renderTemporaryHabits();renderHobbyBadges();
