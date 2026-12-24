@@ -3777,6 +3777,7 @@ document.getElementById('compareFiveConflicts').onclick=async()=>{
     differences.push(path+' (local '+(a===null?'null':Array.isArray(a)?'array':typeof a)+' / cloud '+(b===null?'null':Array.isArray(b)?'array':typeof b)+')');
    };
    walk(localJson,remoteJson,key);
+   return key+': DIFFERENT · local '+local.length.toLocaleString()+' chars / cloud '+remote.length.toLocaleString()+' chars · differing paths: '+(differences.length?differences.join('; '):'content differs');
   });
   result.textContent='READ-ONLY COMPARISON · No data was changed.\\n'+lines.join('\\n')+'\\n\\nLocal data remains untouched; cloud data remains untouched.';
   button.textContent='✓ Comparison complete';
