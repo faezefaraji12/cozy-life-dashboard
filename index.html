@@ -2387,7 +2387,7 @@ html[data-cozy-theme^="night"] .sp-timer-clock,html[data-cozy-theme^="night"] .s
    <div style="font-size:19px">📦</div><strong>Export backup</strong><p class="sub" style="margin:5px 0 11px">Download all local dashboard data, including habits, photos, finance, health, calendar, themes, and editor settings. Cloud account records stay separate.</p><button class="btn" id="export" type="button">↓ Export full backup</button>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
-   <div style="font-size:19px">☁️</div><strong>Cloud safety backup</strong><p class="sub" style="margin:5px 0 11px">Create and verify a private server-side copy of all Cloudflare dashboard records before maintenance.</p><button class="btn" id="createCloudSafetyBackup" type="button">☁ Create cloud backup</button><button class="btn alt" id="compareFiveConflicts" type="button" style="margin-top:7px">Compare all seven records · read only</button><div class="sub" id="fiveConflictCompareResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Compare local and cloud copies without changing either one.</div><button class="btn alt" id="useLaptopCloudVersions" type="button" style="margin-top:7px">Resolve five conflicts safely · keep cloud Post Tracker</button><div class="sub" id="laptopCloudResolveStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Available after a verified cloud safety backup.</div><button class="btn alt" id="previewFreshStart" type="button" style="margin-top:7px">Review old progress</button><button class="btn soft" id="applyFreshStart" type="button" style="margin-top:7px">Start fresh from 1 Dey</button><div class="sub" id="cloudSafetyBackupResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No cloud safety backup created in this session.</div><div class="sub" id="freshStartPreview" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere"></div>
+   <div style="font-size:19px">☁️</div><strong>Cloud safety backup</strong><p class="sub" style="margin:5px 0 11px">Create and verify a private server-side copy of all Cloudflare dashboard records before maintenance.</p><button class="btn" id="createCloudSafetyBackup" type="button">☁ Create cloud backup</button><button class="btn alt" id="compareFiveConflicts" type="button" style="margin-top:7px">Compare all seven records · read only</button><button class="btn" id="applyApprovedLocalMerge" type="button" style="margin-top:7px">Apply approved local values · targeted merge</button><div class="sub" id="approvedLocalMergeStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No merge has been run. This action changes only the three approved differences after a verified backup.</div><div class="sub" id="fiveConflictCompareResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Compare local and cloud copies without changing either one.</div><button class="btn alt" id="useLaptopCloudVersions" type="button" style="margin-top:7px">Resolve five conflicts safely · keep cloud Post Tracker</button><div class="sub" id="laptopCloudResolveStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Available after a verified cloud safety backup.</div><button class="btn alt" id="previewFreshStart" type="button" style="margin-top:7px">Review old progress</button><button class="btn soft" id="applyFreshStart" type="button" style="margin-top:7px">Start fresh from 1 Dey</button><div class="sub" id="cloudSafetyBackupResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No cloud safety backup created in this session.</div><div class="sub" id="freshStartPreview" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere"></div>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
    <div style="font-size:19px">♻️</div><strong>Restore backup</strong><p class="sub" style="margin:5px 0 11px">Preview a full backup before restoring all local dashboard sections.</p><label class="btn alt" for="importFile" style="display:inline-block;cursor:pointer">↑ Choose backup</label><input id="importFile" type="file" accept="application/json" hidden>
@@ -3830,6 +3830,91 @@ document.getElementById('useLaptopCloudVersions').onclick=async()=>{
  }catch(error){
   status.textContent='Stopped: '+error.message+' A verified backup'+(backupId?' ('+backupId+')':'')+' is preserved. If some records were already uploaded, restore remains possible from that backup; do not retry until checking the status.';
   button.disabled=false;button.textContent='Retry safe conflict resolution';
+ }
+};
+document.getElementById('applyApprovedLocalMerge').onclick=async()=>{
+ const button=document.getElementById('applyApprovedLocalMerge'),status=document.getElementById('approvedLocalMergeStatus');
+ const token=localStorage.getItem('cozy-cloud-session');
+ const API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
+ const lifeKey='cozy-life-data-v2';
+ const editorKeys=['cozy-dashboard-visual-editor-v1','cozy-dashboard-visual-editor-default-v1'];
+ const expected={
+  life:{local:true,cloud:false},
+  editor:{localX:35.67422245651027,localY:41.94635128408478,cloudX:81.72484244757347,cloudY:39.70653242271869}
+ };
+ if(!token){status.textContent='Cloud session missing. Nothing was changed.';return}
+ const parseLocal=key=>{
+  const raw=localStorage.getItem(key);
+  if(typeof raw!=='string')throw new Error('Local record missing: '+key);
+  return JSON.parse(raw);
+ };
+ let localLife,localEditors={};
+ try{
+  localLife=parseLocal(lifeKey);
+  editorKeys.forEach(key=>localEditors[key]=parseLocal(key));
+ }catch(error){status.textContent='Pre-check failed: '+error.message+'. Nothing was changed.';return}
+ const localDone=localLife?.smartPlanner?.tasks?.[0]?.doneSegments?.[0];
+ if(localDone!==expected.life.local){status.textContent='Stopped safely: the local task value no longer matches the approved value (expected true). No data was changed.';return}
+ for(const key of editorKeys){
+  const sticker=localEditors[key]?.stickers?.[5];
+  if(!sticker||sticker.x!==expected.editor.localX||sticker.y!==expected.editor.localY){
+   status.textContent='Stopped safely: local sticker coordinates changed in '+key+'. No data was changed.';return;
+  }
+ }
+ if(!confirm('TARGETED MERGE · LOCAL VALUES\n\nA new verified cloud backup will be created first. Then only these values will be copied from this device to the cloud:\n\n• Smart Day Planner task segment: false → true\n• Sticker #6 position in both editor records: x 81.72 → 35.67 and y 39.71 → 41.95\n\nAll other fields in these three cloud records will be preserved. No other records or local data will be changed. Continue?'))return;
+ button.disabled=true;button.textContent='Creating verified backup…';
+ status.textContent='Creating a fresh full cloud backup. No dashboard records have been changed yet.';
+ let backupId='';
+ try{
+  const backupResponse=await fetch(API+'/api/maintenance/backup',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+  const backup=await backupResponse.json().catch(()=>({}));
+  if(!backupResponse.ok||!backup.ok||backup.verified!==true||!backup.backupId)throw new Error(backup.error||('Backup was not verified (HTTP '+backupResponse.status+')'));
+  backupId=backup.backupId;
+  localStorage.setItem('cozy-cloud-maintenance-backup-id',backupId);
+  status.textContent='✓ Backup verified ('+backup.rowCount+' records). Checking exact cloud values before applying the three approved changes…';
+  const read=async()=>{
+   const response=await fetch(API+'/api/state',{headers:{'Authorization':'Bearer '+token}});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||!payload.ok)throw new Error(payload.error||('Cloud read failed (HTTP '+response.status+')'));
+   return payload.items||{};
+  };
+  const cloud=await read();
+  const lifeRaw=cloud[lifeKey]?.value;
+  if(typeof lifeRaw!=='string')throw new Error('Cloud Life Data record is missing.');
+  const cloudLife=JSON.parse(lifeRaw);
+  if(cloudLife?.smartPlanner?.tasks?.[0]?.doneSegments?.[0]!==expected.life.cloud)throw new Error('Cloud task value changed since comparison. Stopped without modifying records.');
+  const patchedLife=JSON.parse(lifeRaw);
+  patchedLife.smartPlanner.tasks[0].doneSegments[0]=expected.life.local;
+  const uploads=[{key:lifeKey,value:JSON.stringify(patchedLife)}];
+  for(const key of editorKeys){
+   const raw=cloud[key]?.value;
+   if(typeof raw!=='string')throw new Error('Cloud editor record is missing: '+key);
+   const parsed=JSON.parse(raw);
+   const sticker=parsed?.stickers?.[5];
+   if(!sticker||sticker.x!==expected.editor.cloudX||sticker.y!==expected.editor.cloudY)throw new Error('Cloud sticker coordinates changed since comparison in '+key+'. Stopped without modifying records.');
+   const patched=JSON.parse(raw);
+   patched.stickers[5].x=expected.editor.localX;
+   patched.stickers[5].y=expected.editor.localY;
+   uploads.push({key,value:JSON.stringify(patched)});
+  }
+  for(const item of uploads){
+   const response=await fetch(API+'/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(item)});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||!payload.ok)throw new Error((payload.error||('HTTP '+response.status))+' while updating '+item.key+'. The verified backup is preserved.');
+  }
+  const verified=await read();
+  const checkLife=JSON.parse(verified[lifeKey]?.value||'null');
+  if(checkLife?.smartPlanner?.tasks?.[0]?.doneSegments?.[0]!==true)throw new Error('Task value verification failed.');
+  for(const key of editorKeys){
+   const check=JSON.parse(verified[key]?.value||'null')?.stickers?.[5];
+   if(check?.x!==expected.editor.localX||check?.y!==expected.editor.localY)throw new Error('Sticker verification failed in '+key+'.');
+  }
+  status.textContent='✓ Targeted merge verified. Only the approved task checkbox and sticker coordinates were changed in cloud. All other fields were preserved. Backup: '+backupId+'. Reloading to reconnect sync…';
+  button.textContent='✓ Approved values merged';
+  setTimeout(()=>location.reload(),1200);
+ }catch(error){
+  status.textContent='Stopped: '+error.message+' Verified backup'+(backupId?' '+backupId:'')+' is preserved. If an upload partially completed, do not retry yet; compare again first.';
+  button.disabled=false;button.textContent='Retry approved targeted merge';
  }
 };
 document.getElementById('importFile').onchange=e=>{
