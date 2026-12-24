@@ -6711,7 +6711,8 @@ html[data-cozy-theme^="night-"] .sticky-note textarea{color:#51465c}
   try{
    let old=books.find(x=>x.id===editingId),cover=old?.cover||"";
    if(file){const raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read that image."));reader.onabort=()=>reject(new Error("Image reading was cancelled."));reader.readAsDataURL(file)});cover=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{const scale=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL("image/jpeg",.78);resolve(compressed.length<raw.length?compressed:raw)}catch(e){reject(e)}};img.onerror=()=>reject(new Error("Could not process that cover image."));img.src=raw})}
-   const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover,status:$("crStatus").value,format:$("crFormat").value};
+   const selectedStatus=$("crStatus").value,nextStatus=selectedStatus==="completed"&&(!total||pageNo<total)?"reading":selectedStatus;
+   const item={id:editingId||("book-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),title,author,category,url,page:pageNo,total,cover,status:nextStatus,format:$("crFormat").value};
    const nextBooks=books.slice(),index=nextBooks.findIndex(x=>x.id===editingId);
    if(editingId&&index>=0)nextBooks[index]=item;else nextBooks.push(item);
    localStorage.setItem(KEY,JSON.stringify({books:nextBooks}));
