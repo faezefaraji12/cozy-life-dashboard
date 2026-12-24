@@ -5716,11 +5716,22 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
  $('bodyRecordDate').value=today();
  async function awardBodyMeasurementXP(record,previous){
   const monthKey=String(record.date||'').slice(0,7);
-  let awardedMonths=[];try{awardedMonths=JSON.parse(localStorage.getItem('cozy-body-measurements-xp-months-v1')||'[]')}catch(_){}
-  if(!monthKey||awardedMonths.includes(monthKey)||record.xpAwarded===true||!previous)return false;
+  if(!monthKey||!previous)return 0;
   const cmKeys=['chest','waist','hips','butt','thigh','arm'];
-  const decreased=cmKeys.filter(key=>record[key]!==null&&record[key]!==undefined&&previous[key]!==null&&previous[key]!==undefined&&Number(previous[key])-Number(record[key])>=0.5).length;
-  if(decreased<4)return false;
+  const reductions=cmKeys.map(key=>{
+   if(record[key]===null||record[key]===undefined||previous[key]===null||previous[key]===undefined)return 0;
+   const delta=Number(previous[key])-Number(record[key]);
+   return Number.isFinite(delta)&&delta>0?Math.floor((delta+1e-8)/0.5):0;
+  });
+  const qualifyingAreas=reductions.filter(units=>units>0).length;
+  const targetXP=qualifyingAreas>=4?reductions.reduce((sum,units)=>sum+units*5,0):0;
+  if(targetXP<=0)return 0;
+  let awardMap={};try{awardMap=JSON.parse(localStorage.getItem('cozy-body-measurements-xp-awards-v2')||'{}')||{}}catch(_){}
+  let legacyMonths=[];try{legacyMonths=JSON.parse(localStorage.getItem('cozy-body-measurements-xp-months-v1')||'[]')}catch(_){}
+  if(awardMap[monthKey]===undefined&&legacyMonths.includes(monthKey))awardMap[monthKey]=20;
+  const alreadyAwarded=Math.max(0,Number(awardMap[monthKey])||0);
+  const addition=Math.max(0,targetXP-alreadyAwarded);
+  if(addition<=0)return 0;
   const token=localStorage.getItem('cozy-cloud-session'),base=window.CLOUD_API||'https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
   if(!token)throw new Error('Sign in to Cloud Data to receive Body Measurements XP.');
   const response=await fetch(base+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}});
@@ -5728,11 +5739,11 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   const category=(data.data?.categoryXP||[]).find(p=>String(recordProp(p,'Category')||'').trim().toLowerCase()==='body measurements');
   if(!category)throw new Error('Body Measurements category was not found in XP settings.');
   const current=Math.max(0,Number(recordProp(category,'Lifetime XP'))||0);
-  const patch=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({pageId:category.id,properties:{'Lifetime XP':{type:'number',number:current+20}}})});
+  const patch=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({pageId:category.id,properties:{'Lifetime XP':{type:'number',number:current+addition}}})});
   const result=await patch.json();if(!patch.ok||!result.ok)throw new Error(result.message||result.error||'Could not save Body Measurements XP.');
-  record.xpAwarded=true;awardedMonths.push(monthKey);localStorage.setItem('cozy-body-measurements-xp-months-v1',JSON.stringify([...new Set(awardedMonths)]));save();
+  awardMap[monthKey]=alreadyAwarded+addition;localStorage.setItem('cozy-body-measurements-xp-awards-v2',JSON.stringify(awardMap));
   try{await unlockEligibleAchievements(result,base,token);if(typeof reloadCloudPanels==='function')await reloadCloudPanels()}catch(error){console.warn('Body Measurements badge refresh pending',error)}
-  return true;
+  return addition;
  }
  $('bodySaveRecord').addEventListener('click',async()=>{
   const date=$('bodyRecordDate').value||today(),r={id:Date.now().toString(36),date};
@@ -5747,7 +5758,7 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   const button=$('bodySaveRecord');button.disabled=true;
   try{
    const awarded=await awardBodyMeasurementXP(r,previous);
-   if(awarded)alert('🌷 Great progress! 4 or more measurements decreased by at least 0.5 cm. +20 Body Measurements XP earned!');
+   if(awarded)alert('🌷 Great progress! +'+awarded+' Body Measurements XP earned! Each 0.5 cm reduction in each measurement gives 5 XP, once at least 4 measurements have decreased.');
   }catch(error){console.warn('Body Measurements XP award failed',error);alert('Your measurement record was saved, but XP could not sync: '+error.message)}
   finally{button.disabled=false}
  });
