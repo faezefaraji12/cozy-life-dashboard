@@ -2889,7 +2889,32 @@ if(!data.journalEntriesMigratedV1){
 }
 function day(){let k=todayKey();if(!data.days[k])data.days[k]={habits:{},quests:[],questItems:[]};let entry=data.days[k];if(!entry||typeof entry!=='object')entry=data.days[k]={};entry.habits=entry.habits&&typeof entry.habits==='object'?entry.habits:{};entry.quests=Array.isArray(entry.quests)?entry.quests:[];if(!Array.isArray(entry.questItems)){entry.questItems=(k===todayKey()?(data.quests||[]):[]).map(q=>typeof q==='string'?{name:q,cat:'Life'}:{name:q.name,cat:q.cat||'Life'}).filter(q=>q.name);entry.quests=entry.questItems.map((_,i)=>!!entry.quests[i]);}habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});return entry}
 function dayXP(entry,key){const habitPoints=Object.values(entry.habits||{}).filter(done=>done===true).length,questPoints=(entry.quests||[]).reduce((sum,done,i)=>sum+(done?(Math.max(0,Number(entry.questItems?.[i]?.xp)||1)):0),0);return habitPoints+questPoints}
-function save(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
+const QUEST_SUBTASK_BACKUP_KEY='cozy-quest-subtasks-backup-v1';
+function saveQuestSubtaskBackup(){
+ try{
+  const snapshot={};
+  Object.entries(data.days||{}).forEach(([date,entry])=>{
+   if(!Array.isArray(entry?.questItems))return;
+   snapshot[date]=entry.questItems.map(q=>({name:String(q?.name||''),subtasks:Array.isArray(q?.subtasks)?q.subtasks.map(t=>({id:t.id||'',text:String(t.text||''),done:!!t.done})):[]}));
+  });
+  localStorage.setItem(QUEST_SUBTASK_BACKUP_KEY,JSON.stringify(snapshot));
+ }catch(e){console.warn('Quest checklist backup could not be saved:',e)}
+}
+function restoreQuestSubtaskBackup(){
+ try{
+  const snapshot=JSON.parse(localStorage.getItem(QUEST_SUBTASK_BACKUP_KEY)||'{}');let changed=false;
+  Object.entries(snapshot).forEach(([date,items])=>{
+   const entry=data.days?.[date];if(!entry||!Array.isArray(entry.questItems)||!Array.isArray(items))return;
+   items.forEach((saved,i)=>{
+    const q=entry.questItems[i];if(!q||String(q.name||'')!==saved.name||!Array.isArray(saved.subtasks))return;
+    const current=Array.isArray(q.subtasks)?q.subtasks:[];
+    if(JSON.stringify(current)!==JSON.stringify(saved.subtasks)){q.subtasks=saved.subtasks.map(t=>({id:t.id||'sub-'+Date.now(),text:String(t.text||''),done:!!t.done}));changed=true}
+   });
+  });
+  if(changed)localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));
+ }catch(e){console.warn('Quest checklist recovery skipped:',e)}
+}
+function save(){try{saveQuestSubtaskBackup();localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));render()}catch(e){alert('Your browser storage is full. Export a backup and remove a few photos, then try again.')}}
 function totals(){let d=day(),h=dayHabitNames(todayKey()).filter(name=>d.habits[name]===true).length,q=d.quests.filter(Boolean).length;return {h,q,xp:h+q}}
 function totalXP(){return Object.entries(data.days).reduce((s,[key,d])=>s+dayXP(d,key),0)}
 const HOBBY_BADGE_TIERS=[5,10,20,35,50,70,100];
@@ -3343,6 +3368,7 @@ function refreshCozyFactIfNewDay(){const current=new Date().toDateString();if(cu
 setInterval(refreshCozyFactIfNewDay,60000);
 document.addEventListener('visibilitychange',refreshCozyFactIfNewDay);
 function render(){
+restoreQuestSubtaskBackup();
 renderCozyDailyFact();renderCozyFactBanner();
 let d=day(),t=totals(),all=dayHabitNames(todayKey()).length,p=Math.round(t.h/all*100),xp=(cloudLifetimeXP===null?totalXP():cloudLifetimeXP+(totalXP()-(cloudLocalXPBaseline??totalXP())))+cloudGoalXP,thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
 const todayDate=new Date(todayKey()+'T12:00:00'),gregorianDate=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(todayDate),persianDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(todayDate);document.getElementById('today').innerHTML='<span class="today-gregorian">'+gregorianDate+'</span><span class="today-date-star" aria-hidden="true">✦</span><span class="today-persian" lang="fa" dir="rtl">'+persianDate+'</span>';
