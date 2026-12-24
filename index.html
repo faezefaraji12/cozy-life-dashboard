@@ -3187,7 +3187,7 @@ async function unlockEligibleAchievements(data,base,password){
   for(const badge of badges){
    const category=String(recordProp(badge,'Category')||'Other').trim().toLowerCase();
    const threshold=Number(recordProp(badge,'XP Threshold')),unlocked=recordProp(badge,'Unlocked')===true;
-   const earned=(category==='reading'||category==='python'||category==='ukulele')?(categoryXPByName.get(category)||0):goals.reduce((sum,goal)=>{
+   const earned=(category==='reading'||category==='python'||category==='ukulele'||category==='body measurements')?(categoryXPByName.get(category)||0):goals.reduce((sum,goal)=>{
     const goalCategory=String(recordProp(goal,'Category')||'Other').trim().toLowerCase();
     return sum+(goalCategory===category&&recordProp(goal,'Done')===true?goalReward(recordProp(goal,'Category')||'Other'):0);
    },0);
@@ -5714,7 +5714,43 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   }else summary.textContent='Save your next monthly record to see your overall change.';
  }
  $('bodyRecordDate').value=today();
- $('bodySaveRecord').addEventListener('click',()=>{const date=$('bodyRecordDate').value||today(),r={id:Date.now().toString(36),date};fields.forEach(f=>{const v=$(f[1]).value.trim();r[f[0]]=v===''?null:Number(v)});if(Object.values(r).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v<=0)))return;if(!fields.some(f=>r[f[0]]!==null)){alert('Please enter at least one measurement.');return}const index=records.findIndex(x=>x.date===date);if(index>=0){r.id=records[index].id;records[index]=r}else records.push(r);save();render()});
+ async function awardBodyMeasurementXP(record,previous){
+  const monthKey=String(record.date||'').slice(0,7);
+  let awardedMonths=[];try{awardedMonths=JSON.parse(localStorage.getItem('cozy-body-measurements-xp-months-v1')||'[]')}catch(_){}
+  if(!monthKey||awardedMonths.includes(monthKey)||record.xpAwarded===true||!previous)return false;
+  const cmKeys=['chest','waist','hips','butt','thigh','arm'];
+  const decreased=cmKeys.filter(key=>record[key]!==null&&record[key]!==undefined&&previous[key]!==null&&previous[key]!==undefined&&Number(previous[key])-Number(record[key])>=0.5).length;
+  if(decreased<4)return false;
+  const token=localStorage.getItem('cozy-cloud-session'),base=window.CLOUD_API||'https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
+  if(!token)throw new Error('Sign in to Cloud Data to receive Body Measurements XP.');
+  const response=await fetch(base+'/api/dashboard-data',{headers:{'Authorization':'Bearer '+token}});
+  const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.message||data.error||'Could not load XP data.');
+  const category=(data.data?.categoryXP||[]).find(p=>String(recordProp(p,'Category')||'').trim().toLowerCase()==='body measurements');
+  if(!category)throw new Error('Body Measurements category was not found in XP settings.');
+  const current=Math.max(0,Number(recordProp(category,'Lifetime XP'))||0);
+  const patch=await fetch(base+'/api/dashboard-records',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({pageId:category.id,properties:{'Lifetime XP':{type:'number',number:current+20}}})});
+  const result=await patch.json();if(!patch.ok||!result.ok)throw new Error(result.message||result.error||'Could not save Body Measurements XP.');
+  record.xpAwarded=true;awardedMonths.push(monthKey);localStorage.setItem('cozy-body-measurements-xp-months-v1',JSON.stringify([...new Set(awardedMonths)]));save();
+  try{await unlockEligibleAchievements(result,base,token);if(typeof reloadCloudPanels==='function')await reloadCloudPanels()}catch(error){console.warn('Body Measurements badge refresh pending',error)}
+  return true;
+ }
+ $('bodySaveRecord').addEventListener('click',async()=>{
+  const date=$('bodyRecordDate').value||today(),r={id:Date.now().toString(36),date};
+  fields.forEach(f=>{const v=$(f[1]).value.trim();r[f[0]]=v===''?null:Number(v)});
+  if(Object.values(r).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v<=0)))return;
+  if(!fields.some(f=>r[f[0]]!==null)){alert('Please enter at least one measurement.');return}
+  const index=records.findIndex(x=>x.date===date),existing=index>=0?records[index]:null;
+  if(existing){r.id=existing.id;r.xpAwarded=existing.xpAwarded===true}else records.push(r);
+  const previous=[...records].filter(x=>x.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;
+  if(index>=0)records[index]=r;
+  save();render();
+  const button=$('bodySaveRecord');button.disabled=true;
+  try{
+   const awarded=await awardBodyMeasurementXP(r,previous);
+   if(awarded)alert('🌷 Great progress! 4 or more measurements decreased by at least 0.5 cm. +20 Body Measurements XP earned!');
+  }catch(error){console.warn('Body Measurements XP award failed',error);alert('Your measurement record was saved, but XP could not sync: '+error.message)}
+  finally{button.disabled=false}
+ });
  $('bodyClearForm').addEventListener('click',()=>fields.forEach(f=>$(f[1]).value=''));
  $('bodyRecordsList').addEventListener('click',e=>{const b=e.target.closest('[data-body-delete]');if(!b)return;records=records.filter(r=>r.id!==b.dataset.bodyDelete);save();render()});
  render();
