@@ -3774,7 +3774,7 @@ document.getElementById('compareFiveConflicts').onclick=async()=>{
      }
      return;
     }
-    differences.push(path+' (local '+(a===null?'null':Array.isArray(a)?'array':typeof a)+' / cloud '+(b===null?'null':Array.isArray(b)?'array':typeof b)+')');
+    differences.push(path+' (local='+JSON.stringify(a)+' / cloud='+JSON.stringify(b)+')');
    };
    walk(localJson,remoteJson,key);
    return key+': DIFFERENT · local '+local.length.toLocaleString()+' chars / cloud '+remote.length.toLocaleString()+' chars · differing paths: '+(differences.length?differences.join('; '):'content differs');
