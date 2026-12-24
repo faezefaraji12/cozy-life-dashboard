@@ -7386,7 +7386,8 @@ html body #overviewStats > .card::after{background:var(--stat-ink)!important}
  });
  grid.addEventListener('click',event=>{
   const edit=event.target.closest('[data-tool-edit]');if(edit){const item=tools.find(tool=>tool.id===edit.dataset.toolEdit);if(item)openForm(item);return}
-  const del=event.target.closest('[data-tool-delete]');if(del){const item=tools.find(tool=>tool.id===del.dataset.toolDelete);if(item&&confirm('Delete '+(item.name||domain(item.url))+' from My Work Tools?')){tools=tools.filter(tool=>tool.id!==item.id);save();render()}}
+  const del=event.target.closest('[data-tool-delete]');if(del){const item=tools.find(tool=>tool.id===del.dataset.toolDelete);if(item&&confirm('Delete '+(item.name||domain(item.url))+' from My Work Tools?')){tools=tools.filter(tool=>tool.id!==item.id);save();render()}return}
+  const card=event.target.closest('[data-tool-card]');if(card){const item=tools.find(tool=>tool.id===card.dataset.toolCard);if(item)window.open(item.url,'_blank','noopener,noreferrer')}
  });
  let draggedId=null;
  grid.addEventListener('dragstart',event=>{const card=event.target.closest('[data-tool-card]');if(!card)return;draggedId=card.dataset.toolCard;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',draggedId);card.style.opacity='.45'});
