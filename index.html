@@ -5769,7 +5769,8 @@ $('mycalCancel').onclick=resetForm;drawMonth();drawDay()})();
   const monthKey=String(record.date||'').slice(0,7);
   let awardMap={};try{awardMap=JSON.parse(localStorage.getItem('cozy-body-measurements-xp-awards-v2')||'{}')||{}}catch(_){}
   let legacyMonths=[];try{legacyMonths=JSON.parse(localStorage.getItem('cozy-body-measurements-xp-months-v1')||'[]')}catch(_){}
-  const revokeXP=Math.max(0,Number(awardMap[monthKey])||(legacyMonths.includes(monthKey)?20:0));
+  const hasOtherRecordThisMonth=records.some(r=>r.id!==record.id&&String(r.date||'').slice(0,7)===monthKey);
+  const revokeXP=hasOtherRecordThisMonth?0:Math.max(0,Number(awardMap[monthKey])||(legacyMonths.includes(monthKey)?20:0));
   b.disabled=true;
   try{
    if(revokeXP>0){
