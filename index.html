@@ -8428,6 +8428,36 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   const ids=new Set(pending.map(s=>s.id));state.classes.forEach(c=>{if(isUkuleleClass(c))c.courses=(c.courses||[]).map(course=>({...course,sessions:(course.sessions||[]).map(s=>ids.has(s.id)?{...s,xpAwardedValue:10}:s)}))});persist();if(window.cozyCloudSync?.flush)await window.cozyCloudSync.flush();
   try{const fresh=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),latest=await fresh.json();if(fresh.ok&&latest.ok&&typeof unlockEligibleAchievements==="function"){await unlockEligibleAchievements(latest,API,session);if(typeof renderEarnedBadgesTop==="function")await renderEarnedBadgesTop(latest.data?.achievements||[])}}catch(error){console.warn("Ukulele badge refresh will retry on next cloud refresh",error)}return addition;
  }
+ let lessonXPReconcileQueue=Promise.resolve();
+ async function reconcileLessonCategoryXP(){
+  const run=async()=>{
+   const session=token();if(!session)return {python:0,ukulele:0};
+   if(window.cozyCloudSync?.flush)await window.cozyCloudSync.flush();
+   const response=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),payload=await response.json();
+   if(!response.ok||!payload.ok)throw new Error(payload.error||payload.message||"Could not load lesson XP categories");
+   const categories=payload.data?.categoryXP||[];
+   const python=categories.find(p=>String(recordProp(p,"Category")||"").trim().toLowerCase()==="python");
+   const ukulele=categories.find(p=>String(recordProp(p,"Category")||"").trim().toLowerCase()==="ukulele");
+   if(!python||!ukulele)throw new Error("Python or Ukulele XP category record was not found.");
+   // These two categories are derived only from currently completed eligible items.
+   // Recompute absolute totals, so deleting or un-completing an item revokes its XP too.
+   const pythonTarget=state.classes.filter(c=>c.type==="python").flatMap(c=>c.projects||[]).filter(p=>p.done===true).length*15;
+   const ukuleleTarget=state.classes.filter(isUkuleleClass).flatMap(c=>c.courses||[]).flatMap(course=>course.sessions||[]).filter(item=>item.newSong===true&&item.done===true).length*10;
+   const changes=[{record:python,target:pythonTarget},{record:ukulele,target:ukuleleTarget}];
+   for(const item of changes){
+    const current=Math.max(0,Number(recordProp(item.record,"Lifetime XP"))||0);
+    if(current===item.target)continue;
+    const patch=await fetch(API+"/api/dashboard-records",{method:"PATCH",headers:{"Authorization":"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify({pageId:item.record.id,properties:{"Lifetime XP":{type:"number",number:item.target}}})});
+    const saved=await patch.json();if(!patch.ok||!saved.ok)throw new Error(saved.error||saved.message||"Could not reconcile "+recordProp(item.record,"Category")+" XP");
+   }
+   const latestResponse=await fetch(API+"/api/dashboard-data",{headers:{"Authorization":"Bearer "+session}}),latest=await latestResponse.json();
+   if(!latestResponse.ok||!latest.ok)throw new Error(latest.error||latest.message||"Could not refresh badges after XP reconciliation");
+   await unlockEligibleAchievements(latest,API,session);
+   if(typeof renderEarnedBadgesTop==="function")await renderEarnedBadgesTop(latest.data?.achievements||[]);
+   return {python:pythonTarget,ukulele:ukuleleTarget};
+  };
+  const pending=lessonXPReconcileQueue.then(run,run);lessonXPReconcileQueue=pending.then(()=>undefined,()=>undefined);return pending;
+ }
  async function syncPendingPythonProjectXP(){
   const pending=state.classes.filter(c=>c.type==="python").flatMap(c=>c.projects||[]).filter(p=>p.done===true&&Number(p.xpAwardedValue||0)<15);
   if(!pending.length)return 0;
@@ -8590,26 +8620,26 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
   if(e.target.closest("[data-cancel-class]")){ui.classForm=false;render();return}
   if(e.target.closest("[data-add-project]")){ui.projectForm=!ui.projectForm;ui.courseForm=false;render();return}
   if(e.target.closest("[data-cancel-project]")){ui.projectForm=false;render();return}
-  const deleteProject=e.target.closest("[data-delete-project]");if(deleteProject){const c=state.classes.find(x=>x.id===activeClassId);if(c){c.projects=(c.projects||[]).filter(p=>p.id!==deleteProject.dataset.deleteProject);if(persist())render()}return}
+  const deleteProject=e.target.closest("[data-delete-project]");if(deleteProject){const c=state.classes.find(x=>x.id===activeClassId);if(c){c.projects=(c.projects||[]).filter(p=>p.id!==deleteProject.dataset.deleteProject);if(persist())render();reconcileLessonCategoryXP().catch(error=>console.warn("Python XP revoke pending",error))}return}
   if(e.target.closest("[data-add-course]")){ui.courseForm=!ui.courseForm;ui.projectForm=false;render();return}
   if(e.target.closest("[data-cancel-course]")){ui.courseForm=false;render();return}
   if(e.target.closest("[data-cancel-session]")){ui.sessionCourseId=null;ui.editSessionId=null;ui.parsedSong=null;render();return}
   if(e.target.closest("[data-back-classes]")){activeClassId=null;ui.courseForm=false;ui.sessionCourseId=null;ui.editSessionId=null;render();return}
   const parse=e.target.closest("[data-parse-ukutabs]");if(parse){const form=parse.closest("form");if(form)await parseSong(form);return}
-  const delClass=e.target.closest("[data-delete-class]");if(delClass){if(!confirm("Remove this class and all its courses and sessions?"))return;state.classes=state.classes.filter(c=>c.id!==delClass.dataset.deleteClass);if(activeClassId===delClass.dataset.deleteClass)activeClassId=null;selectedClassMenuId=null;if(persist())render();return}
+  const delClass=e.target.closest("[data-delete-class]");if(delClass){if(!confirm("Remove this class and all its courses and sessions?"))return;state.classes=state.classes.filter(c=>c.id!==delClass.dataset.deleteClass);if(activeClassId===delClass.dataset.deleteClass)activeClassId=null;selectedClassMenuId=null;if(persist())render();reconcileLessonCategoryXP().catch(error=>console.warn("Lesson XP revoke pending",error));return}
   const open=e.target.closest("[data-open-class]");if(open){activeClassId=open.dataset.openClass;selectedClassMenuId=null;ui.classForm=false;render();return}
   const addSession=e.target.closest("[data-add-session]");if(addSession){ui.sessionCourseId=addSession.dataset.addSession;ui.editSessionId=null;ui.parsedSong=null;render();return}
   const edit=e.target.closest("[data-edit-session]");if(edit){const [courseId,sessionId]=edit.dataset.editSession.split("|");ui.sessionCourseId=courseId;ui.editSessionId=sessionId;ui.parsedSong=null;render();return}
-  const delSession=e.target.closest("[data-delete-session]");if(delSession){if(!confirm("Delete this session?"))return;const [courseId,sessionId]=delSession.dataset.deleteSession.split("|");const c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===courseId);if(co){co.sessions=co.sessions.filter(s=>s.id!==sessionId);if(persist())render()}return}
-  const delCourse=e.target.closest("[data-delete-course]");if(delCourse){if(!confirm("Remove this course and all its sessions?"))return;const c=state.classes.find(x=>x.id===activeClassId);if(c){c.courses=c.courses.filter(x=>x.id!==delCourse.dataset.deleteCourse);if(persist())render()}return}
+  const delSession=e.target.closest("[data-delete-session]");if(delSession){if(!confirm("Delete this session?"))return;const [courseId,sessionId]=delSession.dataset.deleteSession.split("|");const c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===courseId);if(co){co.sessions=co.sessions.filter(s=>s.id!==sessionId);if(persist())render();reconcileLessonCategoryXP().catch(error=>console.warn("Ukulele XP revoke pending",error))}return}
+  const delCourse=e.target.closest("[data-delete-course]");if(delCourse){if(!confirm("Remove this course and all its sessions?"))return;const c=state.classes.find(x=>x.id===activeClassId);if(c){c.courses=c.courses.filter(x=>x.id!==delCourse.dataset.deleteCourse);if(persist())render();reconcileLessonCategoryXP().catch(error=>console.warn("Ukulele XP revoke pending",error))}return}
   const outlineAction=e.target.closest("[data-outline-up],[data-outline-down],[data-outline-delete]");if(outlineAction){const [courseId,itemId]=(outlineAction.dataset.outlineUp||outlineAction.dataset.outlineDown||outlineAction.dataset.outlineDelete).split("|"),c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===courseId);if(!co)return;co.items=Array.isArray(co.items)?co.items:[];const index=co.items.findIndex(x=>x.id===itemId);if(index<0)return;if(outlineAction.hasAttribute("data-outline-delete"))co.items.splice(index,1);else{const next=index+(outlineAction.hasAttribute("data-outline-up")?-1:1);if(next<0||next>=co.items.length)return;[co.items[index],co.items[next]]=[co.items[next],co.items[index]]}if(persist())render();return}
  });
  page.addEventListener("change",async e=>{
-  const projectDone=e.target.closest("[data-project-done]");if(projectDone){const c=state.classes.find(x=>x.id===activeClassId),project=c?.projects?.find(p=>p.id===projectDone.dataset.projectDone);if(project){project.done=projectDone.checked;project.endDate=projectDone.checked?todayDate():"";if(persist())render();if(project.done&&project.xpAwarded!==true){try{const earned=await syncPendingPythonProjectXP();statusText=earned?"✓ Project completed · +"+earned+" Python XP · badges synced.":token()?"Project completed · Python XP sync pending.":"Project completed · connect Cloud Data to award its 15 XP.";render()}catch(error){statusText="Project saved · XP sync pending: "+error.message;render()}}}return}
+  const projectDone=e.target.closest("[data-project-done]");if(projectDone){const c=state.classes.find(x=>x.id===activeClassId),project=c?.projects?.find(p=>p.id===projectDone.dataset.projectDone);if(project){project.done=projectDone.checked;project.endDate=projectDone.checked?todayDate():"";if(persist())render();if(project.done&&project.xpAwarded!==true){try{const earned=await syncPendingPythonProjectXP();statusText=earned?"✓ Project completed · +"+earned+" Python XP · badges synced.":token()?"Project completed · Python XP sync pending.":"Project completed · connect Cloud Data to award its 15 XP.";render()}catch(error){statusText="Project saved · XP sync pending: "+error.message;render()}}else{try{await reconcileLessonCategoryXP()}catch(error){statusText="Project saved · XP/badge reconciliation pending: "+error.message;render()}}}return}
   const outlineDone=e.target.closest("[data-outline-done]");if(outlineDone){const [courseId,itemId]=outlineDone.dataset.outlineDone.split("|"),c=state.classes.find(x=>x.id===activeClassId),co=c?.courses.find(x=>x.id===courseId),item=co?.items?.find(x=>x.id===itemId);if(item){item.done=outlineDone.checked;if(persist())render()}return}
   const done=e.target.closest("[data-session-done]");if(!done)return;
   const [courseId,sessionId]=done.dataset.sessionDone.split("|"),c=state.classes.find(x=>x.id===activeClassId),course=c?.courses.find(x=>x.id===courseId),session=course?.sessions.find(x=>x.id===sessionId);
-  if(session){session.done=done.checked;if(persist())render();if(done.checked&&isUkuleleClass(c)&&session.newSong===true&&Number(session.xpAwardedValue||0)<10){try{const earned=await syncPendingUkuleleSongXP();statusText=earned?"✓ New song completed · +"+earned+" Ukulele XP · badges synced.":token()?"Song completed · Ukulele XP sync pending.":"Song completed · connect Cloud Data to award its 10 XP.";render()}catch(error){statusText="Song saved · XP sync pending: "+error.message;render()}}}
+  if(session){session.done=done.checked;if(persist())render();if(done.checked&&isUkuleleClass(c)&&session.newSong===true&&Number(session.xpAwardedValue||0)<10){try{const earned=await syncPendingUkuleleSongXP();statusText=earned?"✓ New song completed · +"+earned+" Ukulele XP · badges synced.":token()?"Song completed · Ukulele XP sync pending.":"Song completed · connect Cloud Data to award its 10 XP.";render()}catch(error){statusText="Song saved · XP sync pending: "+error.message;render()}}else{try{await reconcileLessonCategoryXP()}catch(error){statusText="Song saved · XP/badge reconciliation pending: "+error.message;render()}}}
  });
  page.addEventListener("submit",async e=>{
   e.preventDefault();const form=e.target;
@@ -8646,13 +8676,13 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
     const session={id:previous?.id||uid("session"),name,link:safeUrl(link),exercise,note,done:previous?.done||false,newSong:isUkuleleClass(c)?(form.elements.namedItem("newSong")?.checked===true):(previous?.newSong===true),xpAwardedValue:Number(previous?.xpAwardedValue||0),files:[...(previous?.files||[]),...files],song};
     if(previous)course.sessions=course.sessions.map(s=>s.id===previous.id?session:s);else course.sessions.push(session);
     ui.sessionCourseId=null;ui.editSessionId=null;ui.parsedSong=null;
-    if(persist())render();else{button.disabled=false;button.textContent="Save session"}
+    if(persist()){render();reconcileLessonCategoryXP().catch(error=>console.warn("Lesson XP reconciliation pending after session edit",error))}else{button.disabled=false;button.textContent="Save session"}
    }catch(error){const status=$("lessonsStatus");if(status)status.textContent="Could not save: "+error.message;button.disabled=false;button.textContent="Save session"}
   }
  });
  window.cozyRenderLessons=()=>render();
  render();
- if(token()){syncPendingPythonProjectXP().then(earned=>{if(earned){statusText="✓ Existing completed projects synced · +"+earned+" Python XP.";render()}}).catch(error=>{console.warn("Python project XP sync pending",error)});syncPendingUkuleleSongXP().then(earned=>{if(earned){statusText="✓ Completed Ukulele songs synced · +"+earned+" Ukulele XP.";render()}}).catch(error=>{console.warn("Ukulele song XP sync pending",error)})}
+ if(token()){let reconcileAttempts=0;const reconcileLessonsAfterCloudReady=()=>{if(!window.cozyCloudSync?.ready){if(++reconcileAttempts<120)setTimeout(reconcileLessonsAfterCloudReady,500);return}reconcileLessonCategoryXP().catch(error=>console.warn("Lesson XP reconciliation will retry on next cloud refresh",error))};reconcileLessonsAfterCloudReady();}
  if(location.hash==="#lessons")showLessons(false);
 })();
 </script>
