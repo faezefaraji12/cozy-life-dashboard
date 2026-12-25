@@ -2394,7 +2394,7 @@ html[data-cozy-theme^="night"] .sp-timer-clock,html[data-cozy-theme^="night"] .s
    <div style="font-size:19px">📦</div><strong>Export backup</strong><p class="sub" style="margin:5px 0 11px">Download all local dashboard data, including habits, photos, finance, health, calendar, themes, and editor settings. Cloud account records stay separate.</p><button class="btn" id="export" type="button">↓ Export full backup</button>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
-   <div style="font-size:19px">☁️</div><strong>Cloud safety backup</strong><p class="sub" style="margin:5px 0 11px">Create and verify a private server-side copy of all Cloudflare dashboard records before maintenance.</p><button class="btn" id="createCloudSafetyBackup" type="button">☁ Create cloud backup</button><button class="btn alt" id="compareFiveConflicts" type="button" style="margin-top:7px">Compare all ten records · read only</button><button class="btn" id="resolveHealthLessonsWorkout" type="button" style="margin-top:7px">Resolve Health, Lessons & Workout conflicts safely</button><div class="sub" id="healthLessonsWorkoutStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Awaiting approved resolution. Workout video link will be preserved.</div><button class="btn" id="applyApprovedLocalMerge" type="button" style="margin-top:7px">Apply approved local values · targeted merge</button><div class="sub" id="approvedLocalMergeStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No merge has been run. This action changes only the three approved differences after a verified backup.</div><div class="sub" id="fiveConflictCompareResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Compare local and cloud copies without changing either one.</div><button class="btn alt" id="useLaptopCloudVersions" type="button" style="margin-top:7px">Resolve five conflicts safely · keep cloud Post Tracker</button><div class="sub" id="laptopCloudResolveStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Available after a verified cloud safety backup.</div><button class="btn alt" id="previewFreshStart" type="button" style="margin-top:7px">Review old progress</button><button class="btn soft" id="applyFreshStart" type="button" style="margin-top:7px">Start fresh from 1 Dey</button><div class="sub" id="cloudSafetyBackupResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No cloud safety backup created in this session.</div><div class="sub" id="freshStartPreview" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere"></div>
+   <div style="font-size:19px">☁️</div><strong>Cloud safety backup</strong><p class="sub" style="margin:5px 0 11px">Create and verify a private server-side copy of all Cloudflare dashboard records before maintenance.</p><button class="btn" id="createCloudSafetyBackup" type="button">☁ Create cloud backup</button><button class="btn alt" id="compareFiveConflicts" type="button" style="margin-top:7px">Compare all ten records · read only</button><button class="btn" id="resolveHealthLessonsWorkout" type="button" style="margin-top:7px">Resolve Health, Lessons & Workout conflicts safely</button><div class="sub" id="healthLessonsWorkoutStatus"<button class="btn alt" id="resolveLifeDataConflict" type="button" style="margin-top:7px">Resolve Life Data conflict · keep local version</button><div class="sub" id="lifeDataConflictStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Awaiting approved resolution. This replaces only the cloud Life Data record after a verified backup.</div> role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Awaiting approved resolution. Workout video link will be preserved.</div><button class="btn" id="applyApprovedLocalMerge" type="button" style="margin-top:7px">Apply approved local values · targeted merge</button><div class="sub" id="approvedLocalMergeStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No merge has been run. This action changes only the three approved differences after a verified backup.</div><div class="sub" id="fiveConflictCompareResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Compare local and cloud copies without changing either one.</div><button class="btn alt" id="useLaptopCloudVersions" type="button" style="margin-top:7px">Resolve five conflicts safely · keep cloud Post Tracker</button><div class="sub" id="laptopCloudResolveStatus" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Available after a verified cloud safety backup.</div><button class="btn alt" id="previewFreshStart" type="button" style="margin-top:7px">Review old progress</button><button class="btn soft" id="applyFreshStart" type="button" style="margin-top:7px">Start fresh from 1 Dey</button><div class="sub" id="cloudSafetyBackupResult" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">No cloud safety backup created in this session.</div><div class="sub" id="freshStartPreview" role="status" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere"></div>
   </div>
   <div style="border:1px solid var(--line);border-radius:14px;padding:13px">
    <div style="font-size:19px">♻️</div><strong>Restore backup</strong><p class="sub" style="margin:5px 0 11px">Preview a full backup before restoring all local dashboard sections.</p><label class="btn alt" for="importFile" style="display:inline-block;cursor:pointer">↑ Choose backup</label><input id="importFile" type="file" accept="application/json" hidden>
@@ -4099,6 +4099,65 @@ document.getElementById('resolveHealthLessonsWorkout').onclick=async()=>{
  }catch(error){
   status.textContent='Stopped: '+error.message+' Verified backup'+(backupId?' '+backupId:'')+' is preserved. If an upload partially completed, do not retry yet; compare again first.';
   button.disabled=false;button.textContent='Retry safe three-record resolution';
+ }
+};
+document.getElementById('resolveLifeDataConflict').onclick=async()=>{
+ const button=document.getElementById('resolveLifeDataConflict'),status=document.getElementById('lifeDataConflictStatus');
+ const token=localStorage.getItem('cozy-cloud-session');
+ const API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
+ const key='cozy-life-data-v2';
+ const expected={localEnd:'03:54',cloudEnd:'03:53',localSchedule:0,cloudSchedule:11,localTasks:0,cloudTasks:4};
+ if(!token){status.textContent='Cloud session missing. Nothing was changed.';return}
+ let localRaw,localData;
+ try{
+  localRaw=localStorage.getItem(key);
+  if(typeof localRaw!=='string')throw new Error('Local Life Data record is missing.');
+  localData=JSON.parse(localRaw);
+  if(localData?.smartPlanner?.end!==expected.localEnd||
+     !Array.isArray(localData?.smartPlanner?.schedule)||localData.smartPlanner.schedule.length!==expected.localSchedule||
+     !Array.isArray(localData?.smartPlanner?.tasks)||localData.smartPlanner.tasks.length!==expected.localTasks){
+   throw new Error('Local Smart Planner no longer matches the reviewed copy (expected end 03:54, 0 schedule entries, 0 tasks).');
+  }
+ }catch(error){status.textContent='Pre-check stopped safely: '+error.message+' No data was changed.';return}
+ if(!confirm('SAFE LIFE DATA RESOLUTION\n\nA NEW full cloud backup will be created and verified first. Then ONLY cozy-life-data-v2 in the cloud will be replaced with this browser’s complete local record.\n\nThis intentionally removes the 11 cloud-only schedule entries and 4 cloud-only tasks, and sets Smart Planner end time to 03:54 (local value).\n\nNo other cloud records or local records will be changed. Continue?'))return;
+ button.disabled=true;button.textContent='Creating verified backup…';
+ status.textContent='Creating a fresh full cloud backup. No dashboard records have been changed.';
+ let backupId='';
+ try{
+  const backupResponse=await fetch(API+'/api/maintenance/backup',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+  const backup=await backupResponse.json().catch(()=>({}));
+  if(!backupResponse.ok||!backup.ok||backup.verified!==true||!backup.backupId)throw new Error(backup.error||('Backup was not verified (HTTP '+backupResponse.status+')'));
+  backupId=backup.backupId;
+  localStorage.setItem('cozy-cloud-maintenance-backup-id',backupId);
+  status.textContent='✓ Full cloud backup verified ('+backup.rowCount+' records). Checking the exact reviewed Life Data difference…';
+  const read=async()=>{
+   const response=await fetch(API+'/api/state',{headers:{'Authorization':'Bearer '+token}});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||!payload.ok)throw new Error(payload.error||('Cloud read failed (HTTP '+response.status+')'));
+   return payload.items||{};
+  };
+  const cloud=await read();
+  const cloudRaw=cloud[key]?.value;
+  if(typeof cloudRaw!=='string')throw new Error('Cloud Life Data record is missing. Stopped before changing records.');
+  const cloudData=JSON.parse(cloudRaw);
+  if(cloudData?.smartPlanner?.end!==expected.cloudEnd||
+     !Array.isArray(cloudData?.smartPlanner?.schedule)||cloudData.smartPlanner.schedule.length!==expected.cloudSchedule||
+     !Array.isArray(cloudData?.smartPlanner?.tasks)||cloudData.smartPlanner.tasks.length!==expected.cloudTasks){
+   throw new Error('Cloud Life Data no longer matches the reviewed difference (expected end 03:53, 11 schedule entries, 4 tasks). Stopped before changing records.');
+  }
+  if(localStorage.getItem(key)!==localRaw)throw new Error('Local Life Data changed while the backup/cloud check was running. Stopped before changing records.');
+  const response=await fetch(API+'/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,value:localRaw})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok||!payload.ok)throw new Error((payload.error||('HTTP '+response.status))+' while updating '+key+'. The verified backup is preserved.');
+  const verified=await read();
+  if(verified[key]?.value!==localRaw)throw new Error('Post-upload verification failed for Life Data. The verified backup is preserved; compare again before retrying.');
+  if(window.cozyCloudSync)window.cozyCloudSync.ready=false;
+  status.textContent='✓ Life Data resolution verified. Cloud now exactly matches this browser’s local record; the 11 cloud-only schedule entries and 4 cloud-only tasks were replaced as approved. Backup: '+backupId+'. Reloading to reconnect sync…';
+  button.textContent='✓ Life Data conflict resolved and verified';
+  setTimeout(()=>location.reload(),1200);
+ }catch(error){
+  status.textContent='Stopped: '+error.message+' Verified backup'+(backupId?' '+backupId:'')+' is preserved. If the upload may have completed, compare again before retrying.';
+  button.disabled=false;button.textContent='Retry Life Data resolution';
  }
 };
 document.getElementById('applyApprovedLocalMerge').onclick=async()=>{
