@@ -2241,10 +2241,10 @@ html[data-cozy-theme^="night"] .sp-timer-clock,html[data-cozy-theme^="night"] .s
   </div>
   <div class="life-memories-list" id="lmList"></div>
  </div></section>
-<section class="card" id="goalsPanel">
+<section class="card" id="goalsPanel" data-ve-movable="true" data-ve-block-key="goal-xp-earned">
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-  <div><div class="kicker">🌱 GOAL XP EARNED</div><div class="metric" id="goalXPEarned">0 XP</div><div class="sub" id="goalXPSub">Sign in to load your goals</div></div>
-  <div style="text-align:right"><div class="kicker">🌷 COMPLETED GOALS</div><div class="metric" id="goalDoneCount">0/0</div><div class="sub">little milestones count</div></div>
+  <div><div class="kicker" data-ve-text-key="goal-xp-earned-title">🌱 GOAL XP EARNED</div><div class="metric" id="goalXPEarned">0 XP</div><div class="sub" id="goalXPSub">Sign in to load your goals</div></div>
+  <div style="text-align:right"><div class="kicker" data-ve-text-key="goal-xp-completed-title">🌷 COMPLETED GOALS</div><div class="metric" id="goalDoneCount">0/0</div><div class="sub" data-ve-text-key="goal-xp-completed-caption">little milestones count</div></div>
  </div>
  <div class="bar"><span id="goalProgressBar" style="width:0%"></span></div>
  <div id="goalsList" style="margin-top:12px"><div class="empty">Your goals will appear here after cloud sign-in.</div></div>
