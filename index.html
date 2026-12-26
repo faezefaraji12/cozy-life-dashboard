@@ -8950,3 +8950,22 @@ body .wrap #cozy-tools .compact-focus-card .focus-actions button:nth-child(3){
  if(location.hash==="#lessons")showLessons(false);
 })();
 </script>
+<script id="cozy-performance-diagnostics">
+(()=>{
+ const started=performance.now();
+ const longTasks=[];
+ try{new PerformanceObserver(list=>{for(const e of list.getEntries())longTasks.push({start:Math.round(e.startTime),duration:Math.round(e.duration)})}).observe({type:"longtask",buffered:true})}catch(_){}
+ const report=()=>{
+  const nav=performance.getEntriesByType("navigation")[0];
+  const resources=performance.getEntriesByType("resource").filter(e=>/\.js(?:$|\?)|\.css(?:$|\?)|\.(?:png|jpe?g|webp|gif|svg)(?:$|\?)/i.test(e.name)).map(e=>({type:/\.js(?:$|\?)/i.test(e.name)?"JS":/\.css(?:$|\?)/i.test(e.name)?"CSS":"IMG",name:e.name.split("/").pop().split("?")[0].slice(0,70),ms:Math.round(e.duration),kb:Math.round((e.transferSize||e.encodedBodySize||0)/1024)})).sort((a,b)=>b.ms-a.ms).slice(0,15);
+  const storage=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);const v=localStorage.getItem(k)||"";storage.push({key:k,chars:v.length})}}catch(_){}
+  console.group("Cozy Dashboard · Load diagnostics");
+  console.table([{domContentLoaded:Math.round(nav?.domContentLoadedEventEnd||0),load:Math.round(nav?.loadEventEnd||0),domInteractive:Math.round(nav?.domInteractive||0),htmlKB:Math.round((nav?.transferSize||nav?.encodedBodySize||0)/1024),images:document.images.length,localStorageKeys:storage.length,localStorageChars:storage.reduce((n,x)=>n+x.chars,0),longTasks:longTasks.length,longTaskMs:longTasks.reduce((n,x)=>n+x.duration,0)}]);
+  console.log("Slow/largest resources");console.table(resources);
+  console.log("Long tasks");console.table(longTasks);
+  console.log("Local storage sizes (no values)");console.table(storage.sort((a,b)=>b.chars-a.chars).slice(0,15));
+  console.groupEnd();
+ };
+ if(document.readyState==="complete")setTimeout(report,1200);else window.addEventListener("load",()=>setTimeout(report,1200),{once:true});
+})();
+</script>
