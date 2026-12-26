@@ -3619,6 +3619,7 @@ function spTimerRebalance(current,extraMinutes){
  current.end=oldEnd+extra;
  const completed=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
  const skipped=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
+ p.unscheduled=Array.isArray(p.unscheduled)?p.unscheduled:[];
  const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=oldEnd).sort((a,b)=>Number(a.start)-Number(b.start));
  let cursor=current.end,breaksUsed=0;
  events.forEach(event=>{
@@ -3636,11 +3637,11 @@ function spTimerRebalance(current,extraMinutes){
   if(event.type==='break'){
    const delay=Math.max(0,nextStart-originalStart),absorbed=Math.min(delay,nextDuration);
    nextDuration-=absorbed;breaksUsed+=absorbed;
-   event.start=nextStart;event.end=nextStart+nextDuration;
+   event.start=nextStart;event.end=Math.max(nextStart,originalStart+duration);
    cursor=event.end;
    return;
   }
-  const nextMeal=events.find(m=>m.type==='meal'&&Number(m.start)>=originalStart&&Number(m.start)<nextStart+nextDuration&&Number(m.end)>nextStart);
+  const nextMeal=events.find(m=>m.type==='meal'&&Number(m.start)<nextStart+nextDuration&&Number(m.end)>nextStart);
   if(nextMeal){nextStart=Math.max(nextStart,Number(nextMeal.end))}
   event.start=nextStart;event.end=nextStart+nextDuration;
   const task=p.tasks.find(t=>t.id===event.taskId);
