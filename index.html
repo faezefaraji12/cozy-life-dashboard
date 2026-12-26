@@ -3611,15 +3611,25 @@ function spTimerToggle(){
 function spTimerRebalance(current,extraMinutes){
  const extra=Math.max(0,Math.ceil(Number(extraMinutes)||0));
  if(!current||!extra)return;
- // Keep every later block intact and move its start/end forward by the full delay.
- // Breaks and meals are not shortened to compensate for an overrun.
  const oldEnd=Number(current.end);
  current.end=oldEnd+extra;
  const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=oldEnd).sort((a,b)=>a.start-b.start);
- events.forEach(e=>{e.start=Number(e.start)+extra;e.end=Number(e.end)+extra});
- // Extend the planner's finish time by the same amount, including across midnight.
+ let cursor=current.end;
+ events.forEach((e,index)=>{
+  const duration=Math.max(0,Number(e.end)-Number(e.start));
+  if(e.type==='meal'){
+   // Lunch and dinner stay at their originally planned clock times.
+   e.start=Number(e.start);e.end=e.start+duration;
+   cursor=Math.max(cursor,e.end);
+   return;
+  }
+  let nextStart=Math.max(Number(e.start)+extra,cursor);
+  const nextMeal=events.slice(index+1).find(x=>x.type==='meal'&&Number(x.start)>=nextStart&&Number(x.start)<nextStart+duration);
+  if(nextMeal)nextStart=Number(nextMeal.end);
+  e.start=nextStart;e.end=nextStart+duration;cursor=e.end;
+ });
  const p=data.smartPlanner,start=spToMinutes(p.start),end=spToMinutes(p.end);
- if(end!==null){let dayEnd=end;if(start!==null&&dayEnd<=start)dayEnd+=1440;p.end=spClock(dayEnd+extra)}
+ if(end!==null){let dayEnd=end;if(start!==null&&dayEnd<=start)dayEnd+=1440;const lastEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),current.end);p.end=spClock(Math.max(dayEnd,lastEnd))}
 }
 function spTimerOvertimeLimit(event){
  const future=spTimerEnsureIds().filter(e=>e.start>=event.start&&spTimerEventKey(e)!==spTimerState.eventKey&&(e.type==='break'||e.type==='meal'));
