@@ -3606,6 +3606,7 @@ function spTimerRecoverBySystemClock(){
   const key=spTimerEventKey(current);
   if(!spTimerEvents().some(e=>spTimerEventKey(e)===key)){current=spTimerEvents()[0]||null;continue}
   let startMs=spScheduleEventStartMs(current),endMs=spScheduleEventEndMs(current);
+  const hasSavedActiveEnd=key===savedKey&&((spTimerState.mode==='overtime'&&Number(spTimerState.overtimeStartedAt)>0)||(spTimerState.mode!=='overtime'&&Number(spTimerState.endsAt)>0));
   if(key===savedKey&&spTimerState.mode==='overtime'&&Number(spTimerState.overtimeStartedAt)>0)endMs=Number(spTimerState.overtimeStartedAt);
   else if(key===savedKey&&spTimerState.mode!=='overtime'&&Number(spTimerState.endsAt)>0)endMs=Number(spTimerState.endsAt);
   if(current.type==='meal'||current.type==='break'){
@@ -3613,13 +3614,13 @@ function spTimerRecoverBySystemClock(){
     if(!spTimerState.completedKeys.includes(key))spTimerState.completedKeys.push(key);
     current=spTimerEvents()[0]||null;continue;
    }
-   if(startMs<=now){
+   if(startMs<=now||hasSavedActiveEnd){
     spTimerState.eventKey=key;spTimerState.mode='countdown';spTimerState.remainingMs=Math.max(0,endMs-now);spTimerState.endsAt=endMs;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=0;spTimerState.overtimeLimitMs=0;spTimerState.running=true;break;
    }
    spTimerSetEvent(current,false);break;
   }
   if(endMs>now){
-   if(startMs<=now){
+   if(startMs<=now||hasSavedActiveEnd){
     spTimerState.eventKey=key;spTimerState.mode='countdown';spTimerState.remainingMs=Math.max(0,endMs-now);spTimerState.endsAt=endMs;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=0;spTimerState.overtimeLimitMs=0;spTimerState.running=true;
    }else spTimerSetEvent(current,false);
    break;
@@ -3701,7 +3702,7 @@ function spTimerRebalance(current,extraMinutes){
  const extra=Math.max(0,Math.ceil(Number(extraMinutes)||0));
  if(!current||!extra)return;
  const p=data.smartPlanner,start=spToMinutes(p.start),rawEnd=spToMinutes(p.end);
- let selectedEnd=Number(p.scheduleBaseEnd);
+ let selectedEnd=p.scheduleBaseEnd!==null&&p.scheduleBaseEnd!==''&&Number.isFinite(Number(p.scheduleBaseEnd))?Number(p.scheduleBaseEnd):NaN;
  if(!Number.isFinite(selectedEnd)){
   let currentEnd=rawEnd===null?null:rawEnd;
   if(currentEnd!==null&&start!==null&&currentEnd<=start)currentEnd+=1440;
@@ -3709,6 +3710,7 @@ function spTimerRebalance(current,extraMinutes){
   if(selectedEnd!==null)p.scheduleBaseEnd=selectedEnd;
  }
  const maxEnd=selectedEnd===null?null:selectedEnd+30;
+ current.timerOverflow=false;
  const oldEnd=Number(current.end);current.end=oldEnd+extra;
  const completed=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
  const skipped=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
