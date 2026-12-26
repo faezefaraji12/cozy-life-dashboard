@@ -6402,10 +6402,10 @@ buildCozySideNav();
  "use strict";
  const KEY="cozy-health-planner-v1", $=id=>document.getElementById(id);
  const monthKey=()=>"1405-10";
- const persianParts=(date)=>{const p=new Intl.DateTimeFormat("en-US-u-ca-persian",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date),o={};p.forEach(x=>{if(x.type==="year")o.year=Number(x.value);if(x.type==="month")o.month=Number(x.value);if(x.type==="day")o.day=Number(x.value)});return o};
- const monthLabel=key=>{const [y,m]=key.split("-").map(Number),d=findPersianDate(y,m,1);return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{month:"long",year:"numeric"}).format(d)};
+ const persianParts=(date)=>{const p=new Intl.DateTimeFormat("en-US-u-ca-persian",{year:"numeric",month:"numeric",day:"numeric",timeZone:"UTC"}).formatToParts(date),o={};p.forEach(x=>{if(x.type==="year")o.year=Number(x.value);if(x.type==="month")o.month=Number(x.value);if(x.type==="day")o.day=Number(x.value)});return o};
+ const monthLabel=key=>{const [y,m]=key.split("-").map(Number),d=findPersianDate(y,m,1);return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{month:"long",year:"numeric",timeZone:"UTC"}).format(d)};
  const findPersianDate=(year,month,day)=>{const start=new Date(Date.UTC(year+621,0,1));for(let i=0;i<430;i++){const d=new Date(start.getTime()+i*86400000),p=persianParts(d);if(p.year===year&&p.month===month&&p.day===day)return d}return new Date(Date.UTC(year+621,month+1,0))};
- const weekdayFor=(key,day)=>new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(findPersianDate(...key.split("-").map(Number),day));
+ const weekdayFor=(key,day)=>new Intl.DateTimeFormat("fa-IR",{weekday:"long",timeZone:"UTC"}).format(findPersianDate(...key.split("-").map(Number),day));
  const nextMonth=key=>{let [y,m]=key.split("-").map(Number);m++;if(m>12){m=1;y++}return y+"-"+String(m).padStart(2,"0")};
  const blankPlan=()=>({skin:{},vitamins:{}});
  let state;try{state=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){state=null}
