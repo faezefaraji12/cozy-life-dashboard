@@ -3609,22 +3609,17 @@ function spTimerToggle(){
  spTimerSave();spTimerRender();
 }
 function spTimerRebalance(current,extraMinutes){
- const events=spTimerEnsureIds().filter(e=>e.start>=current.start&&spTimerEventKey(e)!==spTimerState.eventKey).sort((a,b)=>a.start-b.start);
- let remaining=Math.max(0,Math.ceil(extraMinutes)),cuts=new Map();
- // Borrow from breaks first, then lunch and dinner. Never shorten future task blocks.
- [...events.filter(e=>e.type==='break'),...events.filter(e=>e.type==='meal')].forEach(e=>{
-  if(!remaining)return;
-  const duration=Math.max(0,e.end-e.start),take=Math.min(remaining,duration);
-  if(take){cuts.set(e.timerId,take);remaining-=take}
- });
- // Any remaining delay extends the end of the day, capped at 30 minutes.
- const extension=Math.min(30,remaining);
- let cursor=Math.max(current.end,current.start)+Math.max(0,Math.ceil(extraMinutes));
- events.forEach(e=>{
-  const duration=Math.max(0,e.end-e.start),nextDuration=Math.max(e.type==='task'?5:0,duration-(cuts.get(e.timerId)||0));
-  e.start=cursor;e.end=cursor+nextDuration;cursor=e.end;
- });
- if(extension>0){const p=data.smartPlanner,oldEnd=spToMinutes(p.end);if(oldEnd!==null){let dayEnd=oldEnd;if(dayEnd<=spToMinutes(p.start))dayEnd+=1440;p.end=spClock(dayEnd+extension)}}
+ const extra=Math.max(0,Math.ceil(Number(extraMinutes)||0));
+ if(!current||!extra)return;
+ // Keep every later block intact and move its start/end forward by the full delay.
+ // Breaks and meals are not shortened to compensate for an overrun.
+ const oldEnd=Number(current.end);
+ current.end=oldEnd+extra;
+ const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=oldEnd).sort((a,b)=>a.start-b.start);
+ events.forEach(e=>{e.start=Number(e.start)+extra;e.end=Number(e.end)+extra});
+ // Extend the planner's finish time by the same amount, including across midnight.
+ const p=data.smartPlanner,start=spToMinutes(p.start),end=spToMinutes(p.end);
+ if(end!==null){let dayEnd=end;if(start!==null&&dayEnd<=start)dayEnd+=1440;p.end=spClock(dayEnd+extra)}
 }
 function spTimerOvertimeLimit(event){
  const future=spTimerEnsureIds().filter(e=>e.start>=event.start&&spTimerEventKey(e)!==spTimerState.eventKey&&(e.type==='break'||e.type==='meal'));
