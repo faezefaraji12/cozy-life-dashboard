@@ -1254,7 +1254,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
      const hasA=Object.prototype.hasOwnProperty.call(a,name),hasB=Object.prototype.hasOwnProperty.call(b,name);
      if(!hasA||!hasB){
       const other=hasA?a[name]:b[name];
-      if(name==="subtasks"&&/\\.days\\.[^.]+\\.questItems\\[\\d+\\]$/.test(path)&&Array.isArray(other)&&other.length===0)continue;
+      if(name==="subtasks"&&/\.days\.[^.]+\.questItems\[\d+\]$/.test(path)&&Array.isArray(other)&&other.length===0)continue;
       return false;
      }
      if(!same(a[name],b[name],path+"."+name))return false;
