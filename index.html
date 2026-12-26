@@ -3834,8 +3834,7 @@ function spTimerRender(){
 if(!window.__spGlobalTimerInterval)window.__spGlobalTimerInterval=window.setInterval(spTimerTick,1000);
 function renderSmartPlanner(){
  const p=data.smartPlanner;if(!p)return;
- spTimerRecoverBySystemClock();
- // Migrate older schedules: every timeline block gets its own per-task checkbox index.
+ // Migrate older schedules before timer recovery so completion checks use stable segment indexes.
  let plannerMigrationChanged=false;const segmentCounters={};
  [...(p.schedule||[])].filter(x=>x.type==='task').sort((a,b)=>a.start-b.start).forEach(event=>{
   const id=event.taskId,index=segmentCounters[id]||0;
@@ -3846,13 +3845,13 @@ function renderSmartPlanner(){
   const count=segmentCounters[task.id]||0,previous=Array.isArray(task.doneSegments)?task.doneSegments:[];
   let next=previous;
   if(!Array.isArray(task.doneSegments))next=Array(count).fill(!!task.done);
-  else if(task.done&&previous.length<count)next=Array(count).fill(true);
   else if(previous.length!==count)next=Array.from({length:count},(_,i)=>!!previous[i]);
   if(next!==previous){task.doneSegments=next;plannerMigrationChanged=true}
   const complete=count>0&&!(p.unscheduled||[]).includes(task.id)&&next.length===count&&next.every(Boolean);
   if(task.done!==complete){task.done=complete;plannerMigrationChanged=true}
  });
  if(plannerMigrationChanged){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}}
+ spTimerRecoverBySystemClock();
  spTimerRender();
  const rangeLabel=document.getElementById('spRangeLabel');if(rangeLabel)rangeLabel.textContent=(p.start||'13:00')+' – '+(p.end||'00:00');
  const ids={spStart:p.start||'13:00',spEnd:p.end||'00:00',spLunchAt:p.lunchAt||'15:00',spLunchMinutes:p.lunchMinutes??45,spDinnerAt:p.dinnerAt||'20:00',spDinnerMinutes:p.dinnerMinutes??45,spRestEvery:p.restEvery??90,spRestMinutes:p.restMinutes??10};
