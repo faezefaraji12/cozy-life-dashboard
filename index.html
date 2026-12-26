@@ -3572,7 +3572,7 @@ function spScheduleBaseDate(){
   const base=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const nowMinutes=now.getHours()*60+now.getMinutes();
   if(start!==null&&end!==null&&end<=start&&nowMinutes<end)base.setDate(base.getDate()-1);
-  key=spLocalDateKey(base);p.scheduleDate=key;
+  key=spLocalDateKey(base);p.scheduleDate=key;try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(_){}
  }
  const parts=key.split('-').map(Number);
  return new Date(parts[0],parts[1]-1,parts[2]);
@@ -3606,7 +3606,7 @@ function spTimerRecoverBySystemClock(){
    const startMs=new Date(base.getFullYear(),base.getMonth(),base.getDate(),0,minute,0,0).getTime();
    if(startMs<=now){
     spTimerState.eventKey=spTimerEventKey(candidate);spTimerState.mode='countdown';spTimerState.remainingMs=Math.max(0,endMs-now);spTimerState.endsAt=endMs;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=0;spTimerState.overtimeLimitMs=0;
-   }else if(!spTimerFind(spTimerState.eventKey)){
+   }else{
     spTimerSetEvent(candidate,false);
    }
    break;
