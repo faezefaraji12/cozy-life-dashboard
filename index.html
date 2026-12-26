@@ -4092,7 +4092,7 @@ document.getElementById('compareFiveConflicts').onclick=async()=>{
     differences.push(path+' (local='+JSON.stringify(a)+' / cloud='+JSON.stringify(b)+')');
    };
    walk(localJson,remoteJson,key);
-   return key+': DIFFERENT · local '+local.length.toLocaleString()+' chars / cloud '+remote.length.toLocaleString()+' chars · differing paths: '+(differences.length?differences.join('; '):'content differs');
+   return differences.length?key+': DIFFERENT · local '+local.length.toLocaleString()+' chars / cloud '+remote.length.toLocaleString()+' chars · differing paths: '+differences.join('; '):key+': MATCH · equivalent JSON content (only optional empty quest subtasks are omitted locally; no task data differs)';
   });
   result.textContent='READ-ONLY COMPARISON · No data was changed.\\n'+lines.join('\\n')+'\\n\\nLocal data remains untouched; cloud data remains untouched.';
   button.textContent='✓ Comparison complete';
