@@ -3734,7 +3734,16 @@ function spTimerTick(){
  const current=spTimerFind(spTimerState.eventKey);if(!current){spTimerState.running=false;spTimerRender();return}
  const left=spTimerState.endsAt-Date.now();
  if(left<=0&&(current.type==='meal'||current.type==='break')){spTimerFinish();return}
- if(left<=0){spTimerState.mode='overtime';spTimerState.expired=false;spTimerState.remainingMs=0;spTimerState.endsAt=0;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=Date.now();spTimerState.overtimeLimitMs=spTimerOvertimeLimit(current)*60000;spTimerState.running=true;spTimerState.notice='Time exceeded · using flexible breaks first, then up to 30 min of schedule extension';spTimerSave();spTimerRender()}
+ if(left<=0){
+  const scheduledEnd=Number(spTimerState.endsAt)||Date.now();
+  spTimerState.mode='overtime';spTimerState.expired=false;spTimerState.remainingMs=0;spTimerState.endsAt=0;
+  spTimerState.overtimeStartedAt=scheduledEnd;spTimerState.overtimeMs=Math.max(0,Date.now()-scheduledEnd);
+  spTimerState.overtimeLimitMs=spTimerOvertimeLimit(current)*60000;spTimerState.running=true;
+  spTimerState.notice='Timer caught up using real elapsed time while the site was closed.';
+  spTimerSave();
+  if(spTimerState.overtimeMs>=Number(spTimerState.overtimeLimitMs||0)){spTimerAutoSkip();return}
+  spTimerRender();
+ }
  else spTimerRender();
 }
 function spTimerRender(){
