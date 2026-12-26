@@ -5965,11 +5965,16 @@ function renderOverviewEvents(){
   }
   if(!personalHost)return;
   const manualEvents=events.filter(e=>e.date===todayKey).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-  let healthItems=[];
+  let healthSchedule={skin:{morning:[],night:[]},vitamins:{morning:[],night:[]}};
   try{
-   const health=JSON.parse(localStorage.getItem('cozy-health-planner-v1')||'{}'),todayParts=parts(now),healthMonth=String(todayParts.y)+'-'+String(todayParts.m).padStart(2,'0'),todayPlan=health.plans?.[healthMonth]||{},dayNo=String(todayParts.d),skinIds=todayPlan.skin?.[dayNo]||[],vitaminIds=todayPlan.vitamins?.[dayNo]||[];
-   skinIds.forEach(id=>{const item=(health.products||[]).find(x=>x.id===id);if(item?.name)healthItems.push({name:item.name,type:'skin'})});
-   vitaminIds.forEach(id=>{const item=(health.vitamins||[]).find(x=>x.id===id);if(item?.name)healthItems.push({name:item.name,type:'vitamin'})});
+   const health=JSON.parse(localStorage.getItem('cozy-health-planner-v1')||'{}'),todayParts=parts(now),healthMonth=String(todayParts.y)+'-'+String(todayParts.m).padStart(2,'0'),todayPlan=health.plans?.[healthMonth]||{},dayNo=String(todayParts.d),weekday=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long'}).format(now);
+   const ids=value=>Array.isArray(value)?value.filter(Boolean):value?[value]:[];
+   ['skin','vitamins'].forEach(type=>{
+    const entry=todayPlan[type]||{},override=entry.overrides?.[dayNo],weekly=todayPlan.weekly?.[type]?.[weekday],legacy=ids(entry[dayNo]);
+    const selected=override?{morning:ids(override.morning),night:ids(override.night)}:weekly?{morning:ids(weekly.morning),night:ids(weekly.night)}:{morning:legacy.slice(0,1),night:legacy.slice(1,2)};
+    const catalog=type==='skin'?(health.products||[]):(health.vitamins||[]);
+    ['morning','night'].forEach(slot=>{healthSchedule[type][slot]=selected[slot].map(id=>catalog.find(x=>x.id===id)).filter(x=>x&&x.name)});
+   });
   }catch(_){}
   let workoutItems=[];
   const graceDays=(()=>{try{return JSON.parse(localStorage.getItem('cozy-grace-days-v1')||'{}')||{}}catch(_){return {}}})();
@@ -5983,7 +5988,9 @@ function renderOverviewEvents(){
    return '<div class="mycal-overview-item" style="--event-color:'+escapeHtml(e.color||'#e99ab8')+'"><span aria-hidden="true" style="display:inline-grid;place-items:center;flex:0 0 22px;width:22px;height:22px;font-size:19px">'+escapeHtml(e.emoji||e.icon||'♡')+'</span><div><strong style="'+(eventDone?'text-decoration:line-through;opacity:.58;':'')+'">'+escapeHtml(e.title)+'</strong>'+(e.time?'<div><small>◷ '+escapeHtml(e.time)+'</small></div>':'')+(e.note?'<div class="mycal-overview-note">'+escapeHtml(e.note)+'</div>':'')+'</div></div>';
   }).join('')+'</div>');
   if(workoutItems.length)sections.push('<div class="mycal-overview-head">🏃 TODAY’S WORKOUT · '+escapeHtml(new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{day:'numeric',month:'long'}).format(now))+'</div><div class="mycal-overview-list">'+workoutItems.map(w=>'<div class="mycal-overview-item" style="--event-color:#91c8b7"><span>✿</span><div><strong>'+escapeHtml(w.dateLabel)+'</strong><div>'+(w.isLink?'<a href="'+escapeHtml(w.value)+'" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#719f91">'+escapeHtml(w.value)+'</a>':'<span style="font-size:12px;color:var(--ink)">'+escapeHtml(w.value)+'</span>')+'</div></div></div>').join('')+'</div>');
-  if(healthItems.length)sections.push('<div class="mycal-overview-head">🧴 TODAY’S SELF-CARE</div><div class="mycal-overview-list">'+healthItems.map(item=>'<div class="mycal-overview-item" style="--event-color:'+(item.type==='skin'?'#d9a2c2':'#91bda7')+'"><span aria-hidden="true" style="display:inline-grid;place-items:center;flex:0 0 26px;width:26px;height:26px;font-size:22px">'+(item.type==='skin'?'🧴':'💊')+'</span><div><strong>'+escapeHtml(item.name)+'</strong><div><small>'+(item.type==='skin'?'Skincare routine':'Vitamin & supplement')+'</small></div></div></div>').join('')+'</div>');
+  const healthSection=(type,title,icon,color)=>{const slots=['morning','night'].filter(slot=>healthSchedule[type][slot].length);if(!slots.length)return;sections.push('<div class="mycal-overview-head">'+icon+' '+title+'</div><div class="mycal-overview-list">'+slots.map(slot=>'<div class="mycal-overview-item" style="--event-color:'+color+'"><span aria-hidden="true" style="display:inline-grid;place-items:center;flex:0 0 26px;width:26px;height:26px;font-size:18px">'+(slot==='morning'?'☀':'☾')+'</span><div><strong>'+(slot==='morning'?'Morning':'Night')+'</strong><div class="mycal-overview-note">'+healthSchedule[type][slot].map(item=>escapeHtml(item.name)+(item.detail?' - '+escapeHtml(item.detail):'')).join(' · ')+'</div></div></div>').join('')+'</div>')};
+  healthSection('skin','TODAY’S SKINCARE ROUTINE','🧴','#d9a2c2');
+  healthSection('vitamins','TODAY’S VITAMINS & SUPPLEMENTS','💊','#91bda7');
   personalHost.innerHTML=sections.join('')||'<div class="mycal-overview-empty">No personal plans scheduled for today ♡</div>';
 }
 function drawMonth(){const start=monthStart(jy,jm),next=jm===12?monthStart(jy+1,1):monthStart(jy,jm+1),count=Math.round((next-start)/86400000),offset=(start.getDay()+1)%7,labels=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];$('mycalMonth').innerHTML=monthFmt.format(start);let html=labels.map(x=>'<div class="mycal-weekday">'+x+'</div>').join('');for(let i=0;i<offset;i++)html+='<div></div>';for(let day=0;day<count;day++){const d=new Date(start);d.setDate(start.getDate()+day);const k=keyOf(d),list=events.filter(e=>e.date===k);html+='<button type="button" class="mycal-day'+(k===selected?' selected':'')+(k===keyOf(today)?' today':'')+'" data-date="'+k+'"><span class="mycal-greg">'+(day+1)+'</span><span class="mycal-persian">'+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(d)+'</span><span class="mycal-dots">'+list.slice(0,4).map(e=>'<i style="--event-color:'+escapeHtml(e.color||'#e99ab8')+'"></i>').join('')+'</span></button>'}$('mycalGrid').innerHTML=html;$('mycalGrid').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=b.dataset.date;resetForm();drawMonth();drawDay()})}
