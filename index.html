@@ -4084,7 +4084,7 @@ document.getElementById('compareFiveConflicts').onclick=async()=>{
      const names=[...new Set([...Object.keys(a),...Object.keys(b)])].sort();
      for(const name of names){
       if(differences.length>=12)break;
-      if(!Object.prototype.hasOwnProperty.call(a,name)||!Object.prototype.hasOwnProperty.call(b,name)){const hasLocal=Object.prototype.hasOwnProperty.call(a,name),other=hasLocal?b[name]:a[name];if(Array.isArray(other)&&other.length===0)continue;const lv=hasLocal?JSON.stringify(a[name]):'<missing>',rv=Object.prototype.hasOwnProperty.call(b,name)?JSON.stringify(b[name]):'<missing>',clip=v=>v.length>320?v.slice(0,320)+'… [truncated]':v;differences.push(path+'.'+name+' (local='+clip(lv)+' / cloud='+clip(rv)+')')}
+      if(!Object.prototype.hasOwnProperty.call(a,name)||!Object.prototype.hasOwnProperty.call(b,name)){const hasLocal=Object.prototype.hasOwnProperty.call(a,name),hasRemote=Object.prototype.hasOwnProperty.call(b,name),other=hasLocal?a[name]:b[name],optionalEmptyQuestSubtasks=name==='subtasks'&&/\.days\.[^.]+\.questItems\[\d+\]$/.test(path)&&!hasLocal!==!hasRemote&&Array.isArray(other)&&other.length===0;if(optionalEmptyQuestSubtasks)continue;const lv=hasLocal?JSON.stringify(a[name]):'<missing>',rv=hasRemote?JSON.stringify(b[name]):'<missing>',clip=v=>v.length>320?v.slice(0,320)+'… [truncated]':v;differences.push(path+'.'+name+' (local='+clip(lv)+' / cloud='+clip(rv)+')')}
       else walk(a[name],b[name],path+'.'+name);
      }
      return;
