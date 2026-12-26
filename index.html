@@ -3672,7 +3672,7 @@ function spTimerRebalance(current,extraMinutes){
  if(maxEnd!==null&&lastEnd>maxEnd){
   const over=lastEnd-maxEnd;
   const latest=events.filter(e=>e.type==='task'&&!((p.tasks.find(t=>t.id===e.taskId)?.doneSegments||[])[Number(e.segmentIndex)||0])).sort((a,b)=>b.start-a.start);
-  latest.forEach(e=>{if(e.start>=maxEnd){const task=p.tasks.find(t=>t.id===e.taskId);if(task&&!p.unscheduled.includes(task.id))p.unscheduled.push(task.id)}});
+  latest.forEach(e=>{if(e.end>maxEnd){const task=p.tasks.find(t=>t.id===e.taskId);if(task&&!p.unscheduled.includes(task.id))p.unscheduled.push(task.id)}});
   p.scheduleOverflowMinutes=over;
  }else p.scheduleOverflowMinutes=0;
  if(selectedEnd!==null){
@@ -3685,7 +3685,8 @@ function spTimerRebalance(current,extraMinutes){
  if(p.scheduleExtendedMinutes)noticeParts.push('schedule extended '+p.scheduleExtendedMinutes+' min (30-min cap)');
  if(trimmed.length)noticeParts.push('Low-priority time reduced: '+trimmed.join(', '));
  if(p.scheduleOverflowMinutes)noticeParts.push(p.scheduleOverflowMinutes+' min could not fit within the extension cap');
- spTimerState.notice=noticeParts.join(' · ')||'Schedule adjusted; meals kept at their planned times.';
+ p.scheduleAdjustments=noticeParts.join(' · ')||'Schedule adjusted; meals kept at their planned times.';
+ spTimerState.notice=p.scheduleAdjustments;
 }
 function spTimerOvertimeLimit(event){
  const future=spTimerEnsureIds().filter(e=>e.start>=event.start&&spTimerEventKey(e)!==spTimerState.eventKey&&e.type==='break');
@@ -3787,7 +3788,7 @@ function renderSmartPlanner(){
  const items=[...p.schedule].sort((a,b)=>a.start-b.start);
  timeline.innerHTML=items.map((e,i)=>{const task=e.type==='task'?p.tasks.find(t=>t.id===e.taskId):null;return '<div class="sp-time-row '+e.type+'"><div class="sp-time-range">'+spClock(e.start)+'<br>—<br>'+spClock(e.end)+'</div><div class="sp-time-content"><strong>'+esc(e.title)+'</strong><small>'+spDuration(e.end-e.start)+(e.deadlineLate?' · <span class="sp-unscheduled">Deadline at risk</span>':'')+'</small>'+(task?'<div class="sp-row-tools"><label class="sp-done-label"><input type="checkbox" data-sp-segment-done="'+esc(task.id)+'" data-sp-segment-index="'+Number(e.segmentIndex||0)+'" '+((task.doneSegments||[])[Number(e.segmentIndex||0)]?'checked':'')+'> Done</label>'+(e.firstSegment&&!task.sentToQuest?'<button type="button" class="mini" data-sp-add="'+esc(task.id)+'">＋ Add to Daily Quests · 1 XP</button>':'')+'</div>':'')+'</div></div>'}).join('');
  const unscheduled=(p.unscheduled||[]).map(id=>p.tasks.find(t=>t.id===id)).filter(Boolean);
- status.textContent=(p.schedule.length?'✓ Schedule built · ':'')+(unscheduled.length?unscheduled.length+' task(s) could not fit in the selected time window. Increase the window, shorten tasks or allow splitting.':'All tasks fit in your day.');
+ status.textContent=(p.schedule.length?'✓ Schedule built · ':'')+(unscheduled.length?unscheduled.length+' task(s) could not fit in the selected time window. Increase the window, shorten tasks or allow splitting.':'All tasks fit in your day.')+(p.scheduleExtendedMinutes?' · Extended by '+p.scheduleExtendedMinutes+' min (30-min cap).':'')+(p.scheduleAdjustments?' · '+esc(p.scheduleAdjustments):'');
  spTimerRender();
 }
 function buildSmartSchedule(){
@@ -3808,7 +3809,7 @@ function buildSmartSchedule(){
   }
   if(remaining>0)unscheduled.push(task.id);
  }
- p.tasks.forEach(task=>{const count=segmentCounts[task.id]||0;if(!Array.isArray(task.doneSegments))task.doneSegments=Array(count).fill(!!task.done);else if(task.done&&task.doneSegments.length<count)task.doneSegments=Array(count).fill(true);else if(task.doneSegments.length>count)task.doneSegments=task.doneSegments.slice(0,count)});events.forEach((e,i)=>{e.timerId=e.type==='task'?'task|'+e.taskId+'|'+(Number(e.segmentIndex)||0):e.type+'|'+String(e.start)+'|'+String(e.title||i)});p.schedule=events;p.unscheduled=unscheduled;const lastScheduledEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),selectedEnd);p.end=spClock(Math.min(buildEnd,Math.max(selectedEnd,lastScheduledEnd)));p.scheduleExtendedMinutes=Math.max(0,p.end===spClock(selectedEnd)?0:(Math.min(buildEnd,lastScheduledEnd)-selectedEnd));p.scheduleOverflowMinutes=0;spTimerReset();save();
+ p.tasks.forEach(task=>{const count=segmentCounts[task.id]||0;if(!Array.isArray(task.doneSegments))task.doneSegments=Array(count).fill(!!task.done);else if(task.done&&task.doneSegments.length<count)task.doneSegments=Array(count).fill(true);else if(task.doneSegments.length>count)task.doneSegments=task.doneSegments.slice(0,count)});events.forEach((e,i)=>{e.timerId=e.type==='task'?'task|'+e.taskId+'|'+(Number(e.segmentIndex)||0):e.type+'|'+String(e.start)+'|'+String(e.title||i)});p.schedule=events;p.unscheduled=unscheduled;const lastScheduledEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),selectedEnd);p.end=spClock(Math.min(buildEnd,Math.max(selectedEnd,lastScheduledEnd)));p.scheduleExtendedMinutes=Math.max(0,p.end===spClock(selectedEnd)?0:(Math.min(buildEnd,lastScheduledEnd)-selectedEnd));p.scheduleOverflowMinutes=0;p.scheduleAdjustments=p.scheduleExtendedMinutes?'Extended by '+p.scheduleExtendedMinutes+' min (30-min cap).':'Schedule fits the selected time window.';spTimerReset();save();
 }
 async function syncTaskToCloud(task,done,dayKey=todayKey()){
  const token=localStorage.getItem('cozy-cloud-session');
