@@ -1124,21 +1124,33 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
  "use strict";
  const API="https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev";
  const SESSION_KEY="cozy-cloud-session";
+ const REVISION_KEY="cozy-cloud-revisions-v1";
  const BACKUP_KEY="device-local-backup-before-cloud-v1";
- const EXCLUDED=new Set([SESSION_KEY,"cozy-cloud-data","cozy-notion-connection","cozy-cloud-maintenance-backup-id","cozy-life-last-export","cozy-quest-subtasks-backup-v1"]);
+ const EXCLUDED=new Set([SESSION_KEY,REVISION_KEY,"cozy-cloud-data","cozy-notion-connection","cozy-cloud-maintenance-backup-id","cozy-life-last-export","cozy-quest-subtasks-backup-v1"]);
  const nativeSet=Storage.prototype.setItem;
  const nativeRemove=Storage.prototype.removeItem;
+ const nativeFetch=window.fetch.bind(window);
  const getSession=()=>{try{return localStorage.getItem(SESSION_KEY)||""}catch(_){return ""}};
  const isStateKey=k=>typeof k==="string"&&k.startsWith("cozy-")&&!EXCLUDED.has(k);
+ let revisions={};
+ try{const parsed=JSON.parse(localStorage.getItem(REVISION_KEY)||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))revisions=parsed}catch(_){}
+ const saveRevisions=()=>{try{nativeSet.call(localStorage,REVISION_KEY,JSON.stringify(revisions))}catch(error){console.warn("Could not persist cloud revision metadata",error)}};
+ const cloudError=(message,status,result)=>{const error=new Error(message);error.status=status;error.conflict=!!result?.conflict;throw error};
  const send=async(token,key,value)=> {
-  const response=await fetch(API+"/api/state",{method:"PUT",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({key,value})});
+  const expectedRevision=Object.prototype.hasOwnProperty.call(revisions,key)?revisions[key]:null;
+  const response=await fetch(API+"/api/state",{method:"PUT",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({key,value,expectedRevision})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.ok)throw new Error((result.error||("HTTP "+response.status))+" (key: "+String(key)+")");
+  if(!response.ok||!result.ok)cloudError((result.error||("HTTP "+response.status))+" (key: "+String(key)+")",response.status,result);
+  if(typeof result.revision!=="string")throw new Error("Cloud save succeeded without returning a revision. Sync is paused for safety.");
+  revisions[key]=result.revision;saveRevisions();
  };
  const remove=async(token,key)=> {
-  const response=await fetch(API+"/api/state?key="+encodeURIComponent(key),{method:"DELETE",headers:{"Authorization":"Bearer "+token}});
+  const expectedRevision=revisions[key];
+  if(typeof expectedRevision!=="string")throw new Error("Cannot delete a cloud record without its known revision: "+String(key));
+  const response=await fetch(API+"/api/state?key="+encodeURIComponent(key),{method:"DELETE",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({expectedRevision})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.ok)throw new Error((result.error||("HTTP "+response.status))+" (key: "+String(key)+")");
+  if(!response.ok||!result.ok)cloudError((result.error||("HTTP "+response.status))+" (key: "+String(key)+")",response.status,result);
+  delete revisions[key];saveRevisions();
  };
  let pending=new Map(),timer=null,retryTimer=null,retryAttempt=0,chain=Promise.resolve(),hooksInstalled=false;
  const updatePending=()=>{window.cozyCloudSync.pending=pending.size};
@@ -1149,6 +1161,45 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   retryTimer=setTimeout(()=>{retryTimer=null;flush()},delay);
  };
  window.cozyCloudSync={ready:false,pending:0,lastError:"",lastSuccessAt:null,flush:async()=>{},login:async()=>({ok:false,error:"Cloud sign-in is unavailable."})};
+ const apiOrigin=new URL(API).origin;
+ window.fetch=async function(input,init={}){
+  const rawUrl=typeof input==="string"?input:(input&&input.url)||"";
+  let requestUrl=null;try{requestUrl=new URL(rawUrl,location.href)}catch(_){}
+  const method=String(init.method||(input&&input.method)||"GET").toUpperCase();
+  if(requestUrl&&requestUrl.origin===apiOrigin&&requestUrl.pathname==="/api/state"){
+   if(method==="GET"){
+    const response=await nativeFetch(input,init);
+    if(response.ok){
+     const payload=await response.clone().json().catch(()=>null);
+     if(payload?.revisionProtocol===1&&payload.items){
+      for(const key of Object.keys(revisions))if(isStateKey(key)&&!Object.prototype.hasOwnProperty.call(payload.items,key))delete revisions[key];
+      for(const [key,item] of Object.entries(payload.items))if(isStateKey(key)&&typeof item?.revision==="string")revisions[key]=item.revision;
+      saveRevisions();
+     }
+    }
+    return response;
+   }
+   if(method==="PUT"||method==="DELETE"){
+    let body={};try{body=JSON.parse(typeof init.body==="string"?init.body:"{}")}catch(_){}
+    const key=String(body.key||requestUrl.searchParams.get("key")||"");
+    if(key){
+     if(!Object.prototype.hasOwnProperty.call(body,"expectedRevision"))body.expectedRevision=Object.prototype.hasOwnProperty.call(revisions,key)?revisions[key]:null;
+     const headers=new Headers(init.headers||{});headers.set("Content-Type","application/json");
+     const response=await nativeFetch(input,{...init,method,headers,body:JSON.stringify(body)});
+     const payload=await response.clone().json().catch(()=>null);
+     if(response.ok&&payload?.ok){
+      if(method==="PUT"&&typeof payload.revision==="string")revisions[key]=payload.revision;
+      if(method==="DELETE"&&payload.deleted)delete revisions[key];
+      saveRevisions();
+     }else if(response.status===409||response.status===428){
+      if(window.cozyCloudSync){window.cozyCloudSync.ready=false;window.cozyCloudSync.lastError=payload?.error||("HTTP "+response.status)}
+     }
+     return response;
+    }
+   }
+  }
+  return nativeFetch(input,init);
+ };
  const flush=()=>{
   if(timer){clearTimeout(timer);timer=null}
   if(retryTimer){clearTimeout(retryTimer);retryTimer=null}
@@ -1156,10 +1207,8 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   if(!batch.length)return chain;
   chain=chain.then(async()=>{
    const token=getSession();if(!token)throw new Error("Cloud session expired. Sign in again.");
-   // Upload a few independent state records concurrently instead of waiting for every request serially.
-   for(let i=0;i<batch.length;i+=4){
-    await Promise.all(batch.slice(i,i+4).map(([k,v])=>v===null?remove(token,k):send(token,k,v)));
-   }
+   // CAS writes are intentionally sequential. Each successful response advances the revision.
+   for(const [key,value] of batch){if(value===null)await remove(token,key);else await send(token,key,value)}
   }).then(()=>{
    retryAttempt=0;
    window.cozyCloudSync.lastError="";
@@ -1167,10 +1216,13 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   }).catch(error=>{
    window.cozyCloudSync.lastError=error.message;
    batch.forEach(([k,v])=>{if(!pending.has(k))pending.set(k,v)});
-   scheduleRetry();
+   if(error.status===409||error.status===428||error.conflict){
+    window.cozyCloudSync.ready=false;
+    console.warn("Cozy cloud sync paused after a revision conflict; local pending values were preserved.",error);
+   }else scheduleRetry();
   }).finally(()=>{
    updatePending();
-   if(pending.size&&!retryTimer)scheduleRetry();
+   if(pending.size&&window.cozyCloudSync.ready&&!retryTimer)scheduleRetry();
   });
   return chain;
  };
@@ -1188,8 +1240,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   window.cozyCloudSync.flush=flush;
  }
  async function syncWithToken(token){
-  // Snapshot local state before the network request. This prevents page initialization
-  // or user edits during the request from being mistaken for a stable local version.
+  // Capture local state before the request; any edit during reconciliation becomes a conflict.
   const snapshot={};
   for(let i=0;i<localStorage.length;i++){
    const key=localStorage.key(i);if(!isStateKey(key))continue;
@@ -1198,12 +1249,14 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   const response=await fetch(API+"/api/state",{headers:{"Authorization":"Bearer "+token}});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||("HTTP "+response.status));
-  const cloud=result.items||{},localOnly={},conflicts={};
-  // If a key changed while the cloud read was in flight, preserve it as a conflict.
+  if(result.revisionProtocol!==1)throw new Error("Cloud revision protection is not active yet. No sync was performed; keep this browser's data unchanged.");
+  const cloud=result.items||{},conflicts={},localOnly={};
+  // Detect both changed values and deletions/additions that happened while the GET was in flight.
+  for(const [key,value] of Object.entries(snapshot))if(localStorage.getItem(key)!==value)conflicts[key]=localStorage.getItem(key);
   for(let i=0;i<localStorage.length;i++){
    const key=localStorage.key(i);if(!isStateKey(key))continue;
    const current=localStorage.getItem(key);
-   if(typeof current==="string"&&snapshot[key]!==current)conflicts[key]=current;
+   if(typeof current==="string"&&!Object.prototype.hasOwnProperty.call(snapshot,key))conflicts[key]=current;
   }
   for(const [key,value] of Object.entries(snapshot)){
    if(Object.prototype.hasOwnProperty.call(conflicts,key))continue;
@@ -1212,22 +1265,22 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
    }else localOnly[key]=value;
   }
   if(Object.keys(conflicts).length){
-   // The two originals already live independently: local values remain in this browser,
-   // and cloud values remain on the server. Do not duplicate large records in localStorage.
-   // Pausing here preserves both originals without consuming additional browser quota.
    window.cozyCloudSync.ready=false;
    const names=Object.keys(conflicts).join(", ");
-   throw new Error("Sync paused to protect your data. Local and cloud versions differ for: "+names+". Both original versions remain where they are; neither was overwritten. Resolve this conflict before syncing again.");
+   throw new Error("Sync paused to protect your data. Local and cloud versions differ for: "+names+". Both original versions remain untouched.");
   }
+  // The GET interceptor has refreshed the revision map from the server.
   let changed=0;
   for(const [key,item] of Object.entries(cloud)){
-   if(isStateKey(key)&&typeof item?.value==="string"&&localStorage.getItem(key)!==item.value){nativeSet.call(localStorage,key,item.value);changed++}
+   if(!isStateKey(key)||typeof item?.value!=="string")continue;
+   if(localStorage.getItem(key)!==item.value){nativeSet.call(localStorage,key,item.value);changed++}
   }
+  // A local-only key is created with expectedRevision=null; a competing insert is rejected by D1.
   for(const [key,value] of Object.entries(localOnly))await send(token,key,value);
   window.cozyCloudSync.ready=true;
   window.cozyCloudSync.lastError="";
   installHooks();
-  return {downloaded:changed,changed,uploaded:Object.keys(localOnly).length,protected:Object.keys(conflicts).length};
+  return {downloaded:changed,changed,uploaded:Object.keys(localOnly).length,protected:0};
  }
  async function login(password){
   const response=await fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:String(password||"")})});
@@ -1243,6 +1296,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   if(reconnecting||!getSession())return;
   reconnecting=true;
   try{
+   if(pending.size){await flush();if(!window.cozyCloudSync.ready||window.cozyCloudSync.lastError)return}
    const summary=await syncWithToken(getSession());
    if(summary.changed){location.reload();return}
    if(pending.size)flush();
