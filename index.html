@@ -3562,6 +3562,7 @@ function spClock(value){const n=((Math.round(value)%1440)+1440)%1440;return Stri
 function spDuration(value){const n=Math.max(0,Number(value)||0);return n>=60?Math.floor(n/60)+'h'+(n%60?' '+n%60+'m':''):n+'m'}
 function spTimerLoad(){try{return JSON.parse(localStorage.getItem('sp-day-planner-timer-v1')||'{}')}catch(_){return {}}}
 let spTimerState={eventKey:null,remainingMs:0,endsAt:0,running:false,notice:'',...spTimerLoad()};
+delete spTimerState.systemClockRecoveryDone;
 function spTimerSave(){try{localStorage.setItem('sp-day-planner-timer-v1',JSON.stringify(spTimerState))}catch(_){}}
 
 function spLocalDateKey(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
@@ -3584,9 +3585,9 @@ function spScheduleEventEndMs(event){
 }
 function spTimerRecoverBySystemClock(){
  if(spTimerState.systemClockRecoveryDone)return;
- spTimerState.systemClockRecoveryDone=true;
  const p=data.smartPlanner||{},events=spTimerEnsureIds();
- if(!events.length||!spTimerState.running)return;
+ if(!events.length||!spTimerState.running){spTimerState.systemClockRecoveryDone=true;return;}
+ spTimerState.systemClockRecoveryDone=true;
  const now=Date.now();
  spScheduleBaseDate();
  spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
@@ -3675,7 +3676,10 @@ function spTimerRebalance(current,extraMinutes){
  const completed=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
  const skipped=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
  p.unscheduled=Array.isArray(p.unscheduled)?p.unscheduled:[];
- const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=oldEnd).sort((a,b)=>Number(a.start)-Number(b.start));
+ // Include every later block, even if it originally overlaps the current task.
+ // Otherwise a task such as Resume 2 (23:40–00:30) is left behind when
+ // the preceding task is extended past its original end (00:26).
+ const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=Number(current.start)).sort((a,b)=>Number(a.start)-Number(b.start));
  let cursor=current.end,breaksUsed=0;
  events.forEach(event=>{
   const originalStart=Number(event.start),duration=Math.max(0,Number(event.end)-originalStart);
