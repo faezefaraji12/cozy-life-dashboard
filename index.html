@@ -4037,7 +4037,7 @@ document.getElementById('createCloudSafetyBackup').onclick=async()=>{
  const button=document.getElementById('createCloudSafetyBackup'),result=document.getElementById('cloudSafetyBackupResult');
  const token=localStorage.getItem('cozy-cloud-session');
  if(!token){result.textContent='Cloud session not found. Please connect Cloud Data in Settings first.';return}
- button.disabled=true;button.textContent='Creating verified backup…';result.textContent='Copying all Cloudflare app_state records. No dashboard data will be changed.';
+ button.disabled=true;button.textContent='Creating verified backup…';result.textContent='Copying all dashboard records, PDF chunks, images and Future Memories. Live data will not be changed.';
  try{
   const response=await fetch('https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev/api/maintenance/backup',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
   const payload=await response.json().catch(()=>({}));
