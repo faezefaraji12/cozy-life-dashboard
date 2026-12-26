@@ -4272,90 +4272,69 @@ document.getElementById('resolveLifeDataConflict').onclick=async()=>{
  }
 };
 document.getElementById('applyApprovedLocalMerge').onclick=async()=>{
- const button=document.getElementById('applyApprovedLocalMerge'),status=document.getElementById('approvedLocalMergeStatus');
- const token=localStorage.getItem('cozy-cloud-session');
- const API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
- const lifeKey='cozy-life-data-v2';
- const editorKeys=['cozy-dashboard-visual-editor-v1','cozy-dashboard-visual-editor-default-v1'];
- const expected={
-  life:{local:true,cloud:false},
-  editor:{localX:35.67422245651027,localY:41.94635128408478,cloudX:81.72484244757347,cloudY:39.70653242271869}
+  const button=document.getElementById('applyApprovedLocalMerge'),status=document.getElementById('approvedLocalMergeStatus');
+  const token=localStorage.getItem('cozy-cloud-session');
+  const API='https://cozy-life-cloud-api.faeze-faraji79-f51.workers.dev';
+  const keys=['cozy-life-data-v2','cozy-health-planner-v1'];
+  if(!token){status.textContent='Cloud session missing. Nothing was changed.';return}
+  let localValues={};
+  try{
+   for(const key of keys){
+    const raw=localStorage.getItem(key);
+    if(typeof raw!=='string')throw new Error('Local record missing: '+key);
+    JSON.parse(raw);
+    localValues[key]=raw;
+   }
+  }catch(error){status.textContent='Pre-check failed: '+error.message+'. Nothing was changed.';return}
+  const life=JSON.parse(localValues[keys[0]]);
+  const health=JSON.parse(localValues[keys[1]]);
+  const questCount=life?.days?.['2026-12-26']?.questItems?.length;
+  const vitaminCount=Array.isArray(health?.vitamins)?health.vitamins.length:0;
+  if(!confirm('APPROVED LOCAL-VERSION RESOLUTION\n\nA fresh full cloud backup will be created and verified first. Then ONLY these two cloud records will be replaced with the exact local versions captured now:\n\n• Life Data ('+localValues[keys[0]].length.toLocaleString()+' characters; 2026-12-26 quest items: '+(Number.isInteger(questCount)?questCount:'not available')+')\n• Health Planner ('+localValues[keys[1]].length.toLocaleString()+' characters; vitamins: '+vitaminCount+')\n\nAll other cloud records and all local records will remain untouched. If either record changes while this runs, the operation will stop safely. Continue?'))return;
+  button.disabled=true;button.textContent='Creating verified backup…';
+  status.textContent='Creating a fresh full cloud backup. No dashboard records have been changed yet.';
+  let backupId='',updated=[];
+  try{
+   const backupResponse=await fetch(API+'/api/maintenance/backup',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+   const backup=await backupResponse.json().catch(()=>({}));
+   if(!backupResponse.ok||!backup.ok||backup.verified!==true||!backup.backupId)throw new Error(backup.error||('Backup was not verified (HTTP '+backupResponse.status+')'));
+   backupId=backup.backupId;
+   localStorage.setItem('cozy-cloud-maintenance-backup-id',backupId);
+   status.textContent='✓ Full cloud backup verified. Reading current cloud revisions…';
+   const read=async()=>{
+    const response=await fetch(API+'/api/state',{headers:{'Authorization':'Bearer '+token}});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok||!payload.ok)throw new Error(payload.error||('Cloud read failed (HTTP '+response.status+')'));
+    return payload.items||{};
+   };
+   const cloud=await read();
+   for(const key of keys){
+    if(typeof cloud[key]?.value!=='string')throw new Error('Cloud record missing: '+key+'. No records were changed.');
+    if(typeof cloud[key]?.revision!=='string'||!cloud[key].revision)throw new Error('Cloud revision missing for '+key+'. No records were changed.');
+   }
+   for(const key of keys){
+    if(localStorage.getItem(key)!==localValues[key])throw new Error('Local record changed during backup for '+key+'. No records were changed.');
+   }
+   for(const key of keys){
+    if(localStorage.getItem(key)!==localValues[key])throw new Error('Local record changed before upload for '+key+'.');
+    const response=await fetch(API+'/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,value:localValues[key],expectedRevision:cloud[key].revision})});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok||!payload.ok)throw new Error((payload.error||('HTTP '+response.status))+' while updating '+key+'.');
+    updated.push(key);
+   }
+   const verified=await read();
+   const failed=keys.filter(key=>verified[key]?.value!==localValues[key]);
+   if(failed.length)throw new Error('Post-upload verification failed for: '+failed.join(', ')+'.');
+   if(window.cozyCloudSync)window.cozyCloudSync.ready=false;
+   status.textContent='✓ Both approved local records are now verified in Cloud. No other records or local data were changed. Full backup: '+backupId+'. Reloading to reconnect sync…';
+   button.textContent='✓ Two local records merged and verified';
+   setTimeout(()=>location.reload(),1200);
+  }catch(error){
+   const partial=updated.length?' One record may already have been updated ('+updated.join(', ')+'); do not retry until comparing again.':' No dashboard records were updated.';
+   status.textContent='Stopped: '+error.message+'. Verified backup'+(backupId?' '+backupId:'')+' is preserved.'+partial;
+   button.disabled=false;button.textContent='Retry approved local merge';
+  }
  };
- if(!token){status.textContent='Cloud session missing. Nothing was changed.';return}
- const parseLocal=key=>{
-  const raw=localStorage.getItem(key);
-  if(typeof raw!=='string')throw new Error('Local record missing: '+key);
-  return JSON.parse(raw);
- };
- let localLife,localEditors={};
- try{
-  localLife=parseLocal(lifeKey);
-  editorKeys.forEach(key=>localEditors[key]=parseLocal(key));
- }catch(error){status.textContent='Pre-check failed: '+error.message+'. Nothing was changed.';return}
- const localDone=localLife?.smartPlanner?.tasks?.[0]?.doneSegments?.[0];
- if(localDone!==expected.life.local){status.textContent='Stopped safely: the local task value no longer matches the approved value (expected true). No data was changed.';return}
- for(const key of editorKeys){
-  const sticker=localEditors[key]?.stickers?.[5];
-  if(!sticker||sticker.x!==expected.editor.localX||sticker.y!==expected.editor.localY){
-   status.textContent='Stopped safely: local sticker coordinates changed in '+key+'. No data was changed.';return;
-  }
- }
- if(!confirm('TARGETED MERGE · LOCAL VALUES\n\nA new verified cloud backup will be created first. Then only these values will be copied from this device to the cloud:\n\n• Smart Day Planner task segment: false → true\n• Sticker #6 position in both editor records: x 81.72 → 35.67 and y 39.71 → 41.95\n\nAll other fields in these three cloud records will be preserved. No other records or local data will be changed. Continue?'))return;
- button.disabled=true;button.textContent='Creating verified backup…';
- status.textContent='Creating a fresh full cloud backup. No dashboard records have been changed yet.';
- let backupId='';
- try{
-  const backupResponse=await fetch(API+'/api/maintenance/backup',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
-  const backup=await backupResponse.json().catch(()=>({}));
-  if(!backupResponse.ok||!backup.ok||backup.verified!==true||!backup.backupId)throw new Error(backup.error||('Backup was not verified (HTTP '+backupResponse.status+')'));
-  backupId=backup.backupId;
-  localStorage.setItem('cozy-cloud-maintenance-backup-id',backupId);
-  status.textContent='✓ Backup verified ('+backup.rowCount+' records). Checking exact cloud values before applying the three approved changes…';
-  const read=async()=>{
-   const response=await fetch(API+'/api/state',{headers:{'Authorization':'Bearer '+token}});
-   const payload=await response.json().catch(()=>({}));
-   if(!response.ok||!payload.ok)throw new Error(payload.error||('Cloud read failed (HTTP '+response.status+')'));
-   return payload.items||{};
-  };
-  const cloud=await read();
-  const lifeRaw=cloud[lifeKey]?.value;
-  if(typeof lifeRaw!=='string')throw new Error('Cloud Life Data record is missing.');
-  const cloudLife=JSON.parse(lifeRaw);
-  if(cloudLife?.smartPlanner?.tasks?.[0]?.doneSegments?.[0]!==expected.life.cloud)throw new Error('Cloud task value changed since comparison. Stopped without modifying records.');
-  const patchedLife=JSON.parse(lifeRaw);
-  patchedLife.smartPlanner.tasks[0].doneSegments[0]=expected.life.local;
-  const uploads=[{key:lifeKey,value:JSON.stringify(patchedLife)}];
-  for(const key of editorKeys){
-   const raw=cloud[key]?.value;
-   if(typeof raw!=='string')throw new Error('Cloud editor record is missing: '+key);
-   const parsed=JSON.parse(raw);
-   const sticker=parsed?.stickers?.[5];
-   if(!sticker||sticker.x!==expected.editor.cloudX||sticker.y!==expected.editor.cloudY)throw new Error('Cloud sticker coordinates changed since comparison in '+key+'. Stopped without modifying records.');
-   const patched=JSON.parse(raw);
-   patched.stickers[5].x=expected.editor.localX;
-   patched.stickers[5].y=expected.editor.localY;
-   uploads.push({key,value:JSON.stringify(patched)});
-  }
-  for(const item of uploads){
-   const response=await fetch(API+'/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...item,expectedRevision:cloud[item.key]?.revision??null})});
-   const payload=await response.json().catch(()=>({}));
-   if(!response.ok||!payload.ok)throw new Error((payload.error||('HTTP '+response.status))+' while updating '+item.key+'. The verified backup is preserved.');
-  }
-  const verified=await read();
-  const checkLife=JSON.parse(verified[lifeKey]?.value||'null');
-  if(checkLife?.smartPlanner?.tasks?.[0]?.doneSegments?.[0]!==true)throw new Error('Task value verification failed.');
-  for(const key of editorKeys){
-   const check=JSON.parse(verified[key]?.value||'null')?.stickers?.[5];
-   if(check?.x!==expected.editor.localX||check?.y!==expected.editor.localY)throw new Error('Sticker verification failed in '+key+'.');
-  }
-  status.textContent='✓ Targeted merge verified. Only the approved task checkbox and sticker coordinates were changed in cloud. All other fields were preserved. Backup: '+backupId+'. Reloading to reconnect sync…';
-  button.textContent='✓ Approved values merged';
-  setTimeout(()=>location.reload(),1200);
- }catch(error){
-  status.textContent='Stopped: '+error.message+' Verified backup'+(backupId?' '+backupId:'')+' is preserved. If an upload partially completed, do not retry yet; compare again first.';
-  button.disabled=false;button.textContent='Retry approved targeted merge';
- }
-};
 document.getElementById('importFile').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
  const reader=new FileReader();
