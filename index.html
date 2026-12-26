@@ -2170,7 +2170,7 @@ html[data-cozy-theme^="night"] .sp-timer-clock,html[data-cozy-theme^="night"] .s
 <section class="card" id="dailyHistoryControls" style="margin:14px 0;padding:13px 16px">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
   <div><div class="kicker">🗓️ DAILY HISTORY</div><strong id="dailyHistoryLabel">Today</strong><div class="sub" id="dailyHistoryHint">Review and update your habits and quests for a previous day.</div></div>
-  <div style="display:flex;align-items:center;gap:7px"><button class="mini" type="button" id="dailyPrevDate" aria-label="Previous day">←</button><input class="field" type="date" id="dailyDatePicker" style="width:auto;min-width:145px" aria-label="Choose a day"><button class="mini" type="button" id="dailyNextDate" aria-label="Next day">→</button></div>
+  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><button class="mini" type="button" id="dailyPrevDate" aria-label="روز قبل">←</button><select class="field" id="dailyJalaliDay" aria-label="روز" style="width:72px"></select><select class="field" id="dailyJalaliMonth" aria-label="ماه" style="width:112px"></select><select class="field" id="dailyJalaliYear" aria-label="سال" style="width:82px"></select><button class="mini" type="button" id="dailyNextDate" aria-label="روز بعد">→</button></div>
  </div>
 </section>
 <div class="columns"><section class="card"><div id="habits"></div><div class="bar"><span id="habitBar" style="width:0%"></span></div><div class="actions" style="margin-top:12px"><button class="btn alt" id="saveHabits" type="button">Save today’s habits to cloud</button></div><div class="photo-slot" id="habitPhoto"><div class="photo-placeholder">🪴 Add a photo to your Habit Garden</div><div class="photo-actions"><button class="mini" data-photo="habit">＋ Add / change</button></div></div></section>
@@ -2892,6 +2892,12 @@ function dayForKey(key){
  habitNames.forEach(n=>{if(typeof entry.habits[n]!=='boolean')entry.habits[n]=false});
  return entry;
 }
+const jalaliMonthNames=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const jalaliPartsFormatter=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
+function jalaliPartsForISO(iso){const p=jalaliPartsFormatter.formatToParts(new Date(iso+'T12:00:00Z')),o={};p.forEach(x=>{if(['year','month','day'].includes(x.type))o[x.type]=Number(x.value)});return {y:o.year,m:o.month,d:o.day}}
+function jalaliISOMap(){const map={},start=new Date();start.setUTCFullYear(start.getUTCFullYear()-7,0,1);start.setUTCHours(12,0,0,0);const end=new Date(todayKey()+'T12:00:00Z');for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+1)){const iso=d.toISOString().slice(0,10),p=jalaliPartsForISO(iso);map[p.y+'-'+p.m+'-'+p.d]=iso}return map}
+function renderJalaliDatePicker(){const dayEl=document.getElementById('dailyJalaliDay'),monthEl=document.getElementById('dailyJalaliMonth'),yearEl=document.getElementById('dailyJalaliYear');if(!dayEl||!monthEl||!yearEl)return;const map=jalaliISOMap(),selected=jalaliPartsForISO(dailyViewingDate),years=[...new Set(Object.keys(map).map(k=>Number(k.split('-')[0])))].sort((a,b)=>b-a);yearEl.innerHTML=years.map(y=>'<option value="'+y+'">'+new Intl.NumberFormat('fa-IR').format(y)+'</option>').join('');monthEl.innerHTML=jalaliMonthNames.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');yearEl.value=String(selected.y);monthEl.value=String(selected.m);const days=Object.keys(map).map(k=>k.split('-').map(Number)).filter(a=>a[0]===selected.y&&a[1]===selected.m).map(a=>a[2]).sort((a,b)=>a-b);dayEl.innerHTML=days.map(d=>'<option value="'+d+'">'+new Intl.NumberFormat('fa-IR').format(d)+'</option>').join('');dayEl.value=String(selected.d)}
+function applyJalaliDatePicker(){const dayEl=document.getElementById('dailyJalaliDay'),monthEl=document.getElementById('dailyJalaliMonth'),yearEl=document.getElementById('dailyJalaliYear');if(!dayEl||!monthEl||!yearEl)return;const iso=jalaliISOMap()[yearEl.value+'-'+monthEl.value+'-'+dayEl.value];if(iso&&iso<=todayKey()){dailyViewingDate=iso;render()}else renderJalaliDatePicker()}
 function shiftDailyViewingDate(delta){
  const d=new Date(dailyViewingDate+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+delta);
  const next=d.toISOString().slice(0,10);if(next<=todayKey()){dailyViewingDate=next;render()}
@@ -3426,8 +3432,8 @@ function render(){
 restoreQuestSubtaskBackup();
 renderCozyDailyFact();renderCozyFactBanner();
 let d=dayForKey(dailyViewingDate),t={h:dayHabitNames(dailyViewingDate).filter(name=>d.habits[name]===true).length,q:d.quests.filter(Boolean).length},all=dayHabitNames(dailyViewingDate).length,p=Math.round(t.h/(all||1)*100),xp=(cloudLifetimeXP===null?totalXP():cloudLifetimeXP+(totalXP()-(cloudLocalXPBaseline??totalXP())))+cloudGoalXP,thresholds=[0,50,150,300,500,750,1000],lvl=thresholds.filter(v=>xp>=v).length,base=thresholds[Math.max(0,lvl-1)],next=thresholds[lvl]||1000,rem=Math.max(0,xp-base),span=Math.max(1,next-base),fill=xp>=1000?100:Math.round(rem/span*100);
-const isPastDay=dailyViewingDate<todayKey(),historyPicker=document.getElementById('dailyDatePicker'),historyLabel=document.getElementById('dailyHistoryLabel'),historyHint=document.getElementById('dailyHistoryHint');
-if(historyPicker){historyPicker.value=dailyViewingDate;historyPicker.max=todayKey()}
+const isPastDay=dailyViewingDate<todayKey(),historyLabel=document.getElementById('dailyHistoryLabel'),historyHint=document.getElementById('dailyHistoryHint');
+renderJalaliDatePicker();
 if(historyLabel)historyLabel.textContent=dailyViewingDate===todayKey()?'Today':new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(dailyViewingDate+'T12:00:00'));
 if(historyHint)historyHint.textContent=isPastDay?'Editing a previous day · changes are saved to that date only.':'Choose a previous date to update its checkboxes.';
 const nextHistory=document.getElementById('dailyNextDate');if(nextHistory)nextHistory.disabled=!isPastDay;
@@ -3741,7 +3747,7 @@ document.addEventListener('change',async e=>{
   return;
  }
  if(e.target.dataset.flexPlan){const key=e.target.dataset.date,name=e.target.dataset.flexPlan;if(!data.days[key])data.days[key]={habits:{},quests:[],questItems:[]};const entry=data.days[key];entry.flexPlanned=Array.isArray(entry.flexPlanned)?entry.flexPlanned:[];if(e.target.checked&&!entry.flexPlanned.includes(name))entry.flexPlanned.push(name);if(!e.target.checked)entry.flexPlanned=entry.flexPlanned.filter(x=>x!==name);try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data));renderSixMonthTracker()}catch(_){alert('Could not save this day.')}return}
- if(e.target.id==='dailyDatePicker'){const value=e.target.value;if(/^\d{4}-\d{2}-\d{2}$/.test(value)&&value<=todayKey()){dailyViewingDate=value;render()}else{e.target.value=dailyViewingDate}return}
+ if(['dailyJalaliDay','dailyJalaliMonth','dailyJalaliYear'].includes(e.target.id)){applyJalaliDatePicker();return}
  let d=dayForKey(dailyViewingDate);
  if(e.target.dataset.habit){const name=e.target.dataset.habit;d.habits[name]=e.target.checked;if(journeyFlexibleHabits.includes(name)&&e.target.checked){d.flexPlanned=Array.isArray(d.flexPlanned)?d.flexPlanned:[];if(!d.flexPlanned.includes(name))d.flexPlanned.push(name)}save()}
  if(e.target.dataset.quest!==undefined){
