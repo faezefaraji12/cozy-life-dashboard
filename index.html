@@ -1240,6 +1240,31 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   };
   window.cozyCloudSync.flush=flush;
  }
+ function equivalentSyncValue(key,localValue,cloudValue){
+  if(localValue===cloudValue)return true;
+  if(key!=="cozy-life-data-v2"||typeof localValue!=="string"||typeof cloudValue!=="string")return false;
+  let localJson,cloudJson;
+  try{localJson=JSON.parse(localValue);cloudJson=JSON.parse(cloudValue)}catch(_){return false}
+  const same=(a,b,path)=>{
+   if(a===b)return true;
+   if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((value,index)=>same(value,b[index],path+"["+index+"]"));
+   if(a&&b&&typeof a==="object"&&typeof b==="object"&&!Array.isArray(a)&&!Array.isArray(b)){
+    const names=new Set([...Object.keys(a),...Object.keys(b)]);
+    for(const name of names){
+     const hasA=Object.prototype.hasOwnProperty.call(a,name),hasB=Object.prototype.hasOwnProperty.call(b,name);
+     if(!hasA||!hasB){
+      const other=hasA?a[name]:b[name];
+      if(name==="subtasks"&&/\\.days\\.[^.]+\\.questItems\\[\\d+\\]$/.test(path)&&Array.isArray(other)&&other.length===0)continue;
+      return false;
+     }
+     if(!same(a[name],b[name],path+"."+name))return false;
+    }
+    return true;
+   }
+   return false;
+  };
+  return same(localJson,cloudJson,key);
+ }
  async function syncWithToken(token){
   // Capture local state before the request; any edit during reconciliation becomes a conflict.
   const snapshot={};
@@ -1262,7 +1287,7 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   for(const [key,value] of Object.entries(snapshot)){
    if(Object.prototype.hasOwnProperty.call(conflicts,key))continue;
    if(Object.prototype.hasOwnProperty.call(cloud,key)){
-    if(cloud[key]?.value!==value)conflicts[key]=value;
+    if(!equivalentSyncValue(key,value,cloud[key]?.value))conflicts[key]=value;
    }else localOnly[key]=value;
   }
   if(Object.keys(conflicts).length){
@@ -1277,7 +1302,8 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
   let changed=0;
   for(const [key,item] of Object.entries(cloud)){
    if(!isStateKey(key)||typeof item?.value!=="string")continue;
-   if(localStorage.getItem(key)!==item.value){nativeSet.call(localStorage,key,item.value);changed++}
+   const localValue=localStorage.getItem(key);
+   if(localValue!==item.value&&!equivalentSyncValue(key,localValue,item.value)){nativeSet.call(localStorage,key,item.value);changed++}
   }
   // A local-only key is created with expectedRevision=null; a competing insert is rejected by D1.
   for(const [key,value] of Object.entries(localOnly))await send(token,key,value);
