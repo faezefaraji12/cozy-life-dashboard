@@ -3671,6 +3671,7 @@ function spTimerTick(){
  }
  const current=spTimerFind(spTimerState.eventKey);if(!current){spTimerState.running=false;spTimerRender();return}
  const left=spTimerState.endsAt-Date.now();
+ if(left<=0&&(current.type==='meal'||current.type==='break')){spTimerFinish();return}
  if(left<=0){spTimerState.mode='overtime';spTimerState.expired=false;spTimerState.remainingMs=0;spTimerState.endsAt=0;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=Date.now();spTimerState.overtimeLimitMs=spTimerOvertimeLimit(current)*60000;spTimerState.running=true;spTimerState.notice='Time exceeded · overtime is being borrowed from breaks and meals';spTimerSave();spTimerRender()}
  else spTimerRender();
 }
@@ -3688,7 +3689,7 @@ function spTimerRender(){
  state.textContent=spTimerState.expired?'TIME IS UP':spTimerState.mode==='overtime'?'EXTRA TIME':spTimerState.running?'FOCUS SESSION':event?'READY TO FOCUS':'PLANNER TIMER';
  clock.textContent=event?(spTimerState.mode==='overtime'?'-'+spTimerFormat(remaining):spTimerFormat(remaining)):'00:00';name.textContent=task?(event?.title||task.name):(event?.title||'All scheduled blocks completed');name.title=name.textContent;
  toggle.textContent=spTimerState.running?'Ⅱ Pause':'▶ Start';toggle.disabled=!event||spTimerState.expired;
- if(next)next.disabled=!events.length||events.length<2;
+ if(next){next.hidden=!!event&&(event.type==='meal'||event.type==='break');next.disabled=!events.length||events.length<2;}
  reset.disabled=!event&&!spTimerState.running&&!spTimerState.remainingMs;
  if(more)more.hidden=true;
  if(done)done.hidden=true;
