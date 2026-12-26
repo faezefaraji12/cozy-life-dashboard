@@ -3987,7 +3987,7 @@ document.getElementById('clearPhotos').onclick=()=>{
  }
 };
 const FULL_BACKUP_FORMAT='cozy-life-full-backup';
-const BACKUP_EXCLUDED_KEYS=new Set(['cozy-cloud-session','cozy-cloud-data']);
+const BACKUP_EXCLUDED_KEYS=new Set(['cozy-cloud-session','cozy-cloud-data','cozy-cloud-revisions-v1']);
 function collectLocalBackup(){
  const storage={};
  for(let i=0;i<localStorage.length;i++){
