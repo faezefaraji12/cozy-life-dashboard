@@ -3613,22 +3613,41 @@ function spTimerRebalance(current,extraMinutes){
  if(!current||!extra)return;
  const oldEnd=Number(current.end);
  current.end=oldEnd+extra;
+ const p=data.smartPlanner,start=spToMinutes(p.start);
  const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=oldEnd).sort((a,b)=>a.start-b.start);
- let cursor=current.end;
- events.forEach((e,index)=>{
-  const duration=Math.max(0,Number(e.end)-Number(e.start));
-  if(e.type==='meal'){
-   // Lunch and dinner stay at their originally planned clock times.
-   e.start=Number(e.start);e.end=e.start+duration;
-   cursor=Math.max(cursor,e.end);
+ const taskBlocks=events.filter(e=>e.type==='task').sort((a,b)=>{
+  const ta=p.tasks.find(t=>t.id===a.taskId),tb=p.tasks.find(t=>t.id===b.taskId);
+  const da=ta?.deadline?spToMinutes(ta.deadline):null,db=tb?.deadline?spToMinutes(tb.deadline):null;
+  const aa=da===null?Infinity:(start!==null&&da<start?da+1440:da),bb=db===null?Infinity:(start!==null&&db<start?db+1440:db);
+  return aa-bb||(Number(tb?.priority)||2)-(Number(ta?.priority)||2)||a.start-b.start;
+ });
+ let taskIndex=0,cursor=current.end;
+ events.forEach((slot,index)=>{
+  const slotDuration=Math.max(0,Number(slot.end)-Number(slot.start));
+  if(slot.type==='meal'){
+   slot.start=Number(slot.start);slot.end=slot.start+slotDuration;
+   cursor=Math.max(cursor,slot.end);
    return;
   }
-  let nextStart=Math.max(Number(e.start)+extra,cursor);
-  const nextMeal=events.slice(index+1).find(x=>x.type==='meal'&&Number(x.start)>=nextStart&&Number(x.start)<nextStart+duration);
-  if(nextMeal)nextStart=Number(nextMeal.end);
-  e.start=nextStart;e.end=nextStart+duration;cursor=e.end;
+  const replacement=slot.type==='task'?(taskBlocks[taskIndex++]||slot):slot;
+  const duration=Math.max(0,Number(replacement.end)-Number(replacement.start));
+  let nextStart=Math.max(Number(slot.start)+extra,cursor);
+  if(slot.type==='task'||slot.type==='break'){
+   const nextMeal=events.slice(index+1).find(x=>x.type==='meal'&&Number(x.start)>=nextStart&&Number(x.start)<nextStart+duration);
+   if(nextMeal)nextStart=Number(nextMeal.end);
+  }
+  if(replacement!==slot){
+   const timerId=slot.timerId;
+   Object.assign(slot,replacement);slot.timerId=timerId;
+  }
+  slot.start=nextStart;slot.end=nextStart+duration;cursor=slot.end;
+  if(slot.type==='task'){
+   const task=p.tasks.find(t=>t.id===slot.taskId),deadline=task?.deadline?spToMinutes(task.deadline):null;
+   const deadlineAt=deadline===null?null:(start!==null&&deadline<start?deadline+1440:deadline);
+   slot.deadlineLate=deadlineAt!==null&&slot.end>deadlineAt;
+  }
  });
- const p=data.smartPlanner,start=spToMinutes(p.start),end=spToMinutes(p.end);
+ const end=spToMinutes(p.end);
  if(end!==null){let dayEnd=end;if(start!==null&&dayEnd<=start)dayEnd+=1440;const lastEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),current.end);p.end=spClock(Math.max(dayEnd,lastEnd))}
 }
 function spTimerOvertimeLimit(event){
@@ -3729,7 +3748,7 @@ function renderSmartPlanner(){
  list.innerHTML=p.tasks.length?p.tasks.map(t=>'<div class="sp-task-row" draggable="true" data-sp-drag-task="'+esc(t.id)+'"><span class="sp-drag-grip" aria-hidden="true" title="Drag to reorder">⠿</span><div class="sp-task-main"><strong>'+esc(t.name)+'</strong><div class="sp-task-meta">'+spDuration(t.duration)+' · '+({1:'Low',2:'Normal',3:'High'}[t.priority]||'Normal')+' priority'+(t.deadline?' · Finish by '+esc(t.deadline):'')+(t.split?' · Can be split':' · One block')+'</div>'+(p.schedule.some(x=>x.type==='task'&&x.taskId===t.id)?'<span class="sp-task-progress">'+p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id&&!!(t.doneSegments||[])[Number(x.segmentIndex)||0]).length+' / '+p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id).length+' parts done</span>':'<span class="sp-task-progress">Build schedule to track parts</span>')+'</div><div>'+(t.sentToQuest?'<span class="sp-sent-tag">✓ In Daily Quests</span>':'<button type="button" class="mini" data-sp-add="'+esc(t.id)+'">＋ 1 XP Quest</button>')+' <button type="button" class="mini quest-delete" data-sp-remove="'+esc(t.id)+'">×</button></div></div>').join(''):'<div class="sub">No tasks added yet. Add the things you need to get done.</div>';
  if(!p.schedule.length){timeline.innerHTML='';status.textContent=p.tasks.length?'Your tasks are ready. Build your schedule when you are ready.':'Add your tasks, choose your time window, then build your schedule.';return}
  const items=[...p.schedule].sort((a,b)=>a.start-b.start);
- timeline.innerHTML=items.map((e,i)=>{const task=e.type==='task'?p.tasks.find(t=>t.id===e.taskId):null;return '<div class="sp-time-row '+e.type+'"><div class="sp-time-range">'+spClock(e.start)+'<br>—<br>'+spClock(e.end)+'</div><div class="sp-time-content"><strong>'+esc(e.title)+'</strong><small>'+spDuration(e.end-e.start)+(e.deadlineLate?' · <span class="sp-unscheduled">Past deadline</span>':'')+'</small>'+(task?'<div class="sp-row-tools"><label class="sp-done-label"><input type="checkbox" data-sp-segment-done="'+esc(task.id)+'" data-sp-segment-index="'+Number(e.segmentIndex||0)+'" '+((task.doneSegments||[])[Number(e.segmentIndex||0)]?'checked':'')+'> Done</label>'+(e.firstSegment&&!task.sentToQuest?'<button type="button" class="mini" data-sp-add="'+esc(task.id)+'">＋ Add to Daily Quests · 1 XP</button>':'')+'</div>':'')+'</div></div>'}).join('');
+ timeline.innerHTML=items.map((e,i)=>{const task=e.type==='task'?p.tasks.find(t=>t.id===e.taskId):null;return '<div class="sp-time-row '+e.type+'"><div class="sp-time-range">'+spClock(e.start)+'<br>—<br>'+spClock(e.end)+'</div><div class="sp-time-content"><strong>'+esc(e.title)+'</strong><small>'+spDuration(e.end-e.start)+(e.deadlineLate?' · <span class="sp-unscheduled">Deadline at risk</span>':'')+'</small>'+(task?'<div class="sp-row-tools"><label class="sp-done-label"><input type="checkbox" data-sp-segment-done="'+esc(task.id)+'" data-sp-segment-index="'+Number(e.segmentIndex||0)+'" '+((task.doneSegments||[])[Number(e.segmentIndex||0)]?'checked':'')+'> Done</label>'+(e.firstSegment&&!task.sentToQuest?'<button type="button" class="mini" data-sp-add="'+esc(task.id)+'">＋ Add to Daily Quests · 1 XP</button>':'')+'</div>':'')+'</div></div>'}).join('');
  const unscheduled=(p.unscheduled||[]).map(id=>p.tasks.find(t=>t.id===id)).filter(Boolean);
  status.textContent=(p.schedule.length?'✓ Schedule built · ':'')+(unscheduled.length?unscheduled.length+' task(s) could not fit in the selected time window. Increase the window, shorten tasks or allow splitting.':'All tasks fit in your day.');
  spTimerRender();
