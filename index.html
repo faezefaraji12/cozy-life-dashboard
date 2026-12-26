@@ -3578,6 +3578,11 @@ function spScheduleBaseDate(){
  const parts=key.split('-').map(Number);
  return new Date(parts[0],parts[1]-1,parts[2]);
 }
+function spScheduleEventStartMs(event){
+ const p=data.smartPlanner||{},base=spScheduleBaseDate(),start=spToMinutes(p.start)||0;
+ let minute=Number(event.start);if(minute<start)minute+=1440;
+ return new Date(base.getFullYear(),base.getMonth(),base.getDate(),0,minute,0,0).getTime();
+}
 function spScheduleEventEndMs(event){
  const p=data.smartPlanner||{},base=spScheduleBaseDate(),start=spToMinutes(p.start)||0;
  let minute=Number(event.end);if(minute<start)minute+=1440;
@@ -3585,39 +3590,48 @@ function spScheduleEventEndMs(event){
 }
 function spTimerRecoverBySystemClock(){
  if(spTimerState.systemClockRecoveryDone)return;
- const p=data.smartPlanner||{},events=spTimerEnsureIds();
- if(!events.length||!spTimerState.running){spTimerState.systemClockRecoveryDone=true;return;}
+ const all=spTimerEnsureIds();
+ if(!all.length||!spTimerState.running){spTimerState.systemClockRecoveryDone=true;return}
  spTimerState.systemClockRecoveryDone=true;
- const now=Date.now();
- spScheduleBaseDate();
+ const now=Date.now(),savedKey=spTimerState.eventKey;
  spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
- // Meals that ended before the current system time are history, never active timer blocks.
- events.filter(e=>e.type==='meal'&&spScheduleEventEndMs(e)<=now).forEach(e=>{
-  const key=spTimerEventKey(e);if(!spTimerState.completedKeys.includes(key))spTimerState.completedKeys.push(key);
- });
- // Recover overdue task blocks in schedule order. Each overdue block gets its own real elapsed time.
+ spTimerState.skippedKeys=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
+ let current=spTimerFind(savedKey),pending=spTimerEvents();
+ if(!current||!pending.some(e=>spTimerEventKey(e)===savedKey)||
+    (current.type!=='task'&&pending.some(e=>e.type==='task'&&Number(e.start)<Number(current.start)))){
+  current=pending[0]||null;
+ }
  let guard=0;
- while(guard++<Math.min(30,events.length+2)){
-  const pending=spTimerEvents().filter(e=>e.type==='task').sort((a,b)=>a.start-b.start);
-  if(!pending.length)break;
-  const candidate=pending[0],endMs=spScheduleEventEndMs(candidate);
-  if(endMs>now){
-   const startMinutes=Number(candidate.start),base=spScheduleBaseDate(),plannerStart=spToMinutes(p.start)||0;
-   let minute=startMinutes;if(minute<plannerStart)minute+=1440;
-   const startMs=new Date(base.getFullYear(),base.getMonth(),base.getDate(),0,minute,0,0).getTime();
-   if(startMs<=now){
-    spTimerState.eventKey=spTimerEventKey(candidate);spTimerState.mode='countdown';spTimerState.remainingMs=Math.max(0,endMs-now);spTimerState.endsAt=endMs;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=0;spTimerState.overtimeLimitMs=0;
-   }else{
-    spTimerSetEvent(candidate,false);
+ while(current&&guard++<Math.min(60,all.length+3)){
+  const key=spTimerEventKey(current);
+  if(!spTimerEvents().some(e=>spTimerEventKey(e)===key)){current=spTimerEvents()[0]||null;continue}
+  let startMs=spScheduleEventStartMs(current),endMs=spScheduleEventEndMs(current);
+  if(key===savedKey&&spTimerState.mode==='overtime'&&Number(spTimerState.overtimeStartedAt)>0)endMs=Number(spTimerState.overtimeStartedAt);
+  else if(key===savedKey&&spTimerState.mode!=='overtime'&&Number(spTimerState.endsAt)>0)endMs=Number(spTimerState.endsAt);
+  if(current.type==='meal'||current.type==='break'){
+   if(endMs<=now){
+    if(!spTimerState.completedKeys.includes(key))spTimerState.completedKeys.push(key);
+    current=spTimerEvents()[0]||null;continue;
    }
+   if(startMs<=now){
+    spTimerState.eventKey=key;spTimerState.mode='countdown';spTimerState.remainingMs=Math.max(0,endMs-now);spTimerState.endsAt=endMs;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=0;spTimerState.overtimeLimitMs=0;spTimerState.running=true;break;
+   }
+   spTimerSetEvent(current,false);break;
+  }
+  if(endMs>now){
+   if(startMs<=now){
+    spTimerState.eventKey=key;spTimerState.mode='countdown';spTimerState.remainingMs=Math.max(0,endMs-now);spTimerState.endsAt=endMs;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=0;spTimerState.overtimeLimitMs=0;spTimerState.running=true;
+   }else spTimerSetEvent(current,false);
    break;
   }
-  const elapsed=now-endMs;
-  spTimerState.eventKey=spTimerEventKey(candidate);spTimerState.mode='overtime';spTimerState.overtimeStartedAt=endMs;spTimerState.overtimeMs=elapsed;spTimerState.remainingMs=0;spTimerState.endsAt=0;spTimerState.running=true;
-  spTimerState.overtimeLimitMs=spTimerOvertimeLimit(candidate)*60000;
+  const elapsed=Math.max(0,now-endMs);
+  spTimerState.eventKey=key;spTimerState.mode='overtime';spTimerState.overtimeStartedAt=endMs;spTimerState.overtimeMs=elapsed;spTimerState.remainingMs=0;spTimerState.endsAt=0;spTimerState.running=true;
+  spTimerState.overtimeLimitMs=spTimerOvertimeLimit(current)*60000;
   if(elapsed<Number(spTimerState.overtimeLimitMs||0))break;
   spTimerAutoSkip();
+  current=spTimerFind(spTimerState.eventKey)||spTimerEvents()[0]||null;
  }
+ if(!current&&!spTimerEvents().length){spTimerState.running=false;spTimerState.eventKey=null}
  spTimerSave();
 }
 function spTimerEnsureIds(){
@@ -3627,11 +3641,12 @@ function spTimerEnsureIds(){
  return events;
 }
 function spTimerEvents(){
- const p=data.smartPlanner||{},completed=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
+ const p=data.smartPlanner||{},completed=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[],skipped=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
  return spTimerEnsureIds().filter(e=>{
-  if(e.type==='task'){const t=p.tasks.find(x=>x.id===e.taskId);return !!t&&!((t.doneSegments||[])[Number(e.segmentIndex)||0])&&!((spTimerState.skippedKeys||[]).includes(spTimerEventKey(e)))}
-  return !completed.includes(e.timerId)&&!((spTimerState.skippedKeys||[]).includes(spTimerEventKey(e)));
- }).sort((a,b)=>a.start-b.start);
+  const key=spTimerEventKey(e);
+  if(e.type==='task'){const t=p.tasks.find(x=>x.id===e.taskId);return !!t&&!e.timerOverflow&&!((t.doneSegments||[])[Number(e.segmentIndex)||0])&&!skipped.includes(key)}
+  return !completed.includes(key)&&!skipped.includes(key);
+ }).sort((a,b)=>Number(a.start)-Number(b.start)||Number(a.end)-Number(b.end));
 }
 function spTimerEventKey(e){return e?(e.timerId||(e.type==='task'?'task|'+e.taskId+'|'+(Number(e.segmentIndex)||0):e.type+'|'+e.start+'|'+e.title)):null}
 function spTimerFind(key){return spTimerEnsureIds().find(e=>spTimerEventKey(e)===key)||null}
@@ -3641,23 +3656,41 @@ function spTimerReset(){spTimerState={eventKey:null,remainingMs:0,endsAt:0,runni
 function spTimerSetEvent(event,run){
  const completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
  const skippedKeys=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
- const task=event&&data.smartPlanner.tasks.find(t=>t.id===event.taskId);
- if(!event){spTimerState={...spTimerState,eventKey:null,remainingMs:0,endsAt:0,running:false,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,completedKeys,skippedKeys,overtimeLimitMs:0,notice:'You reached the end of your schedule.'};spTimerSave();spTimerRender();return}
+ const recoveryDone=!!spTimerState.systemClockRecoveryDone;
+ if(!event){spTimerState={...spTimerState,eventKey:null,remainingMs:0,endsAt:0,running:false,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,completedKeys,skippedKeys,overtimeLimitMs:0,notice:'You reached the end of your schedule.',systemClockRecoveryDone:recoveryDone};spTimerSave();spTimerRender();return}
  const duration=Math.max(1,(Number(event.end)-Number(event.start))*60000);
- spTimerState={...spTimerState,eventKey:spTimerEventKey(event),remainingMs:duration,endsAt:run?Date.now()+duration:0,running:!!run,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,completedKeys,skippedKeys,overtimeLimitMs:0,notice:''};
+ spTimerState={...spTimerState,eventKey:spTimerEventKey(event),remainingMs:duration,endsAt:run?Date.now()+duration:0,running:!!run,mode:'countdown',expired:false,overtimeMs:0,overtimeStartedAt:0,completedKeys,skippedKeys,overtimeLimitMs:0,notice:'',systemClockRecoveryDone:recoveryDone};
  spTimerSave();spTimerRender();
 }
-function spTimerNext(){if(spTimerFind(spTimerState.eventKey)){spTimerFinish();return}const events=spTimerEvents();if(events.length)spTimerSetEvent(events[0],true);else spTimerSetEvent(null,false)}
+function spTimerNext(){
+ const event=spTimerFind(spTimerState.eventKey);
+ if(!event){const next=spTimerEvents()[0]||null;spTimerSetEvent(next,!!next);return}
+ if(event.type==='task'){
+  const extra=spTimerState.mode==='overtime'?Math.max(0,Math.ceil((Number(spTimerState.running?Date.now()-spTimerState.overtimeStartedAt:spTimerState.overtimeMs)||0)/60000)):0;
+  spTimerState.skippedKeys=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
+  const key=spTimerEventKey(event);if(!spTimerState.skippedKeys.includes(key))spTimerState.skippedKeys.push(key);
+  if(extra)spTimerRebalance(event,extra);
+ }else{
+  spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
+  const key=spTimerEventKey(event);if(!spTimerState.completedKeys.includes(key))spTimerState.completedKeys.push(key);
+ }
+ save();
+ const next=spTimerEvents()[0]||null;
+ spTimerSetEvent(next,!!next);
+ spTimerState.notice=next?'Skipped without marking done · Next: '+(next.type==='task'?(data.smartPlanner.tasks.find(t=>t.id===next.taskId)?.name||'Task'):next.title):'No remaining scheduled blocks.';
+ spTimerSave();spTimerRender();renderSmartPlanner();
+}
 function spTimerToggle(){
  const events=spTimerEvents();if(!events.length){spTimerState.notice='Build a schedule with at least one task.';spTimerRender();return}
  if(spTimerState.expired){spTimerRender();return}
+ if(spTimerState.running&&spTimerState.mode!=='overtime'&&spTimerState.endsAt&&spTimerState.endsAt<=Date.now())spTimerTick();
  if(spTimerState.running){
   if(spTimerState.mode==='overtime')spTimerState.overtimeMs=Math.max(0,Date.now()-spTimerState.overtimeStartedAt);
   else spTimerState.remainingMs=Math.max(0,spTimerState.endsAt-Date.now());
   spTimerState.running=false;spTimerState.endsAt=0;spTimerState.overtimeStartedAt=0;
  }else{
   let current=spTimerFind(spTimerState.eventKey);
-  if(!current||!events.some(e=>spTimerEventKey(e)===spTimerState.eventKey)){current=events[0];spTimerState.eventKey=spTimerEventKey(current);spTimerState.remainingMs=Math.max(1,(current.end-current.start)*60000)}
+  if(!current||!spTimerEvents().some(e=>spTimerEventKey(e)===spTimerState.eventKey)){current=spTimerEvents()[0];spTimerState.eventKey=spTimerEventKey(current);spTimerState.remainingMs=Math.max(1,(current.end-current.start)*60000)}
   if(spTimerState.mode==='overtime'){spTimerState.overtimeStartedAt=Date.now()-(Number(spTimerState.overtimeMs)||0)}
   else{if(!spTimerState.remainingMs)spTimerState.remainingMs=Math.max(1,(current.end-current.start)*60000);spTimerState.endsAt=Date.now()+spTimerState.remainingMs}
   spTimerState.running=true;spTimerState.notice='';
@@ -3667,19 +3700,21 @@ function spTimerToggle(){
 function spTimerRebalance(current,extraMinutes){
  const extra=Math.max(0,Math.ceil(Number(extraMinutes)||0));
  if(!current||!extra)return;
- const p=data.smartPlanner,start=spToMinutes(p.start),originalEnd=spToMinutes(p.end);
- let selectedEnd=originalEnd===null?null:originalEnd;
- if(selectedEnd!==null&&start!==null&&selectedEnd<=start)selectedEnd+=1440;
+ const p=data.smartPlanner,start=spToMinutes(p.start),rawEnd=spToMinutes(p.end);
+ let selectedEnd=Number(p.scheduleBaseEnd);
+ if(!Number.isFinite(selectedEnd)){
+  let currentEnd=rawEnd===null?null:rawEnd;
+  if(currentEnd!==null&&start!==null&&currentEnd<=start)currentEnd+=1440;
+  selectedEnd=currentEnd===null?null:Math.max(start===null?0:start,currentEnd-Math.max(0,Number(p.scheduleExtendedMinutes)||0));
+  if(selectedEnd!==null)p.scheduleBaseEnd=selectedEnd;
+ }
  const maxEnd=selectedEnd===null?null:selectedEnd+30;
- const oldEnd=Number(current.end);
- current.end=oldEnd+extra;
+ const oldEnd=Number(current.end);current.end=oldEnd+extra;
  const completed=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
  const skipped=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
  p.unscheduled=Array.isArray(p.unscheduled)?p.unscheduled:[];
- // Include every later block, even if it originally overlaps the current task.
- // Otherwise a task such as Resume 2 (23:40–00:30) is left behind when
- // the preceding task is extended past its original end (00:26).
- const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=Number(current.start)).sort((a,b)=>Number(a.start)-Number(b.start));
+ const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=Number(current.start)).sort((a,b)=>Number(a.start)-Number(b.start)||Number(a.end)-Number(b.end));
+ events.forEach(e=>{if(e.type==='task')e.timerOverflow=false});
  let cursor=current.end,breaksUsed=0;
  events.forEach(event=>{
   const originalStart=Number(event.start),duration=Math.max(0,Number(event.end)-originalStart);
@@ -3693,8 +3728,7 @@ function spTimerRebalance(current,extraMinutes){
     const mealKey=spTimerEventKey(event);if(!spTimerState.completedKeys.includes(mealKey))spTimerState.completedKeys.push(mealKey);
     return;
    }
-   cursor=Math.max(cursor,event.end);
-   return;
+   cursor=Math.max(cursor,event.end);return;
   }
   if(isDone){cursor=Math.max(cursor,Number(event.end));return}
   let nextStart=Math.max(originalStart,cursor),nextDuration=duration;
@@ -3706,11 +3740,10 @@ function spTimerRebalance(current,extraMinutes){
     spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
     const breakKey=spTimerEventKey(event);if(!spTimerState.completedKeys.includes(breakKey))spTimerState.completedKeys.push(breakKey);
    }
-   cursor=event.end;
-   return;
+   cursor=event.end;return;
   }
   const nextMeal=events.find(m=>m.type==='meal'&&Number(m.start)<nextStart+nextDuration&&Number(m.end)>nextStart);
-  if(nextMeal){nextStart=Math.max(nextStart,Number(nextMeal.end))}
+  if(nextMeal)nextStart=Math.max(nextStart,Number(nextMeal.end));
   event.start=nextStart;event.end=nextStart+nextDuration;
   const task=p.tasks.find(t=>t.id===event.taskId);
   if(task){
@@ -3720,8 +3753,7 @@ function spTimerRebalance(current,extraMinutes){
   }
   cursor=event.end;
  });
- let lastEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),current.end);
- let trimmed=[];
+ let lastEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),current.end),trimmed=[];
  if(maxEnd!==null&&lastEnd>maxEnd){
   let excess=lastEnd-maxEnd;
   const lowTasks=p.tasks.filter(t=>(Number(t.priority)||2)===1);
@@ -3730,8 +3762,7 @@ function spTimerRebalance(current,extraMinutes){
    const blocks=events.filter(e=>e.type==='task'&&e.taskId===task.id&&!((task.doneSegments||[])[Number(e.segmentIndex)||0])).sort((a,b)=>b.start-a.start);
    for(const block of blocks){
     if(excess<=0)break;
-    const length=Math.max(0,Number(block.end)-Number(block.start));
-    const reducible=Math.max(0,length-5),cut=Math.min(excess,reducible);
+    const length=Math.max(0,Number(block.end)-Number(block.start)),reducible=Math.max(0,length-5),cut=Math.min(excess,reducible);
     if(cut>0){block.end-=cut;task.duration=Math.max(5,(Number(task.duration)||length)-cut);excess-=cut;trimmed.push(task.name+' −'+cut+' min')}
    }
   }
@@ -3740,13 +3771,12 @@ function spTimerRebalance(current,extraMinutes){
  if(maxEnd!==null&&lastEnd>maxEnd){
   const over=lastEnd-maxEnd;
   const latest=events.filter(e=>e.type==='task'&&!((p.tasks.find(t=>t.id===e.taskId)?.doneSegments||[])[Number(e.segmentIndex)||0])).sort((a,b)=>b.start-a.start);
-  latest.forEach(e=>{if(e.end>maxEnd){const task=p.tasks.find(t=>t.id===e.taskId);if(task&&!p.unscheduled.includes(task.id))p.unscheduled.push(task.id)}});
+  latest.forEach(e=>{if(e.end>maxEnd){e.timerOverflow=true;const task=p.tasks.find(t=>t.id===e.taskId);if(task&&!p.unscheduled.includes(task.id))p.unscheduled.push(task.id)}});
   p.scheduleOverflowMinutes=over;
  }else p.scheduleOverflowMinutes=0;
  if(selectedEnd!==null){
   const appliedEnd=Math.min(Math.max(selectedEnd,lastEnd),maxEnd);
-  p.end=spClock(appliedEnd);
-  p.scheduleExtendedMinutes=Math.max(0,appliedEnd-selectedEnd);
+  p.end=spClock(appliedEnd);p.scheduleExtendedMinutes=Math.max(0,appliedEnd-selectedEnd);
  }
  const noticeParts=[];
  if(breaksUsed)noticeParts.push(breaksUsed+' min recovered from breaks');
@@ -3757,20 +3787,21 @@ function spTimerRebalance(current,extraMinutes){
  spTimerState.notice=p.scheduleAdjustments;
 }
 function spTimerOvertimeLimit(event){
- const future=spTimerEnsureIds().filter(e=>e.start>=event.start&&spTimerEventKey(e)!==spTimerState.eventKey&&e.type==='break');
+ const completed=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
+ const skipped=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
+ const future=spTimerEnsureIds().filter(e=>e.type==='break'&&Number(e.start)>=Number(event.start)&&spTimerEventKey(e)!==spTimerState.eventKey&&!completed.includes(spTimerEventKey(e))&&!skipped.includes(spTimerEventKey(e)));
  return future.reduce((sum,e)=>sum+Math.max(0,Number(e.end)-Number(e.start)),0)+30;
 }
 function spTimerAutoSkip(){
  const event=spTimerFind(spTimerState.eventKey);if(!event)return;
- // Rebalance against the full real elapsed time, not merely the allowed buffer.
  const extra=Math.max(0,Math.ceil((Number(spTimerState.overtimeMs)||0)/60000));
  spTimerState.skippedKeys=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
  const key=spTimerEventKey(event);if(!spTimerState.skippedKeys.includes(key))spTimerState.skippedKeys.push(key);
  spTimerRebalance(event,extra);
  save();
- const next=spTimerEvents().filter(e=>e.type==='task').sort((a,b)=>a.start-b.start)[0]||spTimerEvents()[0]||null;
+ const next=spTimerEvents()[0]||null;
  spTimerSetEvent(next,!!next);
- spTimerState.notice=next?'Overtime limit reached · skipped without checking · Next: '+(next.type==='task'?(data.smartPlanner.tasks.find(t=>t.id===next.taskId)?.name||'Quest'):next.title):'Overtime limit reached · no remaining quest.';
+ spTimerState.notice=next?'Overtime limit reached · skipped without checking · Next: '+(next.type==='task'?(data.smartPlanner.tasks.find(t=>t.id===next.taskId)?.name||'Quest'):next.title):'Overtime limit reached · no remaining scheduled blocks.';
  spTimerSave();spTimerRender();renderSmartPlanner();
 }
 function spTimerFinish(){
@@ -3871,7 +3902,7 @@ function renderSmartPlanner(){
 }
 function buildSmartSchedule(){
  const p=data.smartPlanner,start=spToMinutes(p.start),rawEnd=spToMinutes(p.end);p.scheduleDate=spLocalDateKey(new Date());if(start===null||rawEnd===null){alert('Please set a valid start and finish time.');return}
- let end=rawEnd<=start?rawEnd+1440:rawEnd;const selectedEnd=end,buildEnd=end+30;if(end-start<30){alert('Your planning window must be at least 30 minutes.');return}
+ let end=rawEnd<=start?rawEnd+1440:rawEnd;const selectedEnd=end,buildEnd=end+30;p.scheduleBaseEnd=selectedEnd;if(end-start<30){alert('Your planning window must be at least 30 minutes.');return}
  const meals=[];[['Lunch',p.lunchAt,p.lunchMinutes],['Dinner',p.dinnerAt,p.dinnerMinutes]].forEach(([title,at,duration])=>{const m=spToMinutes(at),len=Math.max(0,Number(duration)||0);if(m===null||!len)return;let a=m;if(a<start)a+=1440;if(a>=start&&a<buildEnd&&a+len<=buildEnd)meals.push({title,start:a,end:a+len,type:'meal'})});
  meals.sort((a,b)=>a.start-b.start);if(meals.length===2&&meals[0].end>meals[1].start){alert('Lunch and dinner overlap. Please adjust their times.');return}
  const events=[...meals],segmentCounts={},tasks=[...p.tasks].sort((a,b)=>p.customOrder?(Number(a.order)||0)-(Number(b.order)||0):(Number(b.priority)||2)-(Number(a.priority)||2)||(a.deadline||'99:99').localeCompare(b.deadline||'99:99')||(a.createdAt||0)-(b.createdAt||0));
@@ -3976,15 +4007,15 @@ document.addEventListener('change',async e=>{
   task.done=count>0&&task.doneSegments.length>=count&&task.doneSegments.slice(0,count).every(Boolean);
   save();
   if(task.done)await syncPlannerDoneToQuest(task);
-  if(e.target.checked){
+  const active=spTimerFind(spTimerState.eventKey),isActiveSegment=active?.type==='task'&&active.taskId===taskId&&Number(active.segmentIndex)===index;
+  if(e.target.checked&&isActiveSegment){
    const next=spTimerEvents()[0]||null;
    spTimerSetEvent(next,!!next);
    spTimerState.notice=next?'✓ Completed · Next: '+(next.type==='task'?(data.smartPlanner.tasks.find(t=>t.id===next.taskId)?.name||'Task'):next.title):'✓ Schedule completed. Well done!';
    spTimerSave();spTimerRender();
-  }else if(spTimerFind(spTimerState.eventKey)?.taskId===taskId){
-   const current=spTimerFind(spTimerState.eventKey);
+  }else if(!e.target.checked&&isActiveSegment){
    spTimerState.running=false;spTimerState.endsAt=0;spTimerState.expired=false;spTimerState.mode='countdown';
-   spTimerState.remainingMs=Math.max(1,(current.end-current.start)*60000);
+   spTimerState.remainingMs=Math.max(1,(active.end-active.start)*60000);
    spTimerSave();spTimerRender();
   }
   renderSmartPlanner();
