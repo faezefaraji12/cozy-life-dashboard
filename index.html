@@ -3737,6 +3737,8 @@ function spTimerRebalance(current,extraMinutes){
   if(event.type==='break'){
    const delay=Math.max(0,nextStart-originalStart),absorbed=Math.min(delay,nextDuration);
    nextDuration-=absorbed;breaksUsed+=absorbed;
+   const nextMealForBreak=events.find(m=>m.type==='meal'&&Number(m.start)>=nextStart&&Number(m.start)<nextStart+nextDuration);
+   if(nextMealForBreak){const mealCut=Math.max(0,nextStart+nextDuration-Number(nextMealForBreak.start));nextDuration-=mealCut;breaksUsed+=mealCut}
    event.start=nextStart;event.end=nextStart+nextDuration;
    if(nextDuration<=0){
     spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
@@ -3744,8 +3746,9 @@ function spTimerRebalance(current,extraMinutes){
    }
    cursor=event.end;return;
   }
-  const nextMeal=events.find(m=>m.type==='meal'&&Number(m.start)<nextStart+nextDuration&&Number(m.end)>nextStart);
-  if(nextMeal)nextStart=Math.max(nextStart,Number(nextMeal.end));
+  events.filter(m=>m.type==='meal').sort((a,b)=>Number(a.start)-Number(b.start)).forEach(meal=>{
+   if(Number(meal.start)<nextStart+nextDuration&&Number(meal.end)>nextStart)nextStart=Math.max(nextStart,Number(meal.end));
+  });
   event.start=nextStart;event.end=nextStart+nextDuration;
   const task=p.tasks.find(t=>t.id===event.taskId);
   if(task){
