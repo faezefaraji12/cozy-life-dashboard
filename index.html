@@ -1172,8 +1172,9 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
     if(response.ok){
      const payload=await response.clone().json().catch(()=>null);
      if(payload?.revisionProtocol===1&&payload.items){
-      for(const key of Object.keys(revisions))if(isStateKey(key)&&!Object.prototype.hasOwnProperty.call(payload.items,key))delete revisions[key];
-      for(const [key,item] of Object.entries(payload.items))if(isStateKey(key)&&typeof item?.revision==="string")revisions[key]=item.revision;
+      // A passive read may refresh only records already identical on this device.
+      // Differing local records keep their old token so stale writes cannot be authorized.
+      for(const [key,item] of Object.entries(payload.items))if(isStateKey(key)&&typeof item?.revision==="string"&&localStorage.getItem(key)===item.value)revisions[key]=item.revision;
       saveRevisions();
      }
     }
@@ -1269,7 +1270,10 @@ html[data-cozy-theme] :is(.danger,.post-tracker-delete,.ve-danger){border-color:
    const names=Object.keys(conflicts).join(", ");
    throw new Error("Sync paused to protect your data. Local and cloud versions differ for: "+names+". Both original versions remain untouched.");
   }
-  // The GET interceptor has refreshed the revision map from the server.
+  // Only after every local/cloud value has matched do we accept the full revision set.
+  for(const [key,item] of Object.entries(cloud))if(isStateKey(key)&&typeof item?.revision==="string")revisions[key]=item.revision;
+  for(const key of Object.keys(revisions))if(isStateKey(key)&&!Object.prototype.hasOwnProperty.call(cloud,key))delete revisions[key];
+  saveRevisions();
   let changed=0;
   for(const [key,item] of Object.entries(cloud)){
    if(!isStateKey(key)||typeof item?.value!=="string")continue;
@@ -4253,7 +4257,7 @@ document.getElementById('resolveLifeDataConflict').onclick=async()=>{
    throw new Error('Cloud Life Data no longer matches the reviewed difference (expected end 03:53, 11 schedule entries, 4 tasks). Stopped before changing records.');
   }
   if(localStorage.getItem(key)!==localRaw)throw new Error('Local Life Data changed while the backup/cloud check was running. Stopped before changing records.');
-  const response=await fetch(API+'/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,value:localRaw})});
+  const response=await fetch(API+'/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,value:localRaw,expectedRevision:cloud[key]?.revision??null})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok||!payload.ok)throw new Error((payload.error||('HTTP '+response.status))+' while updating '+key+'. The verified backup is preserved.');
   const verified=await read();
@@ -4333,7 +4337,7 @@ document.getElementById('applyApprovedLocalMerge').onclick=async()=>{
    uploads.push({key,value:JSON.stringify(patched)});
   }
   for(const item of uploads){
-   const response=await fetch(API+'/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(item)});
+   const response=await fetch(API+'/api/state',{method:'PUT',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...item,expectedRevision:cloud[item.key]?.revision??null})});
    const payload=await response.json().catch(()=>({}));
    if(!response.ok||!payload.ok)throw new Error((payload.error||('HTTP '+response.status))+' while updating '+item.key+'. The verified backup is preserved.');
   }
