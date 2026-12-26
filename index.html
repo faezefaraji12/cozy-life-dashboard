@@ -3615,7 +3615,7 @@ function spTimerRebalance(current,extraMinutes){
  current.end=oldEnd+extra;
  const p=data.smartPlanner,start=spToMinutes(p.start);
  const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=oldEnd).sort((a,b)=>a.start-b.start);
- const taskBlocks=events.filter(e=>e.type==='task').sort((a,b)=>{
+ const taskBlocks=events.filter(e=>e.type==='task').map(e=>({...e})).sort((a,b)=>{
   const ta=p.tasks.find(t=>t.id===a.taskId),tb=p.tasks.find(t=>t.id===b.taskId);
   const da=ta?.deadline?spToMinutes(ta.deadline):null,db=tb?.deadline?spToMinutes(tb.deadline):null;
   const aa=da===null?Infinity:(start!==null&&da<start?da+1440:da),bb=db===null?Infinity:(start!==null&&db<start?db+1440:db);
@@ -3636,10 +3636,7 @@ function spTimerRebalance(current,extraMinutes){
    const nextMeal=events.slice(index+1).find(x=>x.type==='meal'&&Number(x.start)>=nextStart&&Number(x.start)<nextStart+duration);
    if(nextMeal)nextStart=Number(nextMeal.end);
   }
-  if(replacement!==slot){
-   const timerId=slot.timerId;
-   Object.assign(slot,replacement);slot.timerId=timerId;
-  }
+  if(replacement!==slot)Object.assign(slot,replacement);
   slot.start=nextStart;slot.end=nextStart+duration;cursor=slot.end;
   if(slot.type==='task'){
    const task=p.tasks.find(t=>t.id===slot.taskId),deadline=task?.deadline?spToMinutes(task.deadline):null;
