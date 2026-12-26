@@ -3629,6 +3629,11 @@ function spTimerRebalance(current,extraMinutes){
    :completed.includes(spTimerEventKey(event))||skipped.includes(spTimerEventKey(event));
   if(event.type==='meal'){
    event.start=originalStart;event.end=originalStart+duration;
+   if(event.end<=current.end){
+    spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
+    const mealKey=spTimerEventKey(event);if(!spTimerState.completedKeys.includes(mealKey))spTimerState.completedKeys.push(mealKey);
+    return;
+   }
    cursor=Math.max(cursor,event.end);
    return;
   }
@@ -3637,7 +3642,11 @@ function spTimerRebalance(current,extraMinutes){
   if(event.type==='break'){
    const delay=Math.max(0,nextStart-originalStart),absorbed=Math.min(delay,nextDuration);
    nextDuration-=absorbed;breaksUsed+=absorbed;
-   event.start=nextStart;event.end=Math.max(nextStart,originalStart+duration);
+   event.start=nextStart;event.end=nextStart+nextDuration;
+   if(nextDuration<=0){
+    spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
+    const breakKey=spTimerEventKey(event);if(!spTimerState.completedKeys.includes(breakKey))spTimerState.completedKeys.push(breakKey);
+   }
    cursor=event.end;
    return;
   }
@@ -3694,7 +3703,8 @@ function spTimerOvertimeLimit(event){
 }
 function spTimerAutoSkip(){
  const event=spTimerFind(spTimerState.eventKey);if(!event)return;
- const extra=Math.max(0,Math.ceil((Number(spTimerState.overtimeLimitMs)||0)/60000));
+ // Rebalance against the full real elapsed time, not merely the allowed buffer.
+ const extra=Math.max(0,Math.ceil((Number(spTimerState.overtimeMs)||0)/60000));
  spTimerState.skippedKeys=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
  const key=spTimerEventKey(event);if(!spTimerState.skippedKeys.includes(key))spTimerState.skippedKeys.push(key);
  spTimerRebalance(event,extra);
