@@ -3564,6 +3564,61 @@ function spTimerLoad(){try{return JSON.parse(localStorage.getItem('sp-day-planne
 let spTimerState={eventKey:null,remainingMs:0,endsAt:0,running:false,notice:'',...spTimerLoad()};
 function spTimerSave(){try{localStorage.setItem('sp-day-planner-timer-v1',JSON.stringify(spTimerState))}catch(_){}}
 
+function spLocalDateKey(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
+function spScheduleBaseDate(){
+ const p=data.smartPlanner||{},now=new Date(),start=spToMinutes(p.start),end=spToMinutes(p.end);
+ let key=String(p.scheduleDate||'');
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)){
+  const base=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const nowMinutes=now.getHours()*60+now.getMinutes();
+  if(start!==null&&end!==null&&end<=start&&nowMinutes<end)base.setDate(base.getDate()-1);
+  key=spLocalDateKey(base);p.scheduleDate=key;
+ }
+ const parts=key.split('-').map(Number);
+ return new Date(parts[0],parts[1]-1,parts[2]);
+}
+function spScheduleEventEndMs(event){
+ const p=data.smartPlanner||{},base=spScheduleBaseDate(),start=spToMinutes(p.start)||0;
+ let minute=Number(event.end);if(minute<start)minute+=1440;
+ return new Date(base.getFullYear(),base.getMonth(),base.getDate(),0,minute,0,0).getTime();
+}
+function spTimerRecoverBySystemClock(){
+ if(spTimerState.systemClockRecoveryDone)return;
+ spTimerState.systemClockRecoveryDone=true;
+ const p=data.smartPlanner||{},events=spTimerEnsureIds();
+ if(!events.length||!spTimerState.running)return;
+ const now=Date.now();
+ spScheduleBaseDate();
+ spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
+ // Meals that ended before the current system time are history, never active timer blocks.
+ events.filter(e=>e.type==='meal'&&spScheduleEventEndMs(e)<=now).forEach(e=>{
+  const key=spTimerEventKey(e);if(!spTimerState.completedKeys.includes(key))spTimerState.completedKeys.push(key);
+ });
+ // Recover overdue task blocks in schedule order. Each overdue block gets its own real elapsed time.
+ let guard=0;
+ while(guard++<Math.min(30,events.length+2)){
+  const pending=spTimerEvents().filter(e=>e.type==='task').sort((a,b)=>a.start-b.start);
+  if(!pending.length)break;
+  const candidate=pending[0],endMs=spScheduleEventEndMs(candidate);
+  if(endMs>now){
+   const startMinutes=Number(candidate.start),base=spScheduleBaseDate(),plannerStart=spToMinutes(p.start)||0;
+   let minute=startMinutes;if(minute<plannerStart)minute+=1440;
+   const startMs=new Date(base.getFullYear(),base.getMonth(),base.getDate(),0,minute,0,0).getTime();
+   if(startMs<=now){
+    spTimerState.eventKey=spTimerEventKey(candidate);spTimerState.mode='countdown';spTimerState.remainingMs=Math.max(0,endMs-now);spTimerState.endsAt=endMs;spTimerState.overtimeMs=0;spTimerState.overtimeStartedAt=0;spTimerState.overtimeLimitMs=0;
+   }else if(!spTimerFind(spTimerState.eventKey)){
+    spTimerSetEvent(candidate,false);
+   }
+   break;
+  }
+  const elapsed=now-endMs;
+  spTimerState.eventKey=spTimerEventKey(candidate);spTimerState.mode='overtime';spTimerState.overtimeStartedAt=endMs;spTimerState.overtimeMs=elapsed;spTimerState.remainingMs=0;spTimerState.endsAt=0;spTimerState.running=true;
+  spTimerState.overtimeLimitMs=spTimerOvertimeLimit(candidate)*60000;
+  if(elapsed<Number(spTimerState.overtimeLimitMs||0))break;
+  spTimerAutoSkip();
+ }
+ spTimerSave();
+}
 function spTimerEnsureIds(){
  const p=data.smartPlanner||{},events=p.schedule||[];let changed=false;
  events.forEach((e,i)=>{if(!e.timerId){e.timerId=e.type==='task'?'task|'+e.taskId+'|'+(Number(e.segmentIndex)||0):e.type+'|'+String(e.start)+'|'+String(e.title||i);changed=true}});
@@ -3779,6 +3834,7 @@ function spTimerRender(){
 if(!window.__spGlobalTimerInterval)window.__spGlobalTimerInterval=window.setInterval(spTimerTick,1000);
 function renderSmartPlanner(){
  const p=data.smartPlanner;if(!p)return;
+ spTimerRecoverBySystemClock();
  // Migrate older schedules: every timeline block gets its own per-task checkbox index.
  let plannerMigrationChanged=false;const segmentCounters={};
  [...(p.schedule||[])].filter(x=>x.type==='task').sort((a,b)=>a.start-b.start).forEach(event=>{
@@ -3811,7 +3867,7 @@ function renderSmartPlanner(){
  spTimerRender();
 }
 function buildSmartSchedule(){
- const p=data.smartPlanner,start=spToMinutes(p.start),rawEnd=spToMinutes(p.end);if(start===null||rawEnd===null){alert('Please set a valid start and finish time.');return}
+ const p=data.smartPlanner,start=spToMinutes(p.start),rawEnd=spToMinutes(p.end);p.scheduleDate=spLocalDateKey(new Date());if(start===null||rawEnd===null){alert('Please set a valid start and finish time.');return}
  let end=rawEnd<=start?rawEnd+1440:rawEnd;const selectedEnd=end,buildEnd=end+30;if(end-start<30){alert('Your planning window must be at least 30 minutes.');return}
  const meals=[];[['Lunch',p.lunchAt,p.lunchMinutes],['Dinner',p.dinnerAt,p.dinnerMinutes]].forEach(([title,at,duration])=>{const m=spToMinutes(at),len=Math.max(0,Number(duration)||0);if(m===null||!len)return;let a=m;if(a<start)a+=1440;if(a>=start&&a<buildEnd&&a+len<=buildEnd)meals.push({title,start:a,end:a+len,type:'meal'})});
  meals.sort((a,b)=>a.start-b.start);if(meals.length===2&&meals[0].end>meals[1].start){alert('Lunch and dinner overlap. Please adjust their times.');return}
