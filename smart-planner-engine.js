@@ -151,7 +151,7 @@ function start(p,state,now,date){
   const pausedEvent=p.schedule.find(x=>eventId(x)===state.activeEventId);
   if(pausedEvent&&pending(p,state).some(x=>eventId(x)===eventId(pausedEvent))){
    if(state.pausedMode==='overtime'){state.overtimeSince=now-num(state.overtimeElapsedMs);state.status='overtime'}
-   else if(state.pausedMode==='waiting'){state.waitUntil=now+Math.max(0,num(state.waitRemainingMs));state.status='waiting'}
+   else if(state.pausedMode==='waiting'){state.waitUntil=now+Math.max(0,num(state.waitRemainingMs));state.deadlineAt=state.waitUntil+Math.max(0,num(state.remainingMs));state.status='waiting'}
    else{state.deadlineAt=now+Math.max(0,num(state.remainingMs));state.status='running'}
    return state;
   }
