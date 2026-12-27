@@ -193,7 +193,8 @@ test('manually completing the active block while paused keeps the next block pau
  E.complete(p,state,'task:t0:0',at(19,10),DATE);
  assert.equal(state.status,'paused');
  assert.equal(state.activeEventId,'task:t1:0');
- assert.equal(state.pausedMode,'countdown');
+ assert.equal(state.pausedMode,'waiting');
+ assert.equal(state.waitRemainingMs,20*60000);
  assert.equal(state.remainingMs,30*60000);
  assert.equal(state.deadlineAt,0);
 });
