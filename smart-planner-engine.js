@@ -176,17 +176,20 @@ function complete(p,state,eventIdValue,now,date){
  ensure(p);const e=p.schedule.find(x=>eventId(x)===eventIdValue);if(!e)return state;
  if(e.type==='task')markTaskDone(p,e,now,date);else markNonTaskDone(state,e,now);
  const wasActive=state.activeEventId===eventId(e),wasRunning=state.status==='running'||state.status==='overtime'||state.status==='waiting';
- const activeRemaining=state.status==='running'?Math.max(0,num(state.deadlineAt)-now):0;
- reflow(p,state,eventId(e),nowMinute(date,now),false);
+ const activeBefore=p.schedule.find(x=>eventId(x)===state.activeEventId);
+ const preserveActive=!wasActive&&activeBefore&&num(activeBefore.plannedStart)>=num(e.plannedStart)&&
+  (state.status==='running'||state.status==='overtime'||(state.status==='paused'&&state.pausedMode!=='waiting'));
+ if(preserveActive){
+  const anchor=state.status==='overtime'||(state.status==='paused'&&state.pausedMode==='overtime')?nowMinute(date,now):Math.max(nowMinute(date,now),num(activeBefore.end));
+  reflow(p,state,eventId(activeBefore),anchor,false);
+ }else reflow(p,state,eventId(e),nowMinute(date,now),false);
  const n=nextEvent(p,state);
  if(wasActive){setActive(state,n,now,wasRunning&&!!n,date)}
  else if(state.activeEventId&&!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,n,now,false,date)}
  else if(state.status==='running'||state.status==='overtime'||state.status==='waiting'){
   const active=p.schedule.find(x=>eventId(x)===state.activeEventId);
   if(active&&num(active.plannedStart)>=num(e.plannedStart)){
-   if(state.status==='running')state.deadlineAt=now+activeRemaining;
-   else if(state.status==='overtime')state.overtimeSince=now-Math.max(0,num(state.overtimeElapsedMs));
-   else if(state.status==='waiting'){
+   if(state.status==='waiting'){
     const activeStartAt=minuteAt(date,active.start),activeEndAt=minuteAt(date,active.end);
     if(activeStartAt<=now){state.status='running';state.waitUntil=0;state.waitRemainingMs=0;state.deadlineAt=now+Math.max(0,activeEndAt-activeStartAt)}
     else{state.waitUntil=activeStartAt;state.waitRemainingMs=activeStartAt-now;state.deadlineAt=activeEndAt}
