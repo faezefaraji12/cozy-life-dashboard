@@ -272,9 +272,11 @@ function build(p,date,now=Date.now()){
   t.done=count>0&&!unscheduled.includes(t.id)&&t.doneSegments.length===count&&t.doneSegments.every(Boolean);
  });
  events.forEach(e=>{e.plannedStart=e.start;e.plannedEnd=e.end;e.timerId=e.id});
- p.schedule=sortEvents(events);p.unscheduled=unscheduled;p.scheduleDate=date;p.scheduleId='sp-'+now.toString(36)+'-'+Math.random().toString(36).slice(2,8);
- p.scheduleBaseEnd=baseEnd;p.scheduleExtendedMinutes=0;p.scheduleOverflowMinutes=0;p.end=clock(Math.min(maxEnd,Math.max(baseEnd,events.reduce((m,e)=>Math.max(m,e.end),baseEnd))));
- p.scheduleAdjustments=unscheduled.length?unscheduled.length+' task(s) could not fit in the selected time window.':'Schedule built.';
+ p.schedule=sortEvents(events);p.unscheduled=unscheduled;p.buildUnscheduled=unscheduled.slice();p.scheduleDate=date;p.scheduleId='sp-'+now.toString(36)+'-'+Math.random().toString(36).slice(2,8);
+ p.scheduleBaseEnd=baseEnd;p.scheduleOverflowMinutes=0;
+ const finalEnd=Math.min(maxEnd,Math.max(baseEnd,events.reduce((m,e)=>Math.max(m,e.end),baseEnd)));
+ p.scheduleExtendedMinutes=Math.max(0,finalEnd-baseEnd);p.end=clock(finalEnd);
+ p.scheduleAdjustments=(p.scheduleExtendedMinutes?'Extended by '+p.scheduleExtendedMinutes+' min (30-min cap). ':'')+(unscheduled.length?unscheduled.length+' task(s) could not fit in the selected time window.':'Schedule built.');
  return p;
 }
 function formatLate(e){return Math.max(0,num(e.lateMinutes))}
