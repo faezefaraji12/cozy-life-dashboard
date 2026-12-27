@@ -3639,7 +3639,7 @@ function spTimerFinish(){
  spTimerRender();renderSmartPlanner();
 }
 function spTimerTick(){
- if(!spTimerState||!['running','overtime'].includes(spTimerState.status))return;
+ if(!spTimerState||!SmartPlannerEngine.shouldTick(spTimerState.status))return;
  const before=spTimerState.status+'|'+spTimerState.activeEventId+'|'+spTimerState.notice;
  spTimerState=SmartPlannerEngine.tick(data.smartPlanner,spTimerState,Date.now(),data.smartPlanner.scheduleDate||spLocalDateKey(new Date()));
  const after=spTimerState.status+'|'+spTimerState.activeEventId+'|'+spTimerState.notice;
