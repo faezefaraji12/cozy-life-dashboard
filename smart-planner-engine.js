@@ -48,13 +48,13 @@ function markTaskDone(p,e,now,date){
  const late=Math.max(0,Math.ceil((now-minuteAt(date,e.plannedEnd))/60000));
  e.completedAt=new Date(now).toISOString();e.actualEndAt=now;e.lateMinutes=late;e.timerOverflow=false;
  const blocks=p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id);
- t.done=blocks.length>0&&blocks.every(x=>!!t.doneSegments[num(x.segmentIndex)]);
+ t.done=blocks.length>0&&!p.unscheduled.includes(t.id)&&blocks.every(x=>!!t.doneSegments[num(x.segmentIndex)]);
  return late;
 }
 function markNonTaskDone(state,e,now){state.completedEventIds=state.completedEventIds||[];if(!state.completedEventIds.includes(eventId(e)))state.completedEventIds.push(eventId(e));e.completedAt=new Date(now).toISOString();e.actualEndAt=now}
 function reflow(p,state,fromId,anchor,includeFrom=false){
  ensure(p);state=state||makeState(p);
- const events=sortEvents(p.schedule),idx=events.findIndex(e=>eventId(e)===fromId);
+ const events=[...p.schedule].sort((a,b)=>num(a.plannedStart)-num(b.plannedStart)||num(a.plannedEnd)-num(b.plannedEnd)||eventId(a).localeCompare(eventId(b))),idx=events.findIndex(e=>eventId(e)===fromId);
  if(idx<0)return {changed:false,overflow:[]};
  const first=includeFrom?idx:idx+1;
  let cursor=num(anchor),absorbed=0;
@@ -107,6 +107,7 @@ function reflow(p,state,fromId,anchor,includeFrom=false){
  last=events.filter(e=>!e.timerOverflow).reduce((m,e)=>Math.max(m,num(e.end)),baseEnd);
  p.scheduleExtendedMinutes=clamp(last-baseEnd,0,30);
  p.end=clock(Math.min(maxEnd,Math.max(baseEnd,last)));
+ p.unscheduled=p.tasks.filter(t=>events.some(e=>e.type==='task'&&e.taskId===t.id&&e.timerOverflow)).map(t=>t.id).concat(p.unscheduled.filter(id=>!p.tasks.some(t=>t.id===id)));
  p.scheduleOverflowMinutes=Math.max(0,events.filter(e=>e.timerOverflow).reduce((m,e)=>m+duration(e),0));
  p.scheduleAdjustments=(absorbed?Math.round(absorbed)+' min recovered from breaks · ':'')+(p.scheduleExtendedMinutes?'schedule extended '+Math.round(p.scheduleExtendedMinutes)+' min (30-min cap)':'Schedule adjusted');
  return {changed:true,absorbed,overflow:events.filter(e=>e.timerOverflow)};
@@ -181,7 +182,7 @@ function skip(p,state,now,date){
 function undo(p,state,eventIdValue,now,date){
  const e=p.schedule.find(x=>eventId(x)===eventIdValue),t=taskFor(p,e);if(!e||!t)return state;
  t.doneSegments=t.doneSegments||[];t.doneSegments[num(e.segmentIndex)]=false;
- t.done=(p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id).length>0)&&p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id).every(x=>!!t.doneSegments[num(x.segmentIndex)]);
+ t.done=!p.unscheduled.includes(t.id)&&(p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id).length>0)&&p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id).every(x=>!!t.doneSegments[num(x.segmentIndex)]);
  delete e.completedAt;delete e.actualEndAt;delete e.lateMinutes;
  state.completedEventIds=(state.completedEventIds||[]).filter(x=>x!==eventId(e));
  const anchor=Math.max(nowMinute(date,now),num(e.plannedStart));
@@ -251,7 +252,7 @@ function build(p,date,now=Date.now()){
  p.tasks.forEach(t=>{
   const count=counts[t.id]||0,old=Array.isArray(t.doneSegments)?t.doneSegments:[];
   t.doneSegments=Array.from({length:count},(_,i)=>!!old[i]);
-  t.done=count>0&&t.doneSegments.length===count&&t.doneSegments.every(Boolean);
+  t.done=count>0&&!unscheduled.includes(t.id)&&t.doneSegments.length===count&&t.doneSegments.every(Boolean);
  });
  events.forEach(e=>{e.plannedStart=e.start;e.plannedEnd=e.end;e.timerId=e.id});
  p.schedule=sortEvents(events);p.unscheduled=unscheduled;p.scheduleDate=date;p.scheduleId='sp-'+now.toString(36)+'-'+Math.random().toString(36).slice(2,8);
