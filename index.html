@@ -2153,7 +2153,7 @@ html[data-cozy-theme] .temp-habit-manager{background:color-mix(in srgb,var(--sea
 .smart-planner-settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:12px;border-radius:14px;background:rgba(255,255,255,.62)}.smart-planner-settings label,.smart-planner-task-fields label{display:grid;gap:5px;color:#817287;font-size:10px;font-weight:750}.smart-planner-settings .field,.smart-planner-task-fields .field{width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:8px}
 .smart-planner-task-entry{margin-top:14px;padding:13px;border:1px solid rgba(202,180,211,.35);border-radius:14px;background:rgba(255,255,255,.62)}.smart-planner-subtitle{margin-bottom:9px;color:#786783;font-size:12px;font-weight:850}.smart-planner-task-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(90px,.8fr) minmax(90px,.8fr) minmax(120px,1fr);gap:9px}.sp-split-option{display:flex;align-items:center;gap:7px;margin:10px 0;color:#887b90;font-size:11px}.sp-split-option input{accent-color:#a98cbb}.smart-planner-task-entry>.btn{margin-top:3px}
 .smart-planner-task-list-wrap{margin-top:14px}.smart-planner-task-list{display:grid;gap:7px}.sp-task-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid rgba(205,190,215,.3);border-radius:11px;background:rgba(255,255,255,.7)}.sp-task-main{min-width:0}.sp-task-main strong{display:block;color:#61566a;font-size:12px;overflow-wrap:anywhere}.sp-task-meta{margin-top:3px;color:#9a8da0;font-size:10px}.sp-task-row button{flex:0 0 auto}.sp-sent-tag{color:#648e7a;font-size:10px;font-weight:800}
-.smart-planner-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.smart-planner-status{margin-top:10px;color:#92859a;font-size:11px}.smart-planner-timeline{display:grid;gap:7px;margin-top:12px}.sp-time-row{display:grid;grid-template-columns:88px minmax(0,1fr);gap:9px;align-items:stretch}.sp-time-range{padding:10px 7px;border-radius:10px;background:#eeeaf4;color:#766a80;text-align:center;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}.sp-time-content{min-width:0;padding:9px 11px;border:1px solid rgba(205,190,215,.35);border-radius:11px;background:rgba(255,255,255,.78)}.sp-time-content strong{display:block;color:#5e5367;font-size:11px}.sp-time-content small{display:block;margin-top:3px;color:#978b9c;font-size:10px}.sp-time-content .mini{margin-top:7px}.sp-time-row.meal .sp-time-range{background:#f8eadc;color:#987553}.sp-time-row.break .sp-time-range{background:#e5f1ed;color:#668b7d}.sp-time-row.task .sp-time-range{background:#eae5f5;color:#78658e}.sp-unscheduled{color:#a46b55!important}
+.smart-planner-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.smart-planner-status{margin-top:10px;color:#92859a;font-size:11px}.smart-planner-timeline{display:grid;gap:7px;margin-top:12px}.sp-time-row{display:grid;grid-template-columns:88px minmax(0,1fr);gap:9px;align-items:stretch}.sp-time-range{padding:10px 7px;border-radius:10px;background:#eeeaf4;color:#766a80;text-align:center;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}.sp-time-content{min-width:0;padding:9px 11px;border:1px solid rgba(205,190,215,.35);border-radius:11px;background:rgba(255,255,255,.78)}.sp-time-content strong{display:block;color:#5e5367;font-size:11px}.sp-time-content small{display:block;margin-top:3px;color:#978b9c;font-size:10px}.sp-time-content .mini{margin-top:7px}.sp-time-row.meal .sp-time-range{background:#f8eadc;color:#987553}.sp-time-row.break .sp-time-range{background:#e5f1ed;color:#668b7d}.sp-time-row.task .sp-time-range{background:#eae5f5;color:#78658e}.sp-unscheduled{color:#a46b55!important}.sp-late-tag{margin-top:5px;color:#a47754;font-size:10px;font-weight:750}
 @media(max-width:700px){.smart-planner-card{padding:13px}.smart-planner-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.smart-planner-task-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.smart-planner-task-fields .sp-task-name{grid-column:1/-1}.sp-time-row{grid-template-columns:76px minmax(0,1fr)}}
 /* Theme-aware translucent glass treatment for Smart Day Planner */
 .smart-planner-card{
@@ -3588,6 +3588,15 @@ function spScheduleEventEndMs(event){
  let minute=Number(event.end);if(minute<start)minute+=1440;
  return new Date(base.getFullYear(),base.getMonth(),base.getDate(),0,minute,0,0).getTime();
 }
+function spRecordTaskSegmentCompletion(event,completedAt=Date.now()){
+ if(!event||event.type!=='task')return 0;
+ const scheduledEnd=spScheduleEventEndMs(event);
+ const lateMinutes=Math.max(0,Math.ceil((Number(completedAt)-scheduledEnd)/60000));
+ event.completedAt=new Date(completedAt).toISOString();
+ event.lateMinutes=lateMinutes;
+ if(lateMinutes)spTimerRebalance(event,lateMinutes,true);
+ return lateMinutes;
+}
 function spTimerRecoverBySystemClock(){
  if(spTimerState.systemClockRecoveryDone)return;
  const all=spTimerEnsureIds();
@@ -3698,7 +3707,7 @@ function spTimerToggle(){
  }
  spTimerSave();spTimerRender();
 }
-function spTimerRebalance(current,extraMinutes){
+function spTimerRebalance(current,extraMinutes,preserveCurrentSlot=false){
  const extra=Math.max(0,Math.ceil(Number(extraMinutes)||0));
  if(!current||!extra)return;
  const p=data.smartPlanner,start=spToMinutes(p.start),rawEnd=spToMinutes(p.end);
@@ -3711,13 +3720,14 @@ function spTimerRebalance(current,extraMinutes){
  }
  const maxEnd=selectedEnd===null?null:selectedEnd+30;
  current.timerOverflow=false;
- const oldEnd=Number(current.end);current.end=oldEnd+extra;
+ const oldEnd=Number(current.end),effectiveEnd=oldEnd+extra;
+ if(!preserveCurrentSlot)current.end=effectiveEnd;
  const completed=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
  const skipped=Array.isArray(spTimerState.skippedKeys)?spTimerState.skippedKeys:[];
  p.unscheduled=Array.isArray(p.unscheduled)?p.unscheduled:[];
  const events=spTimerEnsureIds().filter(e=>e!==current&&Number(e.start)>=Number(current.start)).sort((a,b)=>Number(a.start)-Number(b.start)||Number(a.end)-Number(b.end));
  events.forEach(e=>{if(e.type==='task')e.timerOverflow=false});
- let cursor=current.end,breaksUsed=0;
+ let cursor=effectiveEnd,breaksUsed=0;
  events.forEach(event=>{
   const originalStart=Number(event.start),duration=Math.max(0,Number(event.end)-originalStart);
   const isDone=event.type==='task'
@@ -3725,14 +3735,14 @@ function spTimerRebalance(current,extraMinutes){
    :completed.includes(spTimerEventKey(event))||skipped.includes(spTimerEventKey(event));
   if(event.type==='meal'){
    event.start=originalStart;event.end=originalStart+duration;
-   if(event.end<=current.end){
+   if(event.end<=effectiveEnd){
     spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
     const mealKey=spTimerEventKey(event);if(!spTimerState.completedKeys.includes(mealKey))spTimerState.completedKeys.push(mealKey);
     return;
    }
    cursor=Math.max(cursor,event.end);return;
   }
-  if(isDone){cursor=Math.max(cursor,Number(event.end));return}
+  if(isDone){cursor=Math.max(cursor,Number(event.end)+(Number(event.lateMinutes)||0));return}
   let nextStart=Math.max(originalStart,cursor),nextDuration=duration;
   if(event.type==='break'){
    const delay=Math.max(0,nextStart-originalStart),absorbed=Math.min(delay,nextDuration);
@@ -3758,7 +3768,7 @@ function spTimerRebalance(current,extraMinutes){
   }
   cursor=event.end;
  });
- let lastEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),current.end),trimmed=[];
+ let lastEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),effectiveEnd),trimmed=[];
  if(maxEnd!==null&&lastEnd>maxEnd){
   let excess=lastEnd-maxEnd;
   const lowTasks=p.tasks.filter(t=>(Number(t.priority)||2)===1);
@@ -3771,7 +3781,7 @@ function spTimerRebalance(current,extraMinutes){
     if(cut>0){block.end-=cut;task.duration=Math.max(5,(Number(task.duration)||length)-cut);excess-=cut;trimmed.push(task.name+' −'+cut+' min')}
    }
   }
-  lastEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),current.end);
+  lastEnd=events.reduce((m,e)=>Math.max(m,Number(e.end)||0),effectiveEnd);
  }
  if(maxEnd!==null&&lastEnd>maxEnd){
   const over=lastEnd-maxEnd;
@@ -3816,11 +3826,12 @@ function spTimerFinish(){
  if(event.type==='task'){
   const task=data.smartPlanner.tasks.find(t=>t.id===event.taskId);
   if(task){task.doneSegments=Array.isArray(task.doneSegments)?task.doneSegments:[];task.doneSegments[Number(event.segmentIndex)||0]=true;const count=data.smartPlanner.schedule.filter(e=>e.type==='task'&&e.taskId===task.id).length;task.done= count>0&&task.doneSegments.length>=count&&task.doneSegments.slice(0,count).every(Boolean)}
+  spRecordTaskSegmentCompletion(event);
  }else{
   spTimerState.completedKeys=Array.isArray(spTimerState.completedKeys)?spTimerState.completedKeys:[];
   if(!spTimerState.completedKeys.includes(spTimerEventKey(event)))spTimerState.completedKeys.push(spTimerEventKey(event));
  }
- if(extra)spTimerRebalance(event,extra);
+ if(extra&&event.type!=='task')spTimerRebalance(event,extra);
  save();
  const next=spTimerEvents()[0]||null;
  // DONE always advances to the earliest unfinished block and starts its countdown immediately.
@@ -3900,7 +3911,7 @@ function renderSmartPlanner(){
  list.innerHTML=p.tasks.length?p.tasks.map(t=>'<div class="sp-task-row" draggable="true" data-sp-drag-task="'+esc(t.id)+'"><span class="sp-drag-grip" aria-hidden="true" title="Drag to reorder">⠿</span><div class="sp-task-main"><strong>'+esc(t.name)+'</strong><div class="sp-task-meta">'+spDuration(t.duration)+' · '+({1:'Low',2:'Normal',3:'High'}[t.priority]||'Normal')+' priority'+(t.deadline?' · Finish by '+esc(t.deadline):'')+(t.split?' · Can be split':' · One block')+'</div>'+(p.schedule.some(x=>x.type==='task'&&x.taskId===t.id)?'<span class="sp-task-progress">'+p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id&&!!(t.doneSegments||[])[Number(x.segmentIndex)||0]).length+' / '+p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id).length+' parts done</span>':'<span class="sp-task-progress">Build schedule to track parts</span>')+'</div><div>'+(t.sentToQuest?'<span class="sp-sent-tag">✓ In Daily Quests</span>':'<button type="button" class="mini" data-sp-add="'+esc(t.id)+'">＋ 1 XP Quest</button>')+' <button type="button" class="mini quest-delete" data-sp-remove="'+esc(t.id)+'">×</button></div></div>').join(''):'<div class="sub">No tasks added yet. Add the things you need to get done.</div>';
  if(!p.schedule.length){timeline.innerHTML='';status.textContent=p.tasks.length?'Your tasks are ready. Build your schedule when you are ready.':'Add your tasks, choose your time window, then build your schedule.';return}
  const items=[...p.schedule].filter(e=>e.type!=='break'||Number(e.end)>Number(e.start)).sort((a,b)=>Number(a.start)-Number(b.start)||Number(a.end)-Number(b.end));
- timeline.innerHTML=items.map((e,i)=>{const task=e.type==='task'?p.tasks.find(t=>t.id===e.taskId):null;return '<div class="sp-time-row '+e.type+'"><div class="sp-time-range">'+spClock(e.start)+'<br>—<br>'+spClock(e.end)+'</div><div class="sp-time-content"><strong>'+esc(e.title)+'</strong><small>'+spDuration(e.end-e.start)+(e.deadlineLate?' · <span class="sp-unscheduled">Deadline at risk</span>':'')+'</small>'+(task?'<div class="sp-row-tools"><label class="sp-done-label"><input type="checkbox" data-sp-segment-done="'+esc(task.id)+'" data-sp-segment-index="'+Number(e.segmentIndex||0)+'" '+((task.doneSegments||[])[Number(e.segmentIndex||0)]?'checked':'')+'> Done</label>'+(e.firstSegment&&!task.sentToQuest?'<button type="button" class="mini" data-sp-add="'+esc(task.id)+'">＋ Add to Daily Quests · 1 XP</button>':'')+'</div>':'')+'</div></div>'}).join('');
+ timeline.innerHTML=items.map((e,i)=>{const task=e.type==='task'?p.tasks.find(t=>t.id===e.taskId):null,segmentDone=!!(task?.doneSegments||[])[Number(e.segmentIndex||0)],lateMinutes=Math.max(0,Number(e.lateMinutes)||0);return '<div class="sp-time-row '+e.type+'"><div class="sp-time-range">'+spClock(e.start)+'<br>—<br>'+spClock(e.end)+'</div><div class="sp-time-content"><strong>'+esc(e.title)+'</strong><small>'+spDuration(e.end-e.start)+(e.deadlineLate?' · <span class="sp-unscheduled">Deadline at risk</span>':'')+'</small>'+(task&&segmentDone&&lateMinutes>0?'<div class="sp-late-tag">◷ '+lateMinutes+' min late</div>':'')+(task?'<div class="sp-row-tools"><label class="sp-done-label"><input type="checkbox" data-sp-segment-done="'+esc(task.id)+'" data-sp-segment-index="'+Number(e.segmentIndex||0)+'" '+(segmentDone?'checked':'')+'> Done</label>'+(e.firstSegment&&!task.sentToQuest?'<button type="button" class="mini" data-sp-add="'+esc(task.id)+'">＋ Add to Daily Quests · 1 XP</button>':'')+'</div>':'')+'</div></div>'}).join('');
  const unscheduled=(p.unscheduled||[]).map(id=>p.tasks.find(t=>t.id===id)).filter(Boolean);
  status.textContent=(p.schedule.length?'✓ Schedule built · ':'')+(unscheduled.length?unscheduled.length+' task(s) could not fit in the selected time window. Increase the window, shorten tasks or allow splitting.':'All tasks fit in your day.')+(p.scheduleExtendedMinutes?' · Extended by '+p.scheduleExtendedMinutes+' min (30-min cap).':'')+(p.scheduleAdjustments?' · '+esc(p.scheduleAdjustments):'');
  spTimerRender();
@@ -4008,6 +4019,9 @@ document.addEventListener('change',async e=>{
   if(!task)return;
   task.doneSegments=Array.isArray(task.doneSegments)?task.doneSegments:[];
   task.doneSegments[index]=e.target.checked;
+  const completedEvent=data.smartPlanner.schedule.find(x=>x.type==='task'&&x.taskId===taskId&&Number(x.segmentIndex||0)===index);
+  if(e.target.checked&&completedEvent)spRecordTaskSegmentCompletion(completedEvent);
+  else if(completedEvent){delete completedEvent.completedAt;delete completedEvent.lateMinutes;}
   const count=data.smartPlanner.schedule.filter(x=>x.type==='task'&&x.taskId===taskId).length;
   task.done=count>0&&task.doneSegments.length>=count&&task.doneSegments.slice(0,count).every(Boolean);
   save();
