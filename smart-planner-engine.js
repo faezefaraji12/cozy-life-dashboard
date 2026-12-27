@@ -107,7 +107,8 @@ function reflow(p,state,fromId,anchor,includeFrom=false){
  last=events.filter(e=>!e.timerOverflow).reduce((m,e)=>Math.max(m,num(e.end)),baseEnd);
  p.scheduleExtendedMinutes=clamp(last-baseEnd,0,30);
  p.end=clock(Math.min(maxEnd,Math.max(baseEnd,last)));
- p.unscheduled=p.tasks.filter(t=>events.some(e=>e.type==='task'&&e.taskId===t.id&&e.timerOverflow)).map(t=>t.id).concat(p.unscheduled.filter(id=>!p.tasks.some(t=>t.id===id)));
+ const baseUnscheduled=Array.isArray(p.buildUnscheduled)?p.buildUnscheduled:(p.unscheduled||[]).filter(id=>!events.some(e=>e.type==='task'&&e.taskId===id));
+ p.unscheduled=[...new Set(baseUnscheduled.concat(p.tasks.filter(t=>events.some(e=>e.type==='task'&&e.taskId===t.id&&e.timerOverflow)).map(t=>t.id)))];
  p.scheduleOverflowMinutes=Math.max(0,events.filter(e=>e.timerOverflow).reduce((m,e)=>m+duration(e),0));
  p.scheduleAdjustments=(absorbed?Math.round(absorbed)+' min recovered from breaks · ':'')+(p.scheduleExtendedMinutes?'schedule extended '+Math.round(p.scheduleExtendedMinutes)+' min (30-min cap)':'Schedule adjusted');
  return {changed:true,absorbed,overflow:events.filter(e=>e.timerOverflow)};
