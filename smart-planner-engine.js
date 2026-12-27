@@ -295,8 +295,8 @@ function build(p,date,now=Date.now()){
   if(remaining>0)unscheduled.push(t.id);
  }
  p.tasks.forEach(t=>{
-  const count=counts[t.id]||0,old=Array.isArray(t.doneSegments)?t.doneSegments:[];
-  t.doneSegments=Array.from({length:count},(_,i)=>!!old[i]);
+  const count=counts[t.id]||0,hadArray=Array.isArray(t.doneSegments),old=hadArray?t.doneSegments:[],preserveAll=!!t.done&&old.length<count;
+  t.doneSegments=Array.from({length:count},(_,i)=>!hadArray?!!t.done:preserveAll?true:!!old[i]);
   t.done=count>0&&!unscheduled.includes(t.id)&&t.doneSegments.length===count&&t.doneSegments.every(Boolean);
  });
  events.forEach(e=>{e.plannedStart=e.start;e.plannedEnd=e.end;e.timerId=e.id});
