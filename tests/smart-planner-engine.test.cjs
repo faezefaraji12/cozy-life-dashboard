@@ -17,6 +17,15 @@ test('manual completion preserves completed slots and shifts unfinished tasks to
  assert.deepEqual(p.schedule.slice(0,2).map(e=>[fmt(e.start),fmt(e.end)]),[['19:00','19:20'],['19:20','19:55']]);
  assert.deepEqual(p.schedule.slice(2).map(e=>[fmt(e.start),fmt(e.end)]),[['21:00','21:35'],['21:35','22:00']]);
 });
+test('two tasks checked late keep their original slots while the next task starts now',()=>{
+ const p=planner([{duration:20},{duration:35},{duration:35},{duration:25}]);
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.complete(p,state,'task:t0:0',at(21,0),DATE);
+ E.complete(p,state,'task:t1:0',at(21,0),DATE);
+ assert.deepEqual(p.schedule.slice(0,2).map(e=>[fmt(e.start),fmt(e.end)]),[['19:00','19:20'],['19:20','19:55']]);
+ assert.deepEqual(p.schedule.slice(2).map(e=>[fmt(e.start),fmt(e.end)]),[['21:00','21:35'],['21:35','22:00']]);
+ assert.deepEqual(p.schedule.slice(0,2).map(e=>e.lateMinutes),[100,65]);
+});
 test('late minutes are calculated from the original planned end',()=>{
  const p=planner([{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
  E.complete(p,state,'task:t0:0',at(20,0),DATE);
