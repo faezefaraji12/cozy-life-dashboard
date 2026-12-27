@@ -179,6 +179,7 @@ function complete(p,state,eventIdValue,now,date){
  ensure(p);const e=p.schedule.find(x=>eventId(x)===eventIdValue);if(!e)return state;
  if(e.type==='task')markTaskDone(p,e,now,date);else markNonTaskDone(state,e,now);
  const wasActive=state.activeEventId===eventId(e),wasRunning=state.status==='running'||state.status==='overtime'||state.status==='waiting';
+ const wasPaused=state.status==='paused',previousPausedMode=state.pausedMode;
  const activeBefore=p.schedule.find(x=>eventId(x)===state.activeEventId);
  const preserveActive=!wasActive&&activeBefore&&num(activeBefore.plannedStart)>=num(e.plannedStart)&&
   (state.status==='running'||state.status==='overtime'||(state.status==='paused'&&state.pausedMode!=='waiting'));
@@ -187,7 +188,17 @@ function complete(p,state,eventIdValue,now,date){
   reflow(p,state,eventId(activeBefore),anchor,false);
  }else reflow(p,state,eventId(e),nowMinute(date,now),false);
  const n=nextEvent(p,state);
- if(wasActive){setActive(state,n,now,wasRunning&&!!n,date)}
+ if(wasActive){
+  setActive(state,n,now,wasRunning&&!!n,date);
+  // Completing a paused active block must not silently resume the next block.
+  if(wasPaused&&n){
+   const startAt=minuteAt(date,n.start),endAt=minuteAt(date,n.end),future=startAt>now;
+   state.status='paused';state.pausedMode=future&&previousPausedMode==='waiting'?'waiting':'countdown';
+   state.waitUntil=0;state.waitRemainingMs=future?startAt-now:0;
+   state.remainingMs=Math.max(0,endAt-Math.max(now,startAt));state.deadlineAt=future?endAt:0;
+   state.overtimeSince=0;state.overtimeElapsedMs=0;state.overtimeLimitMs=0;
+  }
+ } 
  else if(state.activeEventId&&!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,n,now,false,date)}
  else if(state.status==='running'||state.status==='overtime'||state.status==='waiting'||(state.status==='paused'&&state.pausedMode==='waiting')){
   const active=p.schedule.find(x=>eventId(x)===state.activeEventId);
