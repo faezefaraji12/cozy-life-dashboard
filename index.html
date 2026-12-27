@@ -3570,7 +3570,10 @@ function spTimerLoad(){
  const plannerWasMigrated=beforeEnsure!==JSON.stringify(data.smartPlanner);
  try{
   const saved=JSON.parse(localStorage.getItem(SP_TIMER_STORAGE_KEY)||'null');
-  if(saved&&saved.version===2&&saved.scheduleId===p.scheduleId)return saved;
+  if(saved&&saved.version===2&&saved.scheduleId===p.scheduleId){
+   if(plannerWasMigrated)spTimerPersistData();
+   return saved;
+  }
  }catch(_){}
  const state=SmartPlannerEngine.makeState(p);
  try{
