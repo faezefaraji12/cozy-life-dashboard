@@ -63,8 +63,12 @@ function reflow(p,state,fromId,anchor,includeFrom=false){
  const changed=[];
  for(let i=first;i<events.length;i++){
   const e=events[i],id=eventId(e),t=taskFor(p,e);
-  const isDone=completed.includes(id)||skipped.includes(id)||(e.type==='task'&&!!(t?.doneSegments||[])[num(e.segmentIndex)]);
-  if(isDone){continue}
+  const isSkipped=skipped.includes(id),isDone=completed.includes(id)||(e.type==='task'&&!!(t?.doneSegments||[])[num(e.segmentIndex)]);
+  if(isSkipped)continue;
+  if(isDone){
+   const actualEnd=e.actualEndAt?nowMinute(p.scheduleDate,Number(e.actualEndAt)):num(e.end);
+   cursor=Math.max(cursor,actualEnd);continue;
+  }
   e.timerOverflow=false;e.autoSkipped=false;
   const ps=num(e.plannedStart),pe=num(e.plannedEnd),dur=duration(e);
   if(e.type==='meal'){
