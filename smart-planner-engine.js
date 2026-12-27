@@ -141,7 +141,7 @@ function reflowAfter(p,state,e,now,date,includeFrom=false){
  const anchor=nowMinute(date,now);
  reflow(p,state,eventId(e),anchor,includeFrom);
  const next=nextEvent(p,state);
- setActive(state,next,now,false);
+ setActive(state,next,now,false,date);
  return next;
 }
 function start(p,state,now,date){
