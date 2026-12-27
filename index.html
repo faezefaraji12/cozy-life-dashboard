@@ -3672,7 +3672,8 @@ function spTimerRender(){
  const state=document.getElementById('spTimerState'),clock=document.getElementById('spTimerClock'),name=document.getElementById('spTimerTask'),notice=document.getElementById('spTimerNotice'),toggle=document.getElementById('spTimerToggle'),next=host.querySelector('[data-sp-timer-action="next"]'),reset=host.querySelector('[data-sp-timer-action="reset"]'),done=host.querySelector('[data-sp-timer-action="done"]');
  if(!state||!clock||!name||!notice||!toggle)return;
  state.textContent=spTimerState.status==='overtime'?'EXTRA TIME':spTimerState.status==='running'?'FOCUS SESSION':spTimerState.status==='paused'?'PAUSED':spTimerState.status==='completed'?'ALL DONE':event?'READY TO FOCUS':'PLANNER TIMER';
- clock.textContent=event?(spTimerState.status==='overtime'?'-'+spTimerFormat(remaining):spTimerFormat(remaining||Math.max(0,(Number(event.end)-Number(event.start))*60000))):'00:00';
+ const displayMs=spTimerState.status==='running'?Math.max(0,Number(spTimerState.deadlineAt)-now):spTimerState.status==='paused'?Math.max(0,Number(spTimerState.remainingMs)||0):Math.max(0,(Number(event?.end)-Number(event?.start))*60000);
+ clock.textContent=event?(spTimerState.status==='overtime'?'-'+spTimerFormat(remaining):spTimerFormat(displayMs)):'00:00';
  name.textContent=event?(event.title||task?.name||'Scheduled block'):'All scheduled blocks completed';name.title=name.textContent;
  toggle.textContent=spTimerState.status==='running'||spTimerState.status==='overtime'?'Ⅱ Pause':spTimerState.status==='paused'?'▶ Resume':'▶ Start';
  toggle.disabled=!event;
