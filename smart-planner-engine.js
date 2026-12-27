@@ -46,6 +46,7 @@ function markTaskDone(p,e,now,date){
  t.doneSegments=Array.isArray(t.doneSegments)?t.doneSegments:[];
  const i=num(e.segmentIndex);t.doneSegments[i]=true;
  const late=Math.max(0,Math.ceil((now-minuteAt(date,e.plannedEnd))/60000));
+ e.start=num(e.plannedStart);e.end=num(e.plannedEnd);
  e.completedAt=new Date(now).toISOString();e.actualEndAt=now;e.lateMinutes=late;e.timerOverflow=false;
  const blocks=p.schedule.filter(x=>x.type==='task'&&x.taskId===t.id);
  t.done=blocks.length>0&&!p.unscheduled.includes(t.id)&&blocks.every(x=>!!t.doneSegments[num(x.segmentIndex)]);
