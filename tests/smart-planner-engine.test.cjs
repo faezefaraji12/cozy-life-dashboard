@@ -100,8 +100,10 @@ test('completing an earlier task recalculates a paused waiting block',()=>{
  assert.equal(state.waitRemainingMs,0);
  assert.equal(fmt(p.schedule.find(e=>e.id==='task:t1:0').start),'20:05');
  E.start(p,state,at(20,10),DATE);
- assert.equal(state.waitUntil,at(20,10));
+ assert.equal(state.status,'running');
+ assert.equal(state.waitUntil,0);
  assert.equal(state.deadlineAt,at(20,40));
+ assert.equal(fmt(p.schedule.find(e=>e.id==='task:t1:0').start),'20:10');
 });
 test('overtime does not mark a task done and auto-skip keeps it unchecked',()=>{
  const p=planner([{duration:30},{duration:30}],{end:'20:00'});E.build(p,DATE,at(18,0));const state=E.makeState(p);
@@ -118,7 +120,8 @@ test('reflow keeps the remaining time on an already-running later task',()=>{
  E.start(p,state,at(19,30),DATE);
  E.complete(p,state,'task:t0:0',at(19,45),DATE);
  assert.equal(state.activeEventId,'task:t1:0');
- assert.equal(fmt(p.schedule.find(e=>e.id==='task:t1:0').start),'19:45');
+ assert.equal(fmt(p.schedule.find(e=>e.id==='task:t1:0').start),'19:30');
+ assert.equal(fmt(p.schedule.find(e=>e.id==='task:t2:0').start),'20:00');
  assert.equal(state.deadlineAt,at(20,0));
 });
 test('checking an earlier task does not stretch an already-running task',()=>{
