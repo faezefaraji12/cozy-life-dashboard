@@ -165,7 +165,7 @@ function complete(p,state,eventIdValue,now,date){
  else if(state.activeEventId&&!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,n,now,false)}
  else if(state.status==='running'||state.status==='overtime'){
   const active=p.schedule.find(x=>eventId(x)===state.activeEventId);
-  if(active){
+  if(active&&num(active.plannedStart)>=num(e.plannedStart)){
    if(state.status==='running')state.deadlineAt=Math.max(now,minuteAt(date,active.end));
    else state.overtimeSince=now-Math.max(0,num(state.overtimeElapsedMs));
   }
@@ -188,8 +188,22 @@ function undo(p,state,eventIdValue,now,date){
  state.completedEventIds=(state.completedEventIds||[]).filter(x=>x!==eventId(e));
  const anchor=Math.max(nowMinute(date,now),num(e.plannedStart));
  reflow(p,state,eventId(e),anchor,true);
- const n=nextEvent(p,state);if(state.activeEventId===eventId(e)||!pending(p,state).some(x=>eventId(x)===state.activeEventId))setActive(state,n,now,false);
+ const n=nextEvent(p,state);setActive(state,n,now,false);
  state.notice='Completion undone.';return state;
+}
+function undoTask(p,state,taskId,now,date){
+ ensure(p);const t=p.tasks.find(x=>x.id===taskId);if(!t)return state;
+ const blocks=sortEvents(p.schedule.filter(e=>e.type==='task'&&e.taskId===taskId));
+ if(!blocks.length)return state;
+ t.doneSegments=t.doneSegments||[];
+ blocks.forEach(e=>{t.doneSegments[num(e.segmentIndex)]=false;delete e.completedAt;delete e.actualEndAt;delete e.lateMinutes;delete e.durationOverride;});
+ t.done=false;
+ const ids=blocks.map(eventId);
+ state.completedEventIds=(state.completedEventIds||[]).filter(id=>!ids.includes(id));
+ state.skippedEventIds=(state.skippedEventIds||[]).filter(id=>!ids.includes(id));
+ reflow(p,state,ids[0],Math.max(nowMinute(date,now),num(blocks[0].plannedStart)),true);
+ setActive(state,nextEvent(p,state),now,false);
+ state.notice='Task reopened.';return state;
 }
 function tick(p,state,now,date){
  ensure(p);
@@ -262,7 +276,7 @@ function build(p,date,now=Date.now()){
  return p;
 }
 function formatLate(e){return Math.max(0,num(e.lateMinutes))}
-const api={VERSION,toMinutes,clock,dateKey,minuteAt,nowMinute,ensure,makeState,pending,eventId,build,reflow,markTaskDone,complete,undo,skip,start,pause,tick,recover,formatLate,nextEvent};
+const api={VERSION,toMinutes,clock,dateKey,minuteAt,nowMinute,ensure,makeState,pending,eventId,build,reflow,markTaskDone,complete,undo,undoTask,skip,start,pause,tick,recover,formatLate,nextEvent};
 root.SmartPlannerEngine=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
