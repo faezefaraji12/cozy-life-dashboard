@@ -179,7 +179,7 @@ function complete(p,state,eventIdValue,now,date){
  ensure(p);const e=p.schedule.find(x=>eventId(x)===eventIdValue);if(!e)return state;
  if(e.type==='task')markTaskDone(p,e,now,date);else markNonTaskDone(state,e,now);
  const wasActive=state.activeEventId===eventId(e),wasRunning=state.status==='running'||state.status==='overtime'||state.status==='waiting';
- const wasPaused=state.status==='paused',previousPausedMode=state.pausedMode;
+ const wasPaused=state.status==='paused';
  const activeBefore=p.schedule.find(x=>eventId(x)===state.activeEventId);
  const preserveActive=!wasActive&&activeBefore&&num(activeBefore.plannedStart)>=num(e.plannedStart)&&
   (state.status==='running'||state.status==='overtime'||(state.status==='paused'&&state.pausedMode!=='waiting'));
