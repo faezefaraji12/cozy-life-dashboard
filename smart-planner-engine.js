@@ -230,6 +230,10 @@ function undoTask(p,state,taskId,now,date){
 }
 function tick(p,state,now,date){
  ensure(p);
+ if(['running','overtime','waiting'].includes(state.status)){
+  const active=p.schedule.find(x=>eventId(x)===state.activeEventId);
+  if(!active||!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,nextEvent(p,state),now,false,date);return state}
+ }
  if(state.status==='waiting'){
   if(now<num(state.waitUntil))return state;
   state.status='running';state.waitUntil=0;state.waitRemainingMs=0;
