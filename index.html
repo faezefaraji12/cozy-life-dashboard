@@ -3565,7 +3565,9 @@ function spLocalDateKey(date){return SmartPlannerEngine.dateKey(date)}
 const SP_TIMER_STORAGE_KEY='sp-day-planner-timer-v2';
 function spTimerPersistData(){try{localStorage.setItem('cozy-life-data-v2',JSON.stringify(data))}catch(error){console.warn('Smart Planner data could not be persisted',error)}}
 function spTimerLoad(){
+ const beforeEnsure=JSON.stringify(data.smartPlanner);
  const p=SmartPlannerEngine.ensure(data.smartPlanner);
+ const plannerWasMigrated=beforeEnsure!==JSON.stringify(data.smartPlanner);
  try{
   const saved=JSON.parse(localStorage.getItem(SP_TIMER_STORAGE_KEY)||'null');
   if(saved&&saved.version===2&&saved.scheduleId===p.scheduleId)return saved;
@@ -3597,12 +3599,19 @@ function spTimerLoad(){
    }
   }
  }catch(_){}
- spTimerPersistData();
+ // Persist only an actual schema migration; loading a timer must never rewrite
+ // the whole dashboard record as a side effect of opening the page.
+ if(plannerWasMigrated)spTimerPersistData();
  return state;
 }
 let spTimerState=spTimerLoad();
 function spTimerSave(){try{localStorage.setItem(SP_TIMER_STORAGE_KEY,JSON.stringify(spTimerState))}catch(error){console.warn('Smart Planner timer state could not be saved',error)}}
-function spTimerEnsureIds(){const p=SmartPlannerEngine.ensure(data.smartPlanner);spTimerPersistData();return p.schedule}
+function spTimerEnsureIds(){
+ const before=JSON.stringify(data.smartPlanner);
+ const p=SmartPlannerEngine.ensure(data.smartPlanner);
+ if(before!==JSON.stringify(data.smartPlanner))spTimerPersistData();
+ return p.schedule;
+}
 function spTimerEventKey(event){return SmartPlannerEngine.eventId(event)}
 function spTimerFind(key){return (data.smartPlanner.schedule||[]).find(e=>spTimerEventKey(e)===key)||null}
 function spTimerEvents(){return SmartPlannerEngine.pending(data.smartPlanner,spTimerState)}
