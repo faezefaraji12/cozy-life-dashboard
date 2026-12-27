@@ -150,10 +150,13 @@ function start(p,state,now,date){
  if(state.status==='paused'){
   const pausedEvent=p.schedule.find(x=>eventId(x)===state.activeEventId);
   if(pausedEvent&&pending(p,state).some(x=>eventId(x)===eventId(pausedEvent))){
-   if(state.pausedMode==='overtime'){state.overtimeSince=now-num(state.overtimeElapsedMs);state.status='overtime'}
-   else if(state.pausedMode==='waiting'){state.waitUntil=now+Math.max(0,num(state.waitRemainingMs));state.deadlineAt=state.waitUntil+Math.max(0,num(state.remainingMs));state.status='waiting'}
-   else{state.deadlineAt=now+Math.max(0,num(state.remainingMs));state.status='running'}
-   return state;
+   if(state.pausedMode==='overtime'){state.overtimeSince=now-num(state.overtimeElapsedMs);state.status='overtime';return state}
+   if(state.pausedMode==='waiting'){
+    const resumeAt=now+Math.max(0,num(state.waitRemainingMs));
+    reflow(p,state,eventId(pausedEvent),nowMinute(date,resumeAt),true);
+    const next=nextEvent(p,state);setActive(state,next,now,!!next,date);return state;
+   }
+   state.deadlineAt=now+Math.max(0,num(state.remainingMs));state.status='running';return state;
   }
   setActive(state,nextEvent(p,state),now,false,date);
  }
