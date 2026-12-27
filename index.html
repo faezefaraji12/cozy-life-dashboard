@@ -3624,7 +3624,7 @@ function spTimerNext(){
 }
 function spTimerToggle(){
  const now=Date.now(),p=data.smartPlanner,date=p.scheduleDate||spLocalDateKey(new Date());
- if(spTimerState.status==='running'||spTimerState.status==='overtime')spTimerState=SmartPlannerEngine.pause(p,spTimerState,now);
+ if(spTimerState.status==='running'||spTimerState.status==='overtime'||spTimerState.status==='waiting')spTimerState=SmartPlannerEngine.pause(p,spTimerState,now);
  else spTimerState=SmartPlannerEngine.start(p,spTimerState,now,date);
  spTimerSave();spTimerRender();
 }
