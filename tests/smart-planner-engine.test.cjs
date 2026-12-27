@@ -176,3 +176,11 @@ test('overnight schedules use minutes beyond midnight without losing the date bo
  assert.equal(p.schedule[1].start,1440);assert.equal(p.schedule[1].end,1530);
  assert.equal(E.minuteAt(DATE,1440),new Date(2026,11,28,0,0,0,0).getTime());
 });
+
+test('timer tick gate includes waiting so scheduled countdowns can begin',()=>{
+ assert.equal(E.shouldTick('waiting'),true);
+ assert.equal(E.shouldTick('running'),true);
+ assert.equal(E.shouldTick('overtime'),true);
+ assert.equal(E.shouldTick('paused'),false);
+ assert.equal(E.shouldTick('idle'),false);
+});
