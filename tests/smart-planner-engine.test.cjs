@@ -198,3 +198,30 @@ test('manually completing the active block while paused keeps the next block pau
  assert.equal(state.remainingMs,30*60000);
  assert.equal(state.deadlineAt,0);
 });
+
+test('undoing an earlier completed task while another is running keeps the timer running on the reopened task',()=>{
+ const p=planner([{duration:30},{duration:30},{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.complete(p,state,'task:t0:0',at(19,30),DATE);
+ E.start(p,state,at(19,30),DATE);
+ assert.equal(state.activeEventId,'task:t1:0');assert.equal(state.status,'running');
+ E.undo(p,state,'task:t0:0',at(19,45),DATE);
+ assert.equal(state.activeEventId,'task:t0:0');assert.equal(state.status,'running');
+ assert.equal(state.deadlineAt,at(20,15));
+});
+test('undoing an earlier task while the timer is paused keeps the reopened task paused',()=>{
+ const p=planner([{duration:30},{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.complete(p,state,'task:t0:0',at(19,30),DATE);
+ E.start(p,state,at(19,30),DATE);E.pause(p,state,at(19,40));
+ E.undo(p,state,'task:t0:0',at(19,45),DATE);
+ assert.equal(state.activeEventId,'task:t0:0');assert.equal(state.status,'paused');
+ assert.equal(state.pausedMode,'countdown');assert.equal(state.deadlineAt,0);
+ assert.equal(state.remainingMs,30*60000);
+});
+test('skipping a task while paused does not automatically resume the next task',()=>{
+ const p=planner([{duration:30},{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.start(p,state,at(19,0),DATE);E.pause(p,state,at(19,10));
+ E.skip(p,state,at(19,10),DATE);
+ assert.equal(state.activeEventId,'task:t1:0');assert.equal(state.status,'paused');
+ assert.equal(state.pausedMode,'waiting');assert.equal(state.waitRemainingMs,20*60000);
+ assert.equal(state.deadlineAt,0);
+});
