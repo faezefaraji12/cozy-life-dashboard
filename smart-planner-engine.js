@@ -28,7 +28,7 @@ function ensure(p){
  return p;
 }
 function makeState(p){
- return {version:VERSION,scheduleId:p.scheduleId,status:'idle',activeEventId:null,deadlineAt:0,remainingMs:0,pausedMode:'countdown',overtimeSince:0,overtimeElapsedMs:0,overtimeLimitMs:0,completedEventIds:[],skippedEventIds:[],notice:''};
+ return {version:VERSION,scheduleId:p.scheduleId,status:'idle',activeEventId:null,deadlineAt:0,remainingMs:0,waitUntil:0,waitRemainingMs:0,pausedMode:'countdown',overtimeSince:0,overtimeElapsedMs:0,overtimeLimitMs:0,completedEventIds:[],skippedEventIds:[],notice:''};
 }
 function pending(p,state){
  ensure(p);state=state||makeState(p);
@@ -120,12 +120,17 @@ function reflow(p,state,fromId,anchor,includeFrom=false){
  return {changed:true,absorbed,overflow:events.filter(e=>e.timerOverflow)};
 }
 function nextEvent(p,state){return pending(p,state)[0]||null}
-function setActive(state,e,now,run){
+function setActive(state,e,now,run,date){
  state.activeEventId=e?eventId(e):null;
- if(!e){state.status='completed';state.deadlineAt=0;state.remainingMs=0;state.notice='Schedule completed.';return}
- state.status=run?'running':'idle';
- state.remainingMs=Math.max(0,duration(e)*60000);
- state.deadlineAt=run?now+state.remainingMs:0;
+ if(!e){state.status='completed';state.deadlineAt=0;state.remainingMs=0;state.waitUntil=0;state.waitRemainingMs=0;state.notice='Schedule completed.';return}
+ const startAt=minuteAt(date,e.start),endAt=minuteAt(date,e.end),durationMs=Math.max(0,duration(e)*60000);
+ state.remainingMs=durationMs;state.deadlineAt=0;state.waitUntil=0;state.waitRemainingMs=0;
+ if(run&&startAt>now){
+  state.status='waiting';state.waitUntil=startAt;state.waitRemainingMs=startAt-now;state.deadlineAt=endAt;
+ }else{
+  state.status=run?'running':'idle';
+  state.deadlineAt=run?now+durationMs:0;
+ }
  state.pausedMode='countdown';state.overtimeSince=0;state.overtimeElapsedMs=0;state.overtimeLimitMs=0;
 }
 function overtimeLimit(p,e,state){
@@ -146,39 +151,41 @@ function start(p,state,now,date){
   const pausedEvent=p.schedule.find(x=>eventId(x)===state.activeEventId);
   if(pausedEvent&&pending(p,state).some(x=>eventId(x)===eventId(pausedEvent))){
    if(state.pausedMode==='overtime'){state.overtimeSince=now-num(state.overtimeElapsedMs);state.status='overtime'}
+   else if(state.pausedMode==='waiting'){state.waitUntil=now+Math.max(0,num(state.waitRemainingMs));state.status='waiting'}
    else{state.deadlineAt=now+Math.max(0,num(state.remainingMs));state.status='running'}
    return state;
   }
-  setActive(state,nextEvent(p,state),now,false);
+  setActive(state,nextEvent(p,state),now,false,date);
  }
  if(state.status==='running'||state.status==='overtime')return state;
  let e=p.schedule.find(x=>eventId(x)===state.activeEventId);
  if(!e||!pending(p,state).some(x=>eventId(x)===eventId(e)))e=nextEvent(p,state);
- if(!e){setActive(state,null,now,false);return state}
+ if(!e){setActive(state,null,now,false,date);return state}
  const currentMinute=nowMinute(date,now);
  if(currentMinute>num(e.start)){reflow(p,state,eventId(e),currentMinute,true);e=nextEvent(p,state)}
- if(!e){setActive(state,null,now,false);return state}
- setActive(state,e,now,true);return state;
+ if(!e){setActive(state,null,now,false,date);return state}
+ setActive(state,e,now,true,date);return state;
 }
 function pause(p,state,now){
  if(state.status==='running'){state.remainingMs=Math.max(0,num(state.deadlineAt)-now);state.deadlineAt=0;state.status='paused';state.pausedMode='countdown'}
  else if(state.status==='overtime'){state.overtimeElapsedMs=Math.max(0,now-num(state.overtimeSince));state.overtimeSince=0;state.status='paused';state.pausedMode='overtime'}
+ else if(state.status==='waiting'){state.waitRemainingMs=Math.max(0,num(state.waitUntil)-now);state.waitUntil=0;state.status='paused';state.pausedMode='waiting'}
  return state;
 }
 function complete(p,state,eventIdValue,now,date){
  ensure(p);const e=p.schedule.find(x=>eventId(x)===eventIdValue);if(!e)return state;
  if(e.type==='task')markTaskDone(p,e,now,date);else markNonTaskDone(state,e,now);
- const wasActive=state.activeEventId===eventId(e),wasRunning=state.status==='running'||state.status==='overtime';
+ const wasActive=state.activeEventId===eventId(e),wasRunning=state.status==='running'||state.status==='overtime'||state.status==='waiting';
  const activeRemaining=state.status==='running'?Math.max(0,num(state.deadlineAt)-now):0;
  reflow(p,state,eventId(e),nowMinute(date,now),false);
  const n=nextEvent(p,state);
- if(wasActive){setActive(state,n,now,wasRunning&&!!n)}
- else if(state.activeEventId&&!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,n,now,false)}
- else if(state.status==='running'||state.status==='overtime'){
+ if(wasActive){setActive(state,n,now,wasRunning&&!!n,date)}
+ else if(state.activeEventId&&!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,n,now,false,date)}
+ else if(state.status==='running'||state.status==='overtime'||state.status==='waiting'){
   const active=p.schedule.find(x=>eventId(x)===state.activeEventId);
   if(active&&num(active.plannedStart)>=num(e.plannedStart)){
    if(state.status==='running')state.deadlineAt=now+activeRemaining;
-   else state.overtimeSince=now-Math.max(0,num(state.overtimeElapsedMs));
+   else if(state.status==='overtime')state.overtimeSince=now-Math.max(0,num(state.overtimeElapsedMs));
   }
  }
  state.notice=e.type==='task'?(num(e.lateMinutes)>0?num(e.lateMinutes)+' min late':'Completed'):'Block completed';
@@ -188,7 +195,7 @@ function skip(p,state,now,date){
  const e=p.schedule.find(x=>eventId(x)===state.activeEventId);if(!e)return state;
  state.skippedEventIds=state.skippedEventIds||[];if(!state.skippedEventIds.includes(eventId(e)))state.skippedEventIds.push(eventId(e));
  reflow(p,state,eventId(e),nowMinute(date,now),false);
- const n=nextEvent(p,state);setActive(state,n,now,!!n);
+ const n=nextEvent(p,state);setActive(state,n,now,!!n,date);
  state.notice='Skipped without marking done.';return state;
 }
 function undo(p,state,eventIdValue,now,date){
@@ -199,7 +206,7 @@ function undo(p,state,eventIdValue,now,date){
  state.completedEventIds=(state.completedEventIds||[]).filter(x=>x!==eventId(e));
  const anchor=Math.max(nowMinute(date,now),num(e.plannedStart));
  reflow(p,state,eventId(e),anchor,true);
- const n=nextEvent(p,state);setActive(state,n,now,false);
+ const n=nextEvent(p,state);setActive(state,n,now,false,date);
  state.notice='Completion undone.';return state;
 }
 function undoTask(p,state,taskId,now,date){
@@ -213,15 +220,19 @@ function undoTask(p,state,taskId,now,date){
  state.completedEventIds=(state.completedEventIds||[]).filter(id=>!ids.includes(id));
  state.skippedEventIds=(state.skippedEventIds||[]).filter(id=>!ids.includes(id));
  reflow(p,state,ids[0],Math.max(nowMinute(date,now),num(blocks[0].plannedStart)),true);
- setActive(state,nextEvent(p,state),now,false);
+ setActive(state,nextEvent(p,state),now,false,date);
  state.notice='Task reopened.';return state;
 }
 function tick(p,state,now,date){
  ensure(p);
+ if(state.status==='waiting'){
+  if(now<num(state.waitUntil))return state;
+  state.status='running';state.waitUntil=0;state.waitRemainingMs=0;
+ }
  if(state.status==='running'){
   if(now<num(state.deadlineAt))return state;
   const e=p.schedule.find(x=>eventId(x)===state.activeEventId);
-  if(!e||!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,nextEvent(p,state),now,false);return state}
+  if(!e||!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,nextEvent(p,state),now,false,date);return state}
   if(e.type==='task'){
    state.status='overtime';state.overtimeSince=num(state.deadlineAt);state.overtimeElapsedMs=Math.max(0,now-state.overtimeSince);state.overtimeLimitMs=overtimeLimit(p,e,state);
    if(state.overtimeElapsedMs>=state.overtimeLimitMs)return skip(p,state,now,date);
