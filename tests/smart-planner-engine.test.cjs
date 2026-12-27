@@ -68,6 +68,26 @@ test('pause and resume preserve remaining countdown time',()=>{
  E.start(p,state,at(19,40),DATE);
  assert.equal(state.status,'running');assert.equal(state.deadlineAt,at(20,0));
 });
+test('starting before the first block waits until its scheduled start',()=>{
+ const p=planner([{duration:30}],{start:'20:00',end:'21:00'});
+ E.build(p,DATE,at(19,0));const state=E.makeState(p);
+ E.start(p,state,at(19,30),DATE);
+ assert.equal(state.status,'waiting');
+ assert.equal(state.waitUntil,at(20,0));
+ assert.equal(state.deadlineAt,at(20,30));
+ E.tick(p,state,at(19,59),DATE);assert.equal(state.status,'waiting');
+ E.tick(p,state,at(20,0),DATE);assert.equal(state.status,'running');
+});
+test('pausing a future block freezes both its wait and work duration',()=>{
+ const p=planner([{duration:30}],{start:'20:00',end:'21:00'});
+ E.build(p,DATE,at(19,0));const state=E.makeState(p);
+ E.start(p,state,at(19,30),DATE);E.pause(p,state,at(19,40));
+ assert.equal(state.pausedMode,'waiting');assert.equal(state.waitRemainingMs,20*60000);
+ E.start(p,state,at(19,50),DATE);
+ assert.equal(state.status,'waiting');
+ assert.equal(state.waitUntil,at(20,10));
+ assert.equal(state.deadlineAt,at(20,40));
+});
 test('overtime does not mark a task done and auto-skip keeps it unchecked',()=>{
  const p=planner([{duration:30},{duration:30}],{end:'20:00'});E.build(p,DATE,at(18,0));const state=E.makeState(p);
  E.start(p,state,at(19,0),DATE);E.tick(p,state,at(19,31),DATE);
