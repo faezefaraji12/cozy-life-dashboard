@@ -184,3 +184,16 @@ test('timer tick gate includes waiting so scheduled countdowns can begin',()=>{
  assert.equal(E.shouldTick('paused'),false);
  assert.equal(E.shouldTick('idle'),false);
 });
+
+test('manually completing the active block while paused keeps the next block paused',()=>{
+ const p=planner([{duration:30},{duration:30}],{start:'19:00',end:'21:00'});
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.start(p,state,at(19,0),DATE);E.pause(p,state,at(19,10));
+ assert.equal(state.status,'paused');
+ E.complete(p,state,'task:t0:0',at(19,10),DATE);
+ assert.equal(state.status,'paused');
+ assert.equal(state.activeEventId,'task:t1:0');
+ assert.equal(state.pausedMode,'countdown');
+ assert.equal(state.remainingMs,30*60000);
+ assert.equal(state.deadlineAt,0);
+});
