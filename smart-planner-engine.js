@@ -193,9 +193,9 @@ function complete(p,state,eventIdValue,now,date){
   // Completing a paused active block must not silently resume the next block.
   if(wasPaused&&n){
    const startAt=minuteAt(date,n.start),endAt=minuteAt(date,n.end),future=startAt>now;
-   state.status='paused';state.pausedMode=future&&previousPausedMode==='waiting'?'waiting':'countdown';
+   state.status='paused';state.pausedMode=future?'waiting':'countdown';
    state.waitUntil=0;state.waitRemainingMs=future?startAt-now:0;
-   state.remainingMs=Math.max(0,endAt-Math.max(now,startAt));state.deadlineAt=future?endAt:0;
+   state.remainingMs=Math.max(0,endAt-Math.max(now,startAt));state.deadlineAt=0;
    state.overtimeSince=0;state.overtimeElapsedMs=0;state.overtimeLimitMs=0;
   }
  } 
