@@ -186,6 +186,11 @@ function complete(p,state,eventIdValue,now,date){
   if(active&&num(active.plannedStart)>=num(e.plannedStart)){
    if(state.status==='running')state.deadlineAt=now+activeRemaining;
    else if(state.status==='overtime')state.overtimeSince=now-Math.max(0,num(state.overtimeElapsedMs));
+   else if(state.status==='waiting'){
+    const activeStartAt=minuteAt(date,active.start),activeEndAt=minuteAt(date,active.end);
+    if(activeStartAt<=now){state.status='running';state.waitUntil=0;state.waitRemainingMs=0;state.deadlineAt=now+Math.max(0,activeEndAt-activeStartAt)}
+    else{state.waitUntil=activeStartAt;state.waitRemainingMs=activeStartAt-now;state.deadlineAt=activeEndAt}
+   }
   }
  }
  state.notice=e.type==='task'?(num(e.lateMinutes)>0?num(e.lateMinutes)+' min late':'Completed'):'Block completed';
