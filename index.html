@@ -3662,7 +3662,7 @@ function spTimerRender(){
   });
  }
  const pending=spTimerEvents(),active=spTimerFind(spTimerState.activeEventId);
- const event=active&&!active.timerOverflow?active:(pending[0]||null);
+ const event=active&&pending.some(x=>spTimerEventKey(x)===spTimerEventKey(active))?active:(pending[0]||null);
  const task=event&&event.type==='task'?p.tasks.find(t=>t.id===event.taskId):null;
  const now=Date.now();
  const remaining=spTimerState.status==='overtime'?Math.max(0,now-Number(spTimerState.overtimeSince||now)):
