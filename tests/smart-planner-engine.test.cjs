@@ -87,6 +87,7 @@ test('pausing a future block freezes both its wait and work duration',()=>{
  assert.equal(state.status,'waiting');
  assert.equal(state.waitUntil,at(20,10));
  assert.equal(state.deadlineAt,at(20,40));
+ assert.equal(fmt(p.schedule[0].start),'20:10');
 });
 test('completing an earlier task recalculates a paused waiting block',()=>{
  const p=planner([{duration:30},{duration:30}],{restEvery:30,restMinutes:30});
