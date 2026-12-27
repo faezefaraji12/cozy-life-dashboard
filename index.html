@@ -3671,16 +3671,16 @@ function spTimerRender(){
  host.classList.toggle('is-expired',spTimerState.status==='overtime');
  const state=document.getElementById('spTimerState'),clock=document.getElementById('spTimerClock'),name=document.getElementById('spTimerTask'),notice=document.getElementById('spTimerNotice'),toggle=document.getElementById('spTimerToggle'),next=host.querySelector('[data-sp-timer-action="next"]'),reset=host.querySelector('[data-sp-timer-action="reset"]'),done=host.querySelector('[data-sp-timer-action="done"]');
  if(!state||!clock||!name||!notice||!toggle)return;
- state.textContent=spTimerState.status==='overtime'?'EXTRA TIME':spTimerState.status==='running'?'FOCUS SESSION':spTimerState.status==='paused'?'PAUSED':spTimerState.status==='completed'?'ALL DONE':event?'READY TO FOCUS':'PLANNER TIMER';
- const displayMs=spTimerState.status==='running'?Math.max(0,Number(spTimerState.deadlineAt)-now):spTimerState.status==='paused'?Math.max(0,Number(spTimerState.remainingMs)||0):Math.max(0,(Number(event?.end)-Number(event?.start))*60000);
+ state.textContent=spTimerState.status==='overtime'?'EXTRA TIME':spTimerState.status==='running'?'FOCUS SESSION':spTimerState.status==='waiting'?'UP NEXT':spTimerState.status==='paused'?'PAUSED':spTimerState.status==='completed'?'ALL DONE':event?'READY TO FOCUS':'PLANNER TIMER';
+ const displayMs=spTimerState.status==='running'?Math.max(0,Number(spTimerState.deadlineAt)-now):spTimerState.status==='waiting'?Math.max(0,Number(spTimerState.waitUntil)-now):spTimerState.status==='paused'?Math.max(0,Number(spTimerState.pausedMode==='waiting'?spTimerState.waitRemainingMs:spTimerState.remainingMs)||0):Math.max(0,(Number(event?.end)-Number(event?.start))*60000);
  clock.textContent=event?(spTimerState.status==='overtime'?'-'+spTimerFormat(remaining):spTimerFormat(displayMs)):'00:00';
  name.textContent=event?(event.title||task?.name||'Scheduled block'):'All scheduled blocks completed';name.title=name.textContent;
- toggle.textContent=spTimerState.status==='running'||spTimerState.status==='overtime'?'Ⅱ Pause':spTimerState.status==='paused'?'▶ Resume':'▶ Start';
+ toggle.textContent=spTimerState.status==='running'||spTimerState.status==='overtime'||spTimerState.status==='waiting'?'Ⅱ Pause':spTimerState.status==='paused'?'▶ Resume':'▶ Start';
  toggle.disabled=!event;
  if(next){next.hidden=!task;next.disabled=!task||pending.length<1}
  if(done){done.hidden=!task;done.disabled=!task}
  if(reset)reset.disabled=!event&&spTimerState.status==='idle';
- notice.textContent=spTimerState.notice||(event?(task?'Task':event.type==='meal'?'Meal':'Break')+' · '+spDuration(Number(event.end)-Number(event.start)):'Build your schedule first');
+ notice.textContent=spTimerState.notice||(event?(spTimerState.status==='waiting'?'Starts at '+spClock(event.start):((task?'Task':event.type==='meal'?'Meal':'Break')+' · '+spDuration(Number(event.end)-Number(event.start)))):'Build your schedule first');
 }
 if(!window.__spGlobalTimerInterval)window.__spGlobalTimerInterval=window.setInterval(spTimerTick,1000);
 function renderSmartPlanner(){
