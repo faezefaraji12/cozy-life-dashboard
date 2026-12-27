@@ -320,7 +320,8 @@ function build(p,date,now=Date.now()){
  return p;
 }
 function formatLate(e){return Math.max(0,num(e.lateMinutes))}
-const api={VERSION,toMinutes,clock,dateKey,minuteAt,nowMinute,ensure,makeState,pending,eventId,build,reflow,markTaskDone,complete,undo,undoTask,skip,start,pause,tick,recover,formatLate,nextEvent};
+function shouldTick(status){return ['waiting','running','overtime'].includes(status)}
+const api={VERSION,shouldTick,toMinutes,clock,dateKey,minuteAt,nowMinute,ensure,makeState,pending,eventId,build,reflow,markTaskDone,complete,undo,undoTask,skip,start,pause,tick,recover,formatLate,nextEvent};
 root.SmartPlannerEngine=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
