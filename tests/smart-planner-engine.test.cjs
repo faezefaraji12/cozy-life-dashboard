@@ -106,6 +106,16 @@ test('reflow keeps the remaining time on an already-running later task',()=>{
  assert.equal(fmt(p.schedule.find(e=>e.id==='task:t1:0').start),'19:45');
  assert.equal(state.deadlineAt,at(20,0));
 });
+test('checking an earlier task does not stretch an already-running task',()=>{
+ const p=planner([{duration:30},{duration:30},{duration:30}]);
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ state.activeEventId='task:t1:0';E.start(p,state,at(19,30),DATE);
+ E.complete(p,state,'task:t0:0',at(19,45),DATE);
+ const active=p.schedule.find(e=>e.id==='task:t1:0'),next=p.schedule.find(e=>e.id==='task:t2:0');
+ assert.deepEqual([fmt(active.start),fmt(active.end)],['19:30','20:00']);
+ assert.equal(state.deadlineAt,at(20,0));
+ assert.equal(fmt(next.start),'20:00');
+});
 test('a paused task completed elsewhere is not resumed as the active timer',()=>{
  const p=planner([{duration:30},{duration:30}]);
  E.build(p,DATE,at(18,0));const state=E.makeState(p);
