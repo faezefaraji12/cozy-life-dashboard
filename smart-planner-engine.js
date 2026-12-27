@@ -220,7 +220,8 @@ function tick(p,state,now,date){
  ensure(p);
  if(state.status==='running'){
   if(now<num(state.deadlineAt))return state;
-  const e=p.schedule.find(x=>eventId(x)===state.activeEventId);if(!e){setActive(state,nextEvent(p,state),now,false);return state}
+  const e=p.schedule.find(x=>eventId(x)===state.activeEventId);
+  if(!e||!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,nextEvent(p,state),now,false);return state}
   if(e.type==='task'){
    state.status='overtime';state.overtimeSince=num(state.deadlineAt);state.overtimeElapsedMs=Math.max(0,now-state.overtimeSince);state.overtimeLimitMs=overtimeLimit(p,e,state);
    if(state.overtimeElapsedMs>=state.overtimeLimitMs)return skip(p,state,now,date);
