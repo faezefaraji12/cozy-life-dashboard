@@ -113,7 +113,8 @@ test('a paused task completed elsewhere is not resumed as the active timer',()=>
  p.tasks[0].doneSegments[0]=true;
  E.start(p,state,at(19,20),DATE);
  assert.equal(state.activeEventId,'task:t1:0');
- assert.equal(state.status,'running');
+ assert.equal(state.status,'waiting');
+ assert.equal(state.waitUntil,at(19,30));
 });
 test('undoing a completed task reopens it at the current time',()=>{
  const p=planner([{duration:30},{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
