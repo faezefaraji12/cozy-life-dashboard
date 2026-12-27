@@ -92,7 +92,8 @@ function reflow(p,state,fromId,anchor,includeFrom=false){
   cursor=e.end;changed.push(e);
  }
  const start=toMinutes(p.start),rawEnd=toMinutes(p.end);
- let baseEnd=p.scheduleBaseEnd!==undefined&&p.scheduleBaseEnd!==null&&Number.isFinite(Number(p.scheduleBaseEnd))?Number(p.scheduleBaseEnd):(rawEnd===null?null:(rawEnd<=start?rawEnd+1440:rawEnd));
+ const adjustedEnd=rawEnd===null?null:(rawEnd<=start?rawEnd+1440:rawEnd);
+ let baseEnd=p.scheduleBaseEnd!==undefined&&p.scheduleBaseEnd!==null&&Number.isFinite(Number(p.scheduleBaseEnd))?Number(p.scheduleBaseEnd):(adjustedEnd===null?null:adjustedEnd-Math.max(0,num(p.scheduleExtendedMinutes)));
  if(baseEnd===null)return {changed:true,absorbed,overflow:[]};
  const maxEnd=baseEnd+30;
  let last=events.reduce((m,e)=>Math.max(m,num(e.end)),baseEnd);
@@ -142,9 +143,13 @@ function start(p,state,now,date){
  ensure(p);state=state||makeState(p);
  if(state.scheduleId!==p.scheduleId)state=makeState(p);
  if(state.status==='paused'){
-  if(state.pausedMode==='overtime'){state.overtimeSince=now-num(state.overtimeElapsedMs);state.status='overtime'}
-  else{state.deadlineAt=now+Math.max(0,num(state.remainingMs));state.status='running'}
-  return state;
+  const pausedEvent=p.schedule.find(x=>eventId(x)===state.activeEventId);
+  if(pausedEvent&&pending(p,state).some(x=>eventId(x)===eventId(pausedEvent))){
+   if(state.pausedMode==='overtime'){state.overtimeSince=now-num(state.overtimeElapsedMs);state.status='overtime'}
+   else{state.deadlineAt=now+Math.max(0,num(state.remainingMs));state.status='running'}
+   return state;
+  }
+  setActive(state,nextEvent(p,state),now,false);
  }
  if(state.status==='running'||state.status==='overtime')return state;
  let e=p.schedule.find(x=>eventId(x)===state.activeEventId);
@@ -164,6 +169,7 @@ function complete(p,state,eventIdValue,now,date){
  ensure(p);const e=p.schedule.find(x=>eventId(x)===eventIdValue);if(!e)return state;
  if(e.type==='task')markTaskDone(p,e,now,date);else markNonTaskDone(state,e,now);
  const wasActive=state.activeEventId===eventId(e),wasRunning=state.status==='running'||state.status==='overtime';
+ const activeRemaining=state.status==='running'?Math.max(0,num(state.deadlineAt)-now):0;
  reflow(p,state,eventId(e),nowMinute(date,now),false);
  const n=nextEvent(p,state);
  if(wasActive){setActive(state,n,now,wasRunning&&!!n)}
@@ -171,7 +177,7 @@ function complete(p,state,eventIdValue,now,date){
  else if(state.status==='running'||state.status==='overtime'){
   const active=p.schedule.find(x=>eventId(x)===state.activeEventId);
   if(active&&num(active.plannedStart)>=num(e.plannedStart)){
-   if(state.status==='running')state.deadlineAt=Math.max(now,minuteAt(date,active.end));
+   if(state.status==='running')state.deadlineAt=now+activeRemaining;
    else state.overtimeSince=now-Math.max(0,num(state.overtimeElapsedMs));
   }
  }
