@@ -186,13 +186,15 @@ function complete(p,state,eventIdValue,now,date){
  const n=nextEvent(p,state);
  if(wasActive){setActive(state,n,now,wasRunning&&!!n,date)}
  else if(state.activeEventId&&!pending(p,state).some(x=>eventId(x)===state.activeEventId)){setActive(state,n,now,false,date)}
- else if(state.status==='running'||state.status==='overtime'||state.status==='waiting'){
+ else if(state.status==='running'||state.status==='overtime'||state.status==='waiting'||(state.status==='paused'&&state.pausedMode==='waiting')){
   const active=p.schedule.find(x=>eventId(x)===state.activeEventId);
   if(active&&num(active.plannedStart)>=num(e.plannedStart)){
+   const activeStartAt=minuteAt(date,active.start),activeEndAt=minuteAt(date,active.end);
    if(state.status==='waiting'){
-    const activeStartAt=minuteAt(date,active.start),activeEndAt=minuteAt(date,active.end);
     if(activeStartAt<=now){state.status='running';state.waitUntil=0;state.waitRemainingMs=0;state.deadlineAt=now+Math.max(0,activeEndAt-activeStartAt)}
     else{state.waitUntil=activeStartAt;state.waitRemainingMs=activeStartAt-now;state.deadlineAt=activeEndAt}
+   }else if(state.status==='paused'&&state.pausedMode==='waiting'){
+    state.waitRemainingMs=Math.max(0,activeStartAt-now);state.remainingMs=Math.max(0,activeEndAt-activeStartAt);state.deadlineAt=activeStartAt+state.remainingMs;
    }
   }
  }
