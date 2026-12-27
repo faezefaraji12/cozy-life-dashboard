@@ -87,7 +87,7 @@ function reflow(p,state,fromId,anchor,includeFrom=false){
   cursor=e.end;changed.push(e);
  }
  const start=toMinutes(p.start),rawEnd=toMinutes(p.end);
- let baseEnd=num(p.scheduleBaseEnd,rawEnd===null?null:(rawEnd<=start?rawEnd+1440:rawEnd));
+ let baseEnd=p.scheduleBaseEnd!==undefined&&p.scheduleBaseEnd!==null&&Number.isFinite(Number(p.scheduleBaseEnd))?Number(p.scheduleBaseEnd):(rawEnd===null?null:(rawEnd<=start?rawEnd+1440:rawEnd));
  if(baseEnd===null)return {changed:true,absorbed,overflow:[]};
  const maxEnd=baseEnd+30;
  let last=events.reduce((m,e)=>Math.max(m,num(e.end)),baseEnd);
@@ -252,13 +252,15 @@ function build(p,date,now=Date.now()){
    if(!t.split){
     if(remaining>gap){cursor=nextMeal?nextMeal.end:maxEnd;continue}
     const end=cursor+remaining,idx=counts[t.id]||0;
-    events.push({id:'task:'+t.id+':'+idx,title:t.name,start:cursor,end,type:'task',taskId:t.id,segmentIndex:idx,firstSegment:first});
+    const deadline=t.deadline?toMinutes(t.deadline):null,deadlineAt=deadline===null?null:(deadline<start?deadline+1440:deadline);
+    events.push({id:'task:'+t.id+':'+idx,title:t.name,start:cursor,end,type:'task',taskId:t.id,segmentIndex:idx,firstSegment:first,deadlineLate:deadlineAt!==null&&end>deadlineAt});
     counts[t.id]=idx+1;cursor=end;work+=remaining;remaining=0;first=false;
    }else{
     const capacity=restEvery>0&&restLength>0?Math.max(1,restEvery-work):gap;
     const chunk=Math.min(remaining,gap,capacity);if(chunk<=0){work=restEvery;continue}
     const idx=counts[t.id]||0,end=cursor+chunk;
-    events.push({id:'task:'+t.id+':'+idx,title:t.name+' '+(idx+1),start:cursor,end,type:'task',taskId:t.id,segmentIndex:idx,firstSegment:first});
+    const deadline=t.deadline?toMinutes(t.deadline):null,deadlineAt=deadline===null?null:(deadline<start?deadline+1440:deadline);
+    events.push({id:'task:'+t.id+':'+idx,title:t.name+' '+(idx+1),start:cursor,end,type:'task',taskId:t.id,segmentIndex:idx,firstSegment:first,deadlineLate:deadlineAt!==null&&end>deadlineAt});
     counts[t.id]=idx+1;cursor=end;remaining-=chunk;work+=chunk;first=false;
    }
   }
