@@ -1,0 +1,91 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const E=require('../smart-planner-engine.js');
+const DATE='2026-12-27';
+const at=(h,m)=>new Date(2026,11,27,h,m,0,0).getTime();
+const fmt=n=>E.clock(n);
+function planner(tasks,overrides={}){
+ return {start:'19:00',end:'22:00',lunchAt:'15:00',lunchMinutes:0,dinnerAt:'20:00',dinnerMinutes:0,restEvery:0,restMinutes:0,tasks:tasks.map((t,i)=>({id:'t'+i,name:'Task '+i,duration:30,priority:2,...t})),...overrides};
+}
+test('manual completion preserves completed slots and shifts unfinished tasks to the real clock',()=>{
+ const p=planner([{duration:20},{duration:35},{duration:35},{duration:25}]);
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.complete(p,state,'task:t0:0',at(19,20),DATE);
+ E.complete(p,state,'task:t1:0',at(19,55),DATE);
+ E.reflow(p,state,'task:t1:0',E.nowMinute(DATE,at(21,0)));
+ assert.deepEqual(p.schedule.slice(0,2).map(e=>[fmt(e.start),fmt(e.end)]),[['19:00','19:20'],['19:20','19:55']]);
+ assert.deepEqual(p.schedule.slice(2).map(e=>[fmt(e.start),fmt(e.end)]),[['21:00','21:35'],['21:35','22:00']]);
+});
+test('late minutes are calculated from the original planned end',()=>{
+ const p=planner([{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.complete(p,state,'task:t0:0',at(20,0),DATE);
+ assert.equal(p.schedule[0].lateMinutes,30);
+ assert.equal(p.schedule[0].completedAt,new Date(at(20,0)).toISOString());
+});
+test('split=false remains one continuous block even when a rest threshold is reached',()=>{
+ const p=planner([{duration:60,split:false},{duration:20,split:false}],{restEvery:30,restMinutes:10});
+ E.build(p,DATE,at(18,0));
+ assert.equal(p.schedule.filter(e=>e.type==='task'&&e.taskId==='t0').length,1);
+ assert.equal(p.schedule.find(e=>e.type==='task'&&e.taskId==='t0').end-p.schedule.find(e=>e.type==='task'&&e.taskId==='t0').start,60);
+ assert.ok(p.schedule.some(e=>e.type==='break'));
+});
+test('split=true creates segments around breaks',()=>{
+ const p=planner([{duration:60,split:true}],{restEvery:30,restMinutes:10});
+ E.build(p,DATE,at(18,0));
+ assert.deepEqual(p.schedule.map(e=>e.type),['task','break','task']);
+ assert.deepEqual(p.schedule.filter(e=>e.type==='task').map(e=>e.end-e.start),[30,30]);
+});
+test('late work absorbs flexible breaks but does not move fixed meals',()=>{
+ const p=planner([{duration:30},{duration:30}],{end:'22:00',restEvery:30,restMinutes:15,dinnerAt:'20:30',dinnerMinutes:15});
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ const first=p.schedule.find(e=>e.id==='task:t0:0');
+ E.complete(p,state,first.id,at(19,45),DATE);
+ const br=p.schedule.find(e=>e.type==='break');
+ assert.equal(br.end-br.start,0);
+ assert.ok(state.completedEventIds.includes(br.id));
+ const q=planner([{duration:30},{duration:30}],{dinnerAt:'20:30',dinnerMinutes:15});
+ E.build(q,DATE,at(18,0));const st=E.makeState(q);
+ E.complete(q,st,'task:t0:0',at(20,10),DATE);
+ const meal=q.schedule.find(e=>e.type==='meal');
+ const second=q.schedule.find(e=>e.id==='task:t1:0');
+ assert.deepEqual([fmt(meal.start),fmt(meal.end)],['20:30','20:45']);
+ assert.equal(fmt(second.start),'20:45');
+});
+test('pause and resume preserve remaining countdown time',()=>{
+ const p=planner([{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.start(p,state,at(19,0),DATE);E.pause(p,state,at(19,10));
+ assert.equal(state.status,'paused');assert.equal(state.remainingMs,20*60000);
+ E.start(p,state,at(19,40),DATE);
+ assert.equal(state.status,'running');assert.equal(state.deadlineAt,at(20,0));
+});
+test('overtime does not mark a task done and auto-skip keeps it unchecked',()=>{
+ const p=planner([{duration:30},{duration:30}],{end:'20:00'});E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.start(p,state,at(19,0),DATE);E.tick(p,state,at(19,31),DATE);
+ assert.equal(state.status,'overtime');assert.equal(p.tasks[0].doneSegments[0],false);
+ E.tick(p,state,at(20,2),DATE);
+ assert.ok(state.skippedEventIds.includes('task:t0:0'));
+ assert.equal(p.tasks[0].doneSegments[0],false);
+});
+test('undoing a completed task reopens it at the current time',()=>{
+ const p=planner([{duration:30},{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.complete(p,state,'task:t0:0',at(20,0),DATE);E.undo(p,state,'task:t0:0',at(20,5),DATE);
+ assert.equal(p.tasks[0].doneSegments[0],false);
+ assert.deepEqual(p.schedule.slice(0,2).map(e=>[fmt(e.start),fmt(e.end)]),[['20:05','20:35'],['20:35','21:05']]);
+});
+test('low-priority time is reduced only as a last resort to respect the 30-minute cap',()=>{
+ const p=planner([{duration:30,priority:2},{duration:30,priority:2},{duration:30,priority:1}],{end:'21:00'});
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.complete(p,state,'task:t0:0',at(20,45),DATE);
+ const normal=p.schedule.find(e=>e.id==='task:t1:0'),low=p.schedule.find(e=>e.id==='task:t2:0');
+ assert.equal(normal.durationOverride,undefined);
+ assert.equal(low.durationOverride,15);
+ assert.equal(fmt(low.end),'21:30');
+});
+test('overnight schedules use minutes beyond midnight without losing the date boundary',()=>{
+ const p=planner([{duration:60},{duration:90}],{start:'23:00',end:'02:00'});
+ E.build(p,DATE,at(22,0));
+ assert.equal(p.schedule[0].start,1380);assert.equal(p.schedule[0].end,1440);
+ assert.equal(p.schedule[1].start,1440);assert.equal(p.schedule[1].end,1530);
+ assert.equal(E.minuteAt(DATE,1440),new Date(2026,11,28,0,0,0,0).getTime());
+});
