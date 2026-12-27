@@ -88,6 +88,20 @@ test('pausing a future block freezes both its wait and work duration',()=>{
  assert.equal(state.waitUntil,at(20,10));
  assert.equal(state.deadlineAt,at(20,40));
 });
+test('completing an earlier task recalculates a paused waiting block',()=>{
+ const p=planner([{duration:30},{duration:30}],{restEvery:30,restMinutes:30});
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ state.activeEventId='task:t1:0';E.start(p,state,at(19,50),DATE);
+ assert.equal(state.status,'waiting');
+ E.pause(p,state,at(19,55));
+ E.complete(p,state,'task:t0:0',at(20,5),DATE);
+ assert.equal(state.status,'paused');
+ assert.equal(state.waitRemainingMs,0);
+ assert.equal(fmt(p.schedule.find(e=>e.id==='task:t1:0').start),'20:05');
+ E.start(p,state,at(20,10),DATE);
+ assert.equal(state.waitUntil,at(20,10));
+ assert.equal(state.deadlineAt,at(20,40));
+});
 test('overtime does not mark a task done and auto-skip keeps it unchecked',()=>{
  const p=planner([{duration:30},{duration:30}],{end:'20:00'});E.build(p,DATE,at(18,0));const state=E.makeState(p);
  E.start(p,state,at(19,0),DATE);E.tick(p,state,at(19,31),DATE);
