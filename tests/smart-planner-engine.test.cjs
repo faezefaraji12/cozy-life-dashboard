@@ -76,6 +76,25 @@ test('overtime does not mark a task done and auto-skip keeps it unchecked',()=>{
  assert.ok(state.skippedEventIds.includes('task:t0:0'));
  assert.equal(p.tasks[0].doneSegments[0],false);
 });
+test('reflow keeps the remaining time on an already-running later task',()=>{
+ const p=planner([{duration:30},{duration:30},{duration:30}]);
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.start(p,state,at(19,0),DATE);
+ E.complete(p,state,'task:t0:0',at(19,30),DATE);
+ E.start(p,state,at(19,30),DATE);
+ E.complete(p,state,'task:t1:0',at(19,45),DATE);
+ assert.equal(state.activeEventId,'task:t2:0');
+ assert.equal(state.deadlineAt,at(20,15));
+});
+test('a paused task completed elsewhere is not resumed as the active timer',()=>{
+ const p=planner([{duration:30},{duration:30}]);
+ E.build(p,DATE,at(18,0));const state=E.makeState(p);
+ E.start(p,state,at(19,0),DATE);E.pause(p,state,at(19,10));
+ p.tasks[0].doneSegments[0]=true;
+ E.start(p,state,at(19,20),DATE);
+ assert.equal(state.activeEventId,'task:t1:0');
+ assert.equal(state.status,'running');
+});
 test('undoing a completed task reopens it at the current time',()=>{
  const p=planner([{duration:30},{duration:30}]);E.build(p,DATE,at(18,0));const state=E.makeState(p);
  E.complete(p,state,'task:t0:0',at(20,0),DATE);E.undo(p,state,'task:t0:0',at(20,5),DATE);
