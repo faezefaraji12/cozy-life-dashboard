@@ -131,6 +131,16 @@ test('low-priority time is reduced only as a last resort to respect the 30-minut
  assert.equal(low.durationOverride,15);
  assert.equal(fmt(low.end),'21:30');
 });
+test('schedule builder uses no more than the 30-minute extension window',()=>{
+ const p=planner([{duration:60},{duration:60},{duration:30}],{end:'21:00'});
+ E.build(p,DATE,at(18,0));
+ assert.equal(p.scheduleExtendedMinutes,30);
+ assert.equal(p.end,'21:30');
+ assert.equal(p.unscheduled.length,0);
+ const tooLong=planner([{duration:60},{duration:60},{duration:60}],{end:'21:00'});
+ E.build(tooLong,DATE,at(18,0));
+ assert.ok(tooLong.unscheduled.includes('t2'));
+});
 test('overnight schedules use minutes beyond midnight without losing the date boundary',()=>{
  const p=planner([{duration:60},{duration:90}],{start:'23:00',end:'02:00'});
  E.build(p,DATE,at(22,0));
